@@ -9,6 +9,169 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
 ## Function Helper
 ========================================================================== */
 
+/**
+ * Kiểm tra hợp lệ cho một input hoặc select
+ * @param {HTMLElement} el - input hoặc select cần kiểm tra
+ * @param {number} countError - tổng lỗi trước đó (nếu dùng trong vòng lặp)
+ * @returns {number} - tổng lỗi sau khi kiểm tra
+ */
+function validateInput(el) {
+  var countError = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : 0;
+  var group = el.closest('.bm-field');
+  if (!group) return countError;
+  var value = el.value.trim();
+  var lang = document.documentElement.lang || 'en';
+  var type = el.type || el.tagName.toLowerCase();
+  var dataType = el.dataset.type || type;
+  var labelEl = group.querySelector('.bm-field-label:not(.bm-field-label-inline)');
+  var labelText = '';
+  if (labelEl) {
+    var label = labelEl.cloneNode(true);
+    // loại bỏ dấu * nếu có
+    label.querySelectorAll('.bm-required-label').forEach(function (el) {
+      return el.remove();
+    });
+    labelText = label.textContent.trim() + ' ';
+  }
+  var errorMsg = group.querySelector('.invalid-message');
+  if (!errorMsg) {
+    errorMsg = document.createElement('div');
+    errorMsg.className = 'invalid-message';
+    group.appendChild(errorMsg);
+  }
+
+  // Reset trước
+  group.classList.remove('bm-has-error');
+  errorMsg.style.display = 'none';
+  errorMsg.textContent = '';
+
+  // Danh sách thông báo
+  var messages = {
+    required: lang === 'vi' ? 'là bắt buộc.' : 'is required.',
+    email: lang === 'vi' ? 'Email không hợp lệ.' : 'Invalid email address.',
+    tel: lang === 'vi' ? 'Số điện thoại không hợp lệ.' : 'Invalid phone number.',
+    maxlength: function maxlength(max) {
+      return lang === 'vi' ? "Kh\xF4ng \u0111\u01B0\u1EE3c v\u01B0\u1EE3t qu\xE1 ".concat(max, " k\xFD t\u1EF1.") : "Must not exceed ".concat(max, " characters.");
+    }
+  };
+
+  // Bắt đầu kiểm tra
+  if (el.hasAttribute('required') && !value && dataType !== 'signature') {
+    group.classList.add('bm-has-error');
+    errorMsg.textContent = labelText + messages.required;
+    errorMsg.style.display = 'block';
+    return countError + 1;
+  }
+  if ((type === 'radio' || type === 'checkbox') && el.hasAttribute('required')) {
+    var name = el.name;
+    var form = el.closest('form');
+    var groupInputs = form.querySelectorAll("[name=\"".concat(name, "\"]"));
+    var checked = Array.from(groupInputs).some(function (input) {
+      return input.checked;
+    });
+    if (!checked) {
+      group.classList.add('bm-has-error');
+      errorMsg.textContent = labelText + messages.required;
+      errorMsg.style.display = 'block';
+      return countError + 1;
+    } else {
+      // ✅ có chọn thì clear error
+      group.classList.remove('bm-has-error');
+      errorMsg.style.display = 'none';
+      errorMsg.textContent = '';
+    }
+  }
+  if (type === 'email' && value) {
+    var emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(value)) {
+      group.classList.add('bm-has-error');
+      errorMsg.textContent = messages.email;
+      errorMsg.style.display = 'block';
+      return countError + 1;
+    }
+  }
+  if (type === 'tel' && value) {
+    var phoneRegex = /^[0-9]{8,15}$/;
+    if (!phoneRegex.test(value)) {
+      group.classList.add('bm-has-error');
+      errorMsg.textContent = messages.tel;
+      errorMsg.style.display = 'block';
+      return countError + 1;
+    }
+  }
+  if (el.hasAttribute('maxlength')) {
+    var max = parseInt(el.getAttribute('maxlength'));
+    if (value.length > max) {
+      group.classList.add('bm-has-error');
+      errorMsg.textContent = messages.maxlength(max);
+      errorMsg.style.display = 'block';
+      return countError + 1;
+    }
+  }
+
+  // ===== SIGNATURE VALIDATION =====
+  if (dataType === 'signature' && el.hasAttribute('required')) {
+    if (!value) {
+      group.classList.add('bm-has-error');
+      errorMsg.textContent = labelText + messages.required;
+      errorMsg.style.display = 'block';
+      return countError + 1;
+    }
+  }
+  return countError;
+}
+function validateForm(form) {
+  var countError = 0;
+  var inputs = form.querySelectorAll('.bm-form-control, \
+        input[type="radio"][required], \
+        input[type="checkbox"][required], \
+        input[data-type="signature"]');
+
+  // 1. Validate toàn bộ form
+  inputs.forEach(function (input) {
+    countError = validateInput(input, countError);
+  });
+
+  // 2. Nếu có lỗi → bind event để validate lại khi user sửa
+  if (countError > 0) {
+    // Lấy tất cả group đang lỗi
+    var errorGroups = form.querySelectorAll(".bm-has-error");
+    errorGroups.forEach(function (group) {
+      var groupInputs = group.querySelectorAll(".bm-form-control, input[type='radio'], input[type='checkbox']");
+      groupInputs.forEach(function (input) {
+        // RADIO / CHECKBOX → change
+        if (input.type === "radio" || input.type === "checkbox") {
+          if (!input.dataset.changeBound) {
+            input.addEventListener("change", function () {
+              var name = input.name;
+              if (!name) return;
+              var representative = form.querySelector("input[name=\"".concat(name, "\"][required]")) || form.querySelector("input[name=\"".concat(name, "\"]"));
+              if (representative) {
+                validateInput(representative);
+              }
+            });
+            input.dataset.changeBound = "1";
+          }
+        }
+        // INPUT THƯỜNG → blur
+        else {
+          if (!input.dataset.blurBound) {
+            input.addEventListener("blur", function () {
+              validateInput(input);
+            });
+            input.dataset.blurBound = "1";
+          }
+        }
+      });
+    });
+
+    // focus vào field lỗi đầu tiên
+    var firstError = form.querySelector('.bm-has-error input, .bm-has-error textarea, .bm-has-error select');
+    if (firstError) firstError.focus();
+    return false;
+  }
+  return true;
+}
 var BMCore = {
   getCsrfToken: function getCsrfToken() {
     var _document$querySelect;

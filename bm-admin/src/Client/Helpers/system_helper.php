@@ -143,13 +143,27 @@ if (!function_exists('is_single')) {
     }
 }
 
-// 1. Gộp 2 hàm is_singular() bị trùng lặp trong file thành 1 duy nhất:
 if (!function_exists('is_singular')) {
     function is_singular($type = null) {
         if ($type) {
-            return config('is_singular_' . $type, false);
+            return (bool) config('is_singular_' . $type, false);
         }
-        return config('is_single', false) || config('is_page', false) || config('is_singular_post', false) || config('is_singular_product', false);
+        return config('is_single', false)
+            || config('is_page', false)
+            || config('is_singular_post', false)
+            || config('is_singular_product', false);
+    }
+}
+
+if (!function_exists('is_page_template')) {
+    function is_page_template($template = '')
+    {
+        $current = ltrim(str_replace('.php', '', (string) config('current_page_template', '')), '/');
+        if ($template === '') {
+            return $current !== '' && $current !== 'default';
+        }
+        $target = ltrim(str_replace('.php', '', (string) $template), '/');
+        return $current === $target;
     }
 }
 

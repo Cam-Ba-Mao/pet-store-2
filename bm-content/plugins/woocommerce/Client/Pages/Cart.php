@@ -11,10 +11,17 @@ class Cart
     public static function init()
     {
         add_action('bm_content_cart_page', [self::class, 'contentCart']);
-        bm_enqueue_style('cart-sections',  plugin_url('woocommerce/html/dist/css/pages/cart-sections.min.css'), true);
-        bm_enqueue_style('cart',  plugin_url('woocommerce/html/dist/css/pages/cart.min.css'), true);
-        bm_enqueue_style('checkout-success',  plugin_url('woocommerce/html/dist/css/pages/checkout-success.min.css'), true);
-        bm_enqueue_script('cart', plugin_url('woocommerce/html/dist/js/pages/cart.min.js'), true);
+        add_action('bm_enqueue_scripts', [self::class, 'enqueueAssets']);
+    }
+
+    public static function enqueueAssets()
+    {
+        if (is_page_template('page-templates/cart')) {
+            bm_enqueue_style('cart-sections', plugin_url('woocommerce/html/dist/css/pages/cart-sections.min.css'), true);
+            bm_enqueue_style('cart', plugin_url('woocommerce/html/dist/css/pages/cart.min.css'), true);
+            bm_enqueue_style('checkout-success', plugin_url('woocommerce/html/dist/css/pages/checkout-success.min.css'), true);
+            bm_enqueue_script('cart', plugin_url('woocommerce/html/dist/js/pages/cart.min.js'), true);
+        }
     }
 
     /**

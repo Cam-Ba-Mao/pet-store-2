@@ -11,24 +11,26 @@ class Archive
     public static function init()
     {
         add_action('bm_content_product_category', [self::class, 'contentCategory']);
-        bm_enqueue_style('category-product-section',  plugin_url('woocommerce/html/dist/css/pages/category-product-sections.min.css'), true);
-        bm_enqueue_style('category-product',  plugin_url('woocommerce/html/dist/css/pages/category-product.min.css'), true);
-        bm_enqueue_script('category-product-section', plugin_url('woocommerce/html/dist/js/pages/category-product-sections.min.js'), true);
+        add_action('bm_enqueue_scripts', [self::class, 'enqueueAssets']);
     }
 
-    /**
-     * Post Archive
-     * @param $id
-     */
+    public static function enqueueAssets()
+    {
+        if (is_product_category() || is_page_template('page-templates/shop')) {
+            bm_enqueue_style('category-product-section', plugin_url('woocommerce/html/dist/css/pages/category-product-sections.min.css'), true);
+            bm_enqueue_style('category-product', plugin_url('woocommerce/html/dist/css/pages/category-product.min.css'), true);
+            bm_enqueue_script('category-product-section', plugin_url('woocommerce/html/dist/js/pages/category-product-sections.min.js'), true);
+        }
+    }
+
     public static function contentCategory($id)
     {
         $perPage = get_option('product_per_page');
-        // ✅ Lấy danh mục có ít nhất 1 sản phẩm
         $categories = \BmContent\Plugins\Woocommerce\Models\ProductCategoryModel::withCount('products')
             ->having('products_count', '>', 0)
             ->get();
-        $category = \BmContent\Plugins\Woocommerce\Models\ProductCategoryModel::find($id);         
-        // Query sản phẩm mặc định
+        $category = \BmContent\Plugins\Woocommerce\Models\ProductCategoryModel::find($id);
+
         $productsQuery = \BmContent\Plugins\Woocommerce\Models\ProductModel::where('status', 'publish')->with('categories');
         $activeCategory = null;
 
@@ -36,19 +38,18 @@ class Archive
             $category = get_queried_object();
             if ($category) {
                 $activeCategory = $category;
-                // Lọc sản phẩm theo danh mục
                 $productsQuery->whereHas('categories', function ($query) use ($category) {
                     $query->where('id', $category->id);
                 });
             }
         }
-        
+
         $products = $productsQuery->paginate($perPage);
 
         woocommerce_get_template('category/content', [
-            'products' => $products,
-            'categories' => $categories,
+            'products'       => $products,
+            'categories'     => $categories,
             'activeCategory' => $activeCategory,
-        ]);      
+        ]);
     }
 }

@@ -51,6 +51,10 @@ class ProductController extends BaseController
             'queried_object'      => $product,
         ]);
 
+        if (function_exists('do_action')) {
+            do_action('bm_enqueue_scripts');
+        }
+
         return self::render_php_view($templatePath, [
             'product' => $product
         ]);

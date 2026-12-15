@@ -56,15 +56,6 @@ if (!function_exists('get_page_by_template')) {
 }
 
 /**
- * Kiểm tra page hiện tại có sử dụng template nhất định không
- */
-function is_page_template($template)
-{
-    $currentPage = get_current_page();
-    return $currentPage && $currentPage->template === $template;
-}
-
-/**
  * Hàm giả lập lấy thông tin page hiện tại nếu cần (ví dụ trong middleware, controller,...)
  */
 function get_current_page()

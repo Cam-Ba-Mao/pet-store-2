@@ -25,6 +25,7 @@ class ProductCategoryController extends BaseController
             'current_product_category_id' => $category->id,
             'queried_object' => $category,
         ]);
+
         $this->data = $category;
         
         // 🔥 THAY ĐỔI TẠI ĐÂY: Dùng hàm định vị template cho archive/category
@@ -32,6 +33,10 @@ class ProductCategoryController extends BaseController
 
         if (!$templatePath || !file_exists($templatePath)) {
             abort(500, 'Missing product category template');
+        }
+
+        if (function_exists('do_action')) {
+            do_action('bm_enqueue_scripts');
         }
 
         $data = $category->toArray();

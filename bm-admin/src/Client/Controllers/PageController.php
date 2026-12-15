@@ -55,14 +55,6 @@ class PageController extends BaseController
             config(['is_front_page' => true]);
         }
 
-        // 7️⃣ Cấu hình runtime flags
-        config([
-            'is_page' => true,
-            'current_page_id' => $page->id,
-            'queried_object' => $page,
-        ]);
-        config(['is_singular_'.$this->type => true]);
-
         // 8️⃣ Chọn template
         $template = $page->template ?: 'default';
         $templatePath = get_template_directory() . "{$template}.php";
@@ -83,8 +75,22 @@ class PageController extends BaseController
             $templatePath = get_template_directory() . "/page.php";
         }
 
+        // 7️⃣ Cấu hình runtime flags
+        config([
+            'is_page'               => true,
+            'current_page_id'       => $page->id,
+            'current_page_template' => $template,
+            'queried_object'        => $page,
+        ]);
+        config(['is_singular_' . $this->type => true]);
+
         $this->data = $page;
         $this->template = $template;
+
+        // 🔔 Kích hoạt hook enqueue assets trước khi render view (trước bm_head)
+        if (function_exists('do_action')) {
+            do_action('bm_enqueue_scripts');
+        }
 
         $data = $page->toArray();
 

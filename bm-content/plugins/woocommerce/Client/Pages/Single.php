@@ -10,12 +10,18 @@ class Single
 {
     public static function init()
     {
-        // bm_enqueue_style('product-style', get_template_directory_uri() . '/html/dist/css/pages/product-detail.min.css', true);
-        add_action('bm_content_product_single', [self::class, "contentProduct"], 10, 1);
-        bm_enqueue_style('product-detail-section',  plugin_url('woocommerce/html/dist/css/pages/product-detail-sections.min.css'), true);
-        bm_enqueue_style('product-detail',  plugin_url('woocommerce/html/dist/css/pages/product-detail.min.css'), true);
-        bm_enqueue_script('product-detail-section', plugin_url('woocommerce/html/dist/js/pages/product-detail-sections.min.js'), true);
-        bm_enqueue_script('product-detail', plugin_url('woocommerce/html/dist/js/pages/product-detail.min.js'), true);
+        add_action('bm_content_product_single', [self::class, 'contentProduct'], 10, 1);
+        add_action('bm_enqueue_scripts', [self::class, 'enqueueAssets']);
+    }
+
+    public static function enqueueAssets()
+    {
+        if (is_singular('product')) {
+            bm_enqueue_style('product-detail-section', plugin_url('woocommerce/html/dist/css/pages/product-detail-sections.min.css'), true);
+            bm_enqueue_style('product-detail', plugin_url('woocommerce/html/dist/css/pages/product-detail.min.css'), true);
+            bm_enqueue_script('product-detail-section', plugin_url('woocommerce/html/dist/js/pages/product-detail-sections.min.js'), true);
+            bm_enqueue_script('product-detail', plugin_url('woocommerce/html/dist/js/pages/product-detail.min.js'), true);
+        }
     }
 
     /**

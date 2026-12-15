@@ -1,0 +1,131 @@
+extends ../../_core/layouts/layout-admin-panel
+
+append vars
+    -bodyClass = "bm-admin module-options"
+    -typeMenu = ""
+
+block container
+    .bm-admin-title 
+        h1 Table of Contents
+    .bm-admin-content
+        
+        form(action="#", method="post", accept-charset="utf-8")
+            <div id="pickr-triggers"></div>
+            table.bm-form-table
+                tbody
+                    tr
+                        th(scope="row")
+                            label Kích hoạt hỗ trợ
+                        td
+                            ul(class="group-checkbox")
+                                li
+                                    div
+                                        input#posttypes(type="checkbox", name="posttypes[page]", value="page", checked="checked")
+                                        label(for="posttypes[page]") Trang
+                                li
+                                    div
+                                        input#posttypes(type="checkbox", name="posttypes[news]", value="news", checked="checked")
+                                        label(for="posttypes[news]") Bài viết
+                                li
+                                    div
+                                        input#posttypes(type="checkbox", name="posttypes[product]", value="product", checked="checked")
+                                        label(for="posttypes[product]") Sản phẩm
+                            p(class="description") Chọn các loại bài đăng để kích hoạt hỗ trợ cho mục lục.
+                    tr
+                        th(scope="row")
+                            label(for="show_heading_text") Nhãn tiêu đề
+                        td
+                            div(class="inline-group")
+                                div(class="inline")
+                                    input(type="checkbox", name="setting[show_heading_text]", value="1", checked="checked", id="show_heading_text")
+                                    label(for="show_heading_text") Hiển thị văn bản tiêu đề phía trên mục lục.
+                                div(class="inline")
+                                    input(type="text", name="setting[heading_text]", value="Mục lục", id="heading_text", class="bm-form-control regular-text")
+                                    p(class="description") Ví dụ: Nội dung, Mục lục, Nội dung trang
+                    tr
+                        th(scope="row")
+                            label(for="start") Hiển thị khi
+                        td
+                            div(class="inline")
+                                select#start(name="setting[start]", class="bm-form-control")
+                                    option(value="1") 1
+                                    option(value="2", selected="selected") 2
+                                    option(value="3") 3
+                                    option(value="4") 4
+                                    option(value="5") 5
+                                p(class="description") hoặc nhiều tiêu đề có mặt.
+                    tr
+                        th(scope="row")
+                            label(for="position") Vị trí hiển thị
+                        td
+                            div(class="inline")
+                                select#position(name="setting[position]", class="bm-form-control")
+                                    option(value="top", selected="selected") Bên trên
+                                    option(value="bottom") Bên dưới
+                                
+                                p(class="description") Chọn nơi bạn muốn hiển thị mục lục.
+                    tr
+                        th(scope="row")
+                            label Headings
+                        td
+                            ul(class="group-checkbox")
+                                li
+                                    div
+                                        input#headings(type="checkbox", name="headings[1]", value="1")
+                                        label(for="headings[1]") Heading 1 (h1)
+                                li
+                                    div
+                                        input#headings(type="checkbox", name="headings[2]", value="2", checked="checked")
+                                        label(for="headings[2]") Heading 2 (h2)
+                                li
+                                    div
+                                        input#headings(type="checkbox", name="headings[3]", value="3", checked="checked")
+                                        label(for="headings[3]") Heading 3 (h3)
+                                li
+                                    div
+                                        input#headings(type="checkbox", name="headings[4]", value="4")
+                                        label(for="headings[4]") Heading 4 (h4)
+                                li
+                                    div
+                                        input#headings(type="checkbox", name="headings[5]", value="5")
+                                        label(for="headings[5]") Heading 5 (h5)
+                                li
+                                    div
+                                        input#headings(type="checkbox", name="headings[6]", value="6")
+                                        label(for="headings[6]") Heading 6 (h6)
+                            p(class="description") Chọn tiêu đề cần xem xét khi tạo mục lục. Bỏ chọn một tiêu đề sẽ loại trừ nó.
+                    tr
+                        th(scope="row")
+                            label(for="settingcounter") Bộ đếm
+                        td
+                            select#settingcounter(name="setting[counter]", class="bm-form-control")
+                                option(value="none", selected="selected") None
+                                option(value="disc") Disc
+                                option(value="circle") Circle
+                                option(value="square") Square
+                                option(value="decimal") Decimal
+                        
+                    tr
+                        th(scope="row")
+                            label(for="textcolor") Màu chữ
+                        td
+                            input#textcolor(type="text", name="setting[textcolor]", value="333333", class="bm-form-control regular-text input-color", style="color: rgb(255, 255, 255); background: rgb(51, 51, 51);")
+                    tr
+                        th(scope="row")
+                            label(for="bgcolor") Màu nền
+                        td
+                            input#bgcolor(type="text", name="setting[bgcolor]", value="f3f6f9", class="bm-form-control regular-text input-color", style="color: rgb(255, 255, 255); background: rgb(243, 246, 249);")
+                    tr
+                        th(scope="row")
+                            label(for="bdcolor") Màu viền
+                        td
+                            input#bdcolor(type="text", name="setting[bdcolor]", value="dddddd", class="bm-form-control regular-text input-color", style="color: rgb(255, 255, 255); background: rgb(221, 221, 221);")
+                    tr
+                        th(scope="row")
+                            label(for="shortcode") Shortcode
+                        td
+                            input#shortcode(type="text", value="[ws_toc]", disabled="1", class="bm-form-control regular-text pull-left")
+                            button(type="button", class="bm-btn", style="margin-left: 5px", data-toggle="tooltip", data-title="Copy to clipboard", onclick="BMLib.copyToClipboard(this)") Copy Shortcode
+                            p(class="description") Bạn có thể sử dụng mã ngắn trên để hiển thị &quot;Mục lục&quot; trong bài đăng hoặc trang cụ thể của bạn.
+            br
+            input(type="submit", name="submitted", value="Lưu thay đổi", class="bm-btn-submit")

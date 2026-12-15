@@ -1,0 +1,26 @@
+# 1. Tắt tính năng danh sách thư mục (Chống lộ file/folder)
+Options -Indexes
+
+# 2. Đặt trang mặc định
+DirectoryIndex index.php index.html
+
+# 3. Chặn truy cập trực tiếp vào thư mục config và tất cả các file .php bên trong
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    
+    # Chặn folder config
+    RewriteRule ^config/ - [F,L]
+    
+    # Chặn các file nhạy cảm dạng .env, .git, .log
+    RewriteRule ^(\.git|\.env|\.htaccess|.*\.log) - [F,L]
+</IfModule>
+
+# 4. Bảo vệ các file ẩn (bắt đầu bằng dấu chấm)
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+
+# 5. Chặn truy cập file log hoặc config nếu gọi trực tiếp
+<FilesMatch "\.(log|ini|conf)$">
+    Require all denied
+</FilesMatch>

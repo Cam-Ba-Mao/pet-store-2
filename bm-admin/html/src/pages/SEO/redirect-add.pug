@@ -1,0 +1,47 @@
+extends ../../_core/layouts/layout-admin-panel
+
+append vars
+    -bodyClass = "bm-admin module-redirect"
+    -typeMenu = ""
+
+block container
+    .bm-admin-title 
+        h1 Thêm chuyển hướng URL
+
+    .bm-admin-content
+        form(action="#" method="POST")
+            table.bm-form-table
+                tr
+                    th(scope="row")
+                        label(for="old_url") URL cũ
+                    td
+                        .input-group.group-url.group-url-old
+                            label.input-group-addon.bg-gray(for="old_url") https://dienmaytonghop.com/
+                            input.bm-form-control(type="text" name="old_url" value= required="1" id="old_url")
+                tr
+                    th(scope="row")
+                        label(for="new_url") URL mới
+                    td
+                        .input-group.group-url.group-url-new
+                            label.input-group-addon.bg-gray(for="new_url") https://dienmaytonghop.com/
+                            input.bm-form-control(type="text" name="new_url" value= id="new_url")
+                tr
+                    th(scope="row")
+                        label(for="method") Phương thức chuyển hướng
+                    td
+                        select#method.bm-form-control
+                            option(value="auto" selected="selected") Auto
+                            option(value="location") Location
+                            option(value="refresh") Refresh
+                tr
+                    th(scope="row")
+                        label(for="code") Mã phản hồi
+                    td
+                        select#code.bm-form-control
+                            option(value="301") 301
+                            option(value="302") 302
+                            option(value="303") 303
+                tr
+                    th(scope="row")
+                    td
+                        button.bm-btn-submit(name="submitted" type="submit" value="dosubmit") Thêm chuyển hướng URL

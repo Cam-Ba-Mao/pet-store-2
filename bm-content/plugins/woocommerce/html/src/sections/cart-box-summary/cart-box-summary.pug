@@ -1,0 +1,23 @@
+//- Cart summary
+.bm-cart-box-summary
+    .bm-cart-box-summary__inner
+        -
+            var cartBoxSummary = {
+                "Tạm tính" : "600.000đ",
+                "Giao hàng" : "Miễn phí",
+            }
+        each val, key in cartBoxSummary
+            .bm-cart-box-summary__item
+                .bm-cart-box-summary__title= key
+                .bm-cart-box-summary__content= val
+        .bm-cart-box-summary__item
+            .bm-cart-box-summary__title Giảm giá
+            .bm-cart-box-summary__content -20,000đ
+            .bm-cart-box-summary__coupon-list
+                ul
+                    li
+                        span.code-coupon test20k
+                        button.code-coupon-remove
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" role="img" class="wc-block-components-chip__remove-icon" aria-hidden="true" focusable="false">
+                                <path d="M12 13.06l3.712 3.713 1.061-1.06L13.061 12l3.712-3.712-1.06-1.06L12 10.938 8.288 7.227l-1.061 1.06L10.939 12l-3.712 3.712 1.06 1.061L12 13.061z"></path>
+                            </svg>

@@ -1,0 +1,15 @@
+// Thẻ bài viết (Post Card)
+article.bm-post-card
+    a(href="#")
+        .bm-post-card__thumb
+            img(src=`./images/post/${val.image}.jpg` alt=val.title)
+            // Chỉ hiển thị khối ngày tháng nếu showDate = true
+            if val.showDate
+                .bm-post-card__date
+                    span.bm-post-card__day 29
+                    span.bm-post-card__month Th1
+                
+        .bm-post-card__content
+            .bm-post-card__title!= val.title
+            .is-divider
+            .bm-post-card__excerpt= val.desc

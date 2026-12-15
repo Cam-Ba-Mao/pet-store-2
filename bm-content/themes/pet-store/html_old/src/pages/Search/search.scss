@@ -1,0 +1,43 @@
+@use "../../_core/styles/variables" as *;
+@use "../../_core/styles/mixins" as *;
+
+// Import các section cần thiết
+@use "../../components/_common/ProductItem/product-item";
+
+body {
+    &.page-template-search {
+        
+        .bm-search-product {
+            padding-bottom: 3rem;
+        }
+
+        .bm-search-blog {
+            padding-bottom: 3rem;
+        }
+    }
+    
+}
+
+.bm-search {
+    position: relative;
+    margin-top: 3rem;
+    margin-bottom: 3rem;
+    
+    .bm-title {
+        font-weight: 700;
+        font-size: 20px;
+        line-height: 1.5;
+        margin-bottom: 1rem;
+    }
+
+    &__head {
+        margin-bottom: 3rem;
+    }
+
+    &__form {
+        position: relative;
+        width: 100%;
+        margin-left: auto;
+        margin-right: auto;
+    }
+}

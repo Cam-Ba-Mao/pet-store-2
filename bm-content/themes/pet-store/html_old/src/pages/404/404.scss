@@ -1,0 +1,53 @@
+@use "../../_core/styles/variables" as *;
+@use "../../_core/styles/mixins" as *;
+
+.bm-404 {
+    padding-top: 7rem;
+    padding-bottom: 8rem;
+
+    @include breakpoint-down(md) {
+        padding-top: 3rem;
+        padding-bottom: 4rem;
+    }
+
+    .bm-title {
+        font-weight: 700;
+    }
+
+    &__inner {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+    }
+
+    &__image {
+        margin-bottom: 2.5rem;
+    }
+
+    &__desc {
+        max-width: 540px;
+        text-align: center;
+        margin-bottom: 1.5rem;
+        font-weight: 500;
+
+        @include breakpoint-down(sm) {
+            margin-bottom: 2rem;
+        }
+
+        p {
+            &:last-child {
+                margin-bottom: 0;
+            }
+        }
+    }
+
+    &__cta {
+        .bm-btn {
+            padding-left: 3rem;
+            padding-right: 3rem;
+        }
+    }
+    
+}

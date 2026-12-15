@@ -1,0 +1,205 @@
+extends ../../_core/layouts/layout-admin-panel
+
+append vars
+    -bodyClass = "bm-admin module-product"
+    -typeMenu = ""
+
+block container
+    script. 
+        //- var ROOT = 'https://geecorp.webstore.com.vn/';
+        //- var lang = '';
+        var sub = 'add';
+        var UPLOAD_URL = 'https://dienmaytonghop.com/uploads/';
+        //- var module = 'news';
+        //- var action = 'news';
+        //- var method = '';
+        //- var rooturl = 'https://geecorp.webstore.com.vn/';
+        //- var ajaxUrl = '?mod=news&act=ajax&do=';
+        //- var UPLOAD_URL = 'https://geecorp.webstore.com.vn/uploads/';
+        //- var jLang = {"permalink":"Li\u00ean k\u1ebft t\u0129nh","permalink_edit":"Ch\u1ec9nh s\u1eeda","permalink_save":"Ok","permalink_cancel":"H\u1ee7y"};
+
+    .bm-admin-title 
+        h1 Thêm sản phẩm
+    .bm-admin-content
+        form(action="http://127.0.0.1:8000/bm-admin/product/store" method="POST")
+            input(type="hidden" name="_token" value="ui9x0l8gQhMOvGMZYwizcsvBxtU5t0iBqw3fArXr" autocomplete="off")
+            #post-body
+                #post-left-content
+                    #post-title
+                        input#title(type="text" name="title" value= placeholder="Nhập tiêu đề ở đây" autofocus="1" required="1" autocomplete="off")
+                    #edit-slug-box(style="z-index: -1")
+                        strong Đường dẫn:
+                        span#sample-permalink
+                            a(href="http://127.0.0.1:8000/san-pham" target="_blank") http://127.0.0.1:8000/san-pham/
+                                span#editable-post-name
+                            input.post-slug.bm-form-control(type="hidden" name="slug" value= autocomplete="off")
+                        span#edit-slug-buttons
+                            button.edit-slug.bm-btn(type="button") Chỉnh sửa
+                    #post-content.post-content
+                        textarea#description.bm-form-control.editor-full(name="description" cols="40" rows="10")
+                       
+                    .metabox(id="short_description")
+                        .metabox__btn.down
+                        h3 Mô tả ngắn
+                        .metabox__inside
+                            textarea.bm-form-control(name="short_description" style="height: 46px; overflow: hidden;")
+                    #post-galleries.metabox
+                        .metabox__btn.down
+                        h3 Hình phụ sản phẩm
+                        .metabox__inside
+                            #gallery-box-gallery.gallery-box
+                                .upload-btn
+                                    a.btn-popup.bm-btn(href="/filemanager/dialog.php?type=1&amp;field_id=gallery&amp;fldr=product" onclick="return UPLOAD.popup('gallery')") Thêm ảnh
+                                input#gallery(type="hidden" name="gallerys" value= onchange="UPLOAD.change('gallery')")
+                    .metabox
+                        .metabox__btn.down
+                        h3 Thông tin sản phẩm
+                        .metabox__inside
+                            table.bm-form-table
+                                tbody
+                                    tr
+                                        th(scope="row")
+                                            label(for="product_type") Loại sản phẩm
+                                        td
+                                            select.bm-form-control(id="product_type" name="type")
+                                                option(value="simple") Sản phẩm đơn giản
+                                                option(value="variable") Sản phẩm có biến thể
+                                    tr
+                                        th(scope="row")
+                                            label(for="sku") SKU
+                                        td
+                                            input#sku.bm-form-control.regular-text(type="text" name="sku" value="")
+                                            p.description Nếu không nhập Mã sản phẩm hoặc Mã sản phẩm đã tồn tại. Hệ thống sẽ tự động tạo mã theo chuẩn.
+                                    tr(id="price_row")
+                                        th(scope="row")
+                                            label(for="price") Giá bán
+                                        td
+                                            input#price.bm-form-control(type="text" name="price" value="" onkeypress="return is_num(event)" onkeyup="this.value = number_format(this.value)")
+                                            p.description Giá đặt hàng sản phẩm.
+                                    tr(id="sale_price_row")
+                                        th(scope="row")
+                                            label(for="sale_price") Giá khuyến mãi
+                                        td
+                                            input.bm-form-control(type="text" name="sale_price" value="" id="sale_price" onkeypress="return is_num(event)" onkeyup="this.value = number_format(this.value)")
+                                            p.description Lưu ý: Nếu nhập Giá khuyến mãi thì Giá khuyến mãi bắt buộc phải lớn hơn Giá bán.
+                                    tr
+                                        th(scope="row")
+                                            label(for="manage_stock") Quản lý tồn kho
+                                        td
+                                            label.switch
+                                                input(id="manage_stock" type="checkbox" name="manage_stock" value="1")
+                                                span.slider.round
+                                            p.description Theo dõi số lượng tồn kho cho sản phẩm này
+                                    tr
+                                        th(scope="row")
+                                            label(for="stock_status") Trạng thái kho hàng
+                                        td
+                                            select(name="stock_status")
+                                                option(value="instock") Còn hàng
+                                                option(value="outofstock") Hết hàng
+                                                option(value="onbackorder") Đặt trước
+                                    tr.hide
+                                        th(scope="row")
+                                            label(for="stock_quantity") Số lượng tồn kho
+                                        td
+                                            input.bm-form-control.regular-text(type="number" id="stock_quantity" name="stock_quantity" value="0")
+                                    tr
+                                        th(scope="row")
+                                            label(for="name-1") Màu sắc
+                                        td
+                                            select#name-1.bm-form-control(name="attributes[1][]" multiple data-placeholder="Chọn màu sắc")
+                                                option(disabled) Chọn màu sắc
+                                                option(value="1") Đỏ
+                                                option(value="3") Vàng
+                                    tr
+                                        th(scope="row")
+                                            label(for="name-2") Kích cỡ
+                                        td
+                                            select#name-2.bm-form-control(name="attributes[2][]" multiple data-placeholder="Chọn kích cỡ")
+                                                option(disabled) Chọn kích cỡ
+                                                option(value="4") S
+                                                option(value="5") M
+                // End #post-left-content
+                #post-right-content
+                    #post-category.metabox
+                        .metabox__btn.down
+                        h3 Chuyên mục
+                        .metabox__inside
+                            .div-select
+                                input(type="hidden" name="cat_id" value="0")
+                                ul.ul-select
+                                    li
+                                        label
+                                            input(type="checkbox" name="cat_list[]" value="1")
+                                            input(type="radio" name="cat_id" value="62")
+                                            | Áo thun
+                                    li
+                                        label
+                                            input(type="checkbox" name="cat_list[]" value="2")
+                                            input(type="radio" name="cat_id" value="62")
+                                            | Áo thun nam
+                                    li
+                                        label
+                                            input(type="checkbox" name="cat_list[]" value="3")
+                                            input(type="radio" name="cat_id" value="62")
+                                            | Áo thun nữ
+                                    li
+                                        label
+                                            input(type="checkbox" name="cat_list[]" value="4")
+                                            input(type="radio" name="cat_id" value="62")
+                                            | Quần jeans
+                                    li
+                                        label
+                                            input(type="checkbox" name="cat_list[]" value="5")
+                                            input(type="radio" name="cat_id" value="62")
+                                            | Phụ kiện
+                                    li
+                                        label
+                                            input(type="checkbox" name="cat_list[]" value="6")
+                                            input(type="radio" name="cat_id" value="62")
+                                            | Mũ &amp; Nón
+                                    li
+                                        label
+                                            input(type="checkbox" name="cat_list[]" value="7")
+                                            input(type="radio" name="cat_id" value="62")
+                                            | Túi xách
+                                    li
+                                        label
+                                            input(type="checkbox" name="cat_list[]" value="8")
+                                            input(type="radio" name="cat_id" value="62")
+                                            | Sản phẩm dành cho chó
+                                    li
+                                        label
+                                            input(type="checkbox" name="cat_list[]" value="9")
+                                            input(type="radio" name="cat_id" value="62")
+                                            | Sản phẩm dành cho mèo
+                                    li
+                                        label
+                                            input(type="checkbox" name="cat_list[]" value="10")
+                                            input(type="radio" name="cat_id" value="62")
+                                            | Tủ thuốc cho chó mèo
+                    #post-thumbnail.metabox
+                        .metabox__btn.down
+                        h3 Ảnh đại diện
+                        .metabox__inside
+                            .bm-upload-button
+                                a.remove-thumbnail.hide(href="/filemanager/dialog.php?type=1&amp;field_id=thumbnail&amp;fldr=product") Xóa ảnh đại diện
+                                a.set-thumbnail.btn-upload(href="/filemanager/dialog.php?type=1&amp;field_id=thumbnail&amp;fldr=product") Đặt ảnh đại diện
+                                input#thumbnail(type="hidden" name="thumbnail" value= onchange="changeUpload('#thumbnail')")
+                    #post-published.metabox
+                        .metabox__btn.down
+                        h3 Đăng bài viết
+                        .metabox__inside
+                            .published.form-wrap
+                                .bm-form-field
+                                    div(class="bm-form-field__label")
+                                        label(for="status") Trạng thái
+                                    div(class="bm-form-field__wrap")
+                                        select#status.bm-form-control(name="status")
+                                            option(value="publish") Công khai
+                                            option(value="draft") Nháp
+                                            option(value="pending") Chờ duyệt
+                                       
+                                .btn-publish
+                                    input.bm-btn-submit(type="submit" name="form-submitted" value="Thêm mới")
+                // End #post-right-content

@@ -1,0 +1,48 @@
+@use "../../_core/styles/variables" as *;
+@use "../../_core/styles/mixins" as *;
+
+/*---------------------------------
+**** Breadcrumb
+-----------------------------------*/
+.bm-breadcrumb {
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+
+    ul {
+        @include reset-list;
+    }
+
+    li {
+        position: relative;
+        display: inline-block;
+        
+        &:not(:last-child) {
+            margin-right: 1rem;
+        }
+
+        &:not(:last-child) {
+            &:after {
+                content: '/';
+                position: absolute;
+                left: calc(100% + 6px);
+                top: 55%;
+                transform: translateY(-50%);
+            }
+        }
+
+        a {
+            text-decoration: none;
+            font-size: 14px;
+            
+            @include breakpoint-up(md) {
+                font-size: 16px;
+            }
+
+            &.active {
+                color: #777;
+                pointer-events: none;
+                font-weight: 600;
+            }
+        }
+    }
+}

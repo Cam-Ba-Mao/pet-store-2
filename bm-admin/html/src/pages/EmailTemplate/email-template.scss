@@ -1,0 +1,9 @@
+body.bm-admin.module-email-template {
+    .bm-row {
+        grid-template-columns: 35% calc(65% - 1.5rem);
+
+        @media screen and (max-width: 991px){
+            flex-direction: column;
+        }
+    }
+}

@@ -1,0 +1,59 @@
+extends ../../_core/layouts/layout-admin-login
+
+append vars
+    -bodyClass = "bm-login module-login"
+    -title = "Đăng nhập ‹ PetStore — BM CMS"
+
+block container
+    .bm-admin-login
+        .bm-admin-login__logo(style="--logoWidth: 238px;")
+            a(href="#", title="Pet Store")
+                img(src="../images/logo-color.png" alt="Pet Store")
+        .bm-admin-notice.notice-error
+            .bm-admin-notice__content Bạn cần đăng nhập trước!
+            button.notice-dismiss(type="button")
+        .bm-admin-login__wrapper
+            .bm-social-login
+                script.
+                    window.GOOGLE_CLIENT_ID = "24178137709-79kp4jnjtg7dl3alap98nh0gqsuka7a4.apps.googleusercontent.com";
+                    window.REDIRECT_URI =  "https://petstore.com/bm-login/auth/google-login";
+                    window.BM_USE_POPUP = 0;
+                
+                button.bm-btn-google-login.is-loading#bm-ggLogin(data-url="https://petstore.com/bm-login/auth/google-login")
+                    img(src="./images/login/icon-login-google.svg", alt="icon-login-google") 
+                    span Đăng nhập với Google
+                a.bm-btn-zalo-login(href="#") 
+                    img(src="./images/login/icon-login-zalo.svg", alt="icon-login-zalo") 
+                    span Đăng nhập với Zalo
+
+            form(action="https://petstore.com/bm-login" method="POST" accept-charset="utf-8")
+                <input type="hidden" name="_token" value="orRUUHWp3vIw4qiBsxSsQlRDwYntBIFHeizXaIRe" autocomplete="off">            
+                .bm-field-container
+                    .bm-form-field
+                        label.bm-field-label(for="log") Tên người dùng hoặc Địa chỉ Email
+                        input.bm-form-control(id="log" type="text" name="log" value="" tabindex="1" autofocus="1" autocomplete="off")
+                    .bm-form-field.field-pwd
+                        label.bm-field-label(for="pwd") Mật khẩu
+                        .bm-form-field__wrap
+                            input.bm-form-control(id="pwd" type="password" name="pwd" value="" tabindex="2")
+                            button.button-eye(type="button" tabindex="3")
+                                i(class="fa fa-eye")
+                  
+                    .bm-form-field.field-pwd
+                        label.bm-field-label(for="inputProtect") Mật khẩu bảo vệ
+                        .bm-form-field__wrap
+                            input.bm-form-control(id="inputProtect" type="password" name="inputProtect" value="" tabindex="4")
+                            button.button-eye(type="button" tabindex="3")
+                                i(class="fa fa-eye")
+                    
+                    .bm-form-field.field-btn
+                        label.bm-field-label
+                            input(type="checkbox" name="rememberme" value="1" tabindex="6")
+                            span Tự động đăng nhập
+                        .bm-form-field__wrap
+                            input.bm-btn-submit(type="submit" value="Đăng nhập" tabindex="7")
+        
+        .bm-admin-login__lostpassword
+            a(href="./lostpassword.html") Bạn quên mật khẩu? 
+        .bm-admin-login__backtoblog
+            a(href="./index.html") ← Quay lại Pet Store

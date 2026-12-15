@@ -1,0 +1,15 @@
+.bm-default {
+    margin-top: 3rem;
+    padding-bottom: 3rem;
+
+    .container {
+        max-width: 1080px;
+    }
+
+    &__head {
+        .bm-title {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+    }
+}

@@ -1,0 +1,23 @@
+@use "../_core/styles/variables" as *;
+@use "../_core/styles/mixins" as *;
+
+.lg-next, .lg-prev {
+    background: $black;
+    color: $white;
+}
+
+.lg-toolbar .lg-icon {
+    color: $white;
+}
+
+.lg-progress-bar .lg-progress {
+    background: $black;
+}
+
+.lg-outer .lg-thumb-item {
+    border: 2px solid transparent;
+    
+    &.active {
+        border-color: $black;
+    }
+}

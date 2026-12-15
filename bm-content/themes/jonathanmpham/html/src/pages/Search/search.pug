@@ -1,0 +1,77 @@
+extends ../../_core/layouts/layouts-default
+
+append vars
+    -bodyClass = "search page-template-search"
+    -title = "Bạn đã tìm"
+
+block container
+    section.bm-default
+        .container 
+            .bm-default__head
+                h1.bm-title Search Results for: a
+            .bm-default__content
+                .bm-category__row 
+                    -
+                        items = [
+                            {
+                                "image" : "chu-nghia-hu-vo-hien-sinh-phi-ly-doi-dien-voi-vuc-tham-cuoc-doi",
+                                "title" : "Chủ nghĩa hư vô, hiện sinh & phi lý: Đối diện với “vực thẳm” cuộc đời",
+                                "desc": "Bạn đã bao giờ trải qua tình huống như thế này chưa? Buổi sáng đầu [...]",
+                            },
+                            {
+                                "image" : "55-cau-hoi-hien-sinh-kham-pha-chiem-nghiem-cac-chieu-kich-cua-doi-song",
+                                "title" : "55 câu hỏi hiện sinh: Khám phá & chiêm nghiệm các chiều kích của đời sống",
+                                "desc": "Tổng hợp những câu hỏi hiện sinh sâu sắc và ý nghĩa theo đa dạng [...]",
+                            },
+                            {
+                                "image" : "khung-hoang-hien-sinh-anh-sang-hy-vong-giua-vuc-tham-cuoc-doi",
+                                "title" : "Khủng hoảng hiện sinh: Ánh sáng hy vọng giữa “vực thẳm” cuộc đời",
+                                "desc": "Lần đầu tiên tôi đối mặt với “vực thẳm” của cuộc đời là khi còn [...]",
+                            },
+                            {
+                                "image" : "loi-song-khac-ky-stoicism-12-nguyen-tac-thuc-hanh-hang-dau",
+                                "title" : "Lối sống khắc kỷ (Stoicism): 12 nguyên tắc thực hành hàng đầu",
+                                "desc": "Sơ lược về lối sống khắc kỷ và các nguyên tắc thực hành để hỗ [...]",
+                            },
+                            {
+                                "image" : "amor-fati-yeu-lay-dinh-menh-giao-diem-cua-khac-ky-hien-sinh",
+                                "title" : "Amor Fati (Yêu lấy định mệnh): Giao điểm của khắc kỷ & hiện sinh",
+                                "desc": "Trò chơi điện tử từng là niềm đam mê lớn của tôi thời thơ ấu. [...]",
+                            },
+                            {
+                                "image" : "memento-mori-loi-nhac-nho-ve-su-vo-thuong-cua-cuoc-song-vi-sao-can-song-cho-dung-dan",
+                                "title" : "Memento Mori: Lời nhắc nhở về sự vô thường của cuộc sống & vì sao cần sống cho đúng đắn",
+                                "desc": "Khám phá ý nghĩa của triết lý Memento Mori trên hành trình buông bỏ mọi [...]",
+                            },
+                            {
+                                "image" : "khung-hoang-tam-linh-di-tim-anh-sang-giua-dem-toi-cua-linh-hon",
+                                "title" : "Khủng hoảng tâm linh: Đi tìm ánh sáng giữa “Đêm tối của linh hồn”",
+                                "desc": "Hãy thử hình dung thế này: Sau bao năm vất vả ngược xuôi, cuối cùng [...]",
+                            },
+                            {
+                                "image" : "hiep-si-cua-duc-tin-knight-of-faith-luon-vung-tin-giua-dong-doi-phi-ly",
+                                "title" : "Hiệp sĩ của Đức tin (Knight of Faith): Luôn vững tin giữa dòng đời “phi lý”",
+                                "desc": "Chắc hẳn ai trong chúng ta cũng từng trải qua những khoảnh khắc mà khi [...]",
+                            },
+                            {
+                                "image" : "muc-tu-cua-hien-huu-hirt-des-seins-tro-thanh-nguoi-canh-giu-the-gian",
+                                "title" : "Mục tử của Hiện hữu (Hirt des Seins): Trở thành người canh giữ thế gian",
+                                "desc": "Đây có phải là một ngày sống rất “điển hình” của thời hiện đại phải [...]",
+                            },
+                        ]
+                    each val, key in items
+                        include ../../components/PostCard/post-card
+                .bm-pagination
+                    ul.page-numbers
+                        li 
+                            a(href="#").prev.page-numbers 
+                        li 
+                            span.page-numbers.current 1
+                        li 
+                            a(href="#").page-numbers 2
+                        li 
+                            span.page-numbers.dots …
+                        li 
+                            a(href="#").page-numbers 4
+                        li 
+                            a(href="#").next.page-numbers

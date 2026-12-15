@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="vi">
+    <head>
+        <meta charset="utf-8">
+        <meta name="theme-color" content="#9A0937">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+        <title>Thông báo</title>
+        <!-- Favicon-->
+        <link rel="icon" href="./images/logo.svg">
+        <!-- Plugin css-->
+        <link rel="stylesheet" href="./css/swiper-bundle.min.css">
+        <link rel="stylesheet" href="./css/bm-lib.min.css">
+        <!-- Global CSS-->
+        <link rel="stylesheet" href="./css/main.min.css">
+        <!-- Page specific CSS-->
+        <link rel="stylesheet" href="./css/pages/account.min.css">
+    </head>
+    <body class="page-notification">
+        <div class="bm-wrap">
+            <!-- START HEADER-->
+            <!-- CLOSE HEADER-->
+            <!-- START CONTENT-->
+            <main class="bm-content">
+                <section class="bm-account">
+                    <div class="container">
+                        <div class="bm-account__row">
+                            <div class="bm-account__left">
+                                <div class="bm-account-info">
+                                    <div class="bm-account-rank">
+                                        <div class="bm-account-rank__icon"><a href="#"><img src="./images/account/icon_rank_silver.webp" alt=""></a></div>
+                                        <div class="bm-account-rank__info">
+                                            <div class="bm-account-rank__info--background"><span>Nguyễn Văn A</span></div>
+                                        </div>
+                                    </div>
+                                    <div class="user-rank-promotions-mobile">
+                                        <div class="user-rank-promotions-mobile__column"><span>Số đơn hàng</span><span>0 đơn hàng</span></div>
+                                        <div style="border-right: 1px solid #E0E0E0; min-height: 50px;"></div>
+                                        <div class="user-rank-promotions-mobile__column"><span>Đã thanh toán</span><span>0 đ</span></div>
+                                    </div>
+                                    <hr class="hr-mobile" style="margin: 5px 20px">
+                                    <div class="bm-account-tab">
+                                        <ul>
+                                            <li><a href="/account.html">
+                                                    <div class="bm-tab-icon"><img src="./images/account/icon-tab/account.svg" alt=""></div>Tài khoản của tôi</a></li>
+                                            <li><a href="./my-order.html">
+                                                    <div class="bm-tab-icon"><img src="./images/account/icon-tab/orders.svg" alt=""></div>Đơn hàng của tôi</a></li>
+                                            <li><a href="./shipping-address.html">
+                                                    <div class="bm-tab-icon"><img src="./images/account/icon-tab/address.svg" alt=""></div>Địa chỉ giao hàng</a></li>
+                                            <li><a href="./change-password.html">
+                                                    <div class="bm-tab-icon"><img src="./images/account/icon-tab/password.svg" alt=""></div>Đổi mật khẩu</a></li>
+                                            <li class="active"><a href="/notifications.html">
+                                                    <div class="bm-tab-icon"><img src="./images/account/icon-tab/notification.svg" alt=""></div>Thông báo</a></li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="bm-account__right">
+                                <div class="bm-account-confirm-notification">
+                                    <div class="bm-account-confirm-notification__icon"><svg xmlns="http://www.w3.org/2000/svg" height="24" width="24" viewBox="0 0 640 640">
+<path fill="#dc3545" d="M320 64C334.7 64 348.2 72.1 355.2 85L571.2 485C577.9 497.4 577.6 512.4 570.4 524.5C563.2 536.6 550.1 544 536 544L104 544C89.9 544 76.9 536.6 69.6 524.5C62.3 512.4 62.1 497.4 68.8 485L284.8 85C291.8 72.1 305.3 64 320 64zM320 232C306.7 232 296 242.7 296 256L296 368C296 381.3 306.7 392 320 392C333.3 392 344 381.3 344 368L344 256C344 242.7 333.3 232 320 232zM346.7 448C347.3 438.1 342.4 428.7 333.9 423.5C325.4 418.4 314.7 418.4 306.2 423.5C297.7 428.7 292.8 438.1 293.4 448C292.8 457.9 297.7 467.3 306.2 472.5C314.7 477.6 325.4 477.6 333.9 472.5C342.4 467.3 347.3 457.9 346.7 448z"/>
+</svg>
+                                    </div>
+                                    <div class="bm-account-confirm-notification__text"><span>Bạn chưa xác nhận email. Vui lòng kiểm tra email để xác nhận tài khoản.</span><a href="#">Gửi lại email xác nhận</a></div>
+                                </div>
+                                <div class="bm-my-account">
+                                    <div class="bm-my-account__title">Thông báo</div>
+                                    <div class="bm-notification-tab" data-tabs> 
+                                        <div class="bm-tabs-wrapper">
+                                            <ul class="bm-tabs">
+                                                <li class="bm-tab active" data-tab-target="#noti-all"> <span>Tất cả</span></li>
+                                                <li class="bm-tab" data-tab-target="#noti-order"><span>Đơn Hàng</span></li>
+                                                <li class="bm-tab" data-tab-target="#noti-event"><span>Sự Kiện			</span></li>
+                                                <li class="bm-tab" data-tab-target="#noti-coupon"><span>Mã Giảm Giá	</span></li>
+                                                <li class="bm-tab" data-tab-target="#noti-confirm"><span>Xác Nhận		</span></li>
+                                            </ul>
+                                        </div>
+                                        <div class="bm-tab-content">
+                                            <div class="show" id="noti-all" data-tab-content>
+                                                <div class="notification-body-loading" style="display: none;">Đang tải ...</div>
+                                                <div id="notification-body-empty" style="display: none;">Không có thông báo.</div>
+                                                <div class="notification-body">
+                                                    <ul style="display: block;">
+                                                        <li class="notification-item notification-item-unseen1" id="notification-item-436909275" data-unseen="0" data-msg-id="436909275" data-url="/customer/account/edit/">
+                                                            <div class="notification-item-header">
+                                                                <div class="notification-item-title">Cập nhật email ngay để nhận quà từ Fahasa.com! </div>
+                                                                <div class="notification-item-date">22/08/2025 20:22 </div>
+                                                            </div>
+                                                            <div class="notification-item-text">Bạn vừa đăng kí tài khoản tại Fahasa? Hãy cập nhật email ngay để nhận được các thông báo quà tặng dành cho khách hàng mới! Click ngay vào đây để cập nhật. Đừng quên tiếp tục tham gia mua sắm để nhận được những ưu đãi dành riêng cho khách hàng mới tại Fahasa.com.</div>
+                                                        </li>
+                                                        <li class="notification-item notification-item-unseen" id="notification-item-436909275" data-unseen="0" data-msg-id="436909275" data-url="/customer/account/edit/">
+                                                            <div class="notification-item-header">
+                                                                <div class="notification-item-title">Cập nhật email ngay để nhận quà từ Fahasa.com! </div>
+                                                                <div class="notification-item-date">22/08/2025 20:22 </div>
+                                                            </div>
+                                                            <div class="notification-item-text">Bạn vừa đăng kí tài khoản tại Fahasa? Hãy cập nhật email ngay để nhận được các thông báo quà tặng dành cho khách hàng mới! Click ngay vào đây để cập nhật. Đừng quên tiếp tục tham gia mua sắm để nhận được những ưu đãi dành riêng cho khách hàng mới tại Fahasa.com.</div>
+                                                        </li>
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                            <div id="noti-order" data-tab-content>
+                                                <div id="notification-body-empty">Không có thông báo.</div>
+                                            </div>
+                                            <div id="noti-event" data-tab-content>
+                                                <div id="notification-body-empty">Không có thông báo.</div>
+                                            </div>
+                                            <div id="noti-coupon" data-tab-content>
+                                                <div id="notification-body-empty">Không có thông báo.</div>
+                                            </div>
+                                            <div id="noti-confirm" data-tab-content>
+                                                <div id="notification-body-empty">Không có thông báo.</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </main>
+            <!-- CLOSE CONTENT-->
+            <!-- START FOOTER-->
+            <!-- CLOSE FOOTER-->
+        </div>
+        <!-- ForDev-->
+        <div class="bm-fordev">
+            <input id="bm-fordev-toggler" type="checkbox">
+            <div class="bm-fordev__inner">
+                <label class="bm-fordev__header" for="bm-fordev-toggler">FOR DEV</label>
+                <div class="bm-fordev__body">
+                    <div class="bm-fordev__content">
+                        <ul class="bm-fordev-list">
+                            <li><a href="./styleGuide.html">StyleGuide</a></li>
+                            <li><a href="./login-form.html">Login</a></li>
+                            <li><a href="./register-form.html">Register</a></li>
+                            <li><a href="./account.html">Account</a></li>
+                            <li><a href="./cart.html">Cart</a></li>
+                            <li><a href="./checkout.html">Checkout</a></li>
+                            <li><a href="./checkout-success.html">Checkout Success</a></li>
+                            <li><a href="./category-product.html">Category Product</a></li>
+                            <li><a href="./product-detail.html">Product Detail</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Plugin script-->
+        <script src="./js/swiper-bundle.min.js"></script>
+        <script src="./js/bm-lib.min.js"></script>
+        <!-- Global script-->
+        <script src="./js/main.min.js"></script>
+        <!-- Include JS riêng của từng trang-->
+        <script src="./js/pages/account.min.js"></script>
+    </body>
+</html>

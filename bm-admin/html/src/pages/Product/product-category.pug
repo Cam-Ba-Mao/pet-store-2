@@ -1,0 +1,425 @@
+extends ../../_core/layouts/layout-admin-panel
+
+append vars
+    -bodyClass = "bm-admin module-product"
+    -typeMenu = ""
+
+block container
+
+    .bm-admin-title 
+        h1 Chuyên mục
+
+    .bm-admin-content
+            .bm-row 
+                .bm-column
+                    form(action="#" method="POST")
+                        h3(style="font-weight: 500; font-size: 16px; margin-bottom: 1rem;") Thêm chuyên mục
+                        .bm-form-field
+                            .bm-form-field__label
+                                label(for="name") Tên
+                            .bm-form-field__wrap
+                                input(type="text", name="name", value="", id="name", class="bm-form-control")
+                                p.description Tên riêng sẽ hiển thị trên trang mạng của bạn.
+                        // End div.bm-form-field
+                        .bm-form-field
+                            .bm-form-field__label
+                                label(for="slug") Đường dẫn
+                            .bm-form-field__wrap
+                                input(type="text" name="slug" value="" id="slug" class="bm-form-control")
+                                p.description Chuỗi cho đường dẫn tĩnh là phiên bản của tên hợp chuẩn với Đường dẫn (URL). Chuỗi này bao gồm chữ cái thường, số và dấu gạch ngang (-).
+
+                        // End div.bm-form-field
+                        .bm-form-field
+                            .bm-form-field__label
+                                label(for="parentid") Cha mẹ
+                            .bm-form-field__wrap
+                                select(name="parentid" id="parentid" class="bm-form-control")
+                                    option(value="" selected="selected") (Không có cha mẹ)
+                                    option(value="10") Tủ thuốc cho chó mèo
+                                    option(value="9") Sản phẩm dành cho mèo
+                                    option(value="8") Sản phẩm dành cho chó
+                                    option(value="1") Áo thun
+                                    option(value="2") Áo thun nam
+                                    option(value="3") Áo thun nữ
+                                    option(value="4") Quần jeans
+                                    option(value="5") Phụ kiện
+                                    option(value="6") Mũ &amp; Nón
+                                    option(value="7") Túi xách
+                                
+                                p.description Chuyên mục khác với thẻ, bạn có thể sử dụng nhiều cấp chuyên mục. Ví dụ: Trong chuyên mục nhạc, bạn có chuyên mục con là nhạc Pop, nhạc Jazz. Việc này hoàn toàn là tùy theo ý bạn.
+                        .bm-form-field
+                            .bm-form-field__label
+                                label(for="thumbnail") Thumbnail
+                            .bm-form-field__wrap
+                                .bm-upload-button
+                                    button.remove-thumbnail.bm-btn.hide(type="button") Xóa ảnh
+                                    button.set-thumbnail.bm-btn.btn-upload(type="button" href="/filemanager/dialog.php?type=1&amp;multiple=0&amp;field_id=thumbnail&amp;fldr=product_category")
+                                        | Chọn ảnh
+                                    input#thumbnail(type="hidden" name="thumbnail" value= onchange="changeUpload('#thumbnail')")
+                        .bm-form-field
+                            .bm-form-field__label
+                                label(for="description") Mô tả
+                            .bm-form-field__wrap
+                                textarea(name="description" cols="40" rows="4" id="description" class="bm-form-control" style="height: 92px; overflow: hidden;")
+                                p.description Mô tả bình thường không được sử dụng trong giao diện, tuy nhiên có vài giao diện hiện thị mô tả này.
+                        button(name="submitted" type="submit" value="dosubmit" class="bm-btn-submit") Thêm chuyên mục
+                               
+                .bm-column
+                    form(action="http://127.0.0.1:8000/bm-admin/product_category/bulkAction" method="POST")
+                        input(type="hidden" name="_token" value="ui9x0l8gQhMOvGMZYwizcsvBxtU5t0iBqw3fArXr" autocomplete="off")
+                        input(type="hidden" name="action" value="")
+                        .posts-filter
+                            .search-box
+                                input(type="text" name="keyword" value="" class="bm-form-control")
+                                input(type="submit" name="search" value="Tìm chuyên mục" class="bm-btn")
+                           
+                        .tablenav.top
+                            .btn-group
+                                .actions.bulkactions
+                                    select#doaction.bm-form-control
+                                        option(value="", selected="selected") Hành động
+                                        option(value="update") Cập nhật
+                                        option(value="del") Xóa chuyên mục
+                                    input.bm-btn(type="submit" value="Áp dụng")
+
+                            .tablenav-pages
+                                span.displaying-num 14 mục
+                                ul.pagination
+                                    li.disabled
+                                        span
+                                            i.fa.fa-angle-left
+                                    li.active
+                                        span 1
+                                    li
+                                        a(href="#?page=2") 2
+                                    li
+                                        a(href="#?page=2" rel="next")
+                                            i.fa.fa-angle-right
+                            
+                        table.bm-table-list
+                            thead
+                                tr
+                                    th.column-checkbox
+                                        input(type="checkbox" name="checkall" value="")
+                                    th.column-name
+                                        a.sorted.desc(href="#") Tên
+                                    th.column-thumbnail
+                                        a.sorted.desc(href="#") Hình ảnh
+                                    th.column-slug
+                                        a.sorted.desc(href="#") Đường dẫn
+                                    th.column-description
+                                        a.sorted.desc(href="#") Mô tả
+                                    th.column-count
+                                        a.sorted.desc(href="#") Lượt
+                            tbody
+                                tr(class="row-item" id="row_10")
+                                    td.manage-column.column-checkbox
+                                        span
+                                            input.checkbox(type="checkbox" name="ids[]" value="10")
+                                    td.manage-column.column-name
+                                        span
+                                            a.title-link-edit(href="http://127.0.0.1:8000/bm-admin/product_category/edit/10")
+                                                | Tủ thuốc cho chó mèo
+                                            .row-actions
+                                                ul
+                                                    li
+                                                        a.row-action.row-action-edit(href="http://127.0.0.1:8000/bm-admin/product_category/edit/10") Chỉnh sửa
+                                                    li
+                                                        a.row-action.row-action-delete(href="http://127.0.0.1:8000/bm-admin/product_category/delete/10" onclick=`event.preventDefault(); 
+                                                            if(confirm('Bạn sắp Xóa chuyên mục này vĩnh viễn? \nHành động này không thể hoàn tác')) {
+                                                                document.getElementById('delete-form-10').submit();
+                                                            }`) Xóa vĩnh viễn
+                                                    li
+                                                        a.preview-link(href="#" target="_blank") Xem
+                                    td.manage-column.column-slug
+                                        img(src="http://127.0.0.1:8000/uploads/product_category/category-tu-thuoc-cho-meo.webp" width="50" alt="")
+                                    td.manage-column.column-slug
+                                        span tu-thuoc-cho-cho-meo
+                                    td.manage-column.column-description
+                                        span
+                                    td.manage-column.column-count
+                                        span
+                                            a(href="http://127.0.0.1:8000/bm-admin/product?cat_id=10") 1
+                                tr(class="row-item" id="row_9")
+                                    td.manage-column.column-checkbox
+                                        span
+                                            input.checkbox(type="checkbox" name="ids[]" value="9")
+                                    td.manage-column.column-name
+                                        span
+                                            a.title-link-edit(href="http://127.0.0.1:8000/bm-admin/product_category/edit/9")
+                                                | Sản phẩm dành cho mèo
+                                            .row-actions
+                                                ul
+                                                    li
+                                                        a.row-action.row-action-edit(href="http://127.0.0.1:8000/bm-admin/product_category/edit/9") Chỉnh sửa
+                                                    li
+                                                        a.row-action.row-action-delete(href="http://127.0.0.1:8000/bm-admin/product_category/delete/9" onclick=`event.preventDefault(); 
+                                                            if(confirm('Bạn sắp Xóa chuyên mục này vĩnh viễn? \nHành động này không thể hoàn tác')) {
+                                                                document.getElementById('delete-form-9').submit();
+                                                            }`) Xóa vĩnh viễn
+                                                    li
+                                                        a.preview-link(href="#" target="_blank") Xem
+                                    td.manage-column.column-slug
+                                        img(src="http://127.0.0.1:8000/uploads/product_category/category-meo.webp" width="50" alt="")
+                                    td.manage-column.column-slug
+                                        span san-pham-danh-cho-meo
+                                    td.manage-column.column-description
+                                        span
+                                    td.manage-column.column-count
+                                        span
+                                            a(href="http://127.0.0.1:8000/bm-admin/product?cat_id=9") 1
+                                tr(class="row-item" id="row_8")
+                                    td.manage-column.column-checkbox
+                                    td.manage-column.column-name
+                                        span
+                                            a.title-link-edit(href="http://127.0.0.1:8000/bm-admin/product_category/edit/8")
+                                                | Sản phẩm dành cho chó
+                                            .row-actions
+                                                ul
+                                                    li
+                                                        a.row-action.row-action-edit(href="http://127.0.0.1:8000/bm-admin/product_category/edit/8") Chỉnh sửa
+                                                    li
+                                                        a.preview-link(href="#" target="_blank") Xem
+                                    td.manage-column.column-slug
+                                        img(src="http://127.0.0.1:8000/uploads/product_category/category-cho.webp" width="50" alt="")
+                                    td.manage-column.column-slug
+                                        span san-pham-danh-cho-cho
+                                    td.manage-column.column-description
+                                        span
+                                    td.manage-column.column-count
+                                        span
+                                            a(href="http://127.0.0.1:8000/bm-admin/product?cat_id=8") 2
+                                tr(class="row-item" id="row_1")
+                                    td.manage-column.column-checkbox
+                                        span
+                                            input.checkbox(type="checkbox" name="ids[]" value="1")
+                                    td.manage-column.column-name
+                                        span
+                                            a.title-link-edit(href="http://127.0.0.1:8000/bm-admin/product_category/edit/1")
+                                                | Áo thun
+                                            .row-actions
+                                                ul
+                                                    li
+                                                        a.row-action.row-action-edit(href="http://127.0.0.1:8000/bm-admin/product_category/edit/1") Chỉnh sửa
+                                                    li
+                                                        a.row-action.row-action-delete(href="http://127.0.0.1:8000/bm-admin/product_category/delete/1" onclick=`event.preventDefault(); 
+                                                            if(confirm('Bạn sắp Xóa chuyên mục này vĩnh viễn? \nHành động này không thể hoàn tác')) {
+                                                                document.getElementById('delete-form-1').submit();
+                                                            }`) Xóa vĩnh viễn
+                                                    li
+                                                        a.preview-link(href="#" target="_blank") Xem
+                                    td.manage-column.column-slug
+                                        img(src="http://127.0.0.1:8000/uploads/logo-color.png" width="50" alt="")
+                                    td.manage-column.column-slug
+                                        span ao-thun
+                                    td.manage-column.column-description
+                                        span Tất cả các loại áo thun
+                                    td.manage-column.column-count
+                                        span
+                                            a(href="http://127.0.0.1:8000/bm-admin/product?cat_id=1") 1
+                                tr(class="row-item" id="row_2")
+                                    td.manage-column.column-checkbox
+                                        span
+                                            input.checkbox(type="checkbox" name="ids[]" value="2")
+                                    td.manage-column.column-name
+                                        span
+                                            a.title-link-edit(href="http://127.0.0.1:8000/bm-admin/product_category/edit/2")
+                                                | — Áo thun nam
+                                            .row-actions
+                                                ul
+                                                    li
+                                                        a.row-action.row-action-edit(href="http://127.0.0.1:8000/bm-admin/product_category/edit/2") Chỉnh sửa
+                                                    li
+                                                        a.row-action.row-action-delete(href="http://127.0.0.1:8000/bm-admin/product_category/delete/2" onclick=`event.preventDefault(); 
+                                                            if(confirm('Bạn sắp Xóa chuyên mục này vĩnh viễn? \nHành động này không thể hoàn tác')) {
+                                                                document.getElementById('delete-form-2').submit();
+                                                            }`) Xóa vĩnh viễn
+                                                    li
+                                                        a.preview-link(href="#" target="_blank") Xem
+                                    td.manage-column.column-slug
+                                        img(src="http://127.0.0.1:8000/uploads/no-thumbnail.png" width="50" alt="")
+                                    td.manage-column.column-slug
+                                        span ao-thun-nam
+                                    td.manage-column.column-description
+                                        span Áo thun dành cho nam
+                                    td.manage-column.column-count
+                                        span
+                                            a(href="http://127.0.0.1:8000/bm-admin/product?cat_id=2") 1
+                                tr(class="row-item" id="row_3")
+                                    td.manage-column.column-checkbox
+                                        span
+                                            input.checkbox(type="checkbox" name="ids[]" value="3")
+                                    td.manage-column.column-name
+                                        span
+                                            a.title-link-edit(href="http://127.0.0.1:8000/bm-admin/product_category/edit/3")
+                                                | — Áo thun nữ
+                                            .row-actions
+                                                ul
+                                                    li
+                                                        a.row-action.row-action-edit(href="http://127.0.0.1:8000/bm-admin/product_category/edit/3") Chỉnh sửa
+                                                    li
+                                                        a.row-action.row-action-delete(href="http://127.0.0.1:8000/bm-admin/product_category/delete/3" onclick=`event.preventDefault(); 
+                                                            if(confirm('Bạn sắp Xóa chuyên mục này vĩnh viễn? \nHành động này không thể hoàn tác')) {
+                                                                document.getElementById('delete-form-3').submit();
+                                                            }`) Xóa vĩnh viễn
+                                                    li
+                                                        a.preview-link(href="#" target="_blank") Xem
+                                    td.manage-column.column-slug
+                                        img(src="http://127.0.0.1:8000/uploads/no-thumbnail.png" width="50" alt="")
+                                    td.manage-column.column-slug
+                                        span ao-thun-nu
+                                    td.manage-column.column-description
+                                        span Áo thun dành cho nữ
+                                    td.manage-column.column-count
+                                        span
+                                            a(href="http://127.0.0.1:8000/bm-admin/product?cat_id=3") 0
+                                tr(class="row-item" id="row_4")
+                                    td.manage-column.column-checkbox
+                                        span
+                                            input.checkbox(type="checkbox" name="ids[]" value="4")
+                                    td.manage-column.column-name
+                                        span
+                                            a.title-link-edit(href="http://127.0.0.1:8000/bm-admin/product_category/edit/4")
+                                                | Quần jeans
+                                            .row-actions
+                                                ul
+                                                    li
+                                                        a.row-action.row-action-edit(href="http://127.0.0.1:8000/bm-admin/product_category/edit/4") Chỉnh sửa
+                                                    li
+                                                        a.row-action.row-action-delete(href="http://127.0.0.1:8000/bm-admin/product_category/delete/4" onclick=`event.preventDefault(); 
+                                                            if(confirm('Bạn sắp Xóa chuyên mục này vĩnh viễn? \nHành động này không thể hoàn tác')) {
+                                                                document.getElementById('delete-form-4').submit();
+                                                            }`) Xóa vĩnh viễn
+                                                    li
+                                                        a.preview-link(href="#" target="_blank") Xem
+                                    td.manage-column.column-slug
+                                        img(src="http://127.0.0.1:8000/uploads/no-thumbnail.png" width="50" alt="")
+                                    td.manage-column.column-slug
+                                        span quan-jeans
+                                    td.manage-column.column-description
+                                        span Các loại quần jeans
+                                    td.manage-column.column-count
+                                        span
+                                            a(href="http://127.0.0.1:8000/bm-admin/product?cat_id=4") 0
+                                tr(class="row-item" id="row_5")
+                                    td.manage-column.column-checkbox
+                                        span
+                                            input.checkbox(type="checkbox" name="ids[]" value="5")
+                                    td.manage-column.column-name
+                                        span
+                                            a.title-link-edit(href="http://127.0.0.1:8000/bm-admin/product_category/edit/5")
+                                                | Phụ kiện
+                                            .row-actions
+                                                ul
+                                                    li
+                                                        a.row-action.row-action-edit(href="http://127.0.0.1:8000/bm-admin/product_category/edit/5") Chỉnh sửa
+                                                    li
+                                                        a.row-action.row-action-delete(href="http://127.0.0.1:8000/bm-admin/product_category/delete/5" onclick=`event.preventDefault(); 
+                                                            if(confirm('Bạn sắp Xóa chuyên mục này vĩnh viễn? \nHành động này không thể hoàn tác')) {
+                                                                document.getElementById('delete-form-5').submit();
+                                                            }`) Xóa vĩnh viễn
+                                                    li
+                                                        a.preview-link(href="#" target="_blank") Xem
+                                    td.manage-column.column-slug
+                                        img(src="http://127.0.0.1:8000/uploads/no-thumbnail.png" width="50" alt="")
+                                    td.manage-column.column-slug
+                                        span phu-kien
+                                    td.manage-column.column-description
+                                        span Các loại phụ kiện thời trang
+                                    td.manage-column.column-count
+                                        span
+                                            a(href="http://127.0.0.1:8000/bm-admin/product?cat_id=5") 0
+                                tr(class="row-item" id="row_6")
+                                    td.manage-column.column-checkbox
+                                        span
+                                            input.checkbox(type="checkbox" name="ids[]" value="6")
+                                    td.manage-column.column-name
+                                        span
+                                            a.title-link-edit(href="http://127.0.0.1:8000/bm-admin/product_category/edit/6")
+                                                | — Mũ &amp; Nón
+                                            .row-actions
+                                                ul
+                                                    li
+                                                        a.row-action.row-action-edit(href="http://127.0.0.1:8000/bm-admin/product_category/edit/6") Chỉnh sửa
+                                                    li
+                                                        a.row-action.row-action-delete(href="http://127.0.0.1:8000/bm-admin/product_category/delete/6" onclick=`event.preventDefault(); 
+                                                            if(confirm('Bạn sắp Xóa chuyên mục này vĩnh viễn? \nHành động này không thể hoàn tác')) {
+                                                                document.getElementById('delete-form-6').submit();
+                                                            }`) Xóa vĩnh viễn
+                                                    li
+                                                        a.preview-link(href="#" target="_blank") Xem
+                                    td.manage-column.column-slug
+                                        img(src="http://127.0.0.1:8000/uploads/no-thumbnail.png" width="50" alt="")
+                                    td.manage-column.column-slug
+                                        span mu-non
+                                    td.manage-column.column-description
+                                        span Các loại mũ nón thời trang
+                                    td.manage-column.column-count
+                                        span
+                                            a(href="http://127.0.0.1:8000/bm-admin/product?cat_id=6") 0
+                                tr(class="row-item" id="row_7")
+                                    td.manage-column.column-checkbox
+                                        span
+                                            input.checkbox(type="checkbox" name="ids[]" value="7")
+                                    td.manage-column.column-name
+                                        span
+                                            a.title-link-edit(href="http://127.0.0.1:8000/bm-admin/product_category/edit/7")
+                                                | — Túi xách
+                                            .row-actions
+                                                ul
+                                                    li
+                                                        a.row-action.row-action-edit(href="http://127.0.0.1:8000/bm-admin/product_category/edit/7") Chỉnh sửa
+                                                    li
+                                                        a.row-action.row-action-delete(href="http://127.0.0.1:8000/bm-admin/product_category/delete/7" onclick=`event.preventDefault(); 
+                                                            if(confirm('Bạn sắp Xóa chuyên mục này vĩnh viễn? \nHành động này không thể hoàn tác')) {
+                                                                document.getElementById('delete-form-7').submit();
+                                                            }`) Xóa vĩnh viễn
+                                                    li
+                                                        a.preview-link(href="#" target="_blank") Xem
+                                    td.manage-column.column-slug
+                                        img(src="http://127.0.0.1:8000/uploads/no-thumbnail.png" width="50" alt="")
+                                    td.manage-column.column-slug
+                                        span tui-xach
+                                    td.manage-column.column-description
+                                        span Túi xách thời trang nam nữ
+                                    td.manage-column.column-count
+                                        span
+                                            a(href="http://127.0.0.1:8000/bm-admin/product?cat_id=7") 0
+                            tfoot
+                                tr
+                                    th.column-checkbox
+                                        input(type="checkbox" name="checkall" value="")
+                                    th.column-name
+                                        a.sorted.desc(href="#") Tên
+                                    th.column-thumbnail
+                                        a.sorted.desc(href="#") Hình ảnh
+                                    th.column-slug
+                                        a.sorted.desc(href="#") Đường dẫn
+                                    th.column-description
+                                        a.sorted.desc(href="#") Mô tả
+                                    th.column-count
+                                        a.sorted.desc(href="#") Lượt
+                        .tablenav.bottom
+                            .btn-group
+                                .actions.bulkactions
+                                    select#doaction2.bm-form-control
+                                        option(value="", selected="selected") Hành động
+                                        option(value="update") Cập nhật
+                                        option(value="del") Xóa chuyên mục
+                                    input.bm-btn(type="submit" value="Áp dụng")
+                            .tablenav-pages
+                                span.displaying-num 14 mục
+                                ul.pagination
+                                    li.disabled
+                                        span
+                                            i.fa.fa-angle-left
+                                    li.active
+                                        span 1
+                                    li
+                                        a(href="#") 2
+                                    li
+                                        a(href="#" rel="next")
+                                            i.fa.fa-angle-right
+                    .form-wrap.edit-term-notes
+                        p Xóa chuyên mục sẽ không xóa bài viết trong chuyên mục đó. Thay vì thế, bài viết sẽ được chuyển đến chuyên mục mặc định Tư vấn. Chuyên mục mặc định không thể xóa.
+                

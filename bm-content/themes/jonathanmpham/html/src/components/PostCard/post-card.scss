@@ -1,0 +1,81 @@
+@use "../../_core/styles/variables" as *;
+@use "../../_core/styles/mixins" as *;
+
+.bm-post-card {
+    &__thumb {
+        width: 100%;
+        aspect-ratio: 16 / 9; /* Hoặc 3 / 2 tùy thiết kế */
+        background-color: #eee;
+        position: relative;
+        overflow: hidden;
+
+        img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+    }
+
+    &__content {
+        padding: 10px;
+        text-align: center;
+    }
+
+    &__date {
+        padding: 2px;
+        white-space: nowrap;
+        color: #446084;
+        background-color: #fff;
+        border: 2px solid #446084;
+        transition: background-color .3s, color .3s, border .3s;
+        vertical-align: middle;
+        pointer-events: none;
+        height: 2.8em;
+        width: 2.8em;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        flex-direction:column;
+        position: absolute;
+        top: 7%;
+        left: -8px;
+
+        span {
+            display: block;
+            line-height: 18px;
+        }
+    }
+
+    &__day {
+        font-weight: 700;
+    }
+
+    &__month {
+        font-size: 12px;
+    }
+
+    &__title {
+        font-weight: 700;
+        font-size: 16px;
+        color: #595959;
+    }
+
+    &__excerpt {
+        font-size: 14px;
+        color: #595959;
+    }
+
+    a {
+        display: block;
+        
+        &:hover {
+            .bm-post-card {
+                &__date {
+                    background: #446084;
+                    color: $white;
+                }
+            }
+        }
+    }
+}
+

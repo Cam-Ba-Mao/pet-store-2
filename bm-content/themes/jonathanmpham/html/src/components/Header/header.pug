@@ -1,0 +1,142 @@
+header.bm-header
+    .bm-header__wrap 
+        .bm-header__mobile   
+            .bm-header-toggler
+                .bm-header-toggler__icon
+                    span
+            a(href="./index.html" class="brand-logo" aria-label="logo-header")
+                img(src="./images/logo.png" alt="")
+            .bm-header__language
+                .bm-dropdown
+                    button.bm-dropdown-toggle(type="button")
+                        img(src="./images/language-vi.png" alt="VI" width="28px" height="20px")
+                        span Tiếng Việt
+                    ul.bm-dropdown-menu
+                        li.bm-dropdown-item.lang-item-en
+                            a(href="https://jonathanmpham.dev/en/")
+                                img(src="./images/language-en.png" alt="EN" width="28px" height="20px")
+                                span English
+                        li.bm-dropdown-item.lang-item-ja
+                            a(href="https://jonathanmpham.dev/ja/")
+                                img(src="./images/language-ja.png" alt="JA" width="28px" height="20px")
+                                span 日本語
+
+        .bm-header__desktop
+            .bm-header__desktop--wrap
+                a(href="./index.html" class="brand-logo" aria-label="logo-header")
+                    img(src="./images/logo.png" alt="")
+                .bm-header__desktop--left
+                    ul.bm-navbar-nav 
+                      
+                        li 
+                            a(href="./introduce-yourself.html") Tự bạch
+                        li 
+                            a(href="./single.html") Khám phá bản thân
+                        li.menu-item-has-children
+                            a(href="#3") Bài viết
+                            ul(class="sub-menu")
+                                li 
+                                    a(href="./category.html") Tự nhận thức
+                                li 
+                                    a(href="#2") Triết học & Tâm linh
+                                li 
+                                    a(href="#3") Tương tác xã hội
+                                li 
+                                    a(href="#3") Tự chăm sóc
+                                li 
+                                    a(href="#3") Sáng tạo
+                        li 
+                            a(href="#5") Bản tin
+                        
+                        li.menu-item-has-children
+                            a(href="#4") Tài liệu
+                            ul(class="sub-menu")
+                                li 
+                                    a(href="#1") Danh ngôn & câu nói truyền cảm hứng
+                                li 
+                                    a(href="#2") Review sách
+                                li 
+                                    a(href="#3") Điện ảnh
+                        li 
+                            a(href="#5") Tản mạn
+
+                    .bm-header__cta
+                        .bm-header__language
+                            .bm-dropdown
+                                button.bm-dropdown-toggle(type="button")
+                                    img(src="./images/language-vi.png" alt="VI" width="28px" height="20px")
+                                    span Tiếng Việt
+                                ul.bm-dropdown-menu
+                                    li.bm-dropdown-item.lang-item-en
+                                        a(href="https://jonathanmpham.dev/en/")
+                                            img(src="./images/language-en.png" alt="EN" width="28px" height="20px")
+                                            span English
+                                    li.bm-dropdown-item.lang-item-ja
+                                        a(href="https://jonathanmpham.dev/ja/")
+                                            img(src="./images/language-ja.png" alt="JA" width="28px" height="20px")
+                                            span 日本語
+                        button(class="bm-btn-search" aria-label="search")
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                <circle cx="11" cy="11" r="6"></circle>
+                                <path d="M21 21l-4.35-4.35"></path>
+                            </svg>
+
+.bm-sidebar-menu
+    .bm-sidebar-menu__outer
+        .bm-sidebar-menu__header
+            .bm-sidebar-menu__close
+                button.bm-btn(type="button" id="sidebar-menu-close" aria-label="popup-close")
+                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 384 512">
+                        <path fill="#212121" d="M342.6 150.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L192 210.7 86.6 105.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L146.7 256 41.4 361.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L192 301.3 297.4 406.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L237.3 256 342.6 150.6z"/>
+                    </svg>
+        .bm-sidebar-menu__body
+            .bm-sidebar-menu__inner 
+                .bm-sidebar-menu__wrapper
+                    ul.bm-navbar-nav 
+                        li 
+                            a(href="./introduce-yourself.html") Tự bạch
+                        li 
+                            a(href="#2") Khám phá bản thân
+                        li.menu-item-has-children
+                            a(href="#3") Bài viết
+                            ul(class="sub-menu")
+                                li 
+                                    a(href="#1") Tự nhận thức
+                                li 
+                                    a(href="#2") Triết học & Tâm linh
+                                li 
+                                    a(href="#3") Tương tác xã hội
+                                li 
+                                    a(href="#3") Tự chăm sóc
+                                li 
+                                    a(href="#3") Sáng tạo
+                        li 
+                            a(href="#5") Bản tin
+                        
+                        li.menu-item-has-children
+                            a(href="#4") Tài liệu
+                            ul(class="sub-menu")
+                                li 
+                                    a(href="#1") Danh ngôn & câu nói truyền cảm hứng
+                                li 
+                                    a(href="#2") Review sách
+                                li 
+                                    a(href="#3") Điện ảnh
+                        li 
+                            a(href="#5") Tản mạn
+
+#searchModal.bm-modal
+    .bm-modal-content
+        .bm-modal-head
+            .bm-title Tìm kiếm
+            .bm-close
+                div(class="bm-close__icon")
+        .bm-modal-body
+            form(action="#" method="GET" class="bm-search-form")
+                .bm-search-form__field
+                    input(type="text" placeholder="Nội dung tìm kiếm..." id="input-search-header" name="s" autocomplete="off" required)
+                .bm-search-form__submit
+                    button(type="submit" class="bm-submit")
+                        <svg xmlns="http://www.w3.org/2000/svg" height="24" width="24" viewBox="0 0 512 512">
+                            <path fill="#ffffff" d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/>
+                        </svg>

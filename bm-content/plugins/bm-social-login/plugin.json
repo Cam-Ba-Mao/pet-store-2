@@ -1,0 +1,8 @@
+{
+    "name": "BM Social Login: Zalo & Google",
+    "slug": "bm-social-login",
+    "version": "1.0.0",
+    "description": "Plugin hỗ trợ đăng nhập nhanh chóng và bảo mật vào website thông qua tài khoản Google và Zalo.",
+    "author": "Cầm Bá Mão",
+    "author_uri": "https://bamaodev.com"
+}

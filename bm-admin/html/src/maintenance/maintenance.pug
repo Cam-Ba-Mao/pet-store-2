@@ -1,0 +1,38 @@
+extends ../_core/layouts/_layout-maintenance
+
+append vars
+    -bodyClass = "page-maintenance"
+    -title = "Bảo trì"    
+
+block container                       
+    section.bm-maintenance
+        .bm-maintenance__wrap 
+            .bm-notice Sai mật khẩu
+            .bm-maintenance__inner
+                .bm-maintenance__image 
+                    img(src="./images/maintenance/maintenance-img.svg" alt="maintenance")
+
+                h1.bm-title Website đang nâng cấp. 
+
+                .bm-maintenance__desc Vui lòng quay lại sau.
+            
+                button.bm-maintenance__cta(aria-label="btn-unlock")
+                    img(src="./images/maintenance/maintenance-lock.svg" alt="maintenance")
+    
+    .bm-modal#modalProtectedForm
+        .bm-modal-content
+            .bm-modal-head
+                h2 Đăng nhập
+                .bm-close
+                    .bm-close__icon
+            .bm-modal-body
+                form(action="" method="POST")
+                    .bm-field-container
+                        .bm-field
+                            label(class="bm-field-label" for="password_protected_pwd") Mật khẩu
+                            .bm-input-wrapper                               
+                                input.bm-form-control(type="password" placeholder="Nhập mật khẩu" id="password_protected_pwd" name="password_protected_pwd" autocomplete="off" required="")
+                                div(class="eye-icon hide" id="togglePasswordLogin")
+                    .bm-submit-container
+                        button(type="submit" class="bm-submit") Đăng nhập  
+    

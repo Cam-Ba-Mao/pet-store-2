@@ -1,0 +1,124 @@
+extends ../../_core/layouts/layouts-default
+
+append vars
+    -title = "Thông báo"
+    -bodyClass = "page-notification"
+    -typeMenu = ""
+
+block pageStyles
+    link(rel="stylesheet" href="./css/pages/account.min.css")
+
+block container
+
+    section.bm-account
+        .container
+            .bm-account__row
+                .bm-account__left
+                    .bm-account-info
+                        .bm-account-rank
+                            .bm-account-rank__icon
+                                a(href="#")
+                                    img(src="./images/account/icon_rank_silver.webp" alt="")
+                            .bm-account-rank__info
+                                .bm-account-rank__info--background
+                                    span Nguyễn Văn A
+                                    
+                        .user-rank-promotions-mobile
+                            .user-rank-promotions-mobile__column
+                                span Số đơn hàng
+                                span 0 đơn hàng
+                            div(style="border-right: 1px solid #E0E0E0; min-height: 50px;")
+                            .user-rank-promotions-mobile__column
+                                span Đã thanh toán
+                                span 0 đ
+                        hr.hr-mobile(style="margin: 5px 20px")
+                        .bm-account-tab
+                            ul
+                                -
+                                    tabs = [
+                                        {
+                                            "img": "account",
+                                            "title" : "Tài khoản của tôi",
+                                            "link": "/account"
+                                        },
+                                        {
+                                            "img": "orders",
+                                            "title" : "Đơn hàng của tôi",
+                                            "link": "./my-order"
+                                        },
+                                        {
+                                            "img": "address",
+                                            "title" : "Địa chỉ giao hàng",
+                                            "link": "./shipping-address"
+                                        },
+                                        {
+                                            "img": "password",
+                                            "title" : "Đổi mật khẩu",
+                                            "link": "./change-password"
+                                        },
+                                        {
+                                            "img": "notification",
+                                            "title" : "Thông báo",
+                                            "link": "/notifications"
+                                        },
+                                    ]    
+
+                                each tab,key in tabs
+                                    li(class= key == 4 ? "active" : "")
+                                        a(href=""+tab.link+".html")
+                                            .bm-tab-icon
+                                                img(src="./images/account/icon-tab/"+tab.img+".svg" alt="")
+                                            | #{tab.title}
+                .bm-account__right
+                    .bm-account-confirm-notification
+                        .bm-account-confirm-notification__icon
+                            <svg xmlns="http://www.w3.org/2000/svg" height="24" width="24" viewBox="0 0 640 640">
+                                <path fill="#dc3545" d="M320 64C334.7 64 348.2 72.1 355.2 85L571.2 485C577.9 497.4 577.6 512.4 570.4 524.5C563.2 536.6 550.1 544 536 544L104 544C89.9 544 76.9 536.6 69.6 524.5C62.3 512.4 62.1 497.4 68.8 485L284.8 85C291.8 72.1 305.3 64 320 64zM320 232C306.7 232 296 242.7 296 256L296 368C296 381.3 306.7 392 320 392C333.3 392 344 381.3 344 368L344 256C344 242.7 333.3 232 320 232zM346.7 448C347.3 438.1 342.4 428.7 333.9 423.5C325.4 418.4 314.7 418.4 306.2 423.5C297.7 428.7 292.8 438.1 293.4 448C292.8 457.9 297.7 467.3 306.2 472.5C314.7 477.6 325.4 477.6 333.9 472.5C342.4 467.3 347.3 457.9 346.7 448z"/>
+                            </svg>
+                        .bm-account-confirm-notification__text
+                            span Bạn chưa xác nhận email. Vui lòng kiểm tra email để xác nhận tài khoản.
+                            a(href="#") Gửi lại email xác nhận
+                    .bm-my-account
+                        .bm-my-account__title Thông báo
+                        .bm-notification-tab(data-tabs) 
+                            .bm-tabs-wrapper
+                                ul(class="bm-tabs")
+                                    li(data-tab-target="#noti-all" class="bm-tab active") 
+                                        span Tất cả
+                                    li(data-tab-target="#noti-order" class="bm-tab")
+                                        span Đơn Hàng
+                                    li(data-tab-target="#noti-event" class="bm-tab")
+                                        span Sự Kiện			
+                                    li(data-tab-target="#noti-coupon" class="bm-tab")
+                                        span Mã Giảm Giá	
+                                    li(data-tab-target="#noti-confirm" class="bm-tab")
+                                        span Xác Nhận		
+
+                            .bm-tab-content
+                                #noti-all(data-tab-content class="show")
+                                    .notification-body-loading(style="display: none;") Đang tải ...
+                                    #notification-body-empty(style="display: none;") Không có thông báo.
+                                    .notification-body
+                                        ul(style="display: block;")
+                                            li.notification-item.notification-item-unseen1(id="notification-item-436909275" data-unseen="0" data-msg-id="436909275" data-url="/customer/account/edit/")
+                                                .notification-item-header
+                                                    .notification-item-title Cập nhật email ngay để nhận quà từ Fahasa.com! 
+                                                    .notification-item-date 22/08/2025 20:22 
+                                                .notification-item-text Bạn vừa đăng kí tài khoản tại Fahasa? Hãy cập nhật email ngay để nhận được các thông báo quà tặng dành cho khách hàng mới! Click ngay vào đây để cập nhật. Đừng quên tiếp tục tham gia mua sắm để nhận được những ưu đãi dành riêng cho khách hàng mới tại Fahasa.com.
+                                            li.notification-item.notification-item-unseen(id="notification-item-436909275" data-unseen="0" data-msg-id="436909275" data-url="/customer/account/edit/")
+                                                .notification-item-header
+                                                    .notification-item-title Cập nhật email ngay để nhận quà từ Fahasa.com! 
+                                                    .notification-item-date 22/08/2025 20:22 
+                                                .notification-item-text Bạn vừa đăng kí tài khoản tại Fahasa? Hãy cập nhật email ngay để nhận được các thông báo quà tặng dành cho khách hàng mới! Click ngay vào đây để cập nhật. Đừng quên tiếp tục tham gia mua sắm để nhận được những ưu đãi dành riêng cho khách hàng mới tại Fahasa.com.
+                                    
+                                #noti-order(data-tab-content)
+                                    #notification-body-empty Không có thông báo.
+                                #noti-event(data-tab-content)
+                                    #notification-body-empty Không có thông báo.
+                                #noti-coupon(data-tab-content)
+                                    #notification-body-empty Không có thông báo.
+                                #noti-confirm(data-tab-content)
+                                    #notification-body-empty Không có thông báo.
+                                        
+block pageScripts
+    script(src="./js/pages/account.min.js")

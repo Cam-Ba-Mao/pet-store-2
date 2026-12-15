@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, maximum-scale=1.0, user-scalable=no">
+        <meta name="robots" content="noindex,nofollow">
+        <title>Title</title>
+        <!-- Favicon-->
+        <link rel="icon" href="./images/favicon.png">
+        <!-- Plugins style-->
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@simonwep/pickr/dist/themes/classic.min.css">
+        <link rel="stylesheet" href="./css/flatpickr.min.css">
+        <link rel="stylesheet" href="./css/bm-lib.min.css">
+        <link rel="stylesheet" href="./css/bm-tooltip.min.css">
+        <link rel="stylesheet" href="./css/bm-select.min.css">
+        <!-- Font Awesome style-->
+        <link rel="stylesheet" href="./font-awesome/css/fontawesome.min.css">
+        <link rel="stylesheet" href="./font-awesome/css/solid.min.css">
+        <link rel="stylesheet" href="./font-awesome/css/brands.min.css">
+        <!-- Template syle-->
+        <link rel="stylesheet" href="./css/admin.css">
+        <script>
+            var MODULEJS = 'page';
+            var BASE_URL = 'http://127.0.0.1:8000';
+            var UPLOAD_URL = 'http://127.0.0.1:8000/uploads/';
+            
+        </script>
+    </head>
+    <body class="bm-admin module-menu">
+        <!-- START HEADER-->
+        <div class="bm-adminbar">
+            <div class="bm-adminbar__left">
+                <ul dropdown>
+                    <li> <a class="bm-collapse-menu-mobile" href="javascript:void(0)"><i class="fa-solid fa-bars"></i></a></li>
+                    <li><a class="site-name" href="./bm-index.html"> <i class="fa-solid fa-home"></i><span class="title">Pet Store</span></a>
+                        <ul class="dropdown-menu">
+                            <li><a href="./bm-index.html">Bảng tin</a></li>
+                            <li><a href="./bm-theme.html">Giao diện</a></li>
+                            <li><a href="./bm-menu.html">Menus</a></li>
+                        </ul>
+                    </li>
+                    <li><a href="#"> <i class="fa-solid fa-plus"></i><span class="title">Tạo Mới</span></a>
+                        <ul class="dropdown-menu">
+                            <li><a href="./bm-new-page.html">Trang</a></li>
+                            <li><a href="./bm-new-post.html">Bài viết</a></li>
+                            <li><a href="#">Sản phẩm</a></li>
+                            <li><a href="#">Bảng giá</a></li>
+                        </ul>
+                    </li>
+                    <li><a class="bm-adminbar-edit" href="#"> <i class="fa-solid fa-pen"> </i><span class="title">Sửa trang</span></a></li>
+                </ul>
+            </div>
+            <div class="bm-adminbar__right">
+                <ul dropdown>
+                    <li><a href="#">Chào, Bá Mão <img width="25" src="../images/default-avatar.png" alt="Bá Mão"></a>
+                        <ul class="dropdown-menu">
+                            <li><a href="./bm-edit-user.html"><i class="fa fa-user"></i>Sửa hồ sơ</a></li>
+                            <li><a href="#"><i class="fa fa-sign-out"></i>Đăng xuất</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        <!-- CLOSE HEADER-->
+        <!-- START SIDEBAR-->
+        <div class="bm-admin-sidebar">
+            <ul>
+                <li class="active"><a href="./index.html">
+                        <div class="bm-admin-sidebar__icon"><i class="fa-solid fa-gauge-high"></i></div><span class="bm-admin-sidebar__title">Bảng tin</span></a></li>
+                <li><a href="./post.html">
+                        <div class="bm-admin-sidebar__icon"><i class="fa-solid fa-thumb-tack"></i></div><span class="bm-admin-sidebar__title">Bài viết</span></a>
+                    <ul class="sub-menu">
+                        <li class="bm-submenu-head">Bài viết</li>
+                        <li><a href="./post.html">Tất cả bài viết</a></li>
+                        <li><a href="./post-create.html">Thêm bài viết</a></li>
+                        <li><a href="./post-category.html">Danh mục</a></li>
+                    </ul>
+                </li>
+                <li><a href="./page.html">
+                        <div class="bm-admin-sidebar__icon"><i class="fa-solid fa-file"></i></div><span class="bm-admin-sidebar__title">Trang</span></a>
+                    <ul class="sub-menu">
+                        <li class="bm-submenu-head">Trang</li>
+                        <li><a href="./page.html">Tất cả các Trang</a></li>
+                        <li><a href="./page-create.html">Thêm trang mới</a></li>
+                    </ul>
+                </li>
+                <li><a href="./product.html">
+                        <div class="bm-admin-sidebar__icon"><i class="fa-brands fa-product-hunt"></i></div><span class="bm-admin-sidebar__title">Sản phẩm</span></a>
+                    <ul class="sub-menu">
+                        <li class="bm-submenu-head">Sản phẩm</li>
+                        <li><a href="./product.html">Tất cả sản phẩm</a></li>
+                        <li><a href="./product-create.html">Thêm mới</a></li>
+                        <li><a href="./product-category.html">Danh mục</a></li>
+                        <li><a href="./product-attributes.html">Các thuộc tính</a></li>
+                        <li><a href="./coupon.html">Mã giảm giá</a></li>
+                    </ul>
+                </li>
+                <li><a href="./payment-method.html">
+                        <div class="bm-admin-sidebar__icon"><i class="fa-solid fa-credit-card"></i></div><span class="bm-admin-sidebar__title">Thanh toán</span></a></li>
+                <li id="menu-order"><a href="./order.html">
+                        <div class="bm-admin-sidebar__icon"><i class="fa-solid fa-shopping-cart"></i></div><span class="bm-admin-sidebar__title">Đơn hàng</span>
+                        <div class="bm-badge">1</div></a></li>
+                <li><a href="./media.html">
+                        <div class="bm-admin-sidebar__icon"><i class="fa-solid fa-camera"></i></div><span class="bm-admin-sidebar__title">Thư viện</span></a></li>
+                <li><a href="./theme.html">
+                        <div class="bm-admin-sidebar__icon"><i class="fa-solid fa-paintbrush"></i></div><span class="bm-admin-sidebar__title">Giao diện</span></a>
+                    <ul class="sub-menu">
+                        <li class="bm-submenu-head">Giao diện</li>
+                        <li><a href="./menu.html">Menu</a></li>
+                    </ul>
+                </li>
+                <li><a href="./plugin.html">
+                        <div class="bm-admin-sidebar__icon"><i class="fa-solid fa-plug"></i></div><span class="bm-admin-sidebar__title">Plugin</span></a></li>
+                <li><a href="./seo.html">
+                        <div class="bm-admin-sidebar__icon"><i class="fa-brands fa-superpowers"></i></div><span class="bm-admin-sidebar__title">SEO</span></a>
+                    <ul class="sub-menu">
+                        <li class="bm-submenu-head">SEO</li>
+                        <li><a href="./seo.html">Hiển thị khi tìm kiếm</a></li>
+                        <li><a href="./redirect.html">Redirect</a></li>
+                    </ul>
+                </li>
+                <li><a href="./email-template.html">
+                        <div class="bm-admin-sidebar__icon"><i class="fa-solid fa-envelope"></i></div><span class="bm-admin-sidebar__title">Mẫu thư</span></a></li>
+                <li><a href="./user.html">
+                        <div class="bm-admin-sidebar__icon"><i class="fa-solid fa-user"></i></div><span class="bm-admin-sidebar__title">Thành viên</span></a>
+                    <ul class="sub-menu">
+                        <li class="bm-submenu-head">Thành viên</li>
+                        <li><a href="./user.html">Tất cả người dùng</a></li>
+                        <li><a href="./user-create.html">Thêm mới</a></li>
+                        <li><a href="./profile.html">Hồ sơ</a></li>
+                    </ul>
+                </li>
+                <li><a href="./acf.html">
+                        <div class="bm-admin-sidebar__icon"><i class="fa-solid fa-table-columns"></i></div><span class="bm-admin-sidebar__title">ACF</span></a>
+                    <ul class="sub-menu">
+                        <li class="bm-submenu-head">ACF</li>
+                        <li><a href="./acf.html">Field Groups</a></li>
+                    </ul>
+                </li>
+                <li><a href="./bmforms.html">
+                        <div class="bm-admin-sidebar__icon"><i class="fa-brands fa-wpforms"></i></div><span class="bm-admin-sidebar__title">BMForms</span></a>
+                    <ul class="sub-menu">
+                        <li class="bm-submenu-head">BMForms</li>
+                        <li><a href="./bmforms.html">Tất cả Form</a></li>
+                        <li><a href="./bmforms-create.html">Add New Form</a></li>
+                    </ul>
+                </li>
+                <li><a href="./options.html">
+                        <div class="bm-admin-sidebar__icon"><i class="fa-solid fa-cog"></i></div><span class="bm-admin-sidebar__title">Cài đặt</span></a>
+                    <ul class="sub-menu">
+                        <li class="bm-submenu-head">Cài đặt</li>
+                        <li><a href="./options.html">Tổng quan</a></li>
+                        <li><a href="./options-reading.html">Đọc</a></li>
+                        <li><a href="./options-post.html">Bài viết</a></li>
+                        <li><a href="./options-product.html">Sản phẩm</a></li>
+                        <li><a href="./options-smtp.html">SMTP</a></li>
+                    </ul>
+                </li>
+                <li class="line"><span></span></li>
+                <div class="bm-collapse-admin-menu"><i class="fa-solid fa-arrow-circle-left"></i><span class="bm-collapse-admin-menu__title">Thu gọn menu</span></div>
+            </ul>
+        </div>
+        <!-- CLOSE SIDEBAR-->
+        <!-- START CONTENT-->
+        <main class="bm-admin-main">
+            <div class="bm-admin-title"> 
+                <h1>Sửa menu</h1><a class="bm-btn" href="#">Thêm mới   </a>
+            </div>
+            <div class="bm-admin-content">
+                <form action="#" method="POST">
+                    <input type="hidden" name="_token" value="ui9x0l8gQhMOvGMZYwizcsvBxtU5t0iBqw3fArXr" autocomplete="off">
+                    <input type="hidden" name="_method" value="PUT">
+                    <table class="bm-form-table">
+                        <tbody>
+                            <tr>
+                                <th scope="row">
+                                    <label for="menu_order">Thứ tự</label>
+                                </th>
+                                <td>
+                                    <input class="bm-form-control regular-text" type="number" name="menu_order" value="1" required>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th scope="row">
+                                    <label for="title">Tiêu đề</label>
+                                </th>
+                                <td>
+                                    <input class="bm-form-control regular-text" type="text" name="title" value="Dịch vụ" required>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th scope="row">
+                                    <label for="slug">Slug</label>
+                                </th>
+                                <td>
+                                    <input class="bm-form-control regular-text" type="text" name="slug" value="#" required>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th scope="row">
+                                    <label for="icon">Icon</label>
+                                </th>
+                                <td>
+                                    <div class="bm-upload-button">
+                                        <button class="remove-thumbnail bm-btn hide" type="button">Xóa ảnh</button>
+                                        <button class="set-thumbnail bm-btn btn-upload" type="button" href="/filemanager/dialog.php?type=1&amp;amp;multiple=0&amp;amp;field_id=icon&amp;amp;fldr=menu">Chọn ảnh</button>
+                                        <input id="icon" type="hidden" name="icon" value="changeUpload('#icon')">
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th scope="row">
+                                    <label for="parent_id">Menu cha</label>
+                                </th>
+                                <td>
+                                    <select class="bm-form-control" name="parent_id">
+                                        <option value="">-- Không có --</option>
+                                        <option value="6">Blog</option>
+                                        <option value="17">Blog</option>
+                                        <option value="14">Chính sách bảo mật</option>
+                                        <option value="13">Điều khoản chung</option>
+                                        <option value="9">ĐIỀU KHOẢN VÀ THANH TOÁN</option>
+                                        <option value="7">Giới thiệu</option>
+                                        <option value="18">Giới thiệu</option>
+                                        <option value="8">Liên hệ</option>
+                                        <option value="19">Liên hệ</option>
+                                        <option value="16">LIÊN KẾT NHANH</option>
+                                        <option value="4">Pet Grooming spa dành cho thú cưng</option>
+                                        <option value="3">Pet Hotel khách sạn cho thú cưng</option>
+                                        <option value="2">Pet Store thú cưng</option>
+                                        <option value="5">Sản phẩm độc quyền</option>
+                                        <option value="15">Thanh toán</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th scope="row">
+                                    <label for="active">Trạng thái</label>
+                                </th>
+                                <td>
+                                    <div class="group-control-wrap">
+                                        <label class="switch">
+                                            <input id="active" type="checkbox" name="active" value="1" checked><span class="slider round"></span>
+                                        </label>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th scope="row">
+                                    <label for="location">Vị trí</label>
+                                </th>
+                                <td>
+                                    <select class="bm-form-control" id="location" name="location">
+                                        <option value="header" selected>Menu Header</option>
+                                        <option value="menu-footer-1">Menu Footer 1</option>
+                                        <option value="menu-footer-2">Menu Footer 2</option>
+                                    </select>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <button class="bm-btn-submit" type="submit">Lưu</button>
+                </form>
+            </div>
+        </main>
+        <!-- CLOSE CONTENT-->
+        <!-- START FOOTER-->
+        <footer class="bm-admin-footer">
+            <div class="bm-admin-footer__left"><span>© 2025 </span><a href="#" target="_blank">Pet Store</a></div>
+            <div class="bm-admin-footer__right">Phiên bản 1.0</div>
+        </footer>
+        <!-- CLOSE FOOTER-->
+        <!-- ForDev-->
+        <div class="bm-fordev">
+            <input id="bm-fordev-toggler" type="checkbox">
+            <div class="bm-fordev__inner">
+                <label class="bm-fordev__header" for="bm-fordev-toggler">FOR DEV</label>
+                <div class="bm-fordev__body">
+                    <div class="bm-fordev__title">
+                        <div class="bm-custom-control">
+                            <input type="checkbox" id="enable-admin-bar">
+                            <label for="enable-admin-bar">Admin bar</label>
+                        </div>
+                    </div>
+                    <div class="bm-fordev__content">
+                        <ul class="bm-fordev-list">
+                            <li><a href="./login.html">Login</a></li>
+                            <li><a href="./lostpassword.html">Lost password</a></li>
+                            <li><a href="./confirm-lostpassword.html">Confirm lost password</a></li>
+                            <li><a href="./reset-password.html">Reset password</a></li>
+                            <li><a href="./index.html">Home</a></li>
+                            <li><a href="./page.html">Page</a></li>
+                            <li><a href="./page-create.html">Page Create</a></li>
+                            <li><a href="./page-edit.html">Page edit</a></li>
+                            <li><a href="./post.html">Post</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Plugins script-->
+        <script src="https://cdn.jsdelivr.net/npm/@simonwep/pickr"></script>
+        <script src="./js/flatpickr.js"></script>
+        <script src="./js/Sortable.min.js"></script>
+        <script src="./js/bm-lib.min.js"></script>
+        <script src="./js/bm-tooltip.min.js"></script>
+        <script src="./js/bm-select.min.js"></script>
+        <!-- TinyMCE-->
+        <script src="./editors/tinymce/tinymce.min.js"></script>
+        <!-- CKEditor-->
+        <script src="./editors/ckeditor/ckeditor.js"></script>
+        <!-- Template script-->
+        <script src="./js/admin.min.js"></script>
+        <!-- Common script-->
+    </body>
+</html>

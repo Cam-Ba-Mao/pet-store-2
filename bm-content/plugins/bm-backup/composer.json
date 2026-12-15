@@ -1,0 +1,8 @@
+{
+    "name": "bm-plugin/bm-backup",
+    "autoload": {
+        "psr-4": {
+            "BmContent\\Plugins\\BmBackup\\": ""
+        }
+    }
+}

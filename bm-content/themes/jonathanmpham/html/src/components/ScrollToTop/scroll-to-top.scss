@@ -1,0 +1,31 @@
+@use "../../_core/styles/variables" as *;
+@use "../../_core/styles/mixins" as *;
+
+.bm-scroll-to-top {
+    transition: transform .3s ease, bottom .3s ease, color .3s ease, background-color .3s ease, border-color .3s ease, opacity .3s ease;
+    bottom: 2rem;
+    right: 1.5rem;
+    border-radius: 50%;
+    border: 2px solid silver;
+    background-color: #FFFFFF;
+    position: fixed;
+    z-index: 99;
+    width: 3rem;
+    height: 3rem;
+    line-height: 3rem;
+    text-align: center;
+    cursor: pointer;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(176%);
+
+    i {
+        color: silver;
+    }
+
+    &.visible {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+    }
+}

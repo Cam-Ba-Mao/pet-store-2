@@ -1,0 +1,139 @@
+section.bm-slider-dog
+    .container
+        .bm-slider-dog__list
+            -
+                products = [
+                    {
+                        "img": "1",
+                        "title" : "Jack Russel",
+                        "desc" : "",
+                    },
+                    {
+                        "img": "2",
+                        "title" : "Parson Russel",
+                        "desc" : "Jack Russel",
+                    },
+                    {
+                        "img": "3",
+                        "title" : "Golden Retriever",
+                        "desc" : "Gâu Đần",
+                    },
+                    {
+                        "img": "4",
+                        "title" : "Yorkie",
+                        "desc" : "",
+                    },
+                    {
+                        "img": "5",
+                        "title" : "Bull Pháp",
+                        "desc" : "",
+                    },
+                    {
+                        "img": "6",
+                        "title" : "Bull Pháp",
+                        "desc" : "",
+                    },
+                    {
+                        "img": "7",
+                        "title" : "Beagle",
+                        "desc" : "Chó săn thỏ",
+                    },
+                    {
+                        "img": "8",
+                        "title" : "PUG",
+                        "desc" : "Móm mũm mĩm",
+                    },
+                ]            
+            each val, key in products
+                .bm-slider-dog__item
+                    .wobble-horizontal
+                        img(width="150", height="185", src="./images/footer/dog"+val.img+".png" alt="")
+                    .bm-slider-dog__item--footer
+                        .bm-slider-dog__item--title= val.title
+                        .bm-slider-dog__item--desc= val.desc
+
+footer.bm-shop-footer
+    //- .bm-shop-footer__top
+    //-     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 100" preserveAspectRatio="none">
+    //-         <path class="elementor-shape-fill" d="M421.9,6.5c22.6-2.5,51.5,0.4,75.5,5.3c23.6,4.9,70.9,23.5,100.5,35.7c75.8,32.2,133.7,44.5,192.6,49.7c23.6,2.1,48.7,3.5,103.4-2.5c54.7-6,106.2-25.6,106.2-25.6V0H0v30.3c0,0,72,32.6,158.4,30.5c39.2-0.7,92.8-6.7,134-22.4c21.2-8.1,52.2-18.2,79.7-24.2C399.3,7.9,411.6,7.5,421.9,6.5z"></path>
+    //-     </svg>
+
+    .bm-shop-footer__info    
+        .container
+            .bm-shop-footer__inner
+                .bm-shop-footer__border
+                    .row.bm-shop-footer__rowtop                    
+                        .col-md-6.col-xl-5
+                            .bm-shop-footer__logo-bm-shop
+                                a(href="#" aria-label="logo-footer") 
+                                    img(src="./images/logo-white.png" alt="logo-footer")
+
+                        .col-md-6.col-xl-4
+                                    
+                        .col-md-6.col-xl-3
+                            .bm-shop-footer__social
+                                a(href="#" aria-label="social-facebook") 
+                                    img(src="./images/social/logo-facebook.svg" alt="")
+                                a(href="#" aria-label="social-instagram") 
+                                    img(src="./images/social/logo-instagram.svg" alt="")
+                                a(href="#" aria-label="social-youtube") 
+                                    img(src="./images/social/logo-youtube.svg" alt="")
+
+                .row.bm-shop-footer__row
+                    .col-lg-6.col-xl-5.bm-shop-footer__item
+                        .bm-shop-footer__title Pet Store
+                        ul
+                            li.bm-shop-footer__contact--phone  
+                                span Hotline: 
+                                a(href="tel:0773 525 232") 0773 525 232
+                                a(href="tel:0333 14 1992") 0333 14 1992
+                            li
+                                span Địa chỉ: 
+                                | 118/69 Liên khu 5-6, Phường Bình Hưng Hòa B, Quận Bình Tân, TP. Hồ Chí Minh
+                            li 
+                                span Email: 
+                                a(href="mailto:petstore@gmail.com") petstore@gmail.com
+
+                    .col-lg-6.col-xl-4.bm-shop-footer__item
+                        .bm-shop-footer__desc
+                            .bm-shop-footer__title ĐIỀU KHOẢN VÀ THANH TOÁN
+                            ul
+                                li 
+                                   a(href="#") Điều khoản chung 
+                                li 
+                                    a(href="#") Chính sách bảo mật
+                                li 
+                                    a(href="#") Thanh toán
+                    
+                    .col-lg-6.col-xl-3.bm-shop-footer__item
+                        .bm-shop-footer__follow                    
+                            .bm-shop-footer__title LIÊN KẾT NHANH
+                            ul
+                                li
+                                    a(href="#") Sản phẩm
+                                li
+                                    a(href="#") Giới thiệu
+                                li
+                                    a(href="#") Liên hệ
+
+        .bm-shop-footer__bottom 
+            .container
+                .bm-shop-footer__bottom--copyright Copyright © 2025 Pet Store
+
+.fixed_hotline
+    a(href="#" target="_blank" class="icon-phone" aria-label="contact-phone")
+        img(src="./images/icon-phone.svg" alt="")
+    a(href="#" target="_blank" aria-label="contact-zalo")
+        img(src="./images/icon-zalo.svg" alt="")
+    a(href="#" target="_blank" aria-label="contact-facebook")
+        img(src="./images/icon-messenger.svg" alt="")
+
+.bm-scroll-to-top
+    <span class="trx_addons_scroll_progress">
+        <svg viewBox="0 0 50 50">
+            <circle class="trx_addons_scroll_progress_bar" cx="25" cy="25" r="22"></circle>
+        </svg>
+    </span>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512">
+        <path fill="#ffffff" d="M201.4 137.4c12.5-12.5 32.8-12.5 45.3 0l160 160c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L224 205.3 86.6 342.6c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3l160-160z"/>
+    </svg>

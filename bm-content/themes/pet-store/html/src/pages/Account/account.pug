@@ -1,0 +1,140 @@
+extends ../../_core/layouts/layouts-default
+
+append vars
+    -title = "Tài khoản"
+    -bodyClass = "page-account"
+    -typeMenu = ""
+
+block pageStyles
+    link(rel="stylesheet" href="./css/pikaday.css")
+    link(rel="stylesheet" href="./css/pages/account.min.css")
+
+block container
+
+    section.bm-account
+        .container
+            .bm-account__row
+                .bm-account__left
+                    .bm-account-info
+                        .bm-account-rank
+                            .bm-account-rank__icon
+                                label(for="avatar_logo")
+                                    img.avatar-preview(src="./images/account/icon_rank_silver.webp" alt="")
+                                    span
+                                        img(src="./images/account/icon-camera.png" alt="Chọn ảnh đại diện")
+                                input.d-none(type="file" id="avatar_logo" name="avatar" accept="image/*")
+
+                            .bm-account-rank__info
+                                .bm-account-rank__info--background
+                                    span Nguyễn Văn A
+                                    
+                        .user-rank-promotions-mobile
+                            .user-rank-promotions-mobile__column
+                                span Số đơn hàng
+                                span 0 đơn hàng
+                            div(style="border-right: 1px solid #E0E0E0; min-height: 50px;")
+                            .user-rank-promotions-mobile__column
+                                span Đã thanh toán
+                                span 0 đ
+                        hr.hr-mobile
+                        .bm-account-tab
+                            ul
+                                -
+                                    tabs = [
+                                        {
+                                            "img": "account",
+                                            "title" : "Tài khoản của tôi",
+                                            "link": "/account"
+                                        },
+                                        {
+                                            "img": "orders",
+                                            "title" : "Đơn hàng của tôi",
+                                            "link": "./my-order"
+                                        },
+                                        {
+                                            "img": "address",
+                                            "title" : "Địa chỉ giao hàng",
+                                            "link": "./shipping-address"
+                                        },
+                                        {
+                                            "img": "password",
+                                            "title" : "Đổi mật khẩu",
+                                            "link": "./change-password"
+                                        },
+                                        {
+                                            "img": "notification",
+                                            "title" : "Thông báo",
+                                            "link": "/notifications"
+                                        },
+                                    ]    
+
+                                each tab,key in tabs
+                                    li(class= key == 0 ? "active" : "")
+                                        a(href=""+tab.link+".html")
+                                            .bm-tab-icon
+                                                img(src="./images/account/icon-tab/"+tab.img+".svg" alt="")
+                                            | #{tab.title}
+                .bm-account__right
+                    .bm-account-confirm-notification
+                        .bm-account-confirm-notification__icon
+                            <svg xmlns="http://www.w3.org/2000/svg" height="24" width="24" viewBox="0 0 640 640">
+                                <path fill="#dc3545" d="M320 64C334.7 64 348.2 72.1 355.2 85L571.2 485C577.9 497.4 577.6 512.4 570.4 524.5C563.2 536.6 550.1 544 536 544L104 544C89.9 544 76.9 536.6 69.6 524.5C62.3 512.4 62.1 497.4 68.8 485L284.8 85C291.8 72.1 305.3 64 320 64zM320 232C306.7 232 296 242.7 296 256L296 368C296 381.3 306.7 392 320 392C333.3 392 344 381.3 344 368L344 256C344 242.7 333.3 232 320 232zM346.7 448C347.3 438.1 342.4 428.7 333.9 423.5C325.4 418.4 314.7 418.4 306.2 423.5C297.7 428.7 292.8 438.1 293.4 448C292.8 457.9 297.7 467.3 306.2 472.5C314.7 477.6 325.4 477.6 333.9 472.5C342.4 467.3 347.3 457.9 346.7 448z"/>
+                            </svg>
+                        .bm-account-confirm-notification__text
+                            span Bạn chưa xác nhận email. Vui lòng kiểm tra email để xác nhận tài khoản.
+                            a(href="#") Gửi lại email xác nhận
+                    .bm-my-account
+                        .bm-my-account__image
+                            img(src="./images/account/background_silver.webp" alt="")
+                        .bm-benefits.user-detail
+                            .bm-benefits-parent
+                                .bm-benefits-parent__title Thành tích năm 2025
+                                .bm-benefits
+                                    .bm-benefits-child
+                                        span.bm-benefits-child__title Số đơn hàng
+                                        span.bm-benefits-child__value 0 đơn hàng
+                                    .bm-benefits-child
+                                        span.bm-benefits-child__title Đã thanh toán
+                                        span.bm-benefits-child__value 0 đ
+                    .bm-my-account.user-detail
+                        .bm-my-account__title Hồ sơ cá nhân
+                        form(action="#" method="POST" class="bm-frontend-form")
+                            .bm-field-container
+                                .bm-field
+                                    label(class="bm-field-label" for="username") Tên đăng nhập 
+                                        span.bm-required-label &nbsp;*
+                                    input(type="text" class="bm-form-control" placeholder="Nhập tên đăng nhập" id="username" name="username" autocomplete="off" disabled)
+                                    p.bm-description Không được phép sửa usernanme
+                                .bm-field
+                                    label(class="bm-field-label" for="email") Email
+                                    input(type="email" class="bm-form-control" placeholder="Nhập email" id="email" name="email" autocomplete="off" required)
+                                .bm-field
+                                    label(class="bm-field-label" for="phone-number") Số điện thoại
+                                    input(type="tel" class="bm-form-control" placeholder="Nhập Số điện thoại" id="phone-number" name="phone-number" autocomplete="off")
+                                .bm-field
+                                    label(class="bm-field-label" for="full-name") Họ tên
+                                        span.bm-required-label &nbsp;*
+                                    input(type="text" class="bm-form-control" placeholder="Nhập Số điện thoại" id="full-name" name="full-name" autocomplete="off" required)    
+                                .bm-field.field-radio.style-inline
+                                    .bm-field-label Giới tính
+                                    ul
+                                        li
+                                            input(type="radio" class="bm-form-control" id="male" name="gender" value="Male" required)
+                                            label.bm-field-label-inline(for="male") Nam
+                                        li
+                                            input(type="radio" class="bm-form-control" id="female" name="gender" value="Female")
+                                            label.bm-field-label-inline(for="female") Nữ   
+                                .bm-field.field-birthday
+                                    label(class="bm-field-label" for="birthday") Ngày sinh
+                                    .field-birthday__wrap
+                                        input(type="text" class="bm-form-control hasDatepicker" placeholder="Nhập ngày sinh" id="birthday" name="birthday" autocomplete="off")
+                                        .field-birthday__icon 
+                                            <svg xmlns="http://www.w3.org/2000/svg" height="24" width="24" viewBox="0 0 640 640">
+                                                <path fill="#212121" d="M216 64C229.3 64 240 74.7 240 88L240 128L400 128L400 88C400 74.7 410.7 64 424 64C437.3 64 448 74.7 448 88L448 128L480 128C515.3 128 544 156.7 544 192L544 480C544 515.3 515.3 544 480 544L160 544C124.7 544 96 515.3 96 480L96 192C96 156.7 124.7 128 160 128L192 128L192 88C192 74.7 202.7 64 216 64zM480 496C488.8 496 496 488.8 496 480L496 416L408 416L408 496L480 496zM496 368L496 288L408 288L408 368L496 368zM360 368L360 288L280 288L280 368L360 368zM232 368L232 288L144 288L144 368L232 368zM144 416L144 480C144 488.8 151.2 496 160 496L232 496L232 416L144 416zM280 416L280 496L360 496L360 416L280 416zM216 176L160 176C151.2 176 144 183.2 144 192L144 240L496 240L496 192C496 183.2 488.8 176 480 176L216 176z"/>
+                                            </svg>     
+                            .bm-submit-container
+                                button(type="submit" class="bm-submit") Gửi thông tin
+                                                   
+block pageScripts
+    script(src="./js/pikaday.js")
+    script(src="./js/pages/account.min.js")

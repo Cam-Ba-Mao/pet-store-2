@@ -1,0 +1,295 @@
+@use "../../_core/styles/variables" as *;
+@use "../../_core/styles/mixins" as *;
+
+.bm-single {
+    margin: 2rem 0 0;
+
+    &__row {
+        display: grid;
+        gap: 1rem;
+        
+        @media screen and (min-width: 992px){
+            grid-template-columns: minmax(0, 1fr) 300px;
+            gap: 4rem;
+        }
+    }
+
+    &__col {
+        @media screen and (min-width: 992px){
+            &:last-child {
+                position: relative;               
+
+                &::before {
+                    content: "";
+                    position: absolute;
+                    top: 0;
+                    left: -2rem;
+                    width: 1px;
+                    height: 100%;
+                    background: #ececec;
+                }
+            }
+        }
+    }
+
+    &__inner {
+        // position: sticky;
+        // top: var(--mh);
+        width: 100%;
+        padding-top: 1rem;
+            
+        .bm-featured {
+            display: grid;
+            gap: 1rem;
+
+            .bm-title {
+                font-size: 24px;
+                color: #595959;
+                margin-bottom: 1rem;
+            }
+            
+            .bm-post-card {
+                background: $white;
+                box-shadow: 0 3px 6px -4px rgba(0, 0, 0, .16), 0 3px 6px rgba(0, 0, 0, .23);
+            }
+        }
+
+        .bm-single-subscribe {
+            background-color: #d95328;
+            padding: 2rem 1rem;
+            text-align: center;
+            margin-top: 3rem;
+        }
+    }
+
+    &__head {
+        text-align: center;
+        margin-bottom: 2rem;
+
+        &--category {
+            a {
+                font-weight: 700;
+                font-size: 12px;
+                text-transform: uppercase;
+            }
+        }
+
+        &--image {
+            width: 100%;
+            aspect-ratio: 16 / 9; /* Cố định tỉ lệ 16:9 trước khi ảnh nạp xong */
+            background-color: #f0f0f0;
+            overflow: hidden;
+
+            img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+        }
+
+        .bm-title {
+            margin-bottom: 1rem;
+        }
+
+        .is-divider {
+            height: 3px;
+            margin: 1rem auto;
+        }
+    }
+
+    &__footer {
+        text-align: center;
+        border-top: 1px solid #ececec;
+        border-bottom: 1px solid #ececec;
+        padding: 8px 0;
+        font-size: 14px;
+        color: #595959;
+        margin-top: 2rem;
+    }
+}
+
+.bm-article-author {
+    font-size: 12px;
+    color: #595959;
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+}
+
+.bm-author-box {
+    margin: 2rem 0 0;
+
+    &__row {
+        display: flex;
+        gap: 1rem;
+        align-items: flex-start;
+
+        @media screen and (min-width: 576px){
+            gap: 2rem;
+        }
+    }
+
+    &__image {
+        width: 90px;
+        height: 90px;
+        aspect-ratio: 1 / 1;
+        flex-shrink: 0;
+        background-color: #eee;
+        border-radius: 50%;
+
+        img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+    }
+
+    &__name {
+        padding: 16px 0 8px;
+        color: #555555;
+        font-weight: 700;
+        font-size: 16px;
+        text-transform: uppercase;
+    }
+
+    &__desc {
+        color: #595959;
+        font-size: 16px;
+    }
+}
+
+.bm-navigation-post {
+    border-top: 1px solid #ececec;
+    border-bottom: 1px solid #ececec;
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+
+    &__prev, &__next {
+        padding: 12px 0;
+        flex: 1;
+        max-height: 100%;
+
+        i {
+            color: $black;
+            font-size: 16px;
+            margin: 0 10px !important;
+            top: -1px;
+            vertical-align: middle;
+        }
+    }
+
+    &__prev {
+        padding-right: 12px;
+    }
+
+    &__next {
+        border-left: 1px solid #ececec;
+        text-align: right;
+        padding-left: 12px;
+    }
+}
+
+.post-share {
+    margin: 1rem 0;
+
+    &__social {
+        ul {
+            @include reset-list;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 4px;
+            row-gap: 10px;
+
+            li {
+                a {
+                    border: 2px solid currentColor;
+                    background-color: transparent;
+                    color: #00f;
+                    font-size: .97em;
+                    font-weight: 700;
+                    border-radius: 50%;
+                    line-height: 0;
+                    width: 32px;
+                    height: 32px;
+                    display:flex;
+                    align-items:center;
+                    justify-content:center;
+
+                    i {
+                        font-size: 14px;
+                        vertical-align: middle;
+                        line-height: 1.2;
+                    }
+
+                    &.facebook {
+                        &:hover {
+                            background-color: #3a589d;
+                            border-color: #3a589d;
+                            color: #fff;
+                        }
+                    }
+
+                    &.instagram {
+                        &:hover {
+                            background-color: #3b6994;
+                            border-color: #3b6994;
+                            color: #fff;
+                        }
+                    }
+
+                    &.twitter {
+                        &:hover {
+                            background-color: #2478ba;
+                            border-color: #2478ba;
+                            color: #fff;
+                        }
+                    }
+                    
+                    &.email {
+                        &:hover {
+                            background-color: #111;
+                            border-color: #111;
+                            color: #fff;
+                        }
+                    }
+                   
+                    &.pinterest {
+                        &:hover {
+                            background-color: #cb2320;
+                            border-color: #cb2320;
+                            color: #fff;
+                        }
+                    }
+
+                    &.linkedin {
+                        &:hover {
+                            background-color: #0072b7;
+                            border-color: #0072b7;
+                            color: #fff;
+                        }
+                    }
+
+                    &.youtube {
+                        &:hover {
+                            background-color: #c33223;
+                            border-color: #c33223;
+                            color: #fff;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+.post-share__social a i,
+.bm-navigation-post i {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    text-align: center;
+}

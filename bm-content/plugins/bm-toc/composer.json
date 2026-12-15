@@ -1,0 +1,8 @@
+{
+    "name": "bm-plugin/bm-toc",
+    "autoload": {
+        "psr-4": {
+            "BmContent\\Plugins\\BmToc\\": ""
+        }
+    }
+}

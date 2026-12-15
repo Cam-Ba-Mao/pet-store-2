@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, maximum-scale=1.0, user-scalable=no">
+        <meta name="robots" content="noindex,nofollow">
+        <title>Title</title>
+        <!-- Favicon-->
+        <link rel="icon" href="./images/favicon.png">
+        <!-- Plugins style-->
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@simonwep/pickr/dist/themes/classic.min.css">
+        <link rel="stylesheet" href="./css/flatpickr.min.css">
+        <link rel="stylesheet" href="./css/bm-lib.min.css">
+        <link rel="stylesheet" href="./css/bm-tooltip.min.css">
+        <link rel="stylesheet" href="./css/bm-select.min.css">
+        <!-- Font Awesome style-->
+        <link rel="stylesheet" href="./font-awesome/css/fontawesome.min.css">
+        <link rel="stylesheet" href="./font-awesome/css/solid.min.css">
+        <link rel="stylesheet" href="./font-awesome/css/brands.min.css">
+        <!-- Template syle-->
+        <link rel="stylesheet" href="./css/admin.css">
+        <script>
+            var MODULEJS = 'page';
+            var BASE_URL = 'http://127.0.0.1:8000';
+            var UPLOAD_URL = 'http://127.0.0.1:8000/uploads/';
+            
+        </script>
+    </head>
+    <body class="bm-admin module-options">
+        <!-- START HEADER-->
+        <div class="bm-adminbar">
+            <div class="bm-adminbar__left">
+                <ul dropdown>
+                    <li> <a class="bm-collapse-menu-mobile" href="javascript:void(0)"><i class="fa-solid fa-bars"></i></a></li>
+                    <li><a class="site-name" href="./bm-index.html"> <i class="fa-solid fa-home"></i><span class="title">Pet Store</span></a>
+                        <ul class="dropdown-menu">
+                            <li><a href="./bm-index.html">Bảng tin</a></li>
+                            <li><a href="./bm-theme.html">Giao diện</a></li>
+                            <li><a href="./bm-menu.html">Menus</a></li>
+                        </ul>
+                    </li>
+                    <li><a href="#"> <i class="fa-solid fa-plus"></i><span class="title">Tạo Mới</span></a>
+                        <ul class="dropdown-menu">
+                            <li><a href="./bm-new-page.html">Trang</a></li>
+                            <li><a href="./bm-new-post.html">Bài viết</a></li>
+                            <li><a href="#">Sản phẩm</a></li>
+                            <li><a href="#">Bảng giá</a></li>
+                        </ul>
+                    </li>
+                    <li><a class="bm-adminbar-edit" href="#"> <i class="fa-solid fa-pen"> </i><span class="title">Sửa trang</span></a></li>
+                </ul>
+            </div>
+            <div class="bm-adminbar__right">
+                <ul dropdown>
+                    <li><a href="#">Chào, Bá Mão <img width="25" src="../images/default-avatar.png" alt="Bá Mão"></a>
+                        <ul class="dropdown-menu">
+                            <li><a href="./bm-edit-user.html"><i class="fa fa-user"></i>Sửa hồ sơ</a></li>
+                            <li><a href="#"><i class="fa fa-sign-out"></i>Đăng xuất</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        <!-- CLOSE HEADER-->
+        <!-- START SIDEBAR-->
+        <div class="bm-admin-sidebar">
+            <ul>
+                <li class="active"><a href="./index.html">
+                        <div class="bm-admin-sidebar__icon"><i class="fa-solid fa-gauge-high"></i></div><span class="bm-admin-sidebar__title">Bảng tin</span></a></li>
+                <li><a href="./post.html">
+                        <div class="bm-admin-sidebar__icon"><i class="fa-solid fa-thumb-tack"></i></div><span class="bm-admin-sidebar__title">Bài viết</span></a>
+                    <ul class="sub-menu">
+                        <li class="bm-submenu-head">Bài viết</li>
+                        <li><a href="./post.html">Tất cả bài viết</a></li>
+                        <li><a href="./post-create.html">Thêm bài viết</a></li>
+                        <li><a href="./post-category.html">Danh mục</a></li>
+                    </ul>
+                </li>
+                <li><a href="./page.html">
+                        <div class="bm-admin-sidebar__icon"><i class="fa-solid fa-file"></i></div><span class="bm-admin-sidebar__title">Trang</span></a>
+                    <ul class="sub-menu">
+                        <li class="bm-submenu-head">Trang</li>
+                        <li><a href="./page.html">Tất cả các Trang</a></li>
+                        <li><a href="./page-create.html">Thêm trang mới</a></li>
+                    </ul>
+                </li>
+                <li><a href="./product.html">
+                        <div class="bm-admin-sidebar__icon"><i class="fa-brands fa-product-hunt"></i></div><span class="bm-admin-sidebar__title">Sản phẩm</span></a>
+                    <ul class="sub-menu">
+                        <li class="bm-submenu-head">Sản phẩm</li>
+                        <li><a href="./product.html">Tất cả sản phẩm</a></li>
+                        <li><a href="./product-create.html">Thêm mới</a></li>
+                        <li><a href="./product-category.html">Danh mục</a></li>
+                        <li><a href="./product-attributes.html">Các thuộc tính</a></li>
+                        <li><a href="./coupon.html">Mã giảm giá</a></li>
+                    </ul>
+                </li>
+                <li><a href="./payment-method.html">
+                        <div class="bm-admin-sidebar__icon"><i class="fa-solid fa-credit-card"></i></div><span class="bm-admin-sidebar__title">Thanh toán</span></a></li>
+                <li id="menu-order"><a href="./order.html">
+                        <div class="bm-admin-sidebar__icon"><i class="fa-solid fa-shopping-cart"></i></div><span class="bm-admin-sidebar__title">Đơn hàng</span>
+                        <div class="bm-badge">1</div></a></li>
+                <li><a href="./media.html">
+                        <div class="bm-admin-sidebar__icon"><i class="fa-solid fa-camera"></i></div><span class="bm-admin-sidebar__title">Thư viện</span></a></li>
+                <li><a href="./theme.html">
+                        <div class="bm-admin-sidebar__icon"><i class="fa-solid fa-paintbrush"></i></div><span class="bm-admin-sidebar__title">Giao diện</span></a>
+                    <ul class="sub-menu">
+                        <li class="bm-submenu-head">Giao diện</li>
+                        <li><a href="./menu.html">Menu</a></li>
+                    </ul>
+                </li>
+                <li><a href="./plugin.html">
+                        <div class="bm-admin-sidebar__icon"><i class="fa-solid fa-plug"></i></div><span class="bm-admin-sidebar__title">Plugin</span></a></li>
+                <li><a href="./seo.html">
+                        <div class="bm-admin-sidebar__icon"><i class="fa-brands fa-superpowers"></i></div><span class="bm-admin-sidebar__title">SEO</span></a>
+                    <ul class="sub-menu">
+                        <li class="bm-submenu-head">SEO</li>
+                        <li><a href="./seo.html">Hiển thị khi tìm kiếm</a></li>
+                        <li><a href="./redirect.html">Redirect</a></li>
+                    </ul>
+                </li>
+                <li><a href="./email-template.html">
+                        <div class="bm-admin-sidebar__icon"><i class="fa-solid fa-envelope"></i></div><span class="bm-admin-sidebar__title">Mẫu thư</span></a></li>
+                <li><a href="./user.html">
+                        <div class="bm-admin-sidebar__icon"><i class="fa-solid fa-user"></i></div><span class="bm-admin-sidebar__title">Thành viên</span></a>
+                    <ul class="sub-menu">
+                        <li class="bm-submenu-head">Thành viên</li>
+                        <li><a href="./user.html">Tất cả người dùng</a></li>
+                        <li><a href="./user-create.html">Thêm mới</a></li>
+                        <li><a href="./profile.html">Hồ sơ</a></li>
+                    </ul>
+                </li>
+                <li><a href="./acf.html">
+                        <div class="bm-admin-sidebar__icon"><i class="fa-solid fa-table-columns"></i></div><span class="bm-admin-sidebar__title">ACF</span></a>
+                    <ul class="sub-menu">
+                        <li class="bm-submenu-head">ACF</li>
+                        <li><a href="./acf.html">Field Groups</a></li>
+                    </ul>
+                </li>
+                <li><a href="./bmforms.html">
+                        <div class="bm-admin-sidebar__icon"><i class="fa-brands fa-wpforms"></i></div><span class="bm-admin-sidebar__title">BMForms</span></a>
+                    <ul class="sub-menu">
+                        <li class="bm-submenu-head">BMForms</li>
+                        <li><a href="./bmforms.html">Tất cả Form</a></li>
+                        <li><a href="./bmforms-create.html">Add New Form</a></li>
+                    </ul>
+                </li>
+                <li><a href="./options.html">
+                        <div class="bm-admin-sidebar__icon"><i class="fa-solid fa-cog"></i></div><span class="bm-admin-sidebar__title">Cài đặt</span></a>
+                    <ul class="sub-menu">
+                        <li class="bm-submenu-head">Cài đặt</li>
+                        <li><a href="./options.html">Tổng quan</a></li>
+                        <li><a href="./options-reading.html">Đọc</a></li>
+                        <li><a href="./options-post.html">Bài viết</a></li>
+                        <li><a href="./options-product.html">Sản phẩm</a></li>
+                        <li><a href="./options-smtp.html">SMTP</a></li>
+                    </ul>
+                </li>
+                <li class="line"><span></span></li>
+                <div class="bm-collapse-admin-menu"><i class="fa-solid fa-arrow-circle-left"></i><span class="bm-collapse-admin-menu__title">Thu gọn menu</span></div>
+            </ul>
+        </div>
+        <!-- CLOSE SIDEBAR-->
+        <!-- START CONTENT-->
+        <main class="bm-admin-main">
+            <div class="bm-admin-title"> 
+                <h1>Tùy chọn sản phẩm</h1>
+            </div>
+            <div class="bm-admin-content">
+                <form action="#" method="post" accept-charset="utf-8">
+                    <table class="bm-form-table">
+                        <tbody>
+                            <tr>
+                                <th scope="row">
+                                    <label for="is_share">Chia sẻ sản phẩm</label>
+                                </th>
+                                <td>
+                                    <div class="td-label">
+                                        <label class="switch">
+                                            <input type="checkbox" name="is_share" value="1" id="is_share"><span class="slider round"></span>
+                                        </label><span class="description">Bật chức năng này nếu bạn muốn Chia sẻ sản phẩm qua các mạng xã hội.</span>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th scope="row">
+                                    <label for="is_cmtweb">Bình luận Website</label>
+                                </th>
+                                <td>
+                                    <div class="td-label">
+                                        <label class="switch">
+                                            <input type="checkbox" name="is_cmtweb" value="1" checked="checked" id="is_cmtweb"><span class="slider round"></span>
+                                        </label><span class="description">Bật chức năng này nếu bạn muốn hiển thị Khung bình luận Website.</span>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th scope="row">
+                                    <label for="is_cmtfb">Bình luận Facebook</label>
+                                </th>
+                                <td>
+                                    <div class="td-label">
+                                        <label class="switch">
+                                            <input type="checkbox" name="is_cmtfb" value="1" id="is_cmtfb"><span class="slider round"></span>
+                                        </label><span class="description">Bật chức năng này nếu bạn muốn hiển thị Khung bình luận Facebook.</span>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th scope="row">
+                                    <label for="variation_price">Sử dụng giá biến thể</label>
+                                </th>
+                                <td>
+                                    <div class="td-label">
+                                        <label class="switch">
+                                            <input type="checkbox" name="variation_price" value="1" checked="checked" id="variation_price"><span class="slider round"></span>
+                                        </label><span class="description">Bật chức năng này Nếu muốn áp dụng giá thấp nhất của <b>BIẾN THỂ MÀU SẮC </b>là giá mặc định của sản phẩm.</span>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th scope="row">
+                                    <label for="suggest">Gợi ý tìm kiếm</label>
+                                </th>
+                                <td>
+                                    <div class="td-label"><span class="description">tối đa</span>
+                                        <input class="form-control small-text" id="suggest" type="number" name="setting[suggest]" value="5" min="5" step="5" max="20" onkeypress="return is_num(event)"><span class="description">sản phẩm.</span>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th scope="row">
+                                    <label for="n_list">Sản phẩm trên trang</label>
+                                </th>
+                                <td>
+                                    <input class="form-control small-text" type="number" name="setting[n_list]" value="20" id="n_list" onkeypress="return is_num(event)">
+                                </td>
+                            </tr>
+                            <tr>
+                                <th scope="row">
+                                    <label for="n_more">Sản phẩm xem thêm</label>
+                                </th>
+                                <td>
+                                    <input class="form-control small-text" type="number" name="setting[n_more]" value="10" id="n_more" onkeypress="return is_num(event)">
+                                </td>
+                            </tr>
+                            <tr>
+                                <th scope="row">
+                                    <label for="n_other">Sản phẩm liên quan</label>
+                                </th>
+                                <td>
+                                    <input class="form-control small-text" type="number" name="setting[n_other]" value="5" id="n_other" onkeypress="return is_num(event)">
+                                </td>
+                            </tr>
+                            <tr>
+                                <th scope="row">
+                                    <label for="w_thumb">Chiều ngang ảnh đại diện</label>
+                                </th>
+                                <td>
+                                    <div class="form-row">
+                                        <input class="form-control small-text" type="number" name="setting[w_thumb]" value="210" min="100" id="w_thumb" onkeypress="return is_num(event)">
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th scope="row">
+                                    <label for="catid">Danh mục mặc định</label>
+                                </th>
+                                <td>
+                                    <select class="form-control" id="catid" name="setting[catid]">
+                                        <option value="20">Máy lạnh</option>
+                                        <option value="31">Tivi</option>
+                                        <option value="29">Tủ lạnh</option>
+                                        <option value="32">Máy giặt</option>
+                                        <option value="33">Tủ đông</option>
+                                        <option value="34">Máy sấy quần áo</option>
+                                        <option value="35">Máy lọc nước</option>
+                                        <option value="36">Máy hút bụi</option>
+                                        <option value="38">Máy nước nóng</option>
+                                        <option value="19" selected="selected">Gia dụng</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th scope="row">
+                                    <label for="folder_upload">Thư mục lưu trữ</label>
+                                </th>
+                                <td>
+                                    <select class="form-control" name="folder_upload" id="folder_upload">
+                                        <option value="none">Không tạo thư mục</option>
+                                        <option value="m-Y" selected="selected">Theo tháng (m-Y)</option>
+                                        <option value="d-m-Y">Theo ngày (d-m-Y)</option>
+                                        <option value="m-Y/d">Theo ngày trong tháng (m-Y/d)</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th scope="row">
+                                    <label for="stock_hide">Ẩn danh sách sản phẩm</label>
+                                </th>
+                                <td>
+                                    <ul class="list-check" type="checkbox">
+                                        <li>
+                                            <label>
+                                                <input type="checkbox" name="stock_hide[]" value="1">Còn hàng
+                                            </label>
+                                        </li>
+                                        <li>
+                                            <label>
+                                                <input type="checkbox" name="stock_hide[]" value="4">Liên hệ
+                                            </label>
+                                        </li>
+                                        <li>
+                                            <label>
+                                                <input type="checkbox" name="stock_hide[]" value="5">Sắp ra mắt
+                                            </label>
+                                        </li>
+                                        <li>
+                                            <label>
+                                                <input type="checkbox" name="stock_hide[]" value="3">Tạm hết hàng
+                                            </label>
+                                        </li>
+                                        <li>
+                                            <label>
+                                                <input type="checkbox" name="stock_hide[]" value="2" checked="checked">Hết hàng
+                                            </label>
+                                        </li>
+                                    </ul>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th scope="row">
+                                    <label for="prices_range">Khoảng giá tìm kiếm</label>
+                                </th>
+                                <td>
+                                    <div class="large-text">
+                                        <div class="bootstrap-tagsinput"><span class="tag label label-info">2000000<span data-role="remove"></span></span><span class="tag label label-info">4000000<span data-role="remove"></span></span><span class="tag label label-info">7000000<span data-role="remove"></span></span><span class="tag label label-info">13000000<span data-role="remove"></span></span><span class="tag label label-info">20000000<span data-role="remove"></span></span>
+                                            <input type="text" placeholder="">
+                                        </div>
+                                        <input class="form-control" type="text" name="setting[prices_range]" value="2000000,4000000,7000000,13000000,20000000" id="prices_range" data-role="tagsinput" style="display: none;">
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th scope="row">
+                                    <label for="pic_nophoto">Ảnh nophoto</label>
+                                </th>
+                                <td>
+                                    <div class="bm-upload-button">
+                                        <div class="bm-upload-button__picture"><img src="../images/noimage.jpg" alt=""></div>
+                                        <button class="remove-thumbnail button" type="button">Xóa ảnh</button>
+                                        <button class="set-thumbnail button btn-upload hide" type="button" href="https://trac-nghiem.io.vn/plugins/filemanager/dialog.php?type=1&amp;amp;multiple=0&amp;amp;field_id=pic_nophoto&amp;amp;fldr=product/&amp;amp;akey=feb0d17ef521e6cabe064baaf11a03eb">Chọn ảnh</button>
+                                        <input type="hidden" name="pic_nophoto" value="GBO.png" id="pic_nophoto" onchange="changeUpload('#pic_nophoto')">
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th scope="row">
+                                    <label for="online_store">Kho online</label>
+                                </th>
+                                <td>
+                                    <div class="form-field">
+                                        <input type="hidden" name="online_store[status]" value="0">
+                                        <label class="switch">
+                                            <input type="checkbox" name="online_store[status]" value="1" id="online_store"><span class="slider round"></span>
+                                        </label>
+                                    </div>
+                                    <div class="form-field field-toggle" id="field-online_store-title" style="display: none;">
+                                        <div class="input-group regular-text">
+                                            <input class="form-control" type="text" name="online_store[title]" value="Kho online" id="online_store-title">
+                                            <label class="input-group-addon bg-gray" for="online_store-title">Tiêu đề</label>
+                                        </div>
+                                    </div>
+                                    <div class="form-field field-toggle last" id="field-online_store-content" style="display: none;">
+                                        <textarea class="form-control" data-editor="true" name="online_store[content]" cols="40" rows="10" id="editor-online_storecontent" style="visibility: hidden; height: 212px; overflow: hidden; display: none;">&amp;lt;p&amp;gt;Giao hàng trong 3h - 3 ngày&amp;lt;br /&amp;gt;
+&amp;lt;strong&amp;gt;Hotline: &amp;lt;/strong&amp;gt;&amp;lt;a href=&quot;tel:0917 936 797&quot;&amp;gt;&amp;lt;b&amp;gt;0917 936 797&amp;lt;/b&amp;gt;&amp;lt;/a&amp;gt;&amp;lt;/p&amp;gt;</textarea>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th scope="row">
+                                    <label for="product_selling">Sản phẩm bán chạy</label>
+                                </th>
+                                <td>
+                                    <div class="form-field">
+                                        <input type="hidden" name="product_selling[status]" value="0">
+                                        <label class="switch">
+                                            <input type="checkbox" name="product_selling[status]" value="1" id="product_selling"><span class="slider round"></span>
+                                        </label>
+                                    </div>
+                                    <div class="form-field field-toggle" style="display: none;">
+                                        <div class="input-group regular-text">
+                                            <label class="input-group-addon bg-gray" for="product_selling-title">Tiêu đề</label>
+                                            <input class="form-control" type="text" name="product_selling[title]" value="Sản phẩm bán chạy" id="product_selling-title">
+                                        </div>
+                                        <div class="input-group regular-text">
+                                            <label class="input-group-addon bg-gray" for="product_selling-showposts">Số sản phẩm hiển thị</label>
+                                            <input class="form-control small-text" type="number" name="product_selling[showposts]" value="5" id="product_selling-showposts" onkeypress="return is_num(event)">
+                                        </div>
+                                        <div class="input-group regular-text">
+                                            <label class="input-group-addon bg-gray" for="product_selling-orderby">Sắp xếp theo</label>
+                                            <select class="form-control" name="product_selling[orderby]" id="product_selling-orderby">
+                                                <option value="price" selected="selected">Giá</option>
+                                                <option value="date_post">Ngày</option>
+                                                <option value="menu_order">Thứ tự</option>
+                                            </select>
+                                            <select class="form-control" name="product_selling[order]" id="product_selling-order">
+                                                <option value="asc" selected="selected">Tăng dần</option>
+                                                <option value="desc">Giảm dần</option>
+                                            </select>
+                                        </div>
+                                        <div class="field-checkbox">
+                                            <input type="hidden" name="product_selling[hide_price]" value="0">
+                                            <input type="checkbox" name="product_selling[hide_price]" value="1" checked="checked" id="product_selling-hide_price">
+                                            <label for="product_selling-hide_price">Ẩn sản phẩm không có giá?</label>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th scope="row">
+                                    <label for="slug_mod">Trang cửa hàng</label>
+                                </th>
+                                <td>
+                                    <div id="edit-slug-box" style="z-index:1"><span id="sample-permalink"><a href="https://trac-nghiem.io.vn/san-pham/san-pham" target="_blank">https://trac-nghiem.io.vn/san-pham/<span id="editable-post-name">san-pham</span></a>
+                                            <input class="post-slug form-control" type="hidden" name="slug_mod" value="san-pham" autocomplete="off"></span><span id="edit-slug-buttons">
+                                            <button class="edit-slug button" type="button">Chỉnh sửa</button></span></div>
+                                    <p class="description">Chuỗi đường dẫn trang sản phẩm. Chuỗi này bao gồm chữ cái thường, số và dấu gạch ngang (-).</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table><br>
+                    <input class="button btn-submit" type="submit" name="submitted" value="Lưu thay đổi">
+                </form>
+            </div>
+        </main>
+        <!-- CLOSE CONTENT-->
+        <!-- START FOOTER-->
+        <footer class="bm-admin-footer">
+            <div class="bm-admin-footer__left"><span>© 2025 </span><a href="#" target="_blank">Pet Store</a></div>
+            <div class="bm-admin-footer__right">Phiên bản 1.0</div>
+        </footer>
+        <!-- CLOSE FOOTER-->
+        <!-- ForDev-->
+        <div class="bm-fordev">
+            <input id="bm-fordev-toggler" type="checkbox">
+            <div class="bm-fordev__inner">
+                <label class="bm-fordev__header" for="bm-fordev-toggler">FOR DEV</label>
+                <div class="bm-fordev__body">
+                    <div class="bm-fordev__title">
+                        <div class="bm-custom-control">
+                            <input type="checkbox" id="enable-admin-bar">
+                            <label for="enable-admin-bar">Admin bar</label>
+                        </div>
+                    </div>
+                    <div class="bm-fordev__content">
+                        <ul class="bm-fordev-list">
+                            <li><a href="./login.html">Login</a></li>
+                            <li><a href="./lostpassword.html">Lost password</a></li>
+                            <li><a href="./confirm-lostpassword.html">Confirm lost password</a></li>
+                            <li><a href="./reset-password.html">Reset password</a></li>
+                            <li><a href="./index.html">Home</a></li>
+                            <li><a href="./page.html">Page</a></li>
+                            <li><a href="./page-create.html">Page Create</a></li>
+                            <li><a href="./page-edit.html">Page edit</a></li>
+                            <li><a href="./post.html">Post</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Plugins script-->
+        <script src="https://cdn.jsdelivr.net/npm/@simonwep/pickr"></script>
+        <script src="./js/flatpickr.js"></script>
+        <script src="./js/Sortable.min.js"></script>
+        <script src="./js/bm-lib.min.js"></script>
+        <script src="./js/bm-tooltip.min.js"></script>
+        <script src="./js/bm-select.min.js"></script>
+        <!-- TinyMCE-->
+        <script src="./editors/tinymce/tinymce.min.js"></script>
+        <!-- CKEditor-->
+        <script src="./editors/ckeditor/ckeditor.js"></script>
+        <!-- Template script-->
+        <script src="./js/admin.min.js"></script>
+        <!-- Common script-->
+    </body>
+</html>

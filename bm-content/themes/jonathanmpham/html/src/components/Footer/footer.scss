@@ -1,0 +1,197 @@
+@use "../../_core/styles/variables" as *;
+@use "../../_core/styles/mixins" as *;
+
+.bm-footer {
+    padding-top: 40px;
+
+    .container {
+        max-width: 100%;
+
+        @media screen and (min-width: 992px) {
+            max-width: 1024px;
+        }
+
+        @media screen and (min-width: 1200px){
+            max-width: 1140px;
+        }
+
+        @media screen and (min-width: 1400px){
+            max-width: 1320px;
+        }
+    }
+    
+    &__row {
+        display: grid;
+        gap: 1rem;
+        padding-bottom: 2rem;
+        
+        @media screen and (min-width: 576px){
+            grid-template-columns: 1fr 2fr;
+        }
+        
+        @media screen and (min-width: 992px){
+            padding-bottom: 60px;
+            gap: 2rem;
+        }
+        
+        @media screen and (min-width: 1200px){
+            grid-template-columns: 360px minmax(0, 1fr);
+        }
+    }
+
+    &__col {
+        .brand-logo {
+            max-width: 214px;
+        }
+
+        &:last-child {
+            display: grid;
+            row-gap: 1rem;
+            
+            @media screen and (min-width: 576px) {
+                gap: 1rem;
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            @media screen and (min-width: 768px) {
+                gap: 2rem;
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        .bm-navbar-nav {
+            li {
+                padding: 10px 0;
+
+                &:first-child {
+                    padding-top: 0;
+                }
+
+                &:not(:last-child) {
+                    border-bottom: 1px solid #ececec;
+                }
+            }
+        }
+    }
+
+    &__copyright {
+        background-color: #5b5b5b;
+        padding: 10px 0 15px;
+        color: #ffffff;
+        font-size: 14px;
+        text-align: center;
+
+        &--text {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+
+            p {
+                margin: 0;
+            }
+        }
+
+        &--after {
+            line-height: 1;
+        }
+    }
+
+    &__social {
+        &--title {
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        ul {
+            @include reset-list;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            row-gap: 10px;
+
+            @media screen and (min-width: 1400px) {
+                flex-wrap: nowrap;
+            }
+
+            li {
+                a {
+                    border: 2px solid currentColor;
+                    background-color: transparent;
+                    color: silver;
+                    font-size: .97em;
+                    font-weight: 700;
+                    border-radius: 50%;
+                    line-height: 0;
+                    width: 32px;
+                    height: 32px;
+                    display:flex;
+                    align-items:center;
+                    justify-content:center;
+
+                    i {
+                        font-size: 14px;
+                        vertical-align: middle;
+                        line-height: 1.2;
+                    }
+
+                    &.facebook {
+                        &:hover {
+                            background-color: #3a589d;
+                            border-color: #3a589d;
+                            color: #fff;
+                        }
+                    }
+
+                    &.instagram {
+                        &:hover {
+                            background-color: #3b6994;
+                            border-color: #3b6994;
+                            color: #fff;
+                        }
+                    }
+
+                    &.twitter {
+                        &:hover {
+                            background-color: #2478ba;
+                            border-color: #2478ba;
+                            color: #fff;
+                        }
+                    }
+                    
+                    &.email {
+                        &:hover {
+                            background-color: #111;
+                            border-color: #111;
+                            color: #fff;
+                        }
+                    }
+                   
+                    &.pinterest {
+                        &:hover {
+                            background-color: #cb2320;
+                            border-color: #cb2320;
+                            color: #fff;
+                        }
+                    }
+
+                    &.linkedin {
+                        &:hover {
+                            background-color: #0072b7;
+                            border-color: #0072b7;
+                            color: #fff;
+                        }
+                    }
+
+                    &.youtube {
+                        &:hover {
+                            background-color: #c33223;
+                            border-color: #c33223;
+                            color: #fff;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

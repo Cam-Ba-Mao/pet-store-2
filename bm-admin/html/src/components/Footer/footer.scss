@@ -1,0 +1,19 @@
+@use "../../_core/styles/variables" as *;
+@use "../../_core/styles/mixins" as *;
+
+.bm-admin-footer {
+    background: white;
+    padding: 10px 15px;
+    color: #444;
+    border-top: 1px solid #d2d6de;
+    overflow: hidden;
+    transition: transform 0.3s ease-in-out, margin 0.3s ease-in-out;
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    
+    @media screen and (min-width: 768px) {
+        margin-left: 180px;
+    }
+}

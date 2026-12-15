@@ -1,0 +1,165 @@
+extends ../../_core/layouts/layout-admin-panel
+
+append vars
+    -bodyClass = "bm-admin module-user"
+    -typeMenu = ""
+
+block container
+    
+    .bm-admin-title 
+        h1 Thành viên
+        a.bm-btn(href="#") Thêm mới
+    .bm-admin-content
+        form(action="#" method="POST", accept-charset="utf-8")
+            .posts-filter
+                ul(class="subsubsub")
+                    li
+                        a(href="#", class="current") Tất cả 
+                            span(class="count") (3)
+                    li
+                        a(href="#") Quản lý 
+                            span(class="count") (3)
+                .search-box
+                    input(type="text", name="keyword", value="", class="form-control text-search")
+                    input(type="submit", name="search", value="Tìm người dùng", class="bm-btn")
+            .tablenav.top
+                .btn-group
+                    .actions.bulkactions
+                        select#doaction(name="doaction", class="bm-form-control")
+                            option(value="", selected="selected") Hành động
+                            option(value="suspend") Đình chỉ
+                            option(value="actived") Kích hoạt
+                            option(value="delete") Xóa người dùng
+                        
+                        input(type="submit", value="Áp dụng", class="bm-btn")
+                    .actions.bulknewrole
+                        select(name="new_role", id="new_role", class="bm-form-control", label="Đổi thành…")
+                            option(value="0") Đổi thành…
+                            option(value="administrator") Quản lý
+                            option(value="editor") Biên tập viên
+                            option(value="author") Tác giả
+                            option(value="contributor") Cộng tác viên
+                            option(value="subscriber") Thành viên đăng ký
+                        
+                        input(type="submit", value="Thay đổi", class="bm-btn")
+                .tablenav-pages
+                    span.displaying-num 3 mục
+            table.bm-table-list
+                thead
+                    tr
+                        th.column-checkbox
+                            input(type="checkbox", name="checkall", value="")
+                        th.column-login
+                            a(href="#", class="sorted desc") Tên người dùng
+                        th.column-name Tên
+                        th.column-email
+                            a(href="#", class="sorted desc") Email
+                        th.column-role Vai trò
+                        th.column-action Tác vụ
+                tbody#the-list(data-ws-lists="list:user")
+                    tr(id="row_1", class="row-item")
+                        td.column-checkbox
+                        td(class="manage-column column-login")
+                            a(href="#", class="title-link-edit") cambamao98
+                            div(class="row-actions")
+                                ul
+                                    li
+                                        a(href="#", class="row-action row-action-profile") Chỉnh sửa
+                                    li
+                                        a(href="#", target="_blank", class="row-action row-action-view") Xem
+                        td(class="manage-column column-name") Bá Mão
+                        td(class="manage-column column-email")
+                            a(href="mailto:cambamao98@gmail.com") cambamao98@gmail.com
+                        td(class="manage-column column-role") administrator
+                        td(class="manage-column column-action")
+                            div(class="row_action")
+                                a(href="#", tooltip="Hồ sơ", class="btn-action action-edit bg-blue")
+                                    img(src="./images/button-action/icon-edit.svg", alt="Chỉnh sửa")
+                    tr(id="row_2", class="row-item")
+                        td.column-checkbox
+                            input(type="checkbox", name="users[]", value="2", class="checkbox")
+                        td.column-login
+                            a(href="#", class="title-link-edit") admin
+                            .row-actions
+                                ul
+                                    li
+                                        a(href="#", class="row-action row-action-suspend", style="color: #996800") Đình chỉ
+                                    li
+                                        a(href="#", class="row-action row-action-edit") Chỉnh sửa
+                                    li
+                                        a(href="#", target="_blank", class="row-action row-action-view") Xem
+                                    li
+                                        a(href="#", class="row-action row-action-delete") Xóa
+                        td.column-name Admin
+                        td.column-email
+                            a(href="mailto:dienmaytonghop.com@gmail.com") dienmaytonghop.com@gmail.com
+                        td.column-role administrator
+                        td.column-action
+                            .row_action
+                                a(href="#", tooltip="Chỉnh sửa", class="btn-action action-edit")
+                                    img(src="./images/button-action/icon-edit.svg", alt="Chỉnh sửa")
+                                a(href="#", tooltip="", style="background: gray", class="btn-action action-suspend")
+                                    img(src="./images/button-action/icon-publish.svg", alt="Xuất bản")
+                                a(href="#", tooltip="", class="btn-action action-delete", onclick="return do_delete(1)")
+                                    img(src="./images/button-action/icon-delete.svg", alt="Xóa bỏ")
+                    
+                    tr(id="row_3", class="row-item")
+                        td.column-checkbox
+                            input(type="checkbox", name="users[]", value="3", class="checkbox")
+                        td(class="manage-column column-login")
+                            a(href="#", class="title-link-edit") lecui
+                            div(class="row-actions")
+                                ul
+                                    li
+                                        a(href="#", class="row-action row-action-suspend", style="color: #996800") Đình chỉ
+                                    li
+                                        a(href="#", class="row-action row-action-edit") Chỉnh sửa
+                                    li
+                                        a(href="#", target="_blank", class="row-action row-action-view") Xem
+                                    li
+                                        a(href="#", class="row-action row-action-delete") Xóa
+                        td(class="manage-column column-name") Lê Cụi
+                        td(class="manage-column column-email")
+                            a(href="mailto:dev.lecui@gmail.com") dev.lecui@gmail.com
+                        td(class="manage-column column-role") administrator
+                        td(class="manage-column column-action")
+                            .row_action
+                                a(href="#", tooltip="Chỉnh sửa", class="btn-action action-edit")
+                                    img(src="./images/button-action/icon-edit.svg", alt="Chỉnh sửa")
+                                a(href="#", tooltip="", style="background: gray", class="btn-action action-suspend")
+                                    img(src="./images/button-action/icon-publish.svg", alt="Xuất bản")
+                                a(href="#", tooltip="", class="btn-action action-delete", onclick="return do_delete(1)")
+                                    img(src="./images/button-action/icon-delete.svg", alt="Xóa bỏ")
+                tfoot
+                    tr
+                        td.column-checkbox
+                            input(type="checkbox", name="checkall", value="")
+                        td.column-login
+                            a(href="#", class="sorted desc") Tên người dùng
+                        td.column-name Tên
+                        td.column-email
+                            a(href="#", class="sorted desc") Email
+                        td.column-role Vai trò
+                        td.column-action Tác vụ
+            .tablenav.bottom
+                .btn-group
+                    .actions.bulkactions
+                        select#doaction(name="doaction", class="bm-form-control")
+                            option(value="", selected="selected") Hành động
+                            option(value="suspend") Đình chỉ
+                            option(value="actived") Kích hoạt
+                            option(value="delete") Xóa người dùng
+                        
+                        input(type="submit", value="Áp dụng", class="bm-btn")
+                    .actions.bulknewrole
+                        select(name="new_role", id="new_role", class="bm-form-control", label="Đổi thành…")
+                            option(value="0") Đổi thành…
+                            option(value="administrator") Quản lý
+                            option(value="editor") Biên tập viên
+                            option(value="author") Tác giả
+                            option(value="contributor") Cộng tác viên
+                            option(value="subscriber") Thành viên đăng ký
+                        
+                        input(type="submit", value="Thay đổi", class="bm-btn")
+                .tablenav-pages
+                    span.displaying-num 3 mục

@@ -1,0 +1,50 @@
+.bm-fordev
+    input#bm-fordev-toggler(type="checkbox")
+    .bm-fordev__inner
+        label.bm-fordev__header(for="bm-fordev-toggler") FOR DEV
+        .bm-fordev__body
+            .bm-fordev__content
+                -
+                    devNav = [
+                        {
+                            "name": "404 Not Found",
+                            "url": "./404.html"
+                        },
+                        {
+                            "name": "Default",
+                            "url": "./default.html"
+                        },
+                        {
+                            "name": "Search",
+                            "url": "./search.html"
+                        },
+                        {
+                            "name": "Home",
+                            "url": "./index.html"
+                        },
+                        {
+                            "name": "Introduce Yourself",
+                            "url": "./introduce-yourself.html"
+                        },
+                        {
+                            "name": "Subscribe",
+                            "url": "./subscribe.html"
+                        },
+                        {
+                            "name": "Journal",
+                            "url": "./journal.html"
+                        },
+                        {
+                            "name": "Category",
+                            "url": "./category.html"
+                        },
+                        {
+                            "name": "Single",
+                            "url": "./single.html"
+                        },
+                    ]
+                    
+                ul.bm-fordev-list
+                    each val in devNav
+                        li
+                            a(href= val["url"])= val["name"]

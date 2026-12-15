@@ -1,0 +1,72 @@
+//- Icon
+mixin icon(name)
+    svg(role="img")&attributes(attributes)
+        use(xlink:href="#icon-"+name)
+
+//- WPform
+mixin wpf-input(id, label, placeholder, error=null, icon=null)
+    .wpforms-field(class=(icon && icon))&attributes(attributes)
+        label.wpforms-field-label(for=id)= label
+        input(type="text" placeholder=placeholder id=id)
+        if error
+            label.wpforms-error= error
+
+mixin wpf-textarea(label, placeholder, error=null)
+    .wpforms-field&attributes(attributes)
+        label.wpforms-field-label= label
+        textarea(rows="4" placeholder=placeholder)
+        if error
+            label.wpforms-error= error
+
+mixin wpf-select(label, ...items)
+    .wpforms-field.wpforms-field-select&attributes(attributes)
+        label.wpforms-field-label= label
+        select
+            each item in items
+                option= item
+
+mixin wpf-radio(name, label, error, ...items)
+    .wpforms-field.wpforms-field-radio&attributes(attributes)
+        label.wpforms-field-label= label
+        ul
+            each item, key in items
+                li
+                    input(type="radio" name=name id=name+"-"+key)
+                    label(for=name+"-"+key)= item
+        if error
+            label.wpforms-error= error
+
+mixin wpf-checkbox(name, label, error, ...items)
+    .wpforms-field.wpforms-field-checkbox&attributes(attributes)
+        label.wpforms-field-label= label
+        ul
+            each item, key in items
+                li
+                    input(type="checkbox" name=name id=name+"-"+key)
+                    label(for=name+"-"+key)= item
+        if error
+            label.wpforms-error= error
+
+mixin wpf-layout(fieldId = "1")
+    .wpforms-field.wpforms-field-layout.wpforms-field-large(data-field-type="layout" data-field-id=fieldId)&attributes(attributes)
+        if block
+            block
+
+mixin wpf-row()
+    .wpforms-field-layout-rows.wpforms-field-large
+        .wpforms-layout-row
+            if block
+                block
+
+mixin wpf-col()
+    .wpforms-layout-column.wpforms-layout-column-50
+        if block
+            block
+
+//- WPform HTML Content / Custom Code Field
+mixin wpf-html(content)
+    .wpforms-field.wpforms-field-html&attributes(attributes)
+        if block
+            block
+        else
+            != content

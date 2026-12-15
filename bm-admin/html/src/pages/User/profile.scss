@@ -1,0 +1,74 @@
+/* Container tổng của khu vực chọn màu */
+.color-scheme-picker {
+  background: #ffffff;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  max-width: 600px;
+}
+
+.color-scheme-picker h3 {
+  margin-top: 0;
+  margin-bottom: 20px;
+  color: #1d2327;
+  font-size: 1.1rem;
+  border-bottom: 1px solid #f0f0f0;
+  padding-bottom: 10px;
+}
+
+/* Định dạng từng dòng lựa chọn (Label) */
+.scheme-option {
+  display: flex;
+  align-items: center;
+  padding: 10px 15px;
+  margin-bottom: 8px;
+  border: 2px solid #e0e0e0;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+}
+
+/* Hiệu ứng khi hover qua dòng lựa chọn */
+.scheme-option:hover {
+  background-color: #f6f7f7;
+  border-color: #a7aaad;
+}
+
+/* Ẩn nút radio tròn mặc định của trình duyệt */
+.scheme-option input[type="radio"] {
+  margin: 0 12px 0 0;
+}
+
+/* Đổi màu viền và màu chấm khi dòng đó được chọn */
+.scheme-option:has(input[type="radio"]:checked) {
+  border-color: #2271b1;
+  background-color: #f0f6fa;
+}
+
+.scheme-option input[type="radio"]:checked {
+  border-color: #2271b1;
+}
+
+/* Tên của bảng màu (ví dụ: Mặc định, Đại dương...) */
+.scheme-option span {
+  font-weight: 500;
+  color: #2c3338;
+  min-width: 100px; /* Cố định độ rộng để các khối màu thẳng hàng */
+}
+
+/* Khối bọc các ô màu preview */
+.preview-palette {
+  display: flex;
+  margin-left: auto; /* Đẩy khối màu về sát cạnh phải */
+  border-radius: 4px;
+  overflow: hidden; /* Bo góc mượt cho cả khối màu bên trong */
+  border: 1px solid #dcdcde;
+}
+
+/* Từng ô màu nhỏ đại diện */
+.preview-palette span {
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  min-width: 24px; /* Ghi đè lại min-width của span cha */
+}

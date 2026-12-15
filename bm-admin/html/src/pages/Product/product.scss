@@ -1,0 +1,143 @@
+/* gallery-box */
+.gallery-box {
+	margin-right: -4px;
+
+    /* galleries */
+    .galleries {
+        position: relative;
+        margin-bottom: 10px;
+        padding-bottom: 10px;
+
+        &::before {
+            content: '';
+            bottom: 0;
+            height: 1px;
+            left: -10px;
+            right: -10px;
+            position: absolute;
+            background: #e5e5e5;
+        }
+
+        &::after {
+            content: '';
+            clear: both;
+            display: table;
+        }
+    }
+
+    /* gallery-item */
+    .gallery-item {
+        margin: 0;
+        width: 20%;
+        float: left;
+        cursor: move;
+        padding: 10px;
+        background: #fff;
+        margin-top: -1px;
+        position: relative;
+        margin-right: -1px;
+        border: 1px solid #e5e5e5;
+
+        &:hover {
+            background: #e5e5e5;
+            border-color: #e5e5e5;
+        }
+
+        .inner {
+            position: relative;
+        }
+
+        img {
+            object-fit: cover;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        .del {
+            top: 0;
+            right: 0;
+            padding: 0;
+            z-index: 10;
+            width: 18px;
+            color: #777;
+            border: none;
+            height: 18px;
+            outline: none;
+            background: none;
+            position: absolute;
+            border-radius: 100%;
+
+            &::before {
+                content: "\f05c";
+                font-size: 20px;
+                /* Cập nhật tên font chính xác cho bản 6 */
+                font-family: "Font Awesome 6 Free";
+            }
+
+            &:hover {
+                color: #d10000;
+            }
+        }
+    }
+
+    /* upload-btn */
+    .upload-btn {
+        padding: 10px;
+        background: #fafafa;
+        margin: -10px -6px -10px -10px;
+    }
+
+    .btn-del-all {
+        float: right;
+        line-height: 1.5em;
+    }
+}
+
+.input-group {
+    display: flex;
+
+    & > .input-group-addon {
+        min-width: 40px;
+        padding: 0 8px !important;
+        border-radius: 0 4px 4px 0;
+        line-height: 28px !important;
+        color: #000;
+        background-color: #d2d6de !important;
+        border: 1px solid #7e8993;
+        border-left: none;
+        cursor: pointer;
+        flex-shrink: 0;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        flex-direction:column;
+    }
+
+    .edit-name {
+        border-radius: 4px 0px 0px 4px;
+    }
+
+    & > .bm-form-control {
+        margin: 0 !important;
+        border-top-right-radius: 0;
+        border-bottom-right-radius: 0;
+    }
+
+    &.group-url {
+        .input-group-addon {
+            border-radius: 4px 0px 0px 4px;
+            border: 1px solid #7e8993;
+            border-right: none;
+        }
+
+        input {
+            border-radius: 0px 4px 4px 0px;
+        }
+    }
+} 
+
+.fancybox__container.padding-custom {
+    .fancybox__content {
+        padding: 1rem;
+    }
+}

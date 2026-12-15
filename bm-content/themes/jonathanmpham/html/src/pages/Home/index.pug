@@ -1,0 +1,212 @@
+extends ../../_core/layouts/layouts-default
+
+append vars
+    -bodyClass = "home page-template-home"
+    -title = "Trang chủ"
+
+block container
+
+    section.bm-intro 
+        .container
+            .bm-intro__row 
+                .bm-intro__col 
+                    .bm-editor
+                        h1 Xin chào!
+                        h2 Tên tôi là Jonathan M. Pham.
+                        p Chào mừng bạn đến với blog khám phá bản thân của tôi – được phát triển nhằm giúp bạn đọc “trở thành chính mình” và sống một đời ý nghĩa hơn.
+                .bm-intro__col
+                    .bm-intro__image
+                        img(src="./images/home/self-discovery.png", alt="") 
+
+    section.bm-about-story
+        .container
+            .bm-about-story__head 
+                h2.bm-title Hành trình vạn dặm bắt đầu từ một bước chân
+                .bm-about-story__head--desc 
+                    p Và tôi rất mong được đồng hành cùng bạn!
+                    p 
+                        i (Credit: Lão Tử)
+            .bm-about-story__row
+                .bm-about-story__col
+                    .bm-editor
+                        h2 Mọi thứ đã bắt đầu như thế nào?
+                        p Từ những năm thiếu niên, tôi đã bắt đầu trăn trở về những câu hỏi lớn của cuộc đời.
+                        ul
+                            li
+                                em Tôi sinh ra để làm gì?
+                            li
+                                em Điều gì mới mang lại hạnh phúc thực sự?
+                            li
+                                em Đâu là con đường “đúng” tôi nên đi?
+                        p Theo thời gian, tôi nảy ra ý tưởng xây dựng trang blog này – với mục đích chia sẻ các trải nghiệm và bài học mà tôi tổng hợp được trên chặng đường đã đi.
+                .bm-about-story__col
+                    .bm-about-story__image 
+                        img(src="./images/home/Jonathan-M-Pham-photo.jpg", alt="") 
+    
+            .bm-about-story-progress 
+                .bm-about-story-progress__head 
+                    h2.bm-title Tôi cũng như bạn
+                    .bm-about-story-progress__head--desc 
+                        p Cũng như bạn, tôi vẫn đang trong quá trình khám phá con người thật của mình—cùng nhau, chúng ta có thể phấn đấu trở thành một “phiên bản” mới tốt hơn!
+                        p Trên trang blog này, bạn sẽ tìm thấy các suy tưởng cá nhân về đa dạng chủ đề. (tôi hy vọng bạn sẽ có hứng thú quan tâm)
+                .bm-about-story-progress__row 
+                    .bm-about-story-progress__col
+                        .bm-about-story-progress__image.anim-img 
+                            img(src="./images/home/lost-wanderer.jpg", alt="") 
+                    .bm-about-story-progress__col
+                        .bm-editor 
+                            h3
+                                a(href="#") Tự nhận thức
+                            p Phân tích các khía cạnh của năng lực tự nhận thức, qua đó giúp bạn đọc hình thành tâm thế chủ động và sống đời mãn nguyện.
+                            h3
+                                a(href="#") Triết học & Tâm linh
+                            p Bí quyết kết nối với điều gì đó lớn lao hơn bản thân—cũng như thấu hiểu ý nghĩa đằng sau những “giông bão”/ đau khổ của cuộc đời.
+                            h3
+                                a(href="#") Tự chăm sóc
+                            p Cách nuôi dưỡng sức khỏe thể chất, tinh thần và cảm xúc toàn diện—làm nền tảng cho cuộc sống cân bằng và trọn vẹn.
+                .bm-about-story-progress__row 
+                    .bm-about-story-progress__col
+                        .bm-about-story-progress__image.anim-img  
+                            img(src="./images/home/uncertainty-philosophy.jpg", alt="") 
+                    .bm-about-story-progress__col
+                        .bm-editor 
+                            h3
+                                a(href="#") Tương tác xã hội
+                            p Bàn luận về các vấn đề trong tương tác xã hội—làm thế nào để cải thiện mối liên hệ với tha nhân và với chính mình.
+                            h3
+                                a(href="#") Sáng tạo
+                            p Các hoạt động giúp mỗi người thể hiện bản thân—cũng như khám phá thế giới nội tâm.
+                            h3
+                                a(href="#") Danh ngôn truyền cảm hứng
+                            p Tuyển tập câu nói hay từ người nổi tiếng, sẽ hỗ trợ “vực dậy” tinh thần và nuôi dưỡng tư duy tích cực.
+                .bm-about-story-progress__row 
+                    .bm-about-story-progress__col
+                        .bm-about-story-progress__image.anim-img  
+                            img(src="./images/home/self-reflection.jpg", alt="") 
+                    .bm-about-story-progress__col
+                        .bm-editor 
+                            h3
+                                a(href="#") Review sách
+                            p Chuyên mục review sách hay—nhằm mang đến nguồn tham khảo & cảm hứng cho hành trình cuộc sống của bạn đọc.
+                            h3
+                                a(href="#") Điện ảnh
+                            p Tổng hợp các thước phim đáng xem trên hành trình khám phá và phát triển chính mình.
+                            h3
+                                a(href="#") Tản mạn đời thường
+                            p Chia sẻ các bài viết hay do tôi biên dịch từ các nguồn uy tín—cũng như các ghi chép và suy tưởng cá nhân mỗi ngày.
+
+    section.bm-newsletter
+        .container  
+            h2.bm-title Chuyên mục bản tin
+            .bm-newsletter__row 
+                .bm-newsletter__col 
+                    .bm-newsletter__image.anim-img  
+                        img(src="./images/newsletter/y-chi-tu-do-q1-2026.jpg", alt="") 
+                .bm-newsletter__col 
+                    .bm-editor 
+                        h3 Tập san mới nhất: Ý chí tự do
+                        p Câu hỏi về ý chí tự do không đơn thuần là một ‘trò chơi trí tuệ’ của giới triết gia. Thực tế, cách bạn trả lời nó sẽ định hình sâu sắc thế giới quan và lối sống của chính bạn: từ thái độ đối với những ai đang vấp ngã, sự bao dung dành cho sai lầm của cha mẹ trong quá khứ, cho đến cách bạn đối diện với những thăng trầm – thành bại của bản thân.
+                        p
+                            strong
+                                em Nội dung tập san:
+                        ol
+                            li Con người có được tự do?
+                            li Phải chăng tự do chỉ là ảo tưởng?
+                            li Cái giá của tự do
+                            li Cạm bẫy của thuyết định mệnh
+                            li Tự do trong khuôn khổ
+                            li Hình thành “chánh kiến”
+                            li Ba trụ cột cốt lõi của ý chí tự do
+                            li “Mầu nhiệm” của tự do
+                            li Hạt giống tâm hồn
+                        p
+                            a(style="color: #0000ff;" href="https://jonathanmpham.com/vi/ban-tin-hang-thang/") Link tổng hợp các tập san trước
+
+    section.bm-home-blog
+        .container
+            h2.bm-title Có thể bạn quan tâm
+            // Cụm chuyên mục 1: Triết học hiện sinh
+            .bm-home-blog__category
+                h3.bm-home-blog__category-title.bm-title Triết học hiện sinh
+                // Lưới chứa các bài viết (Thường dùng CSS Grid: 3 cột)
+                .bm-home-blog__grid
+                    -
+                        items = [
+                            {
+                                "image" : "chu-nghia-hu-vo-hien-sinh-phi-ly-doi-dien-voi-vuc-tham-cuoc-doi",
+                                "title" : "Chủ nghĩa hư vô, hiện sinh & phi lý: Đối diện với “vực thẳm” cuộc đời",
+                                "desc": "Bạn đã bao giờ trải qua tình huống như thế này chưa? Buổi sáng đầu [...]",
+                                "showDate": true
+                            },
+                            {
+                                "image" : "55-cau-hoi-hien-sinh-kham-pha-chiem-nghiem-cac-chieu-kich-cua-doi-song",
+                                "title" : "55 câu hỏi hiện sinh: Khám phá & chiêm nghiệm các chiều kích của đời sống",
+                                "desc": "Tổng hợp những câu hỏi hiện sinh sâu sắc và ý nghĩa theo đa dạng [...]",
+                                "showDate": true
+                            },
+                            {
+                                "image" : "khung-hoang-hien-sinh-anh-sang-hy-vong-giua-vuc-tham-cuoc-doi",
+                                "title" : "Khủng hoảng hiện sinh: Ánh sáng hy vọng giữa “vực thẳm” cuộc đời",
+                                "desc": "Lần đầu tiên tôi đối mặt với “vực thẳm” của cuộc đời là khi còn [...]",
+                                "showDate": true
+                            },
+                        ]
+                    each val, key in items
+                        include ../../components/PostCard/post-card
+            // Cụm chuyên mục 2: Triết học khắc kỷ
+            .bm-home-blog__category
+                h3.bm-home-blog__category-title.bm-title Triết học khắc kỷ
+                .bm-home-blog__grid
+                    -
+                        items = [
+                            {
+                                "image" : "loi-song-khac-ky-stoicism-12-nguyen-tac-thuc-hanh-hang-dau",
+                                "title" : "Lối sống khắc kỷ (Stoicism): 12 nguyên tắc thực hành hàng đầu",
+                                "desc": "Sơ lược về lối sống khắc kỷ và các nguyên tắc thực hành để hỗ [...]",
+                                "showDate": true
+                            },
+                            {
+                                "image" : "amor-fati-yeu-lay-dinh-menh-giao-diem-cua-khac-ky-hien-sinh",
+                                "title" : "Amor Fati (Yêu lấy định mệnh): Giao điểm của khắc kỷ & hiện sinh",
+                                "desc": "Trò chơi điện tử từng là niềm đam mê lớn của tôi thời thơ ấu. [...]",
+                                "showDate": true
+                            },
+                            {
+                                "image" : "memento-mori-loi-nhac-nho-ve-su-vo-thuong-cua-cuoc-song-vi-sao-can-song-cho-dung-dan",
+                                "title" : "Memento Mori: Lời nhắc nhở về sự vô thường của cuộc sống & vì sao cần sống cho đúng đắn",
+                                "desc": "Khám phá ý nghĩa của triết lý Memento Mori trên hành trình buông bỏ mọi [...]",
+                                "showDate": true
+                            },
+                        ]
+                    each val, key in items
+                        include ../../components/PostCard/post-card
+            // Cụm chuyên mục 2: Tâm linh
+            .bm-home-blog__category
+                h3.bm-home-blog__category-title.bm-title Tâm linh
+                .bm-home-blog__grid
+                    -
+                        items = [
+                            {
+                                "image" : "khung-hoang-tam-linh-di-tim-anh-sang-giua-dem-toi-cua-linh-hon",
+                                "title" : "Khủng hoảng tâm linh: Đi tìm ánh sáng giữa “Đêm tối của linh hồn”",
+                                "desc": "Hãy thử hình dung thế này: Sau bao năm vất vả ngược xuôi, cuối cùng [...]",
+                                "showDate": true
+                            },
+                            {
+                                "image" : "hiep-si-cua-duc-tin-knight-of-faith-luon-vung-tin-giua-dong-doi-phi-ly",
+                                "title" : "Hiệp sĩ của Đức tin (Knight of Faith): Luôn vững tin giữa dòng đời “phi lý”",
+                                "desc": "Chắc hẳn ai trong chúng ta cũng từng trải qua những khoảnh khắc mà khi [...]",
+                                "showDate": true
+                            },
+                            {
+                                "image" : "muc-tu-cua-hien-huu-hirt-des-seins-tro-thanh-nguoi-canh-giu-the-gian",
+                                "title" : "Mục tử của Hiện hữu (Hirt des Seins): Trở thành người canh giữ thế gian",
+                                "desc": "Đây có phải là một ngày sống rất “điển hình” của thời hiện đại phải [...]",
+                                "showDate": true
+                            },
+                        ]
+                    each val, key in items
+                        include ../../components/PostCard/post-card
+
+
+    include ../../components/Subscribe/subscribe

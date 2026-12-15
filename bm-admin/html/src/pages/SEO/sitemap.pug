@@ -1,0 +1,22 @@
+extends ../../_core/layouts/layout-admin-panel
+
+append vars
+    -bodyClass = "bm-admin module-seo"
+    -typeMenu = ""
+
+block container
+    .bm-admin-title 
+        h1 XML Sitemaps
+    .bm-admin-content
+        form(action="#", method="post", accept-charset="utf-8")
+            table.bm-form-table
+                tbody
+                    tr
+                        th(scope="row")
+                            label Sitemap URL
+                        td(class="text-bold")
+                            a(href="https://petstore.com/sitemap.xml", target="_blank") https://petstore.com/sitemap.xml
+                    tr
+                        th(scope="row")
+                        td
+                            button(name="submitted" type="submit" value="dosubmit" class="bm-btn-submit") Cập nhật

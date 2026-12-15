@@ -1,0 +1,70 @@
+:root {
+  --bm-color-primary: #2271b1;
+  --bm-color-border: #c3c4c7;
+}
+
+/* Field Repeater */
+.bm-field-repeater {
+  position: relative;
+}
+.bm-field-repeater .bm-field-repeater__label {
+  font-weight: 500;
+  font-size: 14px;
+}
+.bm-field-repeater .bm-field-repeater__items {
+  gap: 10px;
+  display: flex;
+  margin: 10px 0;
+  flex-direction: column;
+}
+.bm-field-repeater .bm-field-repeater__items .bm-field-repeater-item {
+  gap: 10px;
+  display: grid;
+  padding: 10px;
+  background-color: #f1f1f1;
+  grid-template-columns: auto 30px;
+  border: 1px solid var(--bm-color-border);
+}
+.bm-field-repeater .bm-field-repeater__items .bm-field-repeater-item .bm-field-repeater-actions {
+  gap: 8px;
+  display: flex;
+  flex-direction: column;
+}
+.bm-field-repeater .bm-field-repeater__items .bm-field-repeater-item .bm-field-repeater-actions .bm-btn {
+  border-radius: 20px;
+  color: var(--bm-color-border);
+  border: 1px solid var(--bm-color-border);
+  line-height: 0;
+  padding: 7px;
+}
+.bm-field-repeater .bm-field-repeater__items .bm-field-repeater-item .bm-field-repeater-actions .bm-btn.move-row {
+  cursor: move;
+}
+.bm-field-repeater .bm-field-repeater__items .bm-field-repeater-item .bm-field-repeater-actions .bm-btn:not(.move-row) {
+  opacity: 0;
+  transition: all 0.3s ease;
+}
+.bm-field-repeater .bm-field-repeater__items .bm-field-repeater-item .bm-field-repeater-actions .bm-btn.remove-row:hover {
+  color: crimson;
+  border-color: crimson;
+}
+.bm-field-repeater .bm-field-repeater__items .bm-field-repeater-item .bm-field-repeater-actions .bm-btn:hover {
+  color: var(--bm-color-primary);
+  border: 1px solid var(--bm-color-primary);
+}
+.bm-field-repeater .bm-field-repeater__items .bm-field-repeater-item:hover .bm-field-repeater-actions .bm-btn {
+  opacity: 1;
+}
+.bm-field-repeater .bm-field-repeater-submit {
+  text-align: right;
+}
+.bm-field-repeater .sortable-ghost {
+  background: #e0f2fe;
+  border: 2px dashed #c3c4c7;
+  z-index: 999;
+}
+.bm-field-repeater .sortable-ghost * {
+  opacity: 0;
+}
+
+/*# sourceMappingURL=style.css.map */

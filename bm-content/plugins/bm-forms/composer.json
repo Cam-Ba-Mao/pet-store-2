@@ -1,0 +1,30 @@
+{
+    "name": "bm-plugin/bm-forms",
+    "description": "A Small Tool Framework for Ba Mao (IT Department)",
+    "authors": [
+        {
+            "name": "Bamao Dev",
+            "email": "dev.bamao@gmail.com"
+        }
+    ],
+    "autoload": {
+        "psr-4": {
+            "BmContent\\Plugins\\BMForms\\": ""
+        }
+    },
+    "require": {
+        "google/apiclient": "^2.12"
+    },
+
+    "scripts": {
+        "pre-autoload-dump": "Google\\Task\\Composer::cleanup"
+    },
+
+    "extra": {
+        "google/apiclient-services": [
+            "Sheets",
+            "Drive",
+            "Oauth2"
+        ]
+    }
+}

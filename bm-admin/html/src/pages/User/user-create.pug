@@ -1,0 +1,120 @@
+extends ../../_core/layouts/layout-admin-panel
+
+append vars
+    -bodyClass = "bm-admin module-user"
+    -typeMenu = ""
+
+block container
+    
+    .bm-admin-title 
+        h1 Thêm người dùng mới
+       
+    .bm-admin-content
+        form#add-new-user(action="#", enctype="multipart/form-data", method="post", accept-charset="utf-8")
+            div Tạo một người sử dụng mới và thêm vào trang mạng này.
+            table.bm-form-table
+                tbody
+                    tr
+                        th
+                            label(for="user_login") Tên người dùng
+                        td
+                            input(type="text", name="user_login", value="", required="1", minlength="3", id="user_login", class="bm-form-control regular-text")
+                    tr
+                        th
+                            label(for="user_email") Email
+                        td
+                            input(type="email", name="user_email", value="", required="1", id="user_email", class="bm-form-control regular-text")
+                    tr
+                        th
+                            label(for="phone") Điện thoại
+                        td
+                            input#phone(type="text", name="phone", value="", required="1", class="bm-form-control regular-text")
+                    tr
+                        th
+                            label(for="display_name") Tên hiển thị
+                        td
+                            input(type="text", name="display_name", value="", required="1", minlength="2", id="display_name", class="bm-form-control regular-text")
+                    tr
+                        th
+                            label(for="user_url") Trang web
+                        td
+                            input(type="text", name="user_url", value="", id="user_url", class="bm-form-control regular-text")
+                    tr
+                        th
+                            label(for="admin_bar_front") Thanh công cụ
+                        td
+                            div
+                                input(type="checkbox", name="admin_bar_front", value="1", id="admin_bar_front")
+                                label(for="admin_bar_front", style="font-weight: 400") Hiển thị thanh công cụ khi xem trang
+                    tr
+                        th
+                            label(for="locale") Ngôn ngữ 
+                                i(class="fa fa-language")
+                        td
+                            select#locale(name="locale", class="bm-form-control")
+                                option(value="site-default") Trang web mặc định
+                                option(value="vi") Tiếng Việt
+                                option(value="en") English (United States)
+                           
+                    tr
+                        th
+                            h4 Thông tin liên hệ
+                    tr
+                        th
+                            label(for="facebook") URL hồ sơ Facebook
+                        td
+                            input#facebook(type="text", name="facebook", value="", class="bm-form-control regular-text")
+                    tr
+                        th
+                            label(for="twitter") URL hồ sơ trên X
+                        td
+                            input#twitter(type="text", name="twitter", value="", class="bm-form-control regular-text")
+                    tr
+                        th
+                            label(for="linkedin") URL hồ sơ trên LinkedIn
+                        td
+                            input#linkedin(type="text", name="linkedin", value="", class="bm-form-control regular-text")
+                    tr
+                        th
+                            h4 Tự bạch
+                    tr
+                        th
+                            label(for="description") Tiểu sử
+                        td
+                            textarea#editor-description-user(name="description", cols="40", rows="10", class="bm-form-control", style="visibility: hidden; height: 212px; overflow: hidden; display: none;")
+                           
+                    tr
+                        th
+                            label(for="avatar") Ảnh đại diện
+                        td
+                            .bm-upload-button
+                                button(type="button", class="remove-thumbnail button hide") Xóa ảnh
+                                button(type="button", href="#", class="set-thumbnail button btn-upload") Chọn ảnh
+                                input#avatar(type="hidden", name="avatar", value="", onchange="changeUpload('#avatar')")
+                    tr
+                        th
+                            label(for="generate-pw") Mật khẩu
+                        td
+                            div#user-pass-wrap
+                                div(class="form-input")
+                                    button#generate-pw(type="button", class="bm-btn") Tạo mật khẩu
+                    tr
+                        th
+                            label(for="send_user_notification") Gửi thông báo
+                        td
+                            div(style="display: flex; align-items: center; gap: 7px")
+                                input(type="checkbox", name="send_user_notification", value="1", checked="checked", id="send_user_notification")
+                                label(for="send_user_notification", style="font-weight: 400; line-height: 1") Gửi cho thành viên mới đăng ký một email chứa thông tin tài khoản của họ.
+                    tr
+                        th
+                            label(for="role") Vai trò
+                        td
+                            select#role(name="role", class="bm-form-control")
+                                option(value="administrator") Quản lý
+                                option(value="editor") Biên tập viên
+                                option(value="author") Tác giả
+                                option(value="contributor") Cộng tác viên
+                                option(value="subscriber", selected="selected") Thành viên đăng ký
+                           
+            br
+            input(type="submit", name="form-submitted", value="Thêm người dùng mới", class="bm-btn-submit")

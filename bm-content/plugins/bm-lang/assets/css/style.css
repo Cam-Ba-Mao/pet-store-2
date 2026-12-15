@@ -1,0 +1,79 @@
+@charset "UTF-8";
+/* Chỉ áp dụng căn thẳng hàng cho nhãn và danh sách bên trong select */
+.select-flag .bm-select-label .bm-single-text,
+.select-flag .bm-tag__text {
+  display: flex;
+  align-items: center;
+}
+
+.select-flag-content .bm-select-list li {
+  display: flex;
+  align-items: center;
+}
+
+.select-language {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+.select-language__wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.select-language__wrap a {
+  flex-shrink: 0;
+  font-size: 12px;
+}
+.select-language .bm-select {
+  flex: 1;
+}
+
+.bm-select-content .bm-select-list li {
+  white-space: nowrap !important; /* Ép chữ nằm trên một hàng */
+  overflow: hidden; /* Ẩn phần chữ dư thừa */
+  text-overflow: ellipsis; /* Biến phần dư thừa thành ... */
+  width: 100%;
+}
+
+.lang-column {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+.lang-column > * {
+  flex-shrink: 0;
+}
+.lang-column a {
+  flex-shrink: 0;
+}
+.lang-column .translation-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Áp dụng vào ô th hoặc td của cột này */
+th.column-lang {
+  white-space: nowrap; /* Ngăn chặn việc các thành phần bên trong bị ép co lại */
+}
+
+.bm-translate-filter {
+  display: flex;
+  gap: 12px;
+}
+.bm-translate-filter .bm-form-field:not(:last-child) {
+  margin-bottom: 0;
+}
+
+/* Tùy chỉnh màu nền khi đang kích hoạt lọc ngôn ngữ */
+.bm-adminbar .filtered-languages {
+  background-color: var(--bm-admin-sidebar-active-bg); /* Thay đổi màu nền tùy ý */
+}
+.bm-adminbar .filtered-languages > a {
+  color: #fff; /* Đổi màu chữ/icon nếu cần */
+}
+
+/*# sourceMappingURL=style.css.map */

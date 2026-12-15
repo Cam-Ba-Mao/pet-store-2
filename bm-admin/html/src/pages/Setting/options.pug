@@ -1,0 +1,209 @@
+extends ../../_core/layouts/layout-admin-panel
+
+append vars
+    -bodyClass = "bm-admin module-options"
+    -typeMenu = ""
+
+block container
+    script. 
+        var ROOT = 'https://geecorp.webstore.com.vn/';
+        var lang = '';
+        var sub = 'add';
+        var module = 'news';
+        var action = 'news';
+        var method = '';
+        var rooturl = 'https://geecorp.webstore.com.vn/';
+        var ajaxUrl = '?mod=news&act=ajax&do=';
+        var UPLOAD_URL = 'https://geecorp.webstore.com.vn/uploads/';
+    .bm-admin-title 
+        h1 Tùy chọn tổng quan
+    .bm-admin-content
+        .bm-notice.notice-success
+            .bm-notice__content Cập nhật thành công!
+            button(type="button", class="notice-dismiss")
+           
+        table.bm-form-table
+            tr
+                th
+                    label(for="blogname") Tên website
+                td
+                    input(type="text" name="blogname" value="Pet Store" id="blogname" class="bm-form-control regular-text")
+            
+            tr
+                th
+                    label(for="blogdescription") Khẩu hiệu
+                td
+                    input(type="text" name="blogdescription" value="" id="blogdescription" class="bm-form-control regular-text")
+                    p.description Trong một vài từ, giải thích về trang này viết về gì.
+                
+            tr
+                th
+                    label(for="hotline") Hotline
+                td
+                    input(type="text" name="hotline" value="096 181 4411" id="hotline" class="bm-form-control regular-text")
+
+            tr
+                th
+                    label(for="email") Địa chỉ email quản trị
+                td
+                    input(type="email" name="email" value="cambamao98@gmail.com" id="email" class="bm-form-control regular-text")
+                    p.description Địa chỉ email này được sử dụng cho mục đích quản trị.
+
+            tr
+                th
+                    label(for="users_can_register") Thành viên
+                td
+                    label(class="td-label")
+                        input(type="hidden" name="users_can_register" value="0")
+                        input(type="checkbox" name="users_can_register" value="1" id="users_can_register" class="bm-form-control")
+                        label(for="users_can_register") Ai cũng có thể đăng ký
+            
+            tr
+                th 
+                    label(for="default_role") Vai trò thành viên mới
+                td
+                    select(name="default_role" id="default_role" class="bm-form-control")
+                        option(value="administrator") Quản lý
+                        option(value="editor") Biên tập viên
+                        option(value="author") Tác giả
+                        option(value="contributor") Cộng tác viên
+                        option(value="subscriber" selected="selected" data-select2-id="16") Thành viên đăng ký
+                        
+            tr
+                th 
+                    label(for="langcp") Ngôn ngữ của trang
+                    i(class="fa fa-language")
+                td
+                    select(name="langcp" id="langcp" class="bm-form-control")
+                        option(value="vi" selected="selected") Tiếng Việt
+                        option(value="en") English (United States)
+            tr
+                th
+                    label(for="start_of_week") Tuần bắt đầu vào
+                td
+                    select(name="start_of_week" id="start_of_week" class="bm-form-control")
+                        option(value="0") Chủ Nhật
+                        option(value="1" selected="selected") Thứ Hai
+                        option(value="2") Thứ Ba
+                        option(value="3") Thứ Tư
+                        option(value="4") Thứ Năm
+                        option(value="5") Thứ Sáu
+                        option(value="6") Thứ Bảy
+                        
+            tr
+                th 
+                    label(for="logo") Logo
+                td
+                    .small-text
+                        .bm-upload-button
+                            .bm-upload-button__picture
+                                img(src="../images/favicon.png" alt="")
+                            button(type="button" class="remove-thumbnail bm-btn") Xóa ảnh
+                            button(type="button" href="#" class="set-thumbnail bm-btn btn-upload hide") Chọn ảnh
+                            input(type="hidden" name="logo" value="logo.webp" id="logo" onchange="changeUpload('#logo')")
+                        
+            tr
+                th
+                    label(for="favicon") Favicon
+                td
+                    .small-text
+                        .bm-upload-button
+                            .bm-upload-button__picture
+                                img(src="../images/favicon.png" alt="")
+                            button(type="button" class="remove-thumbnail bm-btn") Xóa ảnh
+                            button(type="button" data-src="/plugins/filemanager/dialog.php?type=1&multiple=0&field_id=logo&fldr=options" class="set-thumbnail bm-btn btn-upload hide") Chọn ảnh
+                            input(type="hidden" name="favicon" value="favicon.webp" id="favicon" onchange="changeUpload('#favicon')")
+                        
+            tr
+                th
+                    label(for="editor") Trình soạn thảo
+                td
+                    select(name="editor" id="editor" class="bm-form-control")
+                        option(value="ckeditor" selected="selected") ckeditor
+                        option(value="tinymce") tinymce
+            tr.site-icon-section
+                th
+                    label(for="favicon") Favicon
+                td
+                    style(id="site-icon-url").
+                        :root {
+                            --site-icon-url: url('../../images/favicon.png');
+                        }
+                    #site-icon-preview.site-icon-preview.settings
+                        .direction-wrap
+                            img#app-icon-preview.app-icon-preview(src="http://127.0.0.1:8000/uploads/logo-color.png")
+                            .site-icon-preview-browser
+                                svg.browser-buttons(role="img" fill="none" xmlns="http://www.w3.org/2000/svg")
+                                    path(fill-rule="evenodd" clip-rule="evenodd" d="M0 20a6 6 0 1 1 12 0 6 6 0 0 1-12 0Zm18 0a6 6 0 1 1 12 0 6 6 0 0 1-12 0Zm24-6a6 6 0 1 0 0 12 6 6 0 0 0 0-12Z")
+                                .site-icon-preview-tab
+                                    img#browser-icon-preview.browser-icon-preview(src="http://127.0.0.1:8000/uploads/logo-color.png")
+                                    #site-icon-preview-site-title.site-icon-preview-site-title Trắc Nghiệm Demo
+                                    svg.close-button(role="img" fill="none" xmlns="http://www.w3.org/2000/svg")
+                                        path(d="M12 13.0607L15.7123 16.773L16.773 15.7123L13.0607 12L16.773 8.28772L15.7123 7.22706L12 10.9394L8.28771 7.22705L7.22705 8.28771L10.9394 12L7.22706 15.7123L8.28772 16.773L12 13.0607Z")
+                    .bm-upload-button
+                        .bm-upload-button__picture
+                            img(src="http://127.0.0.1:8000/uploads/logo-color.png" alt="favicon")
+                        button.remove-thumbnail.bm-btn(type="button") Xóa ảnh
+                        button.set-thumbnail.bm-btn.btn-upload.hide(type="button" href="/filemanager/dialog.php?type=1&amp;multiple=0&amp;field_id=favicon")
+                            | Chọn ảnh
+                        input#favicon(type="hidden" name="favicon" value="logo-color.png" onchange="changeUpload('#favicon')")
+                    p.description Favicon là những gì bạn thấy trong các tab trình duyệt. Nó phải là hình vuông và hình ít nhất là 512 x 512 pixel.
+
+            //- tr(class="bm-form-field site-icon-section")
+            //-     th(scope="row")
+            //-         label(for="favicon") Favicon
+            //-     td
+            //-         style(id="site-icon-url").
+            //-             :root {
+            //-                 --site-icon-url: url('../../images/favicon.png');
+            //-             }
+            //-         div#site-icon-preview(class="site-icon-preview settings")
+            //-             div(class="direction-wrap")
+            //-                 img#app-icon-preview(src="../images/favicon.png", class="app-icon-preview")
+            //-                 div(class="site-icon-preview-browser")
+            //-                     svg(role="img", fill="none", xmlns="http://www.w3.org/2000/svg", class="browser-buttons")
+            //-                         path(fill-rule="evenodd", clip-rule="evenodd", d="M0 20a6 6 0 1 1 12 0 6 6 0 0 1-12 0Zm18 0a6 6 0 1 1 12 0 6 6 0 0 1-12 0Zm24-6a6 6 0 1 0 0 12 6 6 0 0 0 0-12Z")
+            //-                     div(class="site-icon-preview-tab")
+            //-                         img#browser-icon-preview(src="../images/favicon.png", class="browser-icon-preview")
+            //-                         div#site-icon-preview-site-title(class="site-icon-preview-site-title") Pet Store
+            //-                         svg(role="img", fill="none", xmlns="http://www.w3.org/2000/svg", class="close-button")
+            //-                             path(d="M12 13.0607L15.7123 16.773L16.773 15.7123L13.0607 12L16.773 8.28772L15.7123 7.22706L12 10.9394L8.28771 7.22705L7.22705 8.28771L10.9394 12L7.22706 15.7123L8.28772 16.773L12 13.0607Z")
+            //-         .bm-upload-button
+            //-             div(class="bm-upload-button__picture")
+            //-                 img(src="../images/favicon.png", alt="")
+            //-             button(type="button", class="remove-thumbnail bm-btn") Xóa ảnh
+            //-             button(type="button", href="#", class="set-thumbnail bm-btn btn-upload hide") Chọn ảnh
+            //-             input#favicon(type="hidden", name="favicon", value="favicon.webp", onchange="changeUpload('#favicon')")
+            //-         p(class="description") Favicon là những gì bạn thấy trong các tab trình duyệt. Nó phải là hình vuông và hình ít nhất là 512 x 512 pixel.
+
+
+            tr
+                th
+                    label(for="default_mod") Bố cục trang chủ
+                td
+                    select(name="default_mod" id="default_mod" class="bm-form-control")
+                        option(value="main" selected="selected") Trang chủ
+                        option(value="news") Tin tức
+                        option(value="product") Sản phẩm
+                    
+            tr
+                th
+                    label(for="blog_public") Hiển thị với công cụ tìm kiếm
+                td
+                    .td-label
+                        input(type="hidden" name="blog_public" value="1")
+                        input(type="checkbox" name="blog_public" value="0" checked="checked" id="blog_public" class="bm-form-control")
+                        label(for="blog_public") Ngăn chặn các công cụ tìm kiếm đánh chỉ mục website này
+                    
+                    p.description Việc tuân thủ yêu cầu này hoàn toàn phụ thuộc vào các công cụ tìm kiếm.         
+            
+            tr
+                th
+                    label(for="maintenance") Bảo trì website
+                td
+                    div(class="td-label")
+                        input(type="hidden", name="maintenance", value="0")
+                        input#maintenance(type="checkbox", name="maintenance", value="1", checked="checked", class="bm-form-control")
+                    
+        <br>		
+        input(type="submit" name="form-submitted" value="Lưu thay đổi" class="bm-btn-submit")

@@ -1,0 +1,118 @@
+extends ../../_core/layouts/layout-admin-panel
+
+append vars
+    -bodyClass = "bm-admin module-user"
+    -typeMenu = ""
+
+block container
+    
+    .bm-admin-title 
+        h1 Hồ sơ
+       
+    .bm-admin-content
+        form#your-profile(action="#", enctype="multipart/form-data", method="post", accept-charset="utf-8")
+            table.bm-form-table
+                tbody
+                    tr
+                        th
+                            h4 Thông tin tài khoản
+                    tr
+                        th
+                            label(for="user_login") Tên người dùng
+                        td
+                            input(type="text", value="cambamao98", disabled="1", id="user_login", class="bm-form-control regular-text")
+                            p.description Tài khoản không thể thay đổi.
+                    tr
+                        th
+                            label(for="display_name") Tên hiển thị
+                        td
+                            input(type="text", name="display_name", value="Bá Mão", required="1", minlength="2", id="display_name", class="bm-form-control regular-text")
+                    tr
+                        th
+                            label(for="user_email") Email
+                        td
+                            input(type="email", name="user_email", value="cambamao98@gmail.com", required="1", id="user_email", class="bm-form-control regular-text")
+                            p.description Nếu bạn thay đổi, chúng tôi sẽ gửi một email xác nhận đến địa chỉ email mới. 
+                                b Địa chỉ mới sẽ không được kích hoạt cho đến khi bạn xác nhận.
+                    tr
+                        th
+                            label(for="phone") Số điện thoại
+                        td
+                            input#phone(type="text", name="phone", value="0961814411", required="1", class="bm-form-control regular-text")
+                    tr
+                        th
+                            label(for="user_url") Trang web
+                        td
+                            input(type="text", name="user_url", value="", id="user_url", class="bm-form-control regular-text")
+                    tr
+                        th
+                            label(for="admin_bar_front") Thanh công cụ
+                        td
+                            div
+                                input(type="checkbox", name="admin_bar_front", value="1", id="admin_bar_front")
+                                label(for="admin_bar_front", style="font-weight: 400") Hiển thị thanh công cụ khi xem trang
+                    tr
+                        th
+                            label(for="locale") Ngôn ngữ 
+                                i(class="fa fa-language")
+                        td
+                            select#locale(name="locale", class="bm-form-control")
+                                option(value="site-default", selected="selected") Trang web mặc định
+                                option(value="vi") Tiếng Việt
+                                option(value="en") English (United States)
+                           
+                    tr
+                        th
+                            h4 Thông tin liên hệ
+                    tr
+                        th
+                            label(for="facebook") URL hồ sơ Facebook
+                        td
+                            input#facebook(type="text", name="facebook", value="", class="bm-form-control regular-text")
+                    tr
+                        th
+                            label(for="twitter") URL hồ sơ trên X
+                        td
+                            input#twitter(type="text", name="twitter", value="", class="bm-form-control regular-text")
+                    tr
+                        th
+                            label(for="linkedin") URL hồ sơ trên LinkedIn
+                        td
+                            input#linkedin(type="text", name="linkedin", value="", class="bm-form-control regular-text")
+                    tr
+                        th
+                            h4 Tự bạch
+                    tr
+                        th
+                            label(for="description") Tiểu sử
+                        td
+                            textarea#description(name="description", cols="40", rows="10", class="bm-form-control editor-note", style="visibility: hidden; height: 212px; overflow: hidden; display: none;")
+                               
+                    tr
+                        th
+                            label(for="avatar") Ảnh đại diện
+                        td
+                            .bm-upload-button
+                                .bm-upload-button__picture
+                                    img(src="../images/default-avatar.png", alt="")
+                                button(type="button", class="remove-thumbnail bm-btn") Xóa ảnh
+                                button(type="button", href="#", class="set-thumbnail bm-btn btn-upload hide") Chọn ảnh
+                                input#avatar(type="hidden", name="avatar", value="avatar.jpg", onchange="changeUpload('#avatar')")
+                    tr
+                        th
+                            h4 Quản lý tài khoản
+                    tr
+                        th
+                            label(for="generate-pw") Mật khẩu mới
+                        td
+                            div#user-pass-wrap
+                                div(class="form-input")
+                                    button#generate-pw(type="button", class="bm-btn") Đặt mật khẩu mới
+                    tr
+                        th
+                            label(for="destroy_sessions") Phiên đăng nhập
+                        td
+                            button(type="button", class="bm-btn", id="destroy_sessions") Đăng xuất khỏi những nơi khác
+                            p.description Bạn chỉ có thể đăng nhập ở khu vực này.
+            br
+            input(type="submit", name="form-submitted", value="Cập nhật hồ sơ", class="bm-btn-submit")

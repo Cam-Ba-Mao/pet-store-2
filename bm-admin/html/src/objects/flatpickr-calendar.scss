@@ -1,0 +1,202 @@
+/*---------------------------------
+**** Datepicker
+-----------------------------------*/
+
+/* Tùy chỉnh container của Flatpickr */
+.flatpickr-calendar {
+    padding: 12px 16px;
+    width: 338px;
+    box-sizing: border-box; /* 1. Đảm bảo padding không làm phình kích thước ngoài */
+    height: auto !important; /* 2. Cho phép chiều cao tự động co giãn theo nội dung */
+
+    /* 3. Tùy chỉnh riêng cho phần chọn giờ (Timepicker) */
+    .flatpickr-time {
+        max-height: unset !important;
+        height: auto !important;
+        padding-top: 8px;
+        margin-top: 8px;
+        border-top: 1px solid #E5E7EB; /* Thêm đường gạch ngang phân cách cho đẹp */
+
+        .numInputWrapper {
+            height: 40px; /* Cân chỉnh chiều cao ô chọn giờ */
+
+            input.flatpickr-hour,
+            input.flatpickr-minute,
+            input.flatpickr-second {
+                font-weight: 600;
+                color: #18181B;
+            }
+        }
+
+        .flatpickr-am-pm {
+            height: 40px;
+            line-height: 40px;
+            font-weight: 600;
+            color: #18181B;
+        }
+    }
+
+    &.rangeMode {
+        border-radius: 16px;
+        box-shadow: 0px 8px 24px -3px rgba(16, 24, 40, 0.05), 0px 8px 24px -3px rgba(16, 24, 40, 0.1);
+
+        /* Header chứa 2 ô input */
+        .fp-custom-header {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            text-align: left;
+
+            .fp-input-group {
+                flex: 1;
+
+                &__wrap {
+                    position: relative;
+                }
+
+                &__btn-clear {
+                    position: absolute;
+                    top: 50%;
+                    transform: translateY(-50%);
+                    right: 12px;
+                    line-height: 0;
+                    display: inline-block;
+                }
+
+                label {
+                    display: block;
+                    font-weight: 500;
+                    font-size: 14px;
+                    color: #18181B;
+                    margin-bottom: 6px;
+                }
+
+                input {
+                    width: 100%;
+                    padding: 10px 12px;   
+                    height: 40px;         
+                    background: #FFFFFF;
+                    border: 1px solid #E5E7EB;
+                    box-shadow: 0px 1px 1.5px rgba(44, 54, 53, 0.025);
+                    border-radius: 10px;
+                    font-weight: 500;
+                    font-size: 14px;
+                    color: #18181B;
+
+                    &::placeholder {
+                        color: #A1A1AA;
+                        background: url("data:image/svg+xml,%3Csvg width='20' height='20' viewBox='0 0 20 20' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M2.5 6.66663H17.5M5.83333 1.66663V3.33329M14.1667 1.66663V3.33329M6.25 9.99996C6.25 10.2301 6.06345 10.4166 5.83333 10.4166C5.60321 10.4166 5.41667 10.2301 5.41667 9.99996M6.25 9.99996C6.25 9.76984 6.06345 9.58329 5.83333 9.58329C5.60321 9.58329 5.41667 9.76984 5.41667 9.99996M6.25 9.99996H5.41667M10.4167 9.99996C10.4167 10.2301 10.2301 10.4166 10 10.4166C9.76988 10.4166 9.58333 10.2301 9.58333 9.99996M10.4167 9.99996C10.4167 9.76984 10.2301 9.58329 10 9.58329C9.76988 9.58329 9.58333 9.76984 9.58333 9.99996M10.4167 9.99996H9.58333M14.5833 9.99996C14.5833 10.2301 14.3968 10.4166 14.1667 10.4166C13.9365 10.4166 13.75 10.2301 13.75 9.99996M14.5833 9.99996C14.5833 9.76984 14.3968 9.58329 14.1667 9.58329C13.9365 9.58329 13.75 9.76984 13.75 9.99996M14.5833 9.99996H13.75M6.25 14.1666C6.25 14.3967 6.06345 14.5833 5.83333 14.5833C5.60321 14.5833 5.41667 14.3967 5.41667 14.1666M6.25 14.1666C6.25 13.9365 6.06345 13.75 5.83333 13.75C5.60321 13.75 5.41667 13.9365 5.41667 14.1666M6.25 14.1666H5.41667M10.4167 14.1666C10.4167 14.3967 10.2301 14.5833 10 14.5833C9.76988 14.5833 9.58333 14.3967 9.58333 14.1666M10.4167 14.1666C10.4167 13.9365 10.2301 13.75 10 13.75C9.76988 13.75 9.58333 13.9365 9.58333 14.1666M10.4167 14.1666H9.58333M14.5833 14.1666C14.5833 14.3967 14.3968 14.5833 14.1667 14.5833C13.9365 14.5833 13.75 14.3967 13.75 14.1666M14.5833 14.1666C14.5833 13.9365 14.3968 13.75 14.1667 13.75C13.9365 13.75 13.75 13.9365 13.75 14.1666M14.5833 14.1666H13.75M5 17.5H15C16.3807 17.5 17.5 16.3807 17.5 15V4.99996C17.5 3.61925 16.3807 2.49996 15 2.49996H5C3.61929 2.49996 2.5 3.61925 2.5 4.99996V15C2.5 16.3807 3.61929 17.5 5 17.5Z' stroke='%23A1A1AA' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E%0A") no-repeat top left / contain, #FFFFFF;
+                        padding-left: 24px;
+                    }
+                }
+            }
+        }
+    }   
+
+    /* Layout chung cho phần header */
+    .flatpickr-months {
+        display: flex;
+        align-items: center;
+        justify-content: space-between; /* Đẩy tháng/năm sang trái, nút sang phải */
+        margin-bottom: 12px;
+
+        /* Đưa phần hiển thị Tháng/Năm về đầu (bên trái) */
+        .flatpickr-month {
+            order: 1; 
+            flex: 1; /* Chiếm không gian còn lại */
+            text-align: left;
+            margin-left: 0;
+
+            .flatpickr-current-month {
+                width: unset;
+                position: unset;
+                font-size: 16px;
+                line-height: 145%;
+                color: #18181B;
+                display: flex;
+                align-items: center;
+
+                .numInputWrapper {
+                    width: 7ch;
+                }
+
+                select, input {
+                    font-weight: 700;
+                }
+
+                input.cur-year {
+                    padding: 0 0 0 .9ch;
+                }
+            }
+        }
+
+        .flatpickr-prev-month, .flatpickr-next-month {
+            position: static; /* Gỡ bỏ absolute mặc định của Flatpickr */
+            padding: 0 5px;
+            height: unset;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            flex-direction:column;
+        }
+
+        /* Đưa nút Prev và Next về phía sau (bên phải) */
+        .flatpickr-prev-month {
+            order: 2;            
+        }
+
+        .flatpickr-next-month {
+            order: 3;
+        }
+    }
+
+    span.flatpickr-weekday {
+        font-weight: 500;
+        font-size: 14px;
+        line-height: 145%;
+        color: #71717A;
+    }
+}
+
+.flatpickr-day {
+    font-weight: 500;
+    font-size: 14px;
+    color: #18181B;
+    border-radius: 4px;
+
+    /* Tùy chỉnh màu range của Flatpickr cho giống hình */
+    &.selected, 
+    &.startRange, 
+    &.endRange {
+        background: var(--bm-admin-theme-color) !important; /* Màu xanh đậm như hình */
+        border-color: var(--bm-admin-theme-color) !important;
+    }
+
+    &.inRange {
+        background: #E8F0F0 !important; /* Màu xanh nhạt đổ bóng dải ngày */
+        box-shadow: -5px 0 0 #E8F0F0, 5px 0 0 #E8F0F0;
+        border-color: #E8F0F0;
+    }
+
+    &.today {
+        border-color: var(--bm-admin-theme-color);
+
+        &.inRange {
+            &:hover {
+                color: #000000;
+            }
+        }
+    }
+}
+
+.flatpickr-day.selected.startRange, .flatpickr-day.startRange.startRange, .flatpickr-day.endRange.startRange {
+    border-radius: 4px;
+}
+
+.flatpickr-day.selected.endRange, .flatpickr-day.startRange.endRange, .flatpickr-day.endRange.endRange {
+    border-radius: 4px;
+}
+
+.flatpickr-day.selected.startRange + .endRange:not(:nth-child(7n+1)), .flatpickr-day.startRange.startRange + .endRange:not(:nth-child(7n+1)), .flatpickr-day.endRange.startRange + .endRange:not(:nth-child(7n+1)) {
+    box-shadow: unset;
+}

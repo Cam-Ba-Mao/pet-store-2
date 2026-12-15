@@ -1,0 +1,181 @@
+.field-sidebar {
+    width: 230px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+
+    position: sticky;
+    top: 60px;
+    align-self: flex-start;
+    padding-bottom: 20px;
+
+    /* Button style */
+    button {
+        padding: 12px 10px;
+        font-size: 13px;
+        cursor: pointer;
+        border-radius: 10px;
+
+        border: 1px solid #e0e0e0;
+        background: #fafafa;
+        color: #333;
+
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+
+        transition: all 0.2s ease;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+
+        /* Icon */
+        i {
+            font-size: 18px;
+            color: #3b82f6; /* xanh primary */
+            transition: all 0.2s ease;
+        }
+
+        /* Hover */
+        &:hover {
+            background: #3b82f6;
+            color: #fff;
+            border-color: #3b82f6;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(59,130,246,0.25);
+
+            /* Icon đổi màu khi hover */
+            i {
+                color: #fff;
+            }
+        }
+    }
+}
+
+.fields-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    flex: 1;
+
+    .field-card {
+        border: 1px solid #ddd;
+        padding: 1rem;
+        border-radius: .75rem;
+        background: #fff;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 15px;
+            margin-bottom: .75rem;
+
+            &__group-btn {
+                display: flex;
+                gap: 10px;
+
+                button {
+                    border: none;
+                    padding: 4px 8px;
+                    border-radius: 4px;
+                    cursor: pointer;
+                    background: #555;
+                    color: #fff;
+                }
+
+                .remove-field {
+                    background: #ff4d4f;
+                }
+            }
+        }
+
+        .card-body {
+            .form-group {
+                margin-bottom: .75rem;
+
+                label {
+                    display: block;
+                    font-size: 13px;
+                    margin-bottom: 4px;
+                }
+            }
+        }
+    }
+}
+
+.module-bmforms {
+    .sortable-chosen {
+        cursor: grab;
+    }
+
+    .sortable-ghost {
+        cursor: grabbing;
+    }
+}
+
+/* Wrapper chung của layout */
+.layout-wrapper {
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    padding: 10px;
+    margin-bottom: 20px;
+    background: #fafafa;
+    position: relative;
+    z-index: 2;
+}
+
+/* 2 cột */
+.layout-columns {
+    display: flex;
+    gap: 15px;
+}
+
+/* Từng cột */
+.layout-col {
+    flex: 1;
+    min-height: 80px;
+    padding: 10px;
+    border: 2px dashed #ccc;
+    border-radius: 6px;
+    background: #fff;
+    transition: border-color 0.25s ease, background 0.25s ease;
+
+    &.active {
+        border-color: #007bff;
+        background: rgba(0, 123, 255, 0.1);
+    }
+}
+
+/* Khi có field bên trong cột */
+.layout-col.has-items {
+    border-color: #999;
+}
+
+/* Hover khi đang kéo field vào */
+.layout-col.sortable-ghost,
+.layout-col.sortable-drag {
+    background: #f0f8ff;
+    border-color: #4a90e2 !important;
+}
+
+/* Field trong layout có khoảng cách */
+.layout-col .field-card {
+    margin-bottom: 10px;
+}
+
+/* Khi layout-col rỗng hơn (UI gợi ý) */
+.layout-col:empty::after {
+    content: "Kéo field vào đây";
+    display: block;
+    text-align: center;
+    padding: 20px 0;
+    color: #bbb;
+    font-size: 13px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .layout-columns {
+        flex-direction: column;
+    }
+}

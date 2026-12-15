@@ -1,0 +1,52 @@
+include ./mixins-common
+
+block vars
+    -title = "Title"
+
+doctype html
+html(lang="vi")
+    head
+        meta(charset="utf-8")
+        meta(name="theme-color" content="#9A0937")
+        meta(http-equiv="X-UA-Compatible" content="IE=edge")
+        meta(name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no")
+        title=title
+        
+        // Favicon
+        link(rel="icon" href="./images/logo.svg")
+
+        // Plugin css
+        link(rel="stylesheet" href="./css/swiper-bundle.min.css")
+        link(rel="stylesheet" href="./css/bm-lib.min.css")
+                
+        // Global CSS
+        link(rel="stylesheet" href="./css/main.min.css")
+
+        // Page specific CSS
+        block pageStyles
+        
+    body(class=(bodyClass && bodyClass))
+        .bm-wrap
+            // START HEADER
+            // CLOSE HEADER
+
+            // START CONTENT
+            main.bm-content
+                block container
+            // CLOSE CONTENT
+
+            // START FOOTER
+            // CLOSE FOOTER
+
+        // ForDev
+        include ../../components/Fordev/fordev
+        
+        // Plugin script
+        script(src="./js/swiper-bundle.min.js")
+        script(src="./js/bm-lib.min.js")
+        
+        // Global script
+        script(src="./js/main.min.js")
+
+        // Include JS riêng của từng trang
+        block pageScripts

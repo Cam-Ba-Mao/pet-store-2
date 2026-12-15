@@ -1,0 +1,17 @@
+/* Color Picker STYLES */
+.pickr {
+  margin: 0 !important;
+  transform: none !important;
+}
+.pickr .pcr-button {
+  display: none !important;
+}
+
+.color-trigger {
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  position: absolute;
+}
+
+/*# sourceMappingURL=options-toc.css.map */

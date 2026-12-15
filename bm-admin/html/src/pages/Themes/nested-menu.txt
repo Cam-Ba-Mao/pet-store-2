@@ -1,0 +1,283 @@
+(function () {
+    "use strict";
+
+    // 1. Tính năng tìm kiếm trực tiếp (Live Search) ở cột trái
+    function handleLiveSearch() {
+        const searchInputs = document.querySelectorAll('.search-source-input');
+            
+        searchInputs.forEach(input => {
+            ['input', 'search'].forEach(eventType => {
+                input.addEventListener(eventType, function() {
+                    const keyword = this.value.toLowerCase().trim();
+                    const targetId = this.getAttribute('data-target');
+                    const container = document.getElementById(targetId);
+                    if (!container) return;
+                    const labels = container.querySelectorAll('label');
+                    
+                    labels.forEach(label => {
+                        const title = label.getAttribute('data-title') || '';
+                        label.style.display = title.includes(keyword) ? 'block' : 'none';
+                    });
+                });
+            });
+        });
+    }
+
+    // 2. Thêm vào menu (Trang, Bài viết, Danh mục, Tag)
+    window.addToMenu = function(type) {
+        const checkboxes = document.querySelectorAll(`input[name="menu_items[]"][data-type="${type}"]:checked`);
+        if (checkboxes.length === 0) {
+            alert('Vui lòng chọn ít nhất một mục để thêm!');
+            return;
+        }
+        const urlParams = new URLSearchParams(window.location.search);
+        const location = urlParams.get('location') || 'header';
+        const lang = urlParams.get('lang') || 'vi';
+
+        checkboxes.forEach(checkbox => {
+            saveMenuItem({
+                title: checkbox.getAttribute('data-title'),
+                type: type,
+                object_id: checkbox.value,
+                location: location,
+                lang: lang,
+                slug: '#'
+            });
+        });
+    };
+
+    // 3. Thêm Custom Link
+    window.addCustomLinkToMenu = function() {
+        const url = document.getElementById('custom-menu-url').value;
+        const title = document.getElementById('custom-menu-title').value;
+
+        if (!title || !url) {
+            alert('Vui lòng nhập đầy đủ Tiêu đề và URL!');
+            return;
+        }
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const location = urlParams.get('location') || 'header';
+        const lang = urlParams.get('lang') || 'vi';
+
+        saveMenuItem({
+            title: title,
+            type: 'custom',
+            slug: url,
+            location: location,
+            lang: lang
+        });
+    };
+
+    // 4. Gọi Fetch API lưu menu
+    function saveMenuItem(data) {
+        fetch(window.menuStoreUrl, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': window.bm_vars ? window.bm_vars.csrf_token : ''
+            },
+            body: JSON.stringify(data)
+        })
+        .then(response => {
+            if (response.ok) {
+                window.location.reload();
+            } else {
+                alert('Có lỗi xảy ra khi thêm menu!');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+        });
+    }
+
+    // 5. Bật/Tắt Accordion mục menu
+    window.toggleMenuAccordion = function(event, iconEl) {
+        event.stopPropagation();
+        const barEl = iconEl.closest('.menu-item-handle-box');
+        const settingsBox = barEl.querySelector('.menu-item-settings');
+        
+        if (settingsBox.style.display === 'none' || !settingsBox.style.display) {
+            settingsBox.style.display = 'block';
+            iconEl.style.transform = 'rotate(180deg)';
+        } else {
+            settingsBox.style.display = 'none';
+            iconEl.style.transform = 'rotate(0deg)';
+        }
+    };
+
+    // 6. Xóa item menu
+    window.deleteMenuItem = function(id) {
+        if (confirm('Bạn có chắc chắn muốn xóa mục menu này không?')) {
+            const form = document.getElementById('delete-form-' + id);
+            if (form) form.submit();
+        }
+    };
+
+    // 7. Khởi tạo SortableJS đa cấp cho tất cả các thẻ UL lồng nhau
+    function initNestedSortable() {
+        const nestedLists = document.querySelectorAll('#menu-sortable-root ul.sortable-list');
+
+        nestedLists.forEach(ul => {
+            if (ul.sortableInstance) return;
+
+            ul.sortableInstance = new Sortable(ul, {
+                group: 'nested_menus', // Tên group chung để kéo thả qua lại giữa các cấp
+                handle: '.menu-item-bar', // Chỉ định vùng cầm kéo là thanh bar
+                ghostClass: 'sortable-ghost',
+                dragClass: 'sortable-drag',
+                animation: 150,
+                fallbackOnBody: true,
+                
+                // Tinh chỉnh các thông số sau:
+                invertSwap: true, // Giúp việc đổi chỗ tự nhiên hơn trong danh sách lồng
+                swapThreshold: 0.5, // Giảm ngưỡng để dễ dàng chèn vào giữa hoặc vào con
+                emptyInsertThreshold: 10,
+                
+                onEnd: function () {
+                    updateTreeStructureAndUI();
+                }
+            });
+        });
+    }
+
+    // 8. Duyệt cây DOM (Recursive Traversal) để đồng bộ parent_id, menu_order và cập nhật lại select options
+    function updateTreeStructureAndUI() {
+        const rootUl = document.querySelector('#menu-sortable-root > ul.sortable-list');
+        if (!rootUl) return;
+
+        function traverseAndApply(ulElement, parentId = null) {
+            const items = Array.from(ulElement.children).filter(el => el.tagName === 'LI');
+            const totalSiblings = items.length;
+
+            items.forEach((li, index) => {
+                const parentInput = li.querySelector(':scope > .menu-item-handle-box .menu-parent-id');
+                const orderInput = li.querySelector(':scope > .menu-item-handle-box .menu-order-input');
+                
+                const parentSelect = li.querySelector(':scope > .menu-item-handle-box select[name*="[parent_id]"]');
+                const orderSelect = li.querySelector(':scope > .menu-item-handle-box select[name*="[menu_order]"]');
+
+                // 1. Cập nhật giá trị input ẩn
+                if (parentInput) parentInput.value = parentId ? parentId : '';
+                if (orderInput) orderInput.value = index;
+
+                // 2. Đồng bộ giá trị cho Select Menu cha và update BMSelect (KHÔNG gọi dispatchEvent change ở đây để tránh lặp vô tận)
+                if (parentSelect) {
+                    parentSelect.value = parentId ? parentId : '';
+                    if (typeof parentSelect.bmSelectUpdate === 'function') {
+                        parentSelect.bmSelectUpdate();
+                    }
+                }
+
+                // 3. Tái tạo lại danh sách Option cho Select Thứ tự
+                if (orderSelect) {
+                    orderSelect.innerHTML = '';
+                    for (let i = 0; i < totalSiblings; i++) {
+                        const opt = document.createElement('option');
+                        opt.value = i;
+                        opt.textContent = (i + 1) + " trên " + totalSiblings;
+                        if (i === index) {
+                            opt.selected = true;
+                        }
+                        orderSelect.appendChild(opt);
+                    }
+
+                    // Cập nhật giao diện thư viện BMSelect
+                    if (typeof orderSelect.bmSelectUpdate === 'function') {
+                        orderSelect.bmSelectUpdate();
+                    }
+                }
+
+                // 4. Tìm thẻ ul con bên trong và đệ quy tiếp các cấp sâu hơn
+                const subUl = li.querySelector(':scope > ul.sortable-list');
+                if (subUl) {
+                    const currentId = li.getAttribute('data-id');
+                    traverseAndApply(subUl, currentId);
+                }
+            });
+        }
+
+        traverseAndApply(rootUl, null);
+    }
+
+    // 9. Xử lý di chuyển vị trí DOM khi người dùng đổi Menu cha thủ công
+    function moveItemToParent(itemLi, newParentId) {
+        const rootUl = document.querySelector('#menu-sortable-root > ul.sortable-list');
+        if (!rootUl) return;
+
+        let targetUl = rootUl; 
+
+        if (newParentId) {
+            const parentLi = document.querySelector(`#menu-sortable-root li.menu-item[data-id="${newParentId}"]`);
+            if (parentLi) {
+                let subUl = parentLi.querySelector(':scope > ul.sortable-list');
+                if (!subUl) {
+                    subUl = document.createElement('ul');
+                    subUl.className = 'sortable-list';
+                    parentLi.appendChild(subUl);
+                }
+                targetUl = subUl;
+            }
+        }
+
+        targetUl.appendChild(itemLi);
+        updateTreeStructureAndUI();
+    }
+
+    // 10. Xử lý di chuyển vị trí DOM khi người dùng chọn lại Thứ tự thủ công
+    function moveItemToSiblingIndex(itemLi, targetIndex) {
+        const parentUl = itemLi.parentElement;
+        if (!parentUl) return;
+        
+        const siblings = Array.from(parentUl.children).filter(el => el.tagName === 'LI');
+        if (siblings.includes(itemLi)) {
+            siblings.splice(siblings.indexOf(itemLi), 1);
+        }
+
+        siblings.splice(targetIndex, 0, itemLi);
+
+        siblings.forEach(li => {
+            parentUl.appendChild(li);
+        });
+
+        updateTreeStructureAndUI();
+    }
+
+    // 11. Khởi tạo các sự kiện khi load trang
+    document.addEventListener("DOMContentLoaded", function () {
+        handleLiveSearch();
+
+        initNestedSortable();
+        updateTreeStructureAndUI();
+
+        const rootContainer = document.getElementById('menu-sortable-root');
+        if (rootContainer) {
+            // Đồng bộ tiêu đề trực tiếp khi người dùng gõ vào ô input
+            rootContainer.addEventListener('input', function(e) {
+                if (e.target.name && e.target.name.includes('[title]')) {
+                    const itemBox = e.target.closest('.menu-item-handle-box');
+                    const titleSpan = itemBox.querySelector('.menu-item-title');
+                    if (titleSpan) {
+                        titleSpan.textContent = e.target.value || '';
+                    }
+                }
+            });
+
+            // Lắng nghe sự kiện thay đổi từ các ô Select (chỉ chạy khi người dùng thao tác trực tiếp trên giao diện)
+            rootContainer.addEventListener('change', function(e) {
+                const itemLi = e.target.closest('li.menu-item');
+                if (!itemLi) return;
+
+                if (e.target.name && e.target.name.includes('[menu_order]')) {
+                    const selectedIndex = parseInt(e.target.value);
+                    moveItemToSiblingIndex(itemLi, selectedIndex);
+                }
+
+                if (e.target.name && e.target.name.includes('[parent_id]')) {
+                    const newParentId = e.target.value;
+                    moveItemToParent(itemLi, newParentId);
+                }
+            });
+        }
+    });
+})();

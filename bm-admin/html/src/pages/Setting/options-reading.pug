@@ -1,0 +1,47 @@
+extends ../../_core/layouts/layout-admin-panel
+
+append vars
+    -bodyClass = "bm-admin module-options"
+    -typeMenu = ""
+
+block container
+    .bm-admin-title 
+        h1 Cài đặt hiển thị
+    .bm-admin-content
+        form(method="POST" action="http://127.0.0.1:8000/bm-admin/options/updateReading")
+            input(type="hidden" name="_token" value="ui9x0l8gQhMOvGMZYwizcsvBxtU5t0iBqw3fArXr" autocomplete="off")
+            table.bm-form-table
+                tbody
+                    tr
+                        th(scope="row") Trang chủ hiển thị
+                        td
+                            ul.group-checkbox
+                                li
+                                    label
+                                        input(type="radio" name="show_on_front" value="posts")
+                                        span Bài viết mới nhất
+                                li
+                                    label
+                                        input(type="radio" name="show_on_front" value="page" checked)
+                                        span Một trang tĩnh
+                    tr#front-static-pages
+                        th(scope="row") Trang chủ
+                        td
+                            select(name="page_on_front" id="page_on_front")
+                                option(value="") -- Chọn trang --
+                                option(value="1") ABC
+                                option(value="2") Liên hệ
+                                option(value="3") Giới thiệu
+                                option(value="4") Blog
+                                option(value="5") Giỏ hàng
+                                option(value="6") Xác nhận đơn hàng
+                                option(value="7") Đặt hàng thành công
+                                option(value="8") Cửa hàng
+                                option(value="9") 404 Not Found
+                                option(value="10") Tìm kiếm
+                                option(value="11" selected) Trang chủ
+                                option(value="18") TEST 1
+                                option(value="19") TEST 2
+                                option(value="20") TEST 3
+            button.bm-btn-submit(type="submit") Lưu thay đổi
+

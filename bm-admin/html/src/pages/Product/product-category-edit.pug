@@ -1,0 +1,83 @@
+extends ../../_core/layouts/layout-admin-panel
+
+append vars
+    -bodyClass = "bm-admin module-product"
+    -typeMenu = ""
+
+block container
+
+    .bm-admin-title 
+        h1 Sửa chuyên mục
+
+    .bm-admin-content
+        form(action="#" method="post")
+            table.bm-form-table
+                tbody
+                    tr
+                        th(scope="row")
+                            label(for="name") Tên
+                        td
+                            input#name(type="text" name="name" value="Tin Tức" class="bm-form-control" required="1")
+                            p(class="description") Tên riêng sẽ hiển thị trên trang mạng của bạn.
+                    tr
+                        th(scope="row")
+                            label(for="slug") Đường dẫn
+                        td
+                            input#slug(type="text" name="slug" value="tin-tuc" class="bm-form-control")
+                            p(class="description") Chuỗi cho đường dẫn tĩnh là phiên bản của tên hợp chuẩn với Đường dẫn (URL). Chuỗi này bao gồm chữ cái thường, số và dấu gạch ngang (-).
+                    tr
+                        th(scope="row")
+                            label(for="parentid") Chuyên mục hiện tại
+                        td
+                            select#parentid(name="parentid" class="bm-form-control")
+                                option(value="0" selected="selected") (Không có cha mẹ)
+                                option(value="1") Tư vấn
+                                option(value="63") Kiến thức
+                                option(value="64") Video Review
+                                option(value="65") Dự án
+                            
+                            p(class="description") Chuyên mục khác với thẻ, bạn có thể sử dụng nhiều cấp chuyên mục. Ví dụ: Trong chuyên mục nhạc, bạn có chuyên mục con là nhạc Pop, nhạc Jazz. Việc này hoàn toàn là tùy theo ý bạn.
+                    tr
+                        th(scope="row")
+                            label(for="icon") Hình ảnh
+                        td
+                            .bm-upload-button
+                                .bm-upload-button__picture
+                                    img(src="http://127.0.0.1:8000/uploads/product_category/category-tu-thuoc-cho-meo.webp" alt="thumbnail")
+                                button.remove-thumbnail.bm-btn(type="button") Xóa ảnh
+                                button.set-thumbnail.bm-btn.btn-upload.hide(type="button" href="/filemanager/dialog.php?type=1&amp;multiple=0&amp;field_id=thumbnail&amp;fldr=product_category")
+                                    | Chọn ảnh
+                                input#thumbnail(type="hidden" name="thumbnail" value="product_category/category-tu-thuoc-cho-meo.webp" onchange="changeUpload('#thumbnail')")
+
+                    tr
+                        th(scope="row")
+                            label(for="description") Mô tả
+                        td
+                            textarea#editor-description(name="description" cols="40" rows="10" class="bm-form-control")
+                            p(class="description") Mô tả bình thường không được sử dụng trong giao diện, tuy nhiên có vài giao diện hiện thị mô tả này.
+                    tr
+                        th(scope="row")
+                        td
+                            .metabox#post-seo
+                                .metabox__btn.down
+                                h3 Cài đặt SEO
+                                .metabox__inside
+                                    div(class="form-wrap")
+                                        .bm-form-field
+                                            .bm-form-field__label
+                                                label(for="friendly_title") Meta Title
+                                            .bm-form-field__wrap
+                                                input(type="text" name="seo_title" value="Tin Tức" id="friendly_title" class="bm-form-control")
+                                                p(class="description") Thẻ tiêu đề trang hiệu quả phải dài từ 10-60 ký tự, bao gồm cả dấu cách.
+                                        // End div.form-field
+                                        .bm-form-field
+                                            .bm-form-field__label
+                                                label(for="metadesc") Meta Description
+                                            .bm-form-field__wrap
+                                                textarea#metadesc(name="meta_desc" cols="40" rows="3" class="bm-form-control" style="height: 72px; overflow: hidden;")
+                                                p(class="description") Thẻ Meta Description hiệu quả phải dài từ 160-300 ký tự, ngắn gọn và chứa các từ khóa tốt nhất.
+                                        // End div.form-field
+                          
+                    tr
+                        th(scope="row" colspan="2")
+                            button(name="submitted" type="submit" class="bm-btn-submit") Cập nhật

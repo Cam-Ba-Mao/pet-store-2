@@ -1,0 +1,141 @@
+@use "../../_core/styles/variables" as *;
+@use "../../_core/styles/mixins" as *;
+
+.bm-intro {
+    padding: 2rem 0;
+    background-color: rgb(245, 247, 250);
+
+    &__row {
+        display: grid;
+        gap: 2rem;
+        align-items: center;
+        justify-items: center;
+        
+        @media screen and (min-width: 576px){
+            grid-template-columns: 2fr 1fr;
+        }
+    }
+
+    .bm-editor {
+        color: $black;
+
+        h2 {
+            font-weight: 800;
+            font-size: 52px;
+            margin-bottom: 2rem;
+            color: inherit;
+
+            @media screen and (min-width: 992px){
+                font-size: 72px;
+            }
+        }
+
+        h4 {
+            font-size: 20px;
+            margin-bottom: 1.5rem;
+
+            @media screen and (min-width: 992px){
+                font-size: 26px;
+            }
+        }
+    }
+}
+
+.bm-about-story {
+    margin: 2rem 0;
+
+    &__head {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    &__row {
+        display: grid;
+        gap: 2rem;
+        align-items: center;
+        justify-items: center;
+
+        @media screen and (min-width: 576px){
+            grid-template-columns: 2fr 1fr;
+        }
+    }
+
+    &__image {
+        max-width: 330px;
+    }
+}
+
+.bm-about-story-progress {
+    margin-top: 3rem;
+
+    &__head {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    &__row {
+        display: grid;
+        gap: 2rem;
+        align-items: center;
+        justify-items: center;
+
+        &:not(:last-child) {
+            margin-bottom: 3rem;
+        }
+
+        @media screen and (min-width: 576px) {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+
+    &__image {
+        
+    }
+}
+
+.bm-newsletter {
+    margin-bottom: 3rem;
+
+    .bm-title {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    &__row {
+        display: grid;
+        gap: 2rem;
+
+        @media screen and (min-width: 576px){
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+}
+
+.bm-home-blog {
+    margin: 3rem 0;
+
+    .bm-title {
+        text-align: center;
+        margin-bottom: 2rem;
+        color: #555555;
+    }
+
+    &__category {
+        &:not(:last-child) {
+            margin-bottom: 1rem;
+        }
+    }
+
+    &__category-title {
+        font-size: 24px;
+    }
+
+    &__grid {
+        display: grid;
+        gap: 2rem;
+        
+        @media screen and (min-width: 768px){
+            grid-template-columns: repeat(3, 1fr);
+        }
+    }
+}

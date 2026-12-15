@@ -1,0 +1,8 @@
+//- Kiểm tra nếu breadcrumbItems có tồn tại thì mới render
+if typeof breadcrumbItems !== 'undefined'
+    section.bm-breadcrumb
+        .container
+            ul
+                each item, index in breadcrumbItems
+                    li
+                        a(href=item.url || "#", class=index === breadcrumbItems.length - 1 ? "active" : "")= item.label

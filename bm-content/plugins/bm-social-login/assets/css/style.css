@@ -1,0 +1,46 @@
+.bm-social-login {
+  margin-bottom: 1.5rem;
+  text-align: center;
+}
+.bm-social-login__text {
+  font-size: 14px;
+  color: #212121;
+  margin-top: 1rem;
+}
+.bm-social-login .bm-btn-login {
+  background: #FFFFFF;
+  border: 1px solid #212121;
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  justify-content: center;
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #212121;
+}
+.bm-social-login .bm-btn-login img {
+  flex-shrink: 0;
+}
+.bm-social-login .bm-btn-login span {
+  font-weight: inherit;
+  font-size: inherit;
+  flex: 1;
+}
+.bm-social-login .bm-btn-login:not(:last-child) {
+  margin-bottom: 1rem;
+}
+.bm-social-login .bm-btn-login.is-loading {
+  padding: 0.5rem 2rem 0.5rem 1rem;
+}
+.bm-social-login .bm-btn-login.google {
+  background: #E7F7EF;
+  border-color: #27A376;
+}
+.bm-social-login .bm-btn-login.zalo {
+  border-color: #0246ad;
+}
+
+/*# sourceMappingURL=style.css.map */

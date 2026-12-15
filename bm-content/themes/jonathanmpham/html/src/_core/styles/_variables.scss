@@ -1,0 +1,24 @@
+// Variables
+//
+// Variables should follow the `$component-state-property-size` formula for
+// consistent naming. Ex: $nav-link-disabled-color and $modal-content-box-shadow-xs.
+
+// Breakpoint
+$breakpoints: (
+    xs: 0,
+    ssm: 360px,
+    sm: 576px,
+    md: 768px,
+    lg: 992px,
+    xl: 1200px,
+    xxl: 1400px,
+    3xl: 1600px,
+    4xl: 1920px,
+    5xl: 2560px,
+    6xl: 3840px,
+) !default;
+
+// Typography
+$font-family-primary: 'Lato', Arial, Helvetica, sans-serif !default;
+$white: #FFFFFF;
+$black: #212121;

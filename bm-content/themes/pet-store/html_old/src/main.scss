@@ -1,0 +1,14 @@
+/* main.scss */
+
+// 1. Load Core (Variables, Mixins, Fonts) (Không sinh ra CSS, chỉ là biến và mixin)
+// Không cần dấu gạch dưới và đuôi .scss
+@use "_core/styles/variables";
+@use "_core/styles/mixins";
+@use "_core/styles/fonts";
+
+// 2. Global Styles
+@use "global";
+
+// 3. Các thư mục dùng Globbing (như gulp-sass-glob xử lý)
+@use "objects";
+@use "components/_base"; // Sass sẽ tự tìm đến file _index.scss bạn vừa tạo

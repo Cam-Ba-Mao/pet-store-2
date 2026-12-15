@@ -1,0 +1,458 @@
+@use "../../_core/styles/variables" as *;
+@use "../../_core/styles/mixins" as *;
+
+/* Màu mặc định (Default Theme) */
+:root {
+    --bm-admin-sidebar-bg: #1e1e1e;
+    --bm-admin-sidebar-active-bg: #3858e9;
+    --bm-admin-sidebar-hover-bg: #3858e9;
+    --bm-admin-icon-color: #FFFFFF;
+    --bm-admin-icon-svg: brightness(0) saturate(100%) invert(100%) sepia(0%) saturate(0%) hue-rotate(181deg) brightness(109%) contrast(101%);
+    --bm-admin-icon-svg-hover: brightness(0) saturate(100%) invert(100%) sepia(0%) saturate(0%) hue-rotate(181deg) brightness(109%) contrast(101%);
+    --bm-admin-icon-svg-active: brightness(0) saturate(100%) invert(100%) sepia(0%) saturate(0%) hue-rotate(181deg) brightness(109%) contrast(101%);
+    --bm-admin-text: #FFFFFF;
+    --bm-admin-text-hover: #FFFFFF;
+    --bm-admin-text-active: #FFFFFF;
+
+    --bm-admin-submenu-bg: rgb(12.15, 12.15, 12.15);
+    --bm-admin-submenu-text: rgb(187.5, 187.5, 187.5);;
+    --bm-admin-submenu-text-hover: #7b90ff;
+    --bm-admin-submenu-text-active: #FFFFFF;
+
+    --bm-admin-collapse-button-text: #FFFFFF;
+
+    --bm-admin-badge-bg: #3858e9;
+    --bm-admin-badge-bg-hover: rgb(12.15, 12.15, 12.15);
+
+    --bm-admin-theme-color: #3858e9;
+    --bm-admin-theme-color-darker-10: #2145e6;
+    --wp-admin-border-width-focus: 2px;
+}
+
+[data-theme="fresh"] {
+    --bm-admin-sidebar-bg: #1d2327;
+    --bm-admin-sidebar-active-bg: #2271b1;
+    --bm-admin-sidebar-hover-bg: #191e23;
+    --bm-admin-icon-color: #9ca1a6;
+    --bm-admin-icon-svg: brightness(0) saturate(100%) invert(71%) sepia(40%) saturate(41%) hue-rotate(169deg) brightness(83%) contrast(90%);
+    --bm-admin-icon-svg-hover: brightness(0) saturate(100%) invert(62%) sepia(57%) saturate(371%) hue-rotate(169deg) brightness(96%) contrast(87%);
+    --bm-admin-icon-svg-active: brightness(0) saturate(100%) invert(100%) sepia(0%) saturate(0%) hue-rotate(181deg) brightness(109%) contrast(101%);;
+    --bm-admin-text: #f0f0f1;
+    --bm-admin-text-hover: #72aee6;
+    --bm-admin-text-active: #FFFFFF;
+
+    --bm-admin-submenu-bg: #2c3338;
+    --bm-admin-submenu-text: rgba(240, 246, 252, .7);
+    --bm-admin-submenu-text-hover: #72aee6;
+    --bm-admin-submenu-text-active: #FFFFFF;
+
+    --bm-admin-collapse-button-text: #a7aaad;
+
+    --bm-admin-badge-bg: #dd4b39;
+    --bm-admin-badge-bg-hover: #dd4b39;
+
+    --bm-admin-theme-color: #2271b1;
+    --bm-admin-theme-color-darker-10: #135e96;
+}
+
+// sidebar
+.bm-admin-sidebar {
+    min-height: 100vh;
+    width: 180px;
+    background: var(--bm-admin-sidebar-bg);
+    position: fixed;
+	top: 0;
+	left: 0;
+    bottom: 0;
+    z-index: 99;
+    transition: transform 0.3s ease-in-out;
+    padding-top: 40px;
+    overflow-y: auto; /* Cho phép cuộn theo chiều dọc */
+    overflow-x: hidden; /* Ẩn cuộn ngang nếu có */
+
+    /* width */
+    &::-webkit-scrollbar {
+        width: 8px;
+    }
+
+    /* Track */
+    &::-webkit-scrollbar-track {
+        background: #c8c8c8;
+    }
+
+    /* Handle */
+    &::-webkit-scrollbar-thumb {
+        background: #6c6c6c;
+    }
+
+    /* Handle on hover */
+    &::-webkit-scrollbar-thumb:hover {
+        background: #555555;
+    }
+
+    @media screen and (max-width: 767.98px) {
+        width: 180px;
+        transform: translateX(-100%);  
+
+        li.line,
+        .bm-collapse-admin-menu {
+            display: none !important;
+        }
+    }
+
+    &__icon {
+        width: 18px;
+        height: 18px; // Nên cố định chiều cao để tạo khung vuông
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+
+        // Áp dụng cho cả svg, img và thẻ i của FontAwesome
+        svg, img, i {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        i {
+            color: var(--bm-admin-icon-color);
+            font-size: 18px; // Cho font-size bằng đúng chiều rộng khung
+            line-height: 1;  // Loại bỏ khoảng cách dòng mặc định của font
+        }
+        
+        svg, img {
+            object-fit: contain; // Dùng contain tốt hơn cover cho icon để tránh mất hình
+            filter: var(--bm-admin-icon-svg);
+        }
+    }
+
+    &__title {
+        line-height: 1;
+        opacity: 1;
+        visibility: visible;
+        transition: opacity 0.3s ease, visibility 0s 0s;
+    }
+
+    > ul {
+        margin-bottom: 10px;
+
+        > li {
+            position: relative;
+
+            > a {
+                display: flex;
+                gap: 10px;
+                align-items: center;
+                color: var(--bm-admin-text);
+                font-size: 14px;
+                padding: 10px;
+                padding-right: 0;
+                position: relative;
+                
+                &:hover {
+                    background-color: var(--bm-admin-sidebar-hover-bg);
+                    color: var(--bm-admin-text-hover);
+
+                    .bm-admin-sidebar {
+                        &__icon {
+                            i {
+                                color: var(--bm-admin-text-hover);
+                            }
+
+                            svg, img {
+                                filter: var(--bm-admin-icon-svg-hover);
+                            }
+                        }
+                    }
+
+                    .bm-badge {
+                        background-color: var(--bm-admin-badge-bg-hover);
+                    }
+                }
+            }
+
+            .sub-menu {
+                padding: 6px 14px;
+                background-color: var(--bm-admin-submenu-bg);
+                display: none;
+
+                li {
+                    &.bm-submenu-head {
+                        display: none;
+                    }
+                    
+                    a {
+                        color: var(--bm-admin-submenu-text);
+                        display: block;
+                        overflow: hidden;
+                        padding: 5px 0;
+                        display: block;
+                        font-size: 14px;
+                        white-space: nowrap;
+                        text-overflow: ellipsis;
+
+                        &:hover {
+                            color: var(--bm-admin-text-hover);
+                        }
+                    }
+
+                    &.active a {
+                        font-weight: 500;
+                        color: #fff;
+                    }
+                }
+            }
+
+            &.active {
+                .sub-menu {
+                    display: block;
+                }
+
+                > a {
+                    background-color: var(--bm-admin-sidebar-active-bg);
+                    color: var(--bm-admin-text-active);
+                    position: relative;
+
+                    &:before {
+                        content: '';
+                        border: 8px solid transparent;
+                        border-right-color: #f1f1f1;
+                        position: absolute;
+                        top: 50%;
+                        margin-top: -8px;
+                        right: 0;
+                    }
+
+                    .bm-admin-sidebar {
+                        &__icon {
+                            i {
+                                color: var(--bm-admin-text-active);
+                            }
+
+                            svg, img {
+                                filter: var(--bm-admin-icon-svg-active);
+                            }
+                        }
+                    }
+
+                    .bm-badge {
+                        background-color: var(--bm-admin-badge-bg-hover);
+                    }
+                }
+            }
+
+            &.line {
+                line-height: 10px;
+                padding-bottom: 10px;
+                @media screen and (max-width: 767.98px) {
+                    display: none !important;
+                }
+
+                span {
+                    height: 1px;
+                    background-color: rgba(#fff, .1);
+                    display: inline-block;
+                    width: 100%;
+                }
+            }
+        }
+
+        .bm-collapse-admin-menu {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            padding: 10px;
+            padding-right: 0;
+            color: var(--bm-admin-collapse-button-text);
+            font-size: 13px;
+
+            @media screen and (max-width: 767.98px) {
+                display: none !important;
+            }
+
+            .fa-solid {
+                color: var(--bm-admin-collapse-button-text);
+                text-align: center;
+                font-size: 18px;
+            }
+
+            &:hover {
+                color: var(--bm-admin-submenu-text-hover);
+
+                > i {
+                    color: var(--bm-admin-submenu-text-hover);
+                }
+
+                > svg, img {
+                    filter: var(--bm-admin-icon-svg-active);
+                }
+            }
+        }
+    }
+
+    &.folded {
+        width: 50px;
+        transform: translate(0, 0);
+
+        @media screen and (max-width: 767.98px) {
+            width: 180px;
+        }
+
+        > ul {
+            > li {
+                > a {
+                    padding: 10px;
+
+                    .bm-admin-sidebar {
+                        &__title {
+                            opacity: 0;
+                            visibility: hidden;
+                            position: absolute;
+                            z-index: -1;
+                        }
+                    }
+
+                    .bm-badge {
+                        position: absolute;
+                        top: 0;
+                        right: 5px;
+                        aspect-ratio: 1/1;
+                        display: none;
+                    }
+
+                    @media screen and (max-width: 767.98px) {
+                        .bm-admin-sidebar {
+                            &__title {
+                                opacity: 1;
+                                visibility: visible;
+                                position: unset;
+                                z-index: 1;
+                            }
+                        }
+
+                        .bm-badge {
+                            position: unset;
+                            top: unset;
+                            right: unset;
+                        }
+                    }
+                }
+
+                &#menu-order {
+                    .bm-badge {
+                        display: block;
+                    }
+                }
+
+                &.active {
+                    .sub-menu {
+                        @media screen and (min-width: 768px){
+                            display: none;
+                        }
+                    }
+                }
+            }
+
+            .bm-collapse-admin-menu {
+                padding: 10px;
+                
+                &__title {
+                    display: none;
+                }
+            }
+        }
+    }
+}
+
+.bm-badge {
+    display: inline-flex;
+    text-align: center;
+    align-items: center;
+    padding: 3px 6px;
+    background-color: var(--bm-admin-badge-bg);
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+    border-radius: 10px;
+}
+
+.dropdown-menu-sidebar {
+    display: none;
+    position: absolute;
+    top: 0;
+    left: calc(180px - 4px);
+    background-color: var(--bm-admin-submenu-bg);
+    padding: 10px 15px;
+    z-index: 9999;
+    width: 100%;
+    max-width: max-content;
+    min-width: 160px;
+
+    &:before {
+        content: '';
+        border: 8px solid transparent;
+        border-right-color: var(--bm-admin-submenu-bg);
+        position: absolute;
+        top: 11px;
+        left: -16px;
+
+        @media screen and (max-width: 767.98px) {
+            top: 15px !important;
+        }        
+    }
+
+    &.is-turn-up {
+        &::before {
+            top: unset !important;
+            bottom: 11px;
+
+            @media screen and (max-width: 767.98px) {
+                bottom: 15px !important;
+            }
+        }
+    }
+
+    li {
+        &.bm-submenu-head {
+            font-weight: 400;
+            font-size: 14px;
+            color: var(--bm-admin-text);
+            padding: 8px 0 16px 0;
+            margin-bottom: .5rem;
+            border-bottom: 1px solid var(--bm-admin-submenu-text);
+            display: none;
+        }
+
+        a {
+            padding: 5px 0;
+            display: block;
+            font-size: 14px;
+            color: var(--bm-admin-submenu-text);
+
+            &:hover {
+                color: var(--bm-admin-submenu-text-hover);
+            }
+        }
+
+        &.active {
+            a {
+                font-weight: 500;
+                color: var(--bm-admin-submenu-text-active);
+            }
+        }
+    }
+}
+
+body.sidebar-collapse {
+    .dropdown-menu-sidebar {
+        li {
+            &.bm-submenu-head {
+                display: block;
+            }
+        }
+    }
+}

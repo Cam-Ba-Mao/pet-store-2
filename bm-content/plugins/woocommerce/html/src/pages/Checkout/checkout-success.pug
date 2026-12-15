@@ -1,0 +1,52 @@
+extends ../../_core/layouts/layouts-default
+
+append vars
+    -title = "Đặt hàng thành công"
+    -bodyClass = "woocommerce-page woocommerce-checkout"
+
+block pageStyles
+    link(rel="stylesheet" href="./css/pages/checkout-success.min.css")
+
+block container
+    .woocommerce
+        .bm-checkout-success
+            .container
+                .bm-checkout-success__inner
+                    .bm-checkout-success__image 
+                        img(src="./images/checkout/checkout-success.svg" alt="checkout-success")
+
+                    h1.bm-checkout-success__title Đặt hàng thành công!
+
+                    .bm-checkout-success__desc 
+                        p Chúng tôi sẽ liên hệ với bạn sớm nhất
+                    .bm-bank-info(id="bank_transfer_info" style="display:none;")
+                        .bm-bank-info__row
+                            .bm-bank-info__content
+                                h2 Thông tin chuyển khoản
+                                ul
+                                    li
+                                        strong Ngân hàng:
+                                        span(id="bank_name") Ngân hàng TMCP Kỹ thương Việt Nam
+                                    li
+                                        strong Chủ tài khoản:
+                                        span(id="account_name") Cầm Bá Mão
+                                    li
+                                        strong Số tài khoản:
+                                        .info-wrap
+                                            span(id="account_number") 19036891784010 
+                                            button.copy-btn(data-copy="account_number") Copy
+                                    li
+                                        strong Nội dung chuyển khoản:
+                                        .info-wrap
+                                            span#note UKLF0MDVOO 
+                                            button.copy-btn(data-copy="note") Copy
+                            .bm-bank-qr(id="vietqr_section")
+                                .bm-bank-qr__title Hoặc quét mã QR để chuyển khoản:
+                                .bm-bank-qr__image
+                                    img(id="vietqr_image" src= alt="QR chuyển khoản")
+
+                    .bm-checkout-success__cta 
+                        a(href="#" class="bm-btn bm-btn-primary") Quay lại trang chủ
+
+block pageScripts
+    script(src="./js/pages/checkout-success.min.js")

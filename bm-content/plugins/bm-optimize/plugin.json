@@ -1,0 +1,8 @@
+{
+    "name": "BM Optimize",
+    "slug": "bm-optimize",
+    "version": "1.0.0",
+    "description": "BM-Optimize giúp trang web của bạn nhanh và hiệu quả hơn. Nó dọn dẹp cơ sở dữ liệu, nén hình ảnh và lưu vào bộ nhớ cache các trang. Các trang web nhanh thu hút nhiều lượt truy cập và người dùng hơn.",
+    "author": "Cầm Bá Mão",
+    "author_uri": "https://bamaodev.com"
+}

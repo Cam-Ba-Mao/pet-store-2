@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comment</title>
+    <link rel="stylesheet" href="../dist/font-awesome/css/all.min.css">
+    <style>
+        html {
+            box-sizing: border-box;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+        }
+        *,
+        *:before,
+        *:after {
+            box-sizing: border-box;
+        }
+        input,
+        textarea,
+        select,
+        button {
+            outline: none;
+        }
+        input {
+            line-height: normal;
+        }
+        label,
+        button {
+            cursor: pointer;
+        }
+        a {
+            text-decoration: none;
+        }
+        img {
+            display: block;
+            max-width: 100%;
+        }
+
+        ul {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        body {
+            font-family: "Poppins", sans-serif;
+            font-size: 16px;
+            line-height: 24px;
+            padding: 25px;
+            color: #444;
+        }
+    </style>
+    <link rel="stylesheet" href="./comment-style.css">
+</head>
+<body>
+    <div class="bm-comment">
+        <div class="bm-comment__count">1 bình luận</div>
+        <div class="bm-comment__inner">
+            <div class="bm-comment-form">
+                <form action="#" onsubmit="return BMVote.send(this)" method="POST">
+                    <input type="hidden" name="hvote" value="5">
+                    <input type="hidden" name="post_id" value="1">
+                    <input type="hidden" name="post_slug" value="xe-nang-dau-ngoi-lai-cat-dp60-100n3-6-10-tan">
+                    <input type="hidden" name="post_type" value="product">
+                    <textarea name="content" cols="40" rows="5" required="1" id="comment-text" class="comment-form-control" placeholder="Nhập nội dung đánh giá *"></textarea>
+                    <div class="bm-comment-form__info">
+                        <div class="row01">
+                            <div class="column box-gender">
+                                <ul class="list-gender">
+                                    <li>
+                                        <input type="radio" name="gender" value="male" checked="checked" id="g-male">
+                                        <label for="g-male">Anh</label>					
+                                    </li>
+                                    <li>
+                                        <input type="radio" name="gender" value="female" id="g-female">
+                                        <label for="g-female">Chị</label>					
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="column comment-name">
+                                <input type="text" name="name" value="" required="1" id="comment-name" autocomplete="off" class="comment-form-control" placeholder="Họ tên *">
+                            </div>
+                            <div class="column comment-phone">
+                                <input type="text" name="phone" value="" id="comment-phone" class="comment-form-control" placeholder="Điện thoại">
+                            </div>
+                            <div class="column comment-email">
+                                <input type="email" name="email" value="" id="comment-email" class="comment-form-control" placeholder="Email">
+                            </div>
+                            <div class="column comment-btn">
+                                <button type="submit" class="bm-btn-submit">Gửi đánh giá</button>
+                            </div>
+                        </div>
+                        <div class="box-comment-vote">
+                            <div class="comment-vote">
+                                <div class="comment-vote__title">Điểm đánh giá của bạn về sản phẩm này:</div>
+                                <div class="votes">
+                                    <i class="vote_1 active fa-solid fa-star" onmouseover="BMVote.vote(1, 0)" title="Rất tệ"></i>
+                                    <i class="vote_2 fa-regular fa-star" onmouseover="BMVote.vote(2, 0)" title="Tệ"></i>
+                                    <i class="vote_3 fa-regular fa-star" onmouseover="BMVote.vote(3, 0)" title="Bình thường"></i>
+                                    <i class="vote_4 fa-regular fa-star" onmouseover="BMVote.vote(4, 0)" title="Tốt"></i>
+                                    <i class="vote_5 fa-regular fa-star" onmouseover="BMVote.vote(5, 0)" title="Rất tốt"></i>					
+                                </div>
+                                <div class="comment-vote__label"></div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="bm-comment__list">
+                <div id="comment-1" class="comment-item">
+                    <div class="comment-item__inner">
+                        <div class="commentAvatar guest">
+                            <div class="avatar" style="width:40px; height:40px;">
+                                <span class="iconcom-user">HB</span>
+                            </div>
+                        </div>
+                        <div class="commentBody">
+                            <div class="commentName">
+                                <span class="name" onclick="BMVote.scrollTop(1)">Hiếu Bùi</span>
+                                <span class="star-wrap">
+                                    <i class="fa fa-star"></i>
+                                    <i class="fa fa-star"></i>
+                                    <i class="fa fa-star"></i>
+                                    <i class="fa fa-star"></i>
+                                    <i class="fa fa-star"></i>
+                                </span>
+                            </div>
+                            <div class="commentText">Nội dung bài viết hữu ích</div>
+                            <ul class="commentInfo">
+                                <li class="commentReply cmt-link">
+                                    <span onclick="BMVote.reply(1)">Trả lời</span>
+                                </li>
+                                <li class="commentLike cmt-link">
+                                    <span onclick="BMVote.like(1)">Thích</span>
+                                </li>
+                                <li class="commentDate last">
+                                    <span class="commentDate">2 ngày trước</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="comment-children">
+                    <div id="comment-59" class="comment-item">
+                        <div class="comment-item__inner">
+                            <div class="commentAvatar qtv">
+                                <div class="avatar" style="width:40px; height:40px;background-image:url(https://dienmaytonghop.com/uploads/weblink/favicon.png)">
+                                    <span class="iconcom-user">LC</span>
+                                </div>
+                            </div>
+                            <div class="commentBody">
+                                <div class="commentName">
+                                    <span class="name" onclick="BMVote.scrollTop(59)">Lê Cụi</span>
+                                    <span class="qtv">Quản trị viên</span>
+                                </div>
+                                <div class="commentText">Cảm ơn bạn</div>
+                                <ul class="commentInfo">
+                                    <li class="commentReply cmt-link">
+                                        <span onclick="BMVote.reply(59)">Trả lời</span>
+                                    </li>
+                                    <li class="commentSatisfied cmt-link">
+                                        <span onclick="BMVote.satisfied(59)" class="bg-icon satisfied">Hài lòng</span>
+                                    </li>
+                                    <li class="commentUnsatisfied cmt-link">
+                                        <span onclick="BMVote.unsatisfied(59)" class="bg-icon unsatisfied clicked">Không hài lòng</span>
+                                        <div class="wrapsatis">
+                                            <div class="wrsct">
+                                                <form action="https://dienmaytonghop.com/" onsubmit="return CMT.feedback(this, 59)" method="post" accept-charset="utf-8">
+                                                    <div class="btn-close" onclick="BMVote.closeSatis(59)"></div>
+                                                    <span>Điện Máy Tổng Hợp rất tiếc đã làm bạn chưa hài lòng. Mời bạn góp ý để <b class="qtv">QTV Lê Cụi</b> phục vụ tốt hơn:</span>
+                                                    <textarea name="ustCt" cols="40" rows="4" required="1" autofocus="1" class="ustCt comment-form-control" placeholder="Nhập nội dung góp ý *"></textarea>
+                                                    <span>Hãy để lại thông tin để được hỗ trợ khi cần thiết (không bắt buộc):</span>
+                                                    <ul>
+                                                        <li>
+                                                            <input type="text" name="ustName" value="" class="ustName comment-form-control" placeholder="Họ tên">
+                                                        </li>
+                                                        <li>
+                                                            <input type="text" name="ustPhone" value="" class="ustPhone comment-form-control" placeholder="Điện thoại">
+                                                        </li>
+                                                        <li class="last">
+                                                            <input type="submit" value="Gửi" class="btn-send effect">
+                                                        </li>
+                                                    </ul>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="./comment-script.js"></script>
+</body>
+</html>

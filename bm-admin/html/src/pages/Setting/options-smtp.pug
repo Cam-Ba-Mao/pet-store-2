@@ -1,0 +1,63 @@
+extends ../../_core/layouts/layout-admin-panel
+
+append vars
+    -bodyClass = "bm-admin module-options"
+    -typeMenu = ""
+
+block container
+    .bm-admin-title 
+        h1 Tùy chọn SMTP
+    .bm-admin-content
+        form(action="#", method="post", accept-charset="utf-8")
+            table.form-table
+                tr
+                    th(scope="row")
+                        label(for="smtp_host") Máy chủ gửi thư
+                    td
+                        input(type="text", name="setting[smtp_host]", value="smtp.googlemail.com", id="smtp_host", class="bm-form-control regular-text")
+                tr
+                    th(scope="row")
+                        label(for="protocol") Phương thức gửi thư
+                    td
+                        select#protocol(name="setting[protocol]", class="bm-form-control")
+                            option(value="smtp", selected="selected") SMTP
+                        
+                tr
+                    th(scope="row")
+                        label(for="smtp_port") Cổng
+                    td
+                        input(type="text", name="setting[smtp_port]", value="465", id="smtp_port", class="bm-form-control regular-text")
+                tr
+                    th(scope="row")
+                        label(for="smtp_user") Tên người dùng
+                    td
+                        input(type="text", name="setting[smtp_user]", value="cambamao98@gmail.com", id="smtp_user", class="bm-form-control regular-text")
+                tr
+                    th(scope="row")
+                        label(for="smtp_pass") Mật khẩu ứng dụng
+                    td
+                        input(type="password", name="setting[smtp_pass]", value="xrqifnsegmboxviv", id="smtp_pass", class="bm-form-control regular-text")
+                tr
+                    th(scope="row")
+                        label(for="smtp_name") Gửi từ
+                    td
+                        input(type="text", name="setting[smtp_name]", value="Trắc Nghiệm Demo", id="smtp_name", class="bm-form-control regular-text")
+                tr
+                    th(scope="row") Test gửi mail
+                    td
+                        label(class="switch")
+                            input#testmail(type="checkbox", name="testmail", value="1")
+                            span(class="slider round")
+                tr.testmail.hide
+                    th(scope="row")
+                        label(for="smtp_test_to") Gửi đến
+                    td
+                        input(type="text", name="setting[smtp_test_to]", value="cambamao98@gmail.com", id="smtp_test_to", class="bm-form-control regular-text")
+                tr.testmail.hide
+                    th(scope="row")
+                        label(for="smtp_test_mess") Nội dung
+                    td
+                        textarea(name="setting[smtp_test_mess]", cols="40", rows="5", id="smtp_test_mess", class="bm-form-control regular-text", style="height: 50px; overflow: hidden;") Test gửi mail...
+                tr
+                    th(scope="row")
+                        input(type="submit", name="submitted", value="Lưu thay đổi", class="bm-btn-submit")

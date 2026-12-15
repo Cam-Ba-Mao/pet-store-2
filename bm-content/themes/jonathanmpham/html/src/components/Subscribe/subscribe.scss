@@ -1,0 +1,14 @@
+@use "../../_core/styles/variables" as *;
+@use "../../_core/styles/mixins" as *;
+
+.bm-subscribe-section {
+    padding-top: 3rem;
+    padding-bottom: 3rem;
+    background-color: #d95328;
+    text-align: center;
+
+    .bm-title {
+        color: $white;
+        margin-bottom: 1rem;
+    }
+}

@@ -1,0 +1,12 @@
+extends ../../_core/layouts/layout-admin-panel
+
+append vars
+    -bodyClass = "bm-admin module-media"
+    -typeMenu = ""
+
+block container
+    .bm-admin-title 
+        h1 Thư viện
+    .bm-admin-content
+        div(id="media-box")
+            iframe(src="/public/filemanager/dialog.php?type=0" width="100%" height="600px" frameborder="0")

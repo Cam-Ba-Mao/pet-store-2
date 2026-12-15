@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="vi">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+        <title>Khách hàng Đăng ký</title>
+        <!-- Favicon-->
+        <link rel="icon" href="./images/favicon.png">
+        <!-- Plugins style-->
+        <link rel="stylesheet" href="./css/aos.css">
+        <link rel="stylesheet" href="./css/swiper-bundle.min.css">
+        <link rel="stylesheet" href="./css/locomotive-scroll.css">
+        <link rel="stylesheet" href="./css/bm-lib.css">
+        <link rel="stylesheet" href="./css/simplebar.css">
+        <!-- Common CSS-->
+        <link rel="stylesheet" href="./css/main.min.css">
+        <!-- Page specific CSS-->
+        <link rel="stylesheet" href="./css/pikaday.css">
+        <link rel="stylesheet" href="./css/pages/login-form.min.css">
+    </head>
+    <body class="page-register-form">
+        <div class="bm-container">
+            <!-- START HEADER-->
+            <header class="bm-header">
+                <div class="bm-header__wrap"> 
+                    <div class="bm-header__mobile">  
+                        <div class="bm-header__mobile--wrap">       
+                            <div class="bm-header-toggler">
+                                <div class="bm-header-toggler__icon"><span></span></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bm-header__desktop">
+                        <div class="bm-header__desktop--wrap"><a class="brand-logo" href="./index.html" aria-label="logo-header"><img class="is-white" src="./images/logo-white.png" alt=""><img class="is-color" src="./images/logo-color.png" alt=""></a>
+                            <div class="bm-header__desktop--left">
+                                <ul class="bm-navbar-nav"> 
+                                    <li class="menu-item-has-children"><a href="#1">Dịch vụ</a>
+                                        <ul class="sub-menu">
+                                            <li> <a href="#1">Pet Store thú cưng</a></li>
+                                            <li> <a href="#2">Pet Hotel khách sạn cho thú cưng</a></li>
+                                            <li> <a href="#3">Pet Grooming spa dành cho thú cưng</a></li>
+                                            <li> <a href="#3">Sản phẩm độc quyền</a></li>
+                                        </ul>
+                                    </li>
+                                    <li> <a href="#3">Blog</a></li>
+                                    <li> <a href="#4">Giới thiệu</a></li>
+                                    <li> <a href="#5">Liên hệ</a></li>
+                                </ul>
+                                <div class="bm-header__cta">
+                                    <button class="bm-btn-search" aria-label="search"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+<circle cx="11" cy="11" r="6"></circle>
+<path d="M21 21l-4.35-4.35"></path>
+</svg>
+                                    </button>
+                                    <button class="bm-btn-cart bm-badge" id="bm-btn-cart" data-count="10" aria-label="cart">
+                                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+<path d="M3 3h2l1.6 9.6A2 2 0 0 0 8.5 15h8.9a2 2 0 0 0 1.95-1.6L21 6H6"></path>
+<circle cx="10" cy="20" r="1.5"></circle>
+<circle cx="18" cy="20" r="1.5"></circle>
+</svg>
+                                    </button>
+                                    <div class="bm-account-dropdown bm-dropdown">
+                                        <button class="bm-dropdown-toggle bm-badge" data-count="5" aria-label="account"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+<!-- Đầu -->
+<circle cx="12" cy="7" r="4" />
+<!-- Vai -->
+<path d="M3.5 21c1-4.5 4.5-6.5 8.5-6.5h0c4 0 7.5 2 8.5 6.5" />
+</svg>
+                                        </button>
+                                        <div class="bm-dropdown-menu">
+                                            <div class="bm-account-menu">
+                                                <div class="bm-account-menu__name">Nguyễn Văn A</div>
+                                                <div class="bm-account-menu__divider"></div>
+                                                <div class="bm-account-menu__links"><a href="/account.html">
+                                                        <div class="bm-account-menu__links--icon"><img src="./images/account/icon-tab/account.svg" alt=""></div>Tài khoản của tôi</a><a href="./my-order.html">
+                                                        <div class="bm-account-menu__links--icon"><img src="./images/account/icon-tab/orders.svg" alt=""></div>Đơn hàng của tôi</a><a href="./shipping-address.html">
+                                                        <div class="bm-account-menu__links--icon"><img src="./images/account/icon-tab/address.svg" alt=""></div>Địa chỉ giao hàng</a><a href="./change-password.html">
+                                                        <div class="bm-account-menu__links--icon"><img src="./images/account/icon-tab/password.svg" alt=""></div>Đổi mật khẩu</a><a href="/notifications.html">
+                                                        <div class="bm-account-menu__links--icon"><img src="./images/account/icon-tab/notification.svg" alt=""></div>Thông báo</a>
+                                                </div>
+                                                <div class="bm-account-menu__divider"></div>
+                                                <ul class="bm-account-menu__links"><a href="#">Thoát tài khoản </a></ul>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="bm-header__language">
+                                        <div class="bm-dropdown">
+                                            <button class="bm-dropdown-toggle" type="button"><img src="./images/language-vi.png" alt=""></button>
+                                            <ul class="bm-dropdown-menu">
+                                                <li class="lang-item-en"><a href="#">VI</a></li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            <div class="bm-header-search" id="search-popup">
+                <div class="bm-header-search__wrap">
+                    <form class="bm-search-form" action="#" method="GET">
+                        <div class="bm-field-container">
+                            <div class="bm-field">
+                                <input class="bm-form-control" type="text" placeholder="Nội dung tìm kiếm..." id="input-search-header" name="s" autocomplete="off" required>
+                            </div>
+                        </div>
+                        <div class="bm-submit-container">
+                            <button class="button-mic" type="button">
+                                 <svg xmlns="http://www.w3.org/2000/svg" height="24" width="18" viewBox="0 0 384 512">
+<path d="M192 0C139 0 96 43 96 96l0 160c0 53 43 96 96 96s96-43 96-96l0-160c0-53-43-96-96-96zM64 216c0-13.3-10.7-24-24-24s-24 10.7-24 24l0 40c0 89.1 66.2 162.7 152 174.4l0 33.6-48 0c-13.3 0-24 10.7-24 24s10.7 24 24 24l72 0 72 0c13.3 0 24-10.7 24-24s-10.7-24-24-24l-48 0 0-33.6c85.8-11.7 152-85.3 152-174.4l0-40c0-13.3-10.7-24-24-24s-24 10.7-24 24l0 40c0 70.7-57.3 128-128 128s-128-57.3-128-128l0-40z"/>
+</svg>
+                            </button>
+                            <button class="bm-submit" type="submit"><svg xmlns="http://www.w3.org/2000/svg" height="24" width="24" viewBox="0 0 512 512">
+<path fill="#ffffff" d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/>
+</svg>
+                            </button>
+                        </div>
+                    </form>
+                    <button id="search-popup-close"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512">
+<path fill="#212121" d="M342.6 150.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L192 210.7 86.6 105.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L146.7 256 41.4 361.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L192 301.3 297.4 406.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L237.3 256 342.6 150.6z"/>
+</svg>
+                    </button>
+                </div>
+            </div><!-- Popup đang ghi âm -->
+            <div class="recording-popup" id="recordingPopup">
+                <div class="recording-popup__content">
+                    <div class="recording-popup__content--head"><span>Đang ghi âm...</span>
+                        <div class="bm-close" id="closePopupBtn">
+                            <div class="bm-close__icon"></div>
+                        </div>
+                    </div><img src="./images/icon-speech.gif" alt="">
+                </div>
+            </div>
+            <div class="bm-bottom-navigation">
+                <ul> 
+                    <li class="active"><a href="#"><img src="./images/bottom-navigation/home-dash.svg" alt=""><span>Trang chủ</span></a></li>
+                    <li><a href="#"><img src="./images/bottom-navigation/grid-web.svg" alt=""><span>Danh mục</span></a></li>
+                    <li><a class="bm-badge cart" href="#" data-count="1"><img src="./images/bottom-navigation/shopping-bag.svg" alt=""><span>Giỏ hàng</span></a></li>
+                    <li><a class="bm-badge notif" href="#" data-count="5"><img src="./images/bottom-navigation/chat-dots.svg" alt=""><span>Thông báo</span></a></li>
+                    <li><a href="#"><img src="./images/bottom-navigation/user.svg" alt=""><span>Cá nhân</span></a></li>
+                </ul>
+            </div>
+            <!-- CLOSE HEADER-->
+            <!-- START CONTENT-->
+            <main class="bm-content">
+                <section class="bm-guest-login">
+                    <div class="container"> 
+                        <div class="bm-guest-login__title">Đăng ký</div>
+                        <div class="bm-guest-login__wrap">
+                            <form class="bm-frontend-form" action="#" method="POST">
+                                <div class="bm-guest-login__form"> 
+                                    <div class="bm-field-container">
+                                        <div class="bm-field field-layout">
+                                            <div class="bm-layout-row">
+                                                <div class="bm-layout-column">
+                                                    <div class="bm-field">
+                                                        <label class="bm-field-label" for="username">Tên đăng nhập <span class="bm-required-label">&nbsp;*</span></label>
+                                                        <input class="bm-form-control" type="text" placeholder="Nhập tên đăng nhập" id="username" name="username" autocomplete="off" required>
+                                                    </div>
+                                                </div>
+                                                <div class="bm-layout-column">
+                                                    <div class="bm-field">
+                                                        <label class="bm-field-label" for="full-name">Họ tên<span class="bm-required-label">&nbsp;*</span></label>
+                                                        <input class="bm-form-control" type="text" placeholder="Nhập Số điện thoại" id="full-name" name="full-name" autocomplete="off" required>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="bm-field field-layout">
+                                            <div class="bm-layout-row">
+                                                <div class="bm-layout-column">
+                                                    <div class="bm-field">
+                                                        <label class="bm-field-label" for="email">Email<span class="bm-required-label">&nbsp;*</span></label>
+                                                        <input class="bm-form-control" type="email" placeholder="Nhập email" id="email" name="email" autocomplete="off" required>
+                                                    </div>
+                                                </div>
+                                                <div class="bm-layout-column">
+                                                    <div class="bm-field field-radio style-inline">
+                                                        <div class="bm-field-label">Giới tính</div>
+                                                        <ul>
+                                                            <li>
+                                                                <input class="bm-form-control" type="radio" id="male" name="gender" value="Male" required>
+                                                                <label class="bm-field-label-inline" for="male">Nam</label>
+                                                            </li>
+                                                            <li>
+                                                                <input class="bm-form-control" type="radio" id="female" name="gender" value="Female">
+                                                                <label class="bm-field-label-inline" for="female">Nữ  </label>
+                                                            </li>
+                                                        </ul>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="bm-field field-layout">
+                                            <div class="bm-layout-row">
+                                                <div class="bm-layout-column">
+                                                    <div class="bm-field">
+                                                        <label class="bm-field-label" for="phone-number">Số điện thoại</label>
+                                                        <input class="bm-form-control" type="tel" placeholder="Nhập Số điện thoại" id="phone-number" name="phone-number" autocomplete="off">
+                                                    </div>
+                                                </div>
+                                                <div class="bm-layout-column">
+                                                    <div class="bm-field field-birthday">
+                                                        <label class="bm-field-label" for="birthday">Ngày sinh</label>
+                                                        <div class="field-birthday__wrap">
+                                                            <input class="bm-form-control hasDatepicker" type="text" placeholder="Nhập ngày sinh" id="birthday" name="birthday" autocomplete="off">
+                                                            <div class="field-birthday__icon">
+                                                                 <svg xmlns="http://www.w3.org/2000/svg" height="24" width="24" viewBox="0 0 640 640">
+<path fill="#212121" d="M216 64C229.3 64 240 74.7 240 88L240 128L400 128L400 88C400 74.7 410.7 64 424 64C437.3 64 448 74.7 448 88L448 128L480 128C515.3 128 544 156.7 544 192L544 480C544 515.3 515.3 544 480 544L160 544C124.7 544 96 515.3 96 480L96 192C96 156.7 124.7 128 160 128L192 128L192 88C192 74.7 202.7 64 216 64zM480 496C488.8 496 496 488.8 496 480L496 416L408 416L408 496L480 496zM496 368L496 288L408 288L408 368L496 368zM360 368L360 288L280 288L280 368L360 368zM232 368L232 288L144 288L144 368L232 368zM144 416L144 480C144 488.8 151.2 496 160 496L232 496L232 416L144 416zM280 416L280 496L360 496L360 416L280 416zM216 176L160 176C151.2 176 144 183.2 144 192L144 240L496 240L496 192C496 183.2 488.8 176 480 176L216 176z"/>
+</svg>                            
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="bm-submit-container">
+                                        <button class="bm-submit" type="submit">Đăng ký</button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+            </main>
+            <!-- CLOSE CONTENT-->
+            <!-- START FOOTER-->
+            <section class="bm-slider-dog">
+                <div class="container">
+                    <div class="bm-slider-dog__list">
+                        <div class="bm-slider-dog__item">
+                            <div class="wobble-horizontal"><img width="150" height="185" src="./images/footer/dog1.png" alt=""></div>
+                            <div class="bm-slider-dog__item--footer">
+                                <div class="bm-slider-dog__item--title">Jack Russel</div>
+                                <div class="bm-slider-dog__item--desc"></div>
+                            </div>
+                        </div>
+                        <div class="bm-slider-dog__item">
+                            <div class="wobble-horizontal"><img width="150" height="185" src="./images/footer/dog2.png" alt=""></div>
+                            <div class="bm-slider-dog__item--footer">
+                                <div class="bm-slider-dog__item--title">Parson Russel</div>
+                                <div class="bm-slider-dog__item--desc">Jack Russel</div>
+                            </div>
+                        </div>
+                        <div class="bm-slider-dog__item">
+                            <div class="wobble-horizontal"><img width="150" height="185" src="./images/footer/dog3.png" alt=""></div>
+                            <div class="bm-slider-dog__item--footer">
+                                <div class="bm-slider-dog__item--title">Golden Retriever</div>
+                                <div class="bm-slider-dog__item--desc">Gâu Đần</div>
+                            </div>
+                        </div>
+                        <div class="bm-slider-dog__item">
+                            <div class="wobble-horizontal"><img width="150" height="185" src="./images/footer/dog4.png" alt=""></div>
+                            <div class="bm-slider-dog__item--footer">
+                                <div class="bm-slider-dog__item--title">Yorkie</div>
+                                <div class="bm-slider-dog__item--desc"></div>
+                            </div>
+                        </div>
+                        <div class="bm-slider-dog__item">
+                            <div class="wobble-horizontal"><img width="150" height="185" src="./images/footer/dog5.png" alt=""></div>
+                            <div class="bm-slider-dog__item--footer">
+                                <div class="bm-slider-dog__item--title">Bull Pháp</div>
+                                <div class="bm-slider-dog__item--desc"></div>
+                            </div>
+                        </div>
+                        <div class="bm-slider-dog__item">
+                            <div class="wobble-horizontal"><img width="150" height="185" src="./images/footer/dog6.png" alt=""></div>
+                            <div class="bm-slider-dog__item--footer">
+                                <div class="bm-slider-dog__item--title">Bull Pháp</div>
+                                <div class="bm-slider-dog__item--desc"></div>
+                            </div>
+                        </div>
+                        <div class="bm-slider-dog__item">
+                            <div class="wobble-horizontal"><img width="150" height="185" src="./images/footer/dog7.png" alt=""></div>
+                            <div class="bm-slider-dog__item--footer">
+                                <div class="bm-slider-dog__item--title">Beagle</div>
+                                <div class="bm-slider-dog__item--desc">Chó săn thỏ</div>
+                            </div>
+                        </div>
+                        <div class="bm-slider-dog__item">
+                            <div class="wobble-horizontal"><img width="150" height="185" src="./images/footer/dog8.png" alt=""></div>
+                            <div class="bm-slider-dog__item--footer">
+                                <div class="bm-slider-dog__item--title">PUG</div>
+                                <div class="bm-slider-dog__item--desc">Móm mũm mĩm</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <footer class="bm-shop-footer">
+                <div class="bm-shop-footer__info">   
+                    <div class="container">
+                        <div class="bm-shop-footer__inner">
+                            <div class="bm-shop-footer__border">
+                                <div class="row bm-shop-footer__rowtop">                   
+                                    <div class="col-md-6 col-xl-5">
+                                        <div class="bm-shop-footer__logo-bm-shop"><a href="#" aria-label="logo-footer"> <img src="./images/logo-white.png" alt="logo-footer"></a></div>
+                                    </div>
+                                    <div class="col-md-6 col-xl-4"></div>
+                                    <div class="col-md-6 col-xl-3">
+                                        <div class="bm-shop-footer__social"><a href="#" aria-label="social-facebook"> <img src="./images/social/logo-facebook.svg" alt=""></a><a href="#" aria-label="social-instagram"> <img src="./images/social/logo-instagram.svg" alt=""></a><a href="#" aria-label="social-youtube"> <img src="./images/social/logo-youtube.svg" alt=""></a></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row bm-shop-footer__row">
+                                <div class="col-lg-6 col-xl-5 bm-shop-footer__item">
+                                    <div class="bm-shop-footer__title">Pet Store</div>
+                                    <ul>
+                                        <li class="bm-shop-footer__contact--phone"> <span>Hotline: </span><a href="tel:0773 525 232">0773 525 232</a><a href="tel:0333 14 1992">0333 14 1992</a></li>
+                                        <li><span>Địa chỉ: </span>118/69 Liên khu 5-6, Phường Bình Hưng Hòa B, Quận Bình Tân, TP. Hồ Chí Minh</li>
+                                        <li> <span>Email: </span><a href="mailto:petstore@gmail.com">petstore@gmail.com</a></li>
+                                    </ul>
+                                </div>
+                                <div class="col-lg-6 col-xl-4 bm-shop-footer__item">
+                                    <div class="bm-shop-footer__desc">
+                                        <div class="bm-shop-footer__title">ĐIỀU KHOẢN VÀ THANH TOÁN</div>
+                                        <ul>
+                                            <li> <a href="#">Điều khoản chung </a></li>
+                                            <li> <a href="#">Chính sách bảo mật</a></li>
+                                            <li> <a href="#">Thanh toán</a></li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                <div class="col-lg-6 col-xl-3 bm-shop-footer__item">
+                                    <div class="bm-shop-footer__follow">                   
+                                        <div class="bm-shop-footer__title">LIÊN KẾT NHANH</div>
+                                        <ul>
+                                            <li><a href="#">Sản phẩm</a></li>
+                                            <li><a href="#">Giới thiệu</a></li>
+                                            <li><a href="#">Liên hệ</a></li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bm-shop-footer__bottom"> 
+                        <div class="container">
+                            <div class="bm-shop-footer__bottom--copyright">Copyright © 2025 Pet Store</div>
+                        </div>
+                    </div>
+                </div>
+            </footer>
+            <div class="fixed_hotline"><a class="icon-phone" href="#" target="_blank" aria-label="contact-phone"><img src="./images/icon-phone.svg" alt=""></a><a href="#" target="_blank" aria-label="contact-zalo"><img src="./images/icon-zalo.svg" alt=""></a><a href="#" target="_blank" aria-label="contact-facebook"><img src="./images/icon-messenger.svg" alt=""></a></div>
+            <div class="bm-scroll-to-top"><span class="trx_addons_scroll_progress">
+<svg viewBox="0 0 50 50">
+<circle class="trx_addons_scroll_progress_bar" cx="25" cy="25" r="22"></circle>
+</svg>
+</span>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512">
+<path fill="#ffffff" d="M201.4 137.4c12.5-12.5 32.8-12.5 45.3 0l160 160c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L224 205.3 86.6 342.6c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3l160-160z"/>
+</svg>
+            </div>
+            <!-- CLOSE FOOTER-->
+        </div>
+        <!-- ForDev-->
+        <div class="bm-fordev">
+            <input id="bm-fordev-toggler" type="checkbox">
+            <div class="bm-fordev__inner">
+                <label class="bm-fordev__header" for="bm-fordev-toggler">FOR DEV</label>
+                <div class="bm-fordev__body">
+                    <div class="bm-fordev__content">
+                        <ul class="bm-fordev-list">
+                            <li><a href="./styleGuide.html">StyleGuide</a></li>
+                            <li><a href="./404.html">404 Not Found</a></li>
+                            <li><a href="./about-us.html">About Us</a></li>
+                            <li><a href="./account.html">Account</a></li>
+                            <li><a href="./login-form.html">Login</a></li>
+                            <li><a href="./register-form.html">Register</a></li>
+                            <li><a href="./blog.html">Blog</a></li>
+                            <li><a href="./blog-single.html">Blog Single</a></li>
+                            <li><a href="./cart.html">Cart</a></li>
+                            <li><a href="./category-product.html">Category Product</a></li>
+                            <li><a href="./checkout.html">Checkout</a></li>
+                            <li><a href="./checkout-success.html">Checkout Success</a></li>
+                            <li><a href="./contact.html">Contact</a></li>
+                            <li><a href="./general.html">General</a></li>
+                            <li><a href="./index.html">Home</a></li>
+                            <li><a href="./product-detail.html">Product Detail</a></li>
+                            <li><a href="./search.html">Search</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="bm-cart-popup" id="cart-popup">
+            <div class="bm-cart-popup__outer">
+                <div class="bm-cart-popup__header">
+                    <div class="bm-cart-popup__title">Giỏ hàng</div>
+                    <div class="bm-cart-popup__close">
+                        <button class="bm-btn" type="button" id="cart-popup-close" aria-label="popup-close"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 384 512">
+<path fill="#212121" d="M342.6 150.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L192 210.7 86.6 105.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L146.7 256 41.4 361.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L192 301.3 297.4 406.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L237.3 256 342.6 150.6z"/>
+</svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="bm-cart-popup__body">
+                    <div class="bm-cart-popup__inner">
+                        <div class="bm-cart-popup__wrapper">
+                            <div class="bm-cart-box">
+                                <div class="bm-cart-box-products">
+                                    <div class="bm-cart-box-products__item">
+                                        <div class="bm-cart-box-products__image"><a href="#"><img src="./images/product/suatamcho.jpg" alt=""></a></div>
+                                        <div class="bm-cart-box-products__content">
+                                            <div class="bm-cart-box-products__header">
+                                                <div class="bm-cart-box-products__information"><a class="bm-cart-box-products__name" href="#">Sữa tắm chó</a>
+                                                    <div class="bm-cart-box-products__description">
+                                                        <p>Color: Red</p>
+                                                    </div>
+                                                </div>
+                                                <div class="bm-cart-box-products__price">
+                                                    <del class="price-old">120,000<span class="currencySymbol">đ</span></del><span class="price-new">90,000<span class="currencySymbol">đ</span></span>
+                                                    <button class="bm-cart-box-products__remove" type="button" aria-label="Xóa sản phẩm" data-product-id="4" data-variation-id="0"><svg xmlns="http://www.w3.org/2000/svg" height="24" width="24" viewBox="0 0 640 640">
+<path fill="#212121" d="M262.2 48C248.9 48 236.9 56.3 232.2 68.8L216 112L120 112C106.7 112 96 122.7 96 136C96 149.3 106.7 160 120 160L520 160C533.3 160 544 149.3 544 136C544 122.7 533.3 112 520 112L424 112L407.8 68.8C403.1 56.3 391.2 48 377.8 48L262.2 48zM128 208L128 512C128 547.3 156.7 576 192 576L448 576C483.3 576 512 547.3 512 512L512 208L464 208L464 512C464 520.8 456.8 528 448 528L192 528C183.2 528 176 520.8 176 512L176 208L128 208zM288 280C288 266.7 277.3 256 264 256C250.7 256 240 266.7 240 280L240 456C240 469.3 250.7 480 264 480C277.3 480 288 469.3 288 456L288 280zM400 280C400 266.7 389.3 256 376 256C362.7 256 352 266.7 352 280L352 456C352 469.3 362.7 480 376 480C389.3 480 400 469.3 400 456L400 280z"/>
+</svg>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                            <div class="bm-cart-box-products__footer">
+                                                <div class="bm-quantity">
+                                                    <div class="bm-quantity__inner">
+                                                        <button class="bm-quantity__minus" type="button" aria-label="button minus">-</button>
+                                                        <input type="number" name="quantity" value="1" maxlength="2" min="1" max="20" aria-label="quantity">
+                                                        <button class="bm-quantity__plus" type="button" aria-label="button plus">+</button>
+                                                    </div>
+                                                </div>
+                                                <button class="bm-cart-box-products__remove" type="button" aria-label="Xóa sản phẩm" data-product-id="4" data-variation-id="0"><svg xmlns="http://www.w3.org/2000/svg" height="24" width="24" viewBox="0 0 640 640">
+<path fill="#212121" d="M262.2 48C248.9 48 236.9 56.3 232.2 68.8L216 112L120 112C106.7 112 96 122.7 96 136C96 149.3 106.7 160 120 160L520 160C533.3 160 544 149.3 544 136C544 122.7 533.3 112 520 112L424 112L407.8 68.8C403.1 56.3 391.2 48 377.8 48L262.2 48zM128 208L128 512C128 547.3 156.7 576 192 576L448 576C483.3 576 512 547.3 512 512L512 208L464 208L464 512C464 520.8 456.8 528 448 528L192 528C183.2 528 176 520.8 176 512L176 208L128 208zM288 280C288 266.7 277.3 256 264 256C250.7 256 240 266.7 240 280L240 456C240 469.3 250.7 480 264 480C277.3 480 288 469.3 288 456L288 280zM400 280C400 266.7 389.3 256 376 256C362.7 256 352 266.7 352 280L352 456C352 469.3 362.7 480 376 480C389.3 480 400 469.3 400 456L400 280z"/>
+</svg>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="bm-cart-box-products__item">
+                                        <div class="bm-cart-box-products__image"><a href="#"><img src="./images/product/thucan.jpg" alt=""></a></div>
+                                        <div class="bm-cart-box-products__content">
+                                            <div class="bm-cart-box-products__header">
+                                                <div class="bm-cart-box-products__information"><a class="bm-cart-box-products__name" href="#">Thức ăn</a>
+                                                    <div class="bm-cart-box-products__description">
+                                                        <p>Color: Red</p>
+                                                    </div>
+                                                </div>
+                                                <div class="bm-cart-box-products__price">
+                                                    <del class="price-old">120,000<span class="currencySymbol">đ</span></del><span class="price-new">90,000<span class="currencySymbol">đ</span></span>
+                                                    <button class="bm-cart-box-products__remove" type="button" aria-label="Xóa sản phẩm" data-product-id="4" data-variation-id="0"><svg xmlns="http://www.w3.org/2000/svg" height="24" width="24" viewBox="0 0 640 640">
+<path fill="#212121" d="M262.2 48C248.9 48 236.9 56.3 232.2 68.8L216 112L120 112C106.7 112 96 122.7 96 136C96 149.3 106.7 160 120 160L520 160C533.3 160 544 149.3 544 136C544 122.7 533.3 112 520 112L424 112L407.8 68.8C403.1 56.3 391.2 48 377.8 48L262.2 48zM128 208L128 512C128 547.3 156.7 576 192 576L448 576C483.3 576 512 547.3 512 512L512 208L464 208L464 512C464 520.8 456.8 528 448 528L192 528C183.2 528 176 520.8 176 512L176 208L128 208zM288 280C288 266.7 277.3 256 264 256C250.7 256 240 266.7 240 280L240 456C240 469.3 250.7 480 264 480C277.3 480 288 469.3 288 456L288 280zM400 280C400 266.7 389.3 256 376 256C362.7 256 352 266.7 352 280L352 456C352 469.3 362.7 480 376 480C389.3 480 400 469.3 400 456L400 280z"/>
+</svg>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                            <div class="bm-cart-box-products__footer">
+                                                <div class="bm-quantity">
+                                                    <div class="bm-quantity__inner">
+                                                        <button class="bm-quantity__minus" type="button" aria-label="button minus">-</button>
+                                                        <input type="number" name="quantity" value="1" maxlength="2" min="1" max="20" aria-label="quantity">
+                                                        <button class="bm-quantity__plus" type="button" aria-label="button plus">+</button>
+                                                    </div>
+                                                </div>
+                                                <button class="bm-cart-box-products__remove" type="button" aria-label="Xóa sản phẩm" data-product-id="4" data-variation-id="0"><svg xmlns="http://www.w3.org/2000/svg" height="24" width="24" viewBox="0 0 640 640">
+<path fill="#212121" d="M262.2 48C248.9 48 236.9 56.3 232.2 68.8L216 112L120 112C106.7 112 96 122.7 96 136C96 149.3 106.7 160 120 160L520 160C533.3 160 544 149.3 544 136C544 122.7 533.3 112 520 112L424 112L407.8 68.8C403.1 56.3 391.2 48 377.8 48L262.2 48zM128 208L128 512C128 547.3 156.7 576 192 576L448 576C483.3 576 512 547.3 512 512L512 208L464 208L464 512C464 520.8 456.8 528 448 528L192 528C183.2 528 176 520.8 176 512L176 208L128 208zM288 280C288 266.7 277.3 256 264 256C250.7 256 240 266.7 240 280L240 456C240 469.3 250.7 480 264 480C277.3 480 288 469.3 288 456L288 280zM400 280C400 266.7 389.3 256 376 256C362.7 256 352 266.7 352 280L352 456C352 469.3 362.7 480 376 480C389.3 480 400 469.3 400 456L400 280z"/>
+</svg>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="bm-cart-box-products__item">
+                                        <div class="bm-cart-box-products__image"><a href="#"><img src="./images/product/tuinguchomeo.jpg" alt=""></a></div>
+                                        <div class="bm-cart-box-products__content">
+                                            <div class="bm-cart-box-products__header">
+                                                <div class="bm-cart-box-products__information"><a class="bm-cart-box-products__name" href="#">Túi ngủ cho mèo</a>
+                                                    <div class="bm-cart-box-products__description">
+                                                        <p>Color: Red</p>
+                                                    </div>
+                                                </div>
+                                                <div class="bm-cart-box-products__price">
+                                                    <del class="price-old">120,000<span class="currencySymbol">đ</span></del><span class="price-new">90,000<span class="currencySymbol">đ</span></span>
+                                                    <button class="bm-cart-box-products__remove" type="button" aria-label="Xóa sản phẩm" data-product-id="4" data-variation-id="0"><svg xmlns="http://www.w3.org/2000/svg" height="24" width="24" viewBox="0 0 640 640">
+<path fill="#212121" d="M262.2 48C248.9 48 236.9 56.3 232.2 68.8L216 112L120 112C106.7 112 96 122.7 96 136C96 149.3 106.7 160 120 160L520 160C533.3 160 544 149.3 544 136C544 122.7 533.3 112 520 112L424 112L407.8 68.8C403.1 56.3 391.2 48 377.8 48L262.2 48zM128 208L128 512C128 547.3 156.7 576 192 576L448 576C483.3 576 512 547.3 512 512L512 208L464 208L464 512C464 520.8 456.8 528 448 528L192 528C183.2 528 176 520.8 176 512L176 208L128 208zM288 280C288 266.7 277.3 256 264 256C250.7 256 240 266.7 240 280L240 456C240 469.3 250.7 480 264 480C277.3 480 288 469.3 288 456L288 280zM400 280C400 266.7 389.3 256 376 256C362.7 256 352 266.7 352 280L352 456C352 469.3 362.7 480 376 480C389.3 480 400 469.3 400 456L400 280z"/>
+</svg>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                            <div class="bm-cart-box-products__footer">
+                                                <div class="bm-quantity">
+                                                    <div class="bm-quantity__inner">
+                                                        <button class="bm-quantity__minus" type="button" aria-label="button minus">-</button>
+                                                        <input type="number" name="quantity" value="1" maxlength="2" min="1" max="20" aria-label="quantity">
+                                                        <button class="bm-quantity__plus" type="button" aria-label="button plus">+</button>
+                                                    </div>
+                                                </div>
+                                                <button class="bm-cart-box-products__remove" type="button" aria-label="Xóa sản phẩm" data-product-id="4" data-variation-id="0"><svg xmlns="http://www.w3.org/2000/svg" height="24" width="24" viewBox="0 0 640 640">
+<path fill="#212121" d="M262.2 48C248.9 48 236.9 56.3 232.2 68.8L216 112L120 112C106.7 112 96 122.7 96 136C96 149.3 106.7 160 120 160L520 160C533.3 160 544 149.3 544 136C544 122.7 533.3 112 520 112L424 112L407.8 68.8C403.1 56.3 391.2 48 377.8 48L262.2 48zM128 208L128 512C128 547.3 156.7 576 192 576L448 576C483.3 576 512 547.3 512 512L512 208L464 208L464 512C464 520.8 456.8 528 448 528L192 528C183.2 528 176 520.8 176 512L176 208L128 208zM288 280C288 266.7 277.3 256 264 256C250.7 256 240 266.7 240 280L240 456C240 469.3 250.7 480 264 480C277.3 480 288 469.3 288 456L288 280zM400 280C400 266.7 389.3 256 376 256C362.7 256 352 266.7 352 280L352 456C352 469.3 362.7 480 376 480C389.3 480 400 469.3 400 456L400 280z"/>
+</svg>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="bm-cart-popup__footer">
+                    <div class="bm-cart-box-total">
+                        <div class="bm-cart-box-total__inner">
+                            <div class="bm-cart-box-total__title">Tổng cộng (3 m&oacute;n)</div>
+                            <div class="bm-cart-box-total__content"><strong>610.000</strong><small class="includes_tax">đ</small></div>
+                        </div>
+                        <div class="bm-cart-box-total__desc">Phí vận chuyển và giảm giá được tính khi thanh toán.</div>
+                    </div><a class="bm-btn bm-btn-primary" href="#">Thanh toán</a><a class="bm-btn bm-btn-outline-primary" href="#">Quay lại</a>
+                </div>
+            </div>
+        </div>
+        <!-- Plugins script-->
+        <script src="./js/aos.js"></script>
+        <script src="./js/locomotive-scroll.min.js"></script>
+        <script src="./js/swiper-bundle.min.js"></script>
+        <script src="./js/simplebar.min.js"></script>
+        <script src="./js/bm-lib.js"></script>
+        <!-- Include JS chung-->
+        <script src="./js/main.min.js"></script>
+        <!-- Include JS riêng của từng trang-->
+        <script src="./js/pikaday.js"></script>
+        <script src="./js/pages/register-form.min.js"></script>
+    </body>
+</html>

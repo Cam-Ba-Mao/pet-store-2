@@ -1,0 +1,277 @@
+extends ../../_core/layouts/layout-admin-panel
+
+append vars
+    -bodyClass = "bm-admin module-dashboard"
+    -typeMenu = ""
+
+block container
+    .bm-admin-title 
+        h1 Bảng tin
+    .bm-admin-content
+        section.bm-home-welcome Chào mừng <strong>Bá Mão</strong> Lần đăng nhập gần đây vào lúc: 11:23, <span>02/11/2024</span>
+        section.bm-home-count
+            .bm-home-count__box.bg-yellow
+                .bm-home-count__box--inner
+                    h3 0
+                    p Trang
+                .bm-home-count__box--icon
+                    i(class="fa fa-file-text")
+                a(href="#" class="small-box-footer")
+                    span Xem chi tiết&nbsp;
+                    i(class="fa fa-arrow-circle-right")
+            .bm-home-count__box.bg-green
+                .bm-home-count__box--inner
+                    h3 4
+                    p Bài viết
+                .bm-home-count__box--icon
+                    i(class="fa fa-book")
+                a(href="#" class="small-box-footer")
+                    span Xem chi tiết&nbsp;
+                    i(class="fa fa-arrow-circle-right")
+            .bm-home-count__box.bg-aqua
+                .bm-home-count__box--inner
+                    h3 1,577
+                    p Sản phẩm
+                .bm-home-count__box--icon
+                    i(class="fa fa-product-hunt")
+                a(href="#" class="small-box-footer")
+                    span Xem chi tiết&nbsp;
+                    i(class="fa fa-arrow-circle-right")
+            .bm-home-count__box.bg-red
+                .bm-home-count__box--inner
+                    h3 1
+                    p Đơn hàng
+                .bm-home-count__box--icon
+                    i(class="fa fa-shopping-cart")
+                a(href="#" class="small-box-footer")
+                    span Xem chi tiết&nbsp;
+                    i(class="fa fa-arrow-circle-right")
+           
+        section.bm-home-chart.metabox
+            .metabox__btn.down
+            h3 Thống kê truy cập
+            .metabox__inside
+                script(src="./js/chart.js")
+                .bm-home-chart__chart
+                    canvas#areaChartHits(style="height: 500px; display: block;")
+                    <div id="visitor-chart" data-dates="[&quot;12-06&quot;,&quot;13-06&quot;,&quot;14-06&quot;,&quot;16-06&quot;,&quot;17-06&quot;,&quot;18-06&quot;,&quot;21-06&quot;,&quot;22-06&quot;,&quot;23-06&quot;,&quot;24-06&quot;,&quot;25-06&quot;,&quot;26-06&quot;,&quot;27-06&quot;,&quot;28-06&quot;,&quot;30-06&quot;,&quot;01-07&quot;,&quot;02-07&quot;,&quot;03-07&quot;,&quot;04-07&quot;,&quot;05-07&quot;,&quot;07-07&quot;,&quot;08-07&quot;,&quot;10-07&quot;,&quot;11-07&quot;,&quot;12-07&quot;]" data-guests="[0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0]" data-visits="[23,30,17,32,35,8,11,2,32,24,6,10,6,7,5,8,23,19,31,5,14,18,29,19,2]">
+                    </div>
+
+        section.bm-home-visitors.metabox
+            .metabox__btn.down
+            h3 Khách truy cập nhiều
+            .metabox__inside
+                .bm-table-responsive
+                    table.bm-table-list
+                        thead
+                            tr
+                                th Thứ tự
+                                th Lượt
+                                th Trình duyệt
+                                th Hệ điều hành
+                                th Phiên bản
+                                th.column-action Địa chỉ IP
+                        tbody
+                            tr(class="row-1 row-item")
+                                td 1
+                                td 471
+                                td Chrome
+                                td Mac OS X
+                                td 130.0.0.0
+                                td.column-action 171.243.49.163
+                            tr(class="row-2 row-item")
+                                td 2
+                                td 253
+                                td Mozilla
+                                td Unknown Platform
+                                td 5.0
+                                td.column-action 158.220.123.113
+                            tr(class="row-3 row-item")
+                                td 3
+                                td 46
+                                td Safari
+                                td iOS
+                                td 604.1
+                                td.column-action 172.224.240.108
+                            tr(class="row-4 row-item")
+                                td 4
+                                td 42
+                                td Mozilla
+                                td Unknown Platform
+                                td 5.0
+                                td.column-action 135.181.74.243
+                            tr(class="row-5 row-item")
+                                td 5
+                                td 29
+                                td Chrome
+                                td Mac OS X
+                                td 130.0.0.0
+                                td.column-action 103.89.86.190
+                            tr(class="row-6 row-item")
+                                td 6
+                                td 19
+                                td Chrome
+                                td Windows 10
+                                td 89.0.4389.114
+                                td.column-action 87.120.116.68
+                            tr(class="row-7 row-item")
+                                td 7
+                                td 16
+                                td Chrome
+                                td Mac OS X
+                                td 119.0.0.0
+                                td.column-action 171.243.49.163
+                            tr(class="row-8 row-item")
+                                td 8
+                                td 15
+                                td Chrome
+                                td Windows 10
+                                td 95.0.4638.69
+                                td.column-action 174.138.30.203
+                            tr(class="row-9 row-item")
+                                td 9
+                                td 10
+                                td Chrome
+                                td Windows 10
+                                td 74.0.3729.169
+                                td.column-action 52.187.192.174
+        
+        section.bm-home-adminlogs.metabox
+            .metabox__btn.down
+            h3 Hoạt động gần đây
+            .metabox__inside
+                .bm-table-responsive
+                    table.bm-table-list
+                        thead
+                            tr
+                                th Tên đăng nhập
+                                th Thời gian
+                                th Địa chỉ IP
+                                th Trang
+                                th Tác vụ
+                                th.column-action Name / ID
+                        tbody
+                            tr(class="row-item")
+                                td(class=" text-bold") cambamao98
+                                td 14:20, 02/11/2024
+                                td 1.53.56.140
+                                td Oauth
+                                td login
+                                td.column-action 672
+                            tr(class="row-item")
+                                td(class=" text-bold") cambamao98
+                                td 11:23, 02/11/2024
+                                td 103.89.86.190
+                                td Oauth
+                                td login
+                                td.column-action 672
+                            tr(class="row-item")
+                                td(class=" text-bold") cambamao98
+                                td 11:21, 02/11/2024
+                                td 103.89.86.190
+                                td Oauth
+                                td logout
+                                td.column-action 672
+                            tr(class="row-item")
+                                td(class=" text-bold") cambamao98
+                                td 17:01, 01/11/2024
+                                td 103.89.86.190
+                                td news
+                                td edit
+                                td.column-action 5
+                            tr(class="row-item")
+                                td(class=" text-bold") cambamao98
+                                td 17:01, 01/11/2024
+                                td 103.89.86.190
+                                td news
+                                td add
+                                td.column-action 5
+                            tr(class="row-item")
+                                td(class=" text-bold") cambamao98
+                                td 19:58, 28/10/2024
+                                td 1.53.56.113
+                                td users
+                                td update
+                                td.column-action 1
+                            tr(class="row-item")
+                                td(class=" text-bold") cambamao98
+                                td 19:58, 28/10/2024
+                                td 1.53.56.113
+                                td users
+                                td update
+                                td.column-action 1
+                            tr(class="row-item")
+                                td(class=" text-bold") cambamao98
+                                td 19:56, 28/10/2024
+                                td 1.53.56.113
+                                td users
+                                td update
+                                td.column-action 672
+                            tr(class="row-item")
+                                td(class=" text-bold") cambamao98
+                                td 19:56, 28/10/2024
+                                td 1.53.56.113
+                                td Oauth
+                                td login
+                                td.column-action 672
+                            tr(class="row-item")
+                                td(class=" text-bold") cambamao98
+                                td 13:51, 28/10/2024
+                                td 103.89.86.190
+                                td Oauth
+                                td login
+                                td.column-action 672
+        section.bm-home-system.metabox
+            .metabox__btn.down
+            h3 Thông tin hệ thống
+            .metabox__inside
+                .bm-home-system__item
+                    strong
+                        i(class="fa fa-book")
+                        | Domain
+                    p trac-nghiem.io.vn
+                .bm-home-system__item
+                    strong
+                        i(class="fa fa-book")
+                        | PHP
+                    p 7.4.33
+                .bm-home-system__item
+                    strong
+                        i(class="fa fa-book")
+                        | MySQL
+                    p 5.5.5-10.4.34-MariaDB
+                .bm-home-system__item
+                    strong
+                        i(class="fa fa-book")
+                        | Server Software
+                    p LiteSpeed
+                .bm-home-system__item
+                    strong
+                        i(class="fa fa-book")
+                        | Client IP
+                    p 1.53.56.140
+                .bm-home-system__item
+                    strong
+                        i(class="fa fa-book")
+                        | Client Browser
+                    p Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36
+                .bm-home-system__item
+                    strong
+                        i(class="fa fa-book")
+                        | Hệ điều hành (OS)
+                    p Windows NT DESKTOP-U97QLU5 10.0 build 22621 (Windows 11) AMD64
+                .bm-home-system__item
+                    strong
+                        i(class="fa fa-book")
+                        | Số CPU (cores)
+                    p 16
+                .bm-home-system__item
+                    strong
+                        i(class="fa fa-book")
+                        | Tổng RAM
+                    p 16315.16 MB
+                .bm-home-system__item
+                    strong
+                        i(class="fa fa-book")
+                        | RAM còn trống
+                    p 5653.82 MB

@@ -1,0 +1,120 @@
+// sass toc.scss toc.min.css --watch --style=compressed --no-source-map
+
+// Tăng độ ưu tiên bằng cách bao ngoài hoặc dùng :where() / :not()
+.bm-editor .bm-toc,
+.bm-toc {
+    max-width: 100%;
+    background: #f3f6f9;
+    border: 1px solid #dddddd;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 1rem;
+    box-sizing: border-box;
+
+    &:not(.is-toggle) {
+        .bm-toc__list {
+            display: none !important; // Dùng !important để triệt khử display gốc
+        }   
+    }
+
+    &__heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        .toc-title {
+            font-size: 18px;
+            font-weight: 700;
+            line-height: 1.5;
+            text-align: left;
+            margin: 0 !important; // Đè margin: 0 .5em của h1-h6 trong .bm-editor
+            color: #333333;
+        }
+
+        .bm-toc-toggle {
+            cursor: pointer;
+            border-radius: 5px;
+            width: 40px;
+            display: flex;
+            height: 35px;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #dddddd;
+            user-select: none;
+        }
+    }
+
+    &__list {
+        margin: 0 !important;
+        margin-top: 1rem !important;
+        padding: 0 0 0 10px !important; // Bỏ hoàn toàn padding dư thừa ở đây[cite: 4]
+        counter-reset: item;
+
+        // Sub-menu mới cần thụt lề sang phải
+        ul.sub-menu {
+            margin: 0 !important;
+            margin-top: 0.5rem !important;
+            padding: 0 0 0 1.5rem !important; // Thụt lề cấp 2 (H3)[cite: 4]
+            counter-reset: item;
+        }
+
+        // --- XỬ LÝ DẠNG BULLET (circle, disc, square) ---
+        &[style*="--toc-counter: disc"],
+        &[style*="--toc-counter: circle"],
+        &[style*="--toc-counter: square"] {
+            padding-left: 1.25rem !important; // Trả lại padding-left nhỏ cho bullet tự nhiên[cite: 4]
+
+            li {
+                list-style-type: var(--toc-counter, disc) !important;
+                
+                &::before {
+                    display: none !important; // Tắt ::before[cite: 4]
+                }
+            }
+
+            ul.sub-menu {
+                padding-left: 1.25rem !important;
+                li {
+                    list-style-type: var(--toc-counter, disc) !important;
+                }
+            }
+        }
+
+        // --- XỬ LÝ DẠNG NONE ---
+        &[style*="--toc-counter: none"] {
+            li {
+                list-style: none !important;
+                &::before { display: none !important; }
+            }
+        }
+
+        // --- MẶC ĐỊNH DẠNG SỐ / CHỮ (decimal, lower-alpha...) ---
+        li {
+            counter-increment: item;
+            position: relative;
+            list-style: none !important;
+            margin-bottom: 0.5rem !important;
+
+            &::before {
+                content: counters(item, ".", var(--toc-counter, decimal)) ". "; 
+                font-weight: 600;
+                margin-right: 0.35rem;
+                color: inherit;
+            }
+
+            a {
+                display: inline !important; 
+                color: inherit !important;
+                font-size: 1rem;
+                font-weight: 400;
+                line-height: calc(24 / 16);
+                text-decoration: none;
+            }
+
+            &.toc-active {
+                font-weight: 700;
+                a { font-weight: 700; }
+            }
+        }
+    }
+}

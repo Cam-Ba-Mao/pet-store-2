@@ -1,0 +1,255 @@
+extends ../../_core/layouts/layout-admin-panel
+
+append vars
+    -bodyClass = "bm-admin module-page"
+    -typeMenu = ""
+
+block container
+
+    .bm-admin-title 
+        h1 Trang
+        a.bm-btn(href="#") Thêm trang   
+
+    .bm-admin-content
+        form(action="#" method="POST")
+            input(type="hidden" name="_token" value="553BDRNHgyfgqUvMD5JF8xnUfGX0SMUbSpL38u7I" autocomplete="off")
+            input(type="hidden" name="action" value="")
+            .posts-filter
+                ul.subsubsub
+                    li.all
+                        a.current(href="#") Tất cả 
+                            span.count (14)
+                    li.publish
+                        a(href="#?status=publish") Đã xuất bản 
+                            span.count (10)
+                    li.draft
+                        a(href="#?status=draft") Bản nháp 
+                            span.count (4)
+                .search-box
+                    input.bm-form-control.text-search(type="text" name="keyword" value="")
+                    input.bm-btn(type="submit" value="Tìm trang")
+            .tablenav.top
+                .btn-group
+                    .actions.bulkactions
+                        select#doaction.bm-form-control
+                            option(value= selected="selected") Hành động
+                            option(value="draft") Bản nháp
+                            option(value="publish") Xuất bản
+                            option(value="trash") Thùng rác
+                        input.bm-btn(type="submit" value="Áp dụng")
+                    .actions.bulkfilters
+                        select.bm-form-control
+                            option(value="") Tất cả các ngày
+                            option(value="today") Hôm nay
+                            option(value="yesterday") Hôm qua
+                            option(value="this_week") Tuần này
+                            option(value="this_month") Tháng này
+                            option(value="7_days_ago") 7 ngày trước
+                            option(value="30_days_ago") 30 ngày gần đây
+                            option(value="90_days_last") 90 ngày gần đây
+                        input.bm-btn(type="submit" value="Lọc")
+                .tablenav-pages
+                    span.displaying-num 14 mục
+                    ul.pagination
+                        li.disabled
+                            span
+                                i.fa.fa-angle-left
+                        li.active
+                            span 1
+                        li
+                            a(href="#?page=2") 2
+                        li
+                            a(href="#?page=2" rel="next")
+                                i.fa.fa-angle-right
+            .bm-table-responsive
+                table.bm-table-list
+                    thead
+                        tr
+                            th.column-checkbox
+                                input(type="checkbox" name="checkall" value="")
+                            th.column-title
+                                a.sorted.desc(href="#") Tiêu đề
+                            th.column-picture
+                                a.sorted.desc(href="#") Hình ảnh
+                            th.column-slug
+                                a.sorted.desc(href="#") Đường dẫn
+                            th.column-template
+                                a.sorted.desc(href="#") Template
+                            th.column-status
+                                a.sorted.desc(href="#") Trạng thái
+                            th.column-date
+                                a.sorted.desc(href="#") Thời gian
+                            th.column-action Tác vụ
+                    tbody
+                        tr(class="row-item" id="row_1")
+                            td.column-cb
+                                input.checkbox(type="checkbox" name="ids[]" value="18")
+                            td.column-title
+                                a.title-link-edit(href="#")
+                                    | 
+                                    | TEST 1
+                                    span.post-state Bản nháp
+                                .row-actions
+                                    ul
+                                        li
+                                            a.row-action.row-action-edit(href="#") Chỉnh sửa
+                                        li
+                                            a.row-action.row-action-display(href="#") Xuất bản
+                                        li
+                                            a.row-action.row-action-delete(href="#") Thùng rác
+                                        li
+                                            a.preview-link(href="#" target="_blank")
+                                                | Xem thử
+                            td.column-picture
+                                img(src="./images/no-image.png" width="50" alt="")
+                            td.column-slug test-1
+                            td.column-template default
+                            td.column-status
+                                span.badge Bản nháp
+                            td.column-date 13/06/2025 10:01
+                            td.column-action
+                                .row_action
+                                    a.btn-action.action-edit(href="#" tooltip="Chỉnh sửa")
+                                        img(src="./images/button-action/icon-edit.svg" alt="Chỉnh sửa")
+                                    a.btn-action.action-hidden.bg-yellow(href="#/action/publish/18" tooltip="Xuất bản")
+                                        img(src="./images/button-action/icon-hidden.svg" alt="Bản nháp")
+                        tr(class="row-item" id="row_2")
+                            td.column-cb
+                                input.checkbox(type="checkbox" name="ids[]" value="19")
+                            td.column-title
+                                a.title-link-edit(href="http://127.0.0.1:8000/test-2")
+                                    | — 
+                                    | TEST 2
+                                    span.post-state Bản nháp
+                                .row-actions
+                                    ul
+                                        li
+                                            a.row-action.row-action-edit(href="#/edit/19") Chỉnh sửa
+                                        li
+                                            a.row-action.row-action-display(href="#/action/publish/19") Xuất bản
+                                        li
+                                            a.row-action.row-action-delete(href="#/action/trash/19") Thùng rác
+                                        li
+                                            a.preview-link(href="http://127.0.0.1:8000/test-2?preview=true" target="_blank")
+                                                | Xem thử
+                            td.column-picture
+                                img(src="./images/no-image.png" width="50" alt="")
+                            td.column-slug test-2
+                            td.column-template(data-colname="template") default
+                            td.column-status
+                                span.badge.badge-warning Bản nháp
+                            td.column-date 13/06/2025 10:27
+                            td.column-action
+                                .row_action
+                                    a.btn-action.action-edit(href="#/edit/19" tooltip="Chỉnh sửa")
+                                        img(src="./images/button-action/icon-edit.svg" alt="Chỉnh sửa")
+                                    a.btn-action.action-hidden.bg-yellow(href="#/action/publish/19" tooltip="Xuất bản")
+                                        img(src="./images/button-action/icon-hidden.svg" alt="Bản nháp")
+                        tr(class="row-item" id="row_3")
+                            td.column-cb
+                                input.checkbox(type="checkbox" name="ids[]" value="20")
+                            td.column-title
+                                a.title-link-edit(href="http://127.0.0.1:8000/test-3")
+                                    | — — 
+                                    | TEST 3
+                                    span.post-state Bản nháp
+                                .row-actions
+                                    ul
+                                        li
+                                            a.row-action.row-action-edit(href="#/edit/20") Chỉnh sửa
+                                        li
+                                            a.row-action.row-action-display(href="#/action/publish/20") Xuất bản
+                                        li
+                                            a.row-action.row-action-delete(href="#/action/trash/20") Thùng rác
+                                        li
+                                            a.preview-link(href="http://127.0.0.1:8000/test-3?preview=true" target="_blank")
+                                                | Xem thử
+                            td.column-picture
+                                img(src="./images/no-image.png" width="50" alt="")
+                            td.column-slug test-3
+                            td.column-template default
+                            td.column-status
+                                span.badge.badge-warning Bản nháp
+                            td.column-date 13/06/2025 11:14
+                            td.column-action
+                                .row_action
+                                    a.btn-action.action-edit(href="#" tooltip="Chỉnh sửa")
+                                        img(src="./images/button-action/icon-edit.svg" alt="Chỉnh sửa")
+                                    a.btn-action.action-hidden.bg-yellow(href="#" tooltip="Xuất bản")
+                                        img(src="./images/button-action/icon-hidden.svg" alt="Bản nháp")
+                        tr(class="row-item" id="row_4")
+                            td.column-cb
+                                input.checkbox(type="checkbox" name="ids[]" value="11")
+                            td.column-title
+                                a.title-link-edit(href="http://127.0.0.1:8000/trang-chu")
+                                    | 
+                                    | Trang chủ
+                                    span.post-state Trang chủ
+                                .row-actions
+                                    ul
+                                        li
+                                            a.row-action.row-action-edit(href="#") Chỉnh sửa
+                                        li
+                                            a.row-action.row-action-hidden(href="#") Bản nháp
+                                        li
+                                            a.row-action.row-action-delete(href="#") Thùng rác
+                                        li
+                                            a.preview-link(href="#" target="_blank") Xem
+                            td.column-picture
+                                img(src="./images/no-image.png" width="50" alt="")
+                            td.column-slug trang-chu
+                            td.column-template page-templates/home
+                            td.column-status
+                                span.badge.badge-success Đã xuất bản
+                            td.column-date 26/04/2025 01:33
+                            td.column-action
+                                .row_action
+                                    a.btn-action.action-edit(href="#" tooltip="Chỉnh sửa")
+                                        img(src="./images/button-action/icon-edit.svg" alt="Chỉnh sửa")
+                                    a.btn-action.action-publish(href="#" tooltip="Xuất bản")
+                                        img(src="./images/button-action/icon-publish.svg" alt="Xuất bản")
+                                    a.btn-action.action-hidden(href="#" tooltip="Bản nháp")
+                                        img(src="./images/button-action/icon-hidden.svg", alt="Bản nháp")
+                                    a.btn-action.action-restore(href="#" tooltip="Khôi phục")
+                                        img(src="./images/button-action/icon-restore.svg", alt="Khôi phục")
+                                    button.btn-action.action-delete(type="button", tooltip="Xóa bỏ")
+                                        img(src="./images/button-action/icon-delete.svg", alt="Xóa bỏ")
+                    tfoot
+                        tr
+                            th.column-checkbox
+                                input(type="checkbox" name="checkall" value="")
+                            th.column-title
+                                a.sorted.desc(href="#") Tiêu đề
+                            th.column-picture
+                                a.sorted.desc(href="#") Hình ảnh
+                            th.column-slug
+                                a.sorted.desc(href="#") Đường dẫn
+                            th.column-template
+                                a.sorted.desc(href="#") Template
+                            th.column-status
+                                a.sorted.desc(href="#") Trạng thái
+                            th.column-date
+                                a.sorted.desc(href="#") Thời gian
+                            th.column-action Tác vụ
+            .tablenav.bottom
+                .btn-group
+                    .actions.bulkactions
+                        select#doaction2.bm-form-control
+                            option(value= selected="selected") Hành động
+                            option(value="draft") Bản nháp
+                            option(value="publish") Xuất bản
+                            option(value="trash") Thùng rác
+                        input.bm-btn(type="submit" value="Áp dụng")
+                .tablenav-pages
+                    span.displaying-num 14 mục
+                    ul.pagination
+                        li.disabled
+                            span
+                                i.fa.fa-angle-left
+                        li.active
+                            span 1
+                        li
+                            a(href="#") 2
+                        li
+                            a(href="#" rel="next")
+                                i.fa.fa-angle-right

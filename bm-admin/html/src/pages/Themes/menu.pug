@@ -1,0 +1,312 @@
+extends ../../_core/layouts/layout-admin-panel
+
+append vars
+    -bodyClass = "bm-admin module-menu"
+    -typeMenu = ""
+
+block container
+    
+    .bm-admin-title 
+        h1 Menu
+        a.bm-btn(href="#") Thêm mới  
+
+    .bm-admin-content
+        .metabox#menu-filter
+            .metabox__btn.down
+            h3 Bộc lọc tìm kiếm
+            .metabox__inside
+                form.search-form(action="#" method="post")
+                    input(type="hidden" name="do_search" value="1")
+                    .bm-form-field
+                        .bm-form-field__label
+                            label(for="totals") Tổng cộng
+                        .bm-form-field__wrap
+                            b.badge.bg-red 6
+                    // End div.bm-form-field
+                    .bm-form-field-wrap.bm-form-field-0
+                        .bm-form-field
+                            .bm-form-field__label
+                                label(for="pos") Vị trí
+                            .bm-form-field__wrap
+                                select#pos.bm-form-control(name="pos" onchange="submit()")
+                                    option(value="primary" selected="selected") Menu ngang
+                                    option(value="vertical") Menu dọc
+                                    option(value="footer") Menu cuối trang
+                                    option(value="mobile") Menu trên điện thoại
+                                    option(value="keywords") Menu tìm kiếm nhiều
+                              
+                    .bm-form-field
+                        .bm-form-field__label
+                            label(for="keyword") Từ khóa
+                        .bm-form-field__wrap
+                            input#keyword.text-search.bm-form-control(type="text" name="keyword" value="" autocomplete="off")
+                            button.btn-search.bm-btn(type="submit") Tìm menu
+        // End #posts-filter
+        form(action="#" method="POST")
+            input(type="hidden" name="_token" value="ui9x0l8gQhMOvGMZYwizcsvBxtU5t0iBqw3fArXr" autocomplete="off")
+            input(type="hidden" name="action" value="")
+            .tablenav.top
+                .btn-group
+                    .actions.bulkactions
+                        select#doaction.bm-form-control(name="doaction")
+                            option(value= selected="selected") Hành động
+                            option(value="update") Cập nhập
+                            option(value="display") Hiển thị
+                            option(value="hidden") Tạm ẩn
+                            option(value="delete") Xóa menu
+                       
+                        input.bm-btn(type="submit" value="Áp dụng")
+                .tablenav-pages
+                    span.displaying-num 8 mục
+            table.bm-table-list
+                thead
+                    tr
+                        th.column-checkbox
+                            input(type="checkbox" name="checkall" value="")
+                        th.column-menu_order
+                            a.sorted.desc(href="#") Thứ tự
+                        th.column-title
+                            a.sorted.desc(href="#") Tiêu đề
+                        th.column-menu_icon
+                            a.sorted.desc(href="#") Icon
+                        th.column-link
+                            a.sorted.desc(href="#") Slug
+                        th.column-parent
+                            a.sorted.desc(href="#") Menu cha
+                        th.column-status
+                            a.sorted.desc(href="#") Trạng thái
+                        th.column-action Tác vụ
+                tbody
+                    tr.row-item(id="row_1")
+                        td.column-checkbox
+                            span
+                                input.checkbox(type="checkbox" name="ids[]" value="1")
+                        td.column-menu_order
+                            span
+                                input.bm-form-control.menu-order(type="text" name="orders[1]" value="1" autocomplete="off" onkeypress="return is_num(event)" onchange="do_check(1)")
+                        td.column-title
+                            span
+                                a.title-link-edit(href="#") Dịch vụ
+                        td.column-menu_icon
+                            | —
+                        td.column-link #
+                        td.column-parent ---
+                        td.column-status Hiện
+                        td.column-action
+                            .row_action
+                                a.btn-action.action-edit(href="#" tooltip="Chỉnh sửa")
+                                    img(src="./images/button-action/icon-edit.svg" alt="Chỉnh sửa")
+                                button.btn-action.action-delete(tooltip="Xóa bỏ" type="submit" onclick=`event.preventDefault(); 
+                                        if(confirm('Bạn sắp Xóa Menu này vĩnh viễn? \nHành động này không thể hoàn tác')) {
+                                            document.getElementById('delete-form-1').submit();
+                                        }`)
+                                    img(src="./images/button-action/icon-delete.svg" alt="Xóa bỏ")
+                    tr.row-item(id="row_2")
+                        td.column-checkbox
+                            span
+                                input.checkbox(type="checkbox" name="ids[]" value="2")
+                        td.column-menu_order
+                            span
+                                | &nbsp;&nbsp;&nbsp;&nbsp;
+                                img(src="./images/row-sub.gif" alt="row-sub")
+                                input.bm-form-control.menu-order(type="text" name="orders[2]" value="1" autocomplete="off" onkeypress="return is_num(event)" onchange="do_check(2)")
+                        td.column-title
+                            span
+                                a.title-link-edit(href="http://127.0.0.1:8000/bm-admin/menu/edit/2") — Pet Store thú cưng
+                        td.column-menu_icon
+                            | —
+                        td.column-link pet-store
+                        td.column-parent Dịch vụ
+                        td.column-status Hiện
+                        td.column-action
+                            .row_action
+                                a.btn-action.action-edit(href="#" tooltip="Chỉnh sửa")
+                                    img(src="./images/button-action/icon-edit.svg" alt="Chỉnh sửa")
+                                button.btn-action.action-delete(tooltip="Xóa bỏ" type="submit" onclick=`event.preventDefault(); 
+                                        if(confirm('Bạn sắp Xóa Menu này vĩnh viễn? \nHành động này không thể hoàn tác')) {
+                                            document.getElementById('delete-form-1').submit();
+                                        }`)
+                                    img(src="./images/button-action/icon-delete.svg" alt="Xóa bỏ")
+                    tr.row-item(id="row_3")
+                        td.column-checkbox
+                            span
+                                input.checkbox(type="checkbox" name="ids[]" value="3")
+                        td.column-menu_order
+                            span
+                                | &nbsp;&nbsp;&nbsp;&nbsp;
+                                img(src="./images/row-sub.gif" alt="row-sub")
+                                input.bm-form-control.menu-order(type="text" name="orders[3]" value="2" autocomplete="off" onkeypress="return is_num(event)" onchange="do_check(3)")
+                        td.column-title
+                            span
+                                a.title-link-edit(href="http://127.0.0.1:8000/bm-admin/menu/edit/3") — Pet Hotel khách sạn cho thú cưng
+                        td.column-menu_icon
+                            | —
+                        td.column-link pet-hotel
+                        td.column-parent Dịch vụ
+                        td.column-status Hiện
+                        td.column-action
+                            .row_action
+                                a.btn-action.action-edit(href="#" tooltip="Chỉnh sửa")
+                                    img(src="./images/button-action/icon-edit.svg" alt="Chỉnh sửa")
+                                button.btn-action.action-delete(tooltip="Xóa bỏ" type="submit" onclick=`event.preventDefault(); 
+                                        if(confirm('Bạn sắp Xóa Menu này vĩnh viễn? \nHành động này không thể hoàn tác')) {
+                                            document.getElementById('delete-form-1').submit();
+                                        }`)
+                                    img(src="./images/button-action/icon-delete.svg" alt="Xóa bỏ")
+                    tr.row-item(id="row_4")
+                        td.column-checkbox
+                            span
+                                input.checkbox(type="checkbox" name="ids[]" value="4")
+                        td.column-menu_order
+                            span
+                                | &nbsp;&nbsp;&nbsp;&nbsp;
+                                img(src="./images/row-sub.gif" alt="row-sub")
+                                input.bm-form-control.menu-order(type="text" name="orders[4]" value="3" autocomplete="off" onkeypress="return is_num(event)" onchange="do_check(4)")
+                        td.column-title
+                            span
+                                a.title-link-edit(href="http://127.0.0.1:8000/bm-admin/menu/edit/4") — Pet Grooming spa dành cho thú cưng
+                        td.column-menu_icon
+                            | —
+                        td.column-link pet-grooming
+                        td.column-parent Dịch vụ
+                        td.column-status Hiện
+                        td.column-action
+                            .row_action
+                                a.btn-action.action-edit(href="#" tooltip="Chỉnh sửa")
+                                    img(src="./images/button-action/icon-edit.svg" alt="Chỉnh sửa")
+                                button.btn-action.action-delete(tooltip="Xóa bỏ" type="submit" onclick=`event.preventDefault(); 
+                                        if(confirm('Bạn sắp Xóa Menu này vĩnh viễn? \nHành động này không thể hoàn tác')) {
+                                            document.getElementById('delete-form-1').submit();
+                                        }`)
+                                    img(src="./images/button-action/icon-delete.svg" alt="Xóa bỏ")
+                    tr.row-item(id="row_5")
+                        td.column-checkbox
+                            span
+                                input.checkbox(type="checkbox" name="ids[]" value="5")
+                        td.column-menu_order
+                            span
+                                | &nbsp;&nbsp;&nbsp;&nbsp;
+                                img(src="./images/row-sub.gif" alt="row-sub")
+                                input.bm-form-control.menu-order(type="text" name="orders[5]" value="4" autocomplete="off" onkeypress="return is_num(event)" onchange="do_check(5)")
+                        td.column-title
+                            span
+                                a.title-link-edit(href="http://127.0.0.1:8000/bm-admin/menu/edit/5") — Sản phẩm độc quyền
+                        td.column-menu_icon
+                            | —
+                        td.column-link san-pham-doc-quyen
+                        td.column-parent Dịch vụ
+                        td.column-status Hiện
+                        td.column-action
+                            .row_action
+                                a.btn-action.action-edit(href="#" tooltip="Chỉnh sửa")
+                                    img(src="./images/button-action/icon-edit.svg" alt="Chỉnh sửa")
+                                button.btn-action.action-delete(tooltip="Xóa bỏ" type="submit" onclick=`event.preventDefault(); 
+                                        if(confirm('Bạn sắp Xóa Menu này vĩnh viễn? \nHành động này không thể hoàn tác')) {
+                                            document.getElementById('delete-form-1').submit();
+                                        }`)
+                                    img(src="./images/button-action/icon-delete.svg" alt="Xóa bỏ")
+                    tr.row-item(id="row_6")
+                        td.column-checkbox
+                            span
+                                input.checkbox(type="checkbox" name="ids[]" value="6")
+                        td.column-menu_order
+                            span
+                                input.bm-form-control.menu-order(type="text" name="orders[6]" value="2" autocomplete="off" onkeypress="return is_num(event)" onchange="do_check(6)")
+                        td.column-title
+                            span
+                                a.title-link-edit(href="./menu-edit.html") Blog
+                        td.column-menu_icon
+                            | —
+                        td.column-link blog
+                        td.column-parent ---
+                        td.column-status Hiện
+                        td.column-action
+                            .row_action
+                                a.btn-action.action-edit(href="./menu-edit.html" tooltip="Chỉnh sửa")
+                                    img(src="./images/button-action/icon-edit.svg" alt="Chỉnh sửa")
+                                button.btn-action.action-delete(tooltip="Xóa bỏ" type="submit" onclick=`event.preventDefault(); 
+                                        if(confirm('Bạn sắp Xóa Menu này vĩnh viễn? \nHành động này không thể hoàn tác')) {
+                                            document.getElementById('delete-form-1').submit();
+                                        }`)
+                                    img(src="./images/button-action/icon-delete.svg" alt="Xóa bỏ")
+                    tr.row-item(id="row_7")
+                        td.column-checkbox
+                            span
+                                input.checkbox(type="checkbox" name="ids[]" value="7")
+                        td.column-menu_order
+                            span
+                                input.bm-form-control.menu-order(type="text" name="orders[7]" value="3" autocomplete="off" onkeypress="return is_num(event)" onchange="do_check(7)")
+                        td.column-title
+                            span
+                                a.title-link-edit(href="http://127.0.0.1:8000/bm-admin/menu/edit/7") Giới thiệu
+                        td.column-menu_icon
+                            | —
+                        td.column-link gioi-thieu
+                        td.column-parent ---
+                        td.column-status Hiện
+                        td.column-action
+                            .row_action
+                                a.btn-action.action-edit(href="#" tooltip="Chỉnh sửa")
+                                    img(src="./images/button-action/icon-edit.svg" alt="Chỉnh sửa")
+                                button.btn-action.action-delete(tooltip="Xóa bỏ" type="submit" onclick=`event.preventDefault(); 
+                                        if(confirm('Bạn sắp Xóa Menu này vĩnh viễn? \nHành động này không thể hoàn tác')) {
+                                            document.getElementById('delete-form-1').submit();
+                                        }`)
+                                    img(src="./images/button-action/icon-delete.svg" alt="Xóa bỏ")
+                    tr.row-item(id="row_8")
+                        td.column-checkbox
+                            span
+                                input.checkbox(type="checkbox" name="ids[]" value="8")
+                        td.column-menu_order
+                            span
+                                input.bm-form-control.menu-order(type="text" name="orders[8]" value="4" autocomplete="off" onkeypress="return is_num(event)" onchange="do_check(8)")
+                        td.column-title
+                            span
+                                a.title-link-edit(href="http://127.0.0.1:8000/bm-admin/menu/edit/8") Liên hệ
+                        td.column-menu_icon
+                            | —
+                        td.column-link lien-he
+                        td.column-parent ---
+                        td.column-status Hiện
+                        td.column-action
+                            .row_action
+                                a.btn-action.action-edit(href="#" tooltip="Chỉnh sửa")
+                                    img(src="./images/button-action/icon-edit.svg" alt="Chỉnh sửa")
+                                button.btn-action.action-delete(tooltip="Xóa bỏ" type="submit" onclick=`event.preventDefault(); 
+                                        if(confirm('Bạn sắp Xóa Menu này vĩnh viễn? \nHành động này không thể hoàn tác')) {
+                                            document.getElementById('delete-form-1').submit();
+                                        }`)
+                                    img(src="./images/button-action/icon-delete.svg" alt="Xóa bỏ")
+                tfoot
+                    tr
+                        th.column-checkbox
+                            input(type="checkbox" name="checkall" value="")
+                        th.column-menu_order
+                            a.sorted.desc(href="#") Thứ tự
+                        th.column-title
+                            a.sorted.desc(href="#") Tiêu đề
+                        th.column-menu_icon
+                            a.sorted.desc(href="#") Icon
+                        th.column-link
+                            a.sorted.desc(href="#") Slug
+                        th.column-parent
+                            a.sorted.desc(href="#") Menu cha
+                        th.column-status
+                            a.sorted.desc(href="#") Trạng thái
+                        th.column-action Tác vụ
+            .tablenav.bottom
+                .btn-group
+                    .actions.bulkactions
+                        select#doaction2.bm-form-control(name="doaction2")
+                            option(value= selected="selected") Hành động
+                            option(value="update") Cập nhập
+                            option(value="display") Hiển thị
+                            option(value="hidden") Tạm ẩn
+                            option(value="delete") Xóa menu
+                     
+                        input.bm-btn(type="submit" value="Áp dụng")
+                .tablenav-pages
+                    span.displaying-num 8 mục
+
+
+

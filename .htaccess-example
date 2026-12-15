@@ -1,0 +1,145 @@
+# ==================================================
+#  APACHE REWRITE
+# ==================================================
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+
+    <IfModule mod_negotiation.c>
+        Options -MultiViews -Indexes
+    </IfModule>
+
+    RewriteEngine On
+
+    Options -Indexes -MultiViews
+    DirectoryIndex index.php
+
+    # ===============================
+    # 1. CHẶN TRUY CẬP CORE LARAVEL
+    # ===============================
+
+    # Chặn core folders
+    RewriteRule ^(app|bootstrap|config|database|routes|storage|vendor)/ - [F,L]
+
+    # ===============================
+    # CHẶN FILE NHẠY CẢM (.env, .git, ...)
+    # ===============================
+    RewriteCond %{THE_REQUEST} \s/+\. [NC]
+    RewriteRule ^ - [F,L]
+
+    # ===============================
+    # BLOCK SENSITIVE FILES
+    # ===============================
+    RewriteRule ^(composer\.(json|lock)|package\.json|package-lock\.json|yarn\.lock|phpunit\.xml|artisan)$ - [F,L]
+
+    # --------------------------------------------------
+    #  BLOCK DIRECTORY TRAVERSAL
+    # --------------------------------------------------
+    RewriteCond %{REQUEST_URI} \.\./ [NC]
+    RewriteRule .* - [F,L]
+
+    
+    # ===============================
+    # Chặn PHP – Trừ index.php & Responsive filemanager
+    # ===============================
+    RewriteCond %{THE_REQUEST} \s/+(.+)\.php[\s?] [NC]
+    RewriteCond %1 !^index$ [NC]
+    RewriteCond %{REQUEST_URI} !^/bm-admin/filemanager/ [NC]
+    RewriteRule ^ - [F,L]
+
+    # ===============================
+    # FIX /bm-admin/
+    # ===============================
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^bm-admin/?$ index.php [L]
+
+    # ===============================
+    # 2. HEADER AUTH & CSRF (GIỮ NGUYÊN)
+    # ===============================
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    RewriteCond %{HTTP:x-xsrf-token} .
+    RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-Token}]
+
+    # ===============================
+    # 3. FIX TRAILING SLASH (AN TOÀN)
+    # ===============================
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_URI} (.+)/$
+    RewriteRule ^ %1 [L,R=301]
+
+    # ===============================
+    # 4. FRONT CONTROLLER
+    # ===============================
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [L]
+
+</IfModule>
+
+# ==================================================
+#  SECURITY HEADERS
+# ==================================================
+<IfModule mod_headers.c>
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+    Header always set Content-Security-Policy "default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.google.com https://accounts.google.com https://www.gstatic.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; frame-src 'self' https://www.google.com https://accounts.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:;"
+</IfModule>
+
+# ==================================================
+#  DISABLE CSP FOR RESPONSIVE FILEMANAGER
+# ==================================================
+<IfModule mod_headers.c>
+    SetEnvIf Request_URI "^/bm-admin/filemanager/" NO_CSP=1
+    Header always unset Content-Security-Policy env=NO_CSP
+</IfModule>
+
+# Cho phép các file công khai không bị dính CSP chặt chẽ
+<FilesMatch "^(robots\.txt|sitemap\.xml|llms\.txt)$">
+    Header set Access-Control-Allow-Origin "*"
+</FilesMatch>
+
+# ===============================
+# GZIP / COMPRESSION
+# ===============================
+<IfModule LiteSpeed>
+    SetEnv no-gzip 0
+    SetEnv dont-vary 1
+</IfModule>
+
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/plain
+    AddOutputFilterByType DEFLATE text/html
+    AddOutputFilterByType DEFLATE text/css
+    AddOutputFilterByType DEFLATE text/javascript
+    AddOutputFilterByType DEFLATE application/javascript
+    AddOutputFilterByType DEFLATE application/json
+    AddOutputFilterByType DEFLATE application/xml
+    AddOutputFilterByType DEFLATE image/svg+xml
+</IfModule>
+
+# ===============================
+# Browser Cache
+# ===============================
+<IfModule mod_expires.c>
+    ExpiresActive On
+
+    ExpiresByType text/css "access plus 1 year"
+    ExpiresByType application/javascript "access plus 1 year"
+    ExpiresByType image/webp "access plus 1 year"
+    ExpiresByType image/png "access plus 1 year"
+    ExpiresByType image/jpeg "access plus 1 year"
+    ExpiresByType font/woff2 "access plus 1 year"
+</IfModule>
+
+<IfModule mod_headers.c>
+    <FilesMatch "\.(css|js|png|jpg|jpeg|webp|svg|woff2)$">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </FilesMatch>
+</IfModule>

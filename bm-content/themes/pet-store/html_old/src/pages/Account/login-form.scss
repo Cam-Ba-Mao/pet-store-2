@@ -1,0 +1,166 @@
+@use "../../_core/styles/variables" as *;
+@use "../../_core/styles/mixins" as *;
+
+.bm-guest-login {
+    margin-top: 3rem;
+    margin-bottom: 3rem;
+    
+    &__wrap {
+        background: #f3f6f9;
+        border-radius: 4px;
+    }
+
+    &__title {
+        font-weight: 700;
+        font-size: 32px;
+        line-height: 1.5;
+        margin-bottom: 2rem;
+        text-align: center;
+    }
+
+    &__row {
+        display: grid;
+        
+        @media screen and (min-width: 992px){
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+
+    &__content, &__form {
+        padding: 1rem;
+        
+        @media screen and (min-width: 992px){
+            padding: 2rem;
+        }
+    }
+
+    &__form {
+        @media screen and (min-width: 768px){
+            .forgot-password {
+                text-align: right;
+            }
+        }
+        
+    }
+
+    &__text-or {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        color: #212121;
+        text-transform: uppercase;
+        font-size: 14px;
+        margin-bottom: 1rem;
+        margin-top: 1rem;
+
+        span {
+            &:first-child, &:last-child {
+                width: 100%;
+                height: .5px;
+                background-color: #d4d4d4;
+            }
+        }
+    }
+
+    .bm-social-login {
+        text-align: center;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 1rem;
+
+        .bm-btn-social-login {
+            padding: 0.75rem 1rem;
+            border-radius: 4px;
+            font-weight: 500;
+            font-size: 16px;
+            display: inline-flex;
+            align-items: center;
+            gap: 1rem;
+            justify-content: center;
+            color: #212121;
+
+            &.is-loading {
+                padding: 0.75rem 2rem 0.5rem 1rem;
+            }
+        }
+    }
+
+    .bm-btn-google-login {
+        background: #E7F7EF;
+        border: 1px solid #27A376;
+       
+        &:hover {
+            border-color: #27A376;
+        }
+    }
+
+    .bm-btn-zalo-login {
+        background: #FFFFFF;
+        border: 1px solid #0246ad;
+
+        &:hover {
+            border-color: #0246ad;
+        }
+    }
+
+    &__content {
+        
+        @media screen and (min-width: 992px){
+            border-left: 1px solid #d3d3d3;
+        }
+
+        h3 {
+            font-size: 18px;
+            margin: 0 0 20px;
+            line-height: 1.5;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #d4d4d4;
+        }
+
+        ul {
+            list-style: none;
+            margin: 0 0 30px;
+            padding: 0;
+
+            li {
+                margin-left: 10px;
+                display: flex;
+                align-items: center;
+
+                &:not(:last-child) {
+                    margin-bottom: 1rem;
+                }
+
+                &::before {
+                    content: "";
+                    margin-right: 10px;
+                    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' height='24' width='24' viewBox='0 0 640 640'%3E%3C!--!Font Awesome Free v7.0.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2025 Fonticons, Inc.--%3E%3Cpath d='M530.8 134.1C545.1 144.5 548.3 164.5 537.9 178.8L281.9 530.8C276.4 538.4 267.9 543.1 258.5 543.9C249.1 544.7 240 541.2 233.4 534.6L105.4 406.6C92.9 394.1 92.9 373.8 105.4 361.3C117.9 348.8 138.2 348.8 150.7 361.3L252.2 462.8L486.2 141.1C496.6 126.8 516.6 123.6 530.9 134z'/%3E%3C/svg%3E");
+                    background-size: 16px;
+                    width: 16px;
+                    height: 16px;
+                }
+            }
+        }
+    }
+}
+
+.bm-input-wrapper {
+    position: relative;
+}
+.button-eye {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #666;
+}
+.button-eye svg {
+    width: 20px;
+    height: 20px;
+}
+

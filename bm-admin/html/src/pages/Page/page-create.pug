@@ -1,0 +1,126 @@
+extends ../../_core/layouts/layout-admin-panel
+
+append vars
+    -bodyClass = "bm-admin module-page"
+    -typeMenu = ""
+
+block container
+    script.
+        var sub = 'add';
+    .bm-admin-title 
+        h1 Thêm Trang
+    .bm-admin-content
+        form(action="#", method="POST")
+            #post-body
+                #post-left-content
+                    #post-title
+                        input#title(type="text", name="title", value="", placeholder="Nhập tiêu đề ở đây", autofocus="1", required="1", autocomplete="off")
+                    #edit-slug-box(style="z-index: -1;")
+                        strong Đường dẫn:
+                        span#sample-permalink
+                            a(href="https://petstore.com/", target="_blank") https://petstore.com/
+                                span#editable-post-name
+                            input(type="hidden", name="slug", value="", autocomplete="off", class="post-slug bm-form-control")
+                        span#edit-slug-buttons
+                            button(type="button", class="edit-slug bm-btn") Chỉnh sửa
+
+                    #post-content(class="post-content")
+                        textarea#description(name="description", cols="40", rows="10", class="bm-form-control editor-full")
+                                        
+                    .metabox
+                        .metabox__btn.down
+                        h3 Mô tả ngắn
+                        .metabox__inside
+                            textarea#short(name="short", cols="40", rows="3", value="", class="bm-form-control editor-note")
+                    .metabox
+                        .metabox__btn.down
+                        h3 Thông tin thẻ SEO
+                        .metabox__inside
+                            .bm-form-field
+                                .bm-form-field__label
+                                    label(for="friendly_title") Tiêu đề trang
+                                .bm-form-field__wrap
+                                    input(type="text", name="friendly_title", value="", id="friendly_title", class="bm-form-control")
+                                    p.description Thẻ tiêu đề trang hiệu quả phải dài từ 10-70 ký tự, bao gồm cả dấu cách.
+                            // End div.bm-form-field
+                            .bm-form-field
+                                .bm-form-field__label
+                                    label(for="metadesc") Meta description
+                                .bm-form-field__wrap
+                                    textarea#metadesc(name="metadesc", cols="40", rows="3", class="bm-form-control", style="height: 72px; overflow: hidden;")
+                                    p.description Thẻ meta description hiệu quả phải dài từ 160-300 ký tự, ngắn gọn và chứa các từ khóa tốt nhất.
+                            // End div.bm-form-field
+                            .bm-form-field
+                                .bm-form-field__label
+                                    label(for="metakey") Meta keywords
+                                .bm-form-field__wrap
+                                    textarea#metakey(name="metakey", cols="40", rows="3", class="bm-form-control", style="height: 72px; overflow: hidden;")
+                                    p.description Thẻ meta keywords hiệu quả phải chứa các từ hoặc cụm từ liên quan đến nội dung của bài viết.
+                            // End div.bm-form-field
+                          
+                // End #post-left-content
+                #post-right-content
+                    .sticky
+                        .metabox#post-attributes
+                            .metabox__btn.down
+                            h3 Thuộc tính trang
+                            .metabox__inside
+                                .bm-form-field
+                                    .bm-form-field__label
+                                        label(for="parentid") Cha mẹ
+                                    .bm-form-field__wrap
+                                        select#parentid(name="parentid", class="bm-form-control")
+                                            option(value="0", selected="selected") (Không có cha mẹ)
+                                            option(value="1") Sản phẩm
+                                            option(value="2") Giỏ hàng
+                                            option(value="3") Liên Hệ
+                                        
+                                // End div.bm-form-field
+                                .bm-form-field
+                                    .bm-form-field__label
+                                        label(for="template") Giao diện
+                                    .bm-form-field__wrap
+                                        select#template.bm-form-control(name="template")
+                                            option(value="default" selected="selected") Giao diện mặc định
+                                            option(value="page-templates/404") 404 Page
+                                            option(value="page-templates/about") About Us Page
+                                            option(value="page-templates/blog") Blog Page
+                                            option(value="page-templates/cart") Cart Page
+                                            option(value="page-templates/category-product") Category Product Page
+                                            option(value="page-templates/checkout-success") Checkout Success Page
+                                            option(value="page-templates/checkout") Checkout Page
+                                            option(value="page-templates/contact") Contact Page
+                                            option(value="page-templates/default") Default Page
+                                            option(value="page-templates/home") Home Page
+                                            option(value="page-templates/search") Search Page
+                                        
+                                // End div.bm-form-field
+                                .bm-form-field
+                                    .bm-form-field__label
+                                        label(for="menu_order") Thứ tự
+                                    .bm-form-field__wrap
+                                        input(type="text", name="menu_order", value="0", id="menu_order", class="bm-form-control", onkeypress="return is_num(event)")
+                                // End div.bm-form-field
+
+                        .metabox#post-thumbnail
+                            .metabox__btn.down
+                            h3 Ảnh đại diện
+                            .metabox__inside
+                                .bm-upload-button
+                                    a(href="#", class="remove-thumbnail hide") Xóa ảnh đại diện
+                                    a(href="#", class="set-thumbnail btn-upload") Đặt ảnh đại điện
+                                    input#picture(type="hidden", name="picture", value="", onchange="changeUpload('#picture')")
+                        .metabox#post-published
+                            .metabox__btn.down
+                            h3 Đăng trang
+                            .metabox__inside
+                                .bm-form-field
+                                    .bm-form-field__label
+                                        label(for="display") Trạng thái
+                                    .bm-form-field__wrap
+                                        select#post-status(name="display", class="bm-form-control")
+                                            option(value="1", selected="selected") Đã xuất bản
+                                            option(value="0") Bản nháp
+                                .btn-publish
+                                    input(type="submit", value="Thêm trang", class="bm-btn-submit")
+                // End #post-right-content

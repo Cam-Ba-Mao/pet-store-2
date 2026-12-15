@@ -1,0 +1,287 @@
+@use "../../_core/styles/variables" as *;
+@use "../../_core/styles/mixins" as *;
+
+body {
+    &.bm-admin-bar {
+        .bm-header-search {
+            top: 40px;
+        }
+    }
+}
+
+// Popup Tìm kiếm
+@keyframes pulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(255, 193, 7, 0.7);
+    }
+    70% {
+        box-shadow: 0 0 0 10px rgba(255, 193, 7, 0);
+    }
+    100% {
+        box-shadow: 0 0 0 0 rgba(255, 193, 7, 0);
+    }
+}
+
+.bm-header-search {
+    padding: 1.5rem 1rem;
+    background-color: #fff;
+    position: fixed;
+    top: 0;
+    right: 0;
+    z-index: 10;
+    width: 100%;
+    box-shadow: 0 2px 10px 0 rgba(0, 0, 0, .1);
+    box-shadow: 2px 4px 12px rgba(0, 0, 0, .1);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-100%);
+    transition: transform 0.5s ease, opacity 0.5s ease 0.6s, visibility 0s linear 0.5s;
+    z-index: 100;
+    
+    &.show {
+        transform: translateY(0);
+        opacity: 1;
+        visibility: visible;
+        transition: transform .5s ease;
+    }
+
+    &__wrap {
+        display: flex;
+        justify-content: flex-end;
+        gap: 1rem;
+        padding-right: 0.75rem;
+        padding-left: 0.75rem;
+        margin-right: auto;
+        margin-left: auto;
+
+        @media screen and (min-width: 768px){
+            max-width: 720px;
+            gap: 2rem;
+        }
+
+        @media screen and (min-width: 992px) {
+            max-width: 960px;
+        }
+
+        @media screen and (min-width: 1200px){
+            max-width: 1140px;
+        }
+
+        @media screen and (min-width: 1400px){
+            max-width: 1320px;
+        }
+
+    }
+
+    #search-popup-close {
+        margin: 0;
+        line-height: normal;
+        border: none;
+        display: inline-block;
+        outline: none;
+        -webkit-appearance: none;
+        background: transparent;
+
+        &:focus:not(:focus-visible) {
+            outline: none;
+        }
+        &:focus:not(:-moz-focusring) {
+            outline: none;
+        }
+
+        svg {
+            width: 42px;
+            height: 42px;
+            transform-origin: 50% 50%;
+            transition: transform .3s ease, -webkit-transform .3s ease;
+        }
+
+        &:hover {
+            svg {
+                transform: rotate(-90deg);
+            }
+        }
+    }
+}
+
+// Form Search
+.bm-search-form {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: 1rem;
+    width: 100%;
+    background: #f1f1f1;
+    overflow: hidden;
+    border-radius: 4px;
+
+    .bm-field-container {
+        flex-grow: 1;
+
+        .bm-field {
+
+            input[type=text] {
+                width: 100%;
+                height: 52px;
+                border: none;
+
+                &::placeholder { /* Chrome, Firefox, Opera, Safari 10.1+ */
+                    color: #363636;
+                    font-weight: 600;
+                }
+                
+                &::-ms-input-placeholder { /* Internet Explorer 10-11 */
+                    color: #363636;
+                    font-weight: 600;
+                }
+                
+                &::-ms-input-placeholder { /* Microsoft Edge */
+                    color: #363636;
+                    font-weight: 600;
+                }
+
+                &:focus {
+                    border-color: $orange;
+                }
+            }
+        }   
+    }
+
+    .bm-submit-container {
+        margin: 0;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        
+        .button-mic {
+            border: none;
+            background: #f1f1f1;
+            padding: .5rem;
+            line-height: 0;
+            border-radius: 50%;
+            flex-shrink: 0;
+
+            svg {
+                width: 20px;
+                height: 20px;
+            }
+
+            &:hover {
+                background: #363636;
+
+                svg {
+                    path {
+                        fill: $white;
+                    }
+                }
+            }
+        
+            &.active {
+                background: #28a745 !important;
+                animation: pulse 1s infinite;
+
+                svg {
+                    path {
+                        fill: $white;
+                    }
+                }
+            }
+        }
+    
+        button[type=submit] {
+            z-index: 4;
+            height: 100%;
+            border: none;
+            line-height: 1;
+            background: $orange;
+            padding: 0 20px;
+            border-radius: unset;
+    
+            svg {
+                width: 24px;
+            }
+        }
+    }        
+}   
+
+.recording-popup {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: rgba(0,0,0,0.85);
+    color: white;
+    padding: 20px 30px;
+    border-radius: 12px;
+    z-index: 1000;
+    font-size: 18px;
+    animation: fadeIn 0.3s ease-in-out;
+    width: 100%;
+    display: none;
+
+    @media screen and (min-width: 768px) {
+        width: 400px;
+    }
+
+    &__content {
+        position: relative;
+
+        &--head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .bm-close {
+            width: 1.5rem;
+            height: 1.5rem;
+            line-height: 2rem;
+            text-align: center;
+            cursor: pointer;
+            display: block;
+
+            &__icon {
+                position: relative;
+                z-index: 2;
+                width: 100%;
+                height: 100%;
+                text-align: center;
+                transform-origin: 50% 50%;
+                transition: transform .3s ease;
+
+                &::before, &::after {
+                    content: ' ';
+                    position: absolute;
+                    z-index: 1;
+                    top: 50%;
+                    left: 0;
+                    width: 100%;
+                    height: 0;
+                    transform-origin: 50% 50%;
+                    border-top: 2px solid #10172B;
+                    margin-top: -1px;
+                    border-color: #FFFFFF;
+                }
+
+                &::before {
+                    transform: rotate(45deg);
+                }
+
+                &::after {
+                    transform: rotate(-45deg);
+                }
+
+                &:hover {
+                    transform: rotate(-90deg);
+                }
+            }
+        }
+    }
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translate(-50%, -60%); }
+    to { opacity: 1; transform: translate(-50%, -50%); }
+}

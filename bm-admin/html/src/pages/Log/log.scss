@@ -1,0 +1,21 @@
+.metabox#log-filter {
+    .metabox {
+        &__inside {
+            padding: 1rem 10px 1.5rem;
+        }
+    }
+
+    .bm-field-log {
+        display: flex; 
+        align-items: center; 
+        gap: 12px;
+
+        &:not(:last-child) {
+            margin-bottom: 1rem;
+        }
+
+        & > label {
+            width: 100px;
+        }
+    }
+}

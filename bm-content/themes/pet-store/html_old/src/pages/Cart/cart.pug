@@ -1,0 +1,47 @@
+extends ../../_core/layouts/layouts-default
+
+append vars
+    -title = "Giỏ hàng"
+    -bodyClass = "page-template-cart"
+
+block pageStyles
+    link(rel="stylesheet" href="./css/pages/cart.min.css")
+
+block container
+    section.bm-breadcrumb
+        .container
+            ul.text-center
+                li 
+                    a(href="#") Trang chủ
+                li 
+                    a(href="#" class="is-active") Giỏ hàng
+
+    section.bm-cart
+        .container
+            .bm-cart__wrap
+                    .bm-cart__header
+                        h1.bm-title Giỏ hàng của bạn
+                        .bm-cart__coupon
+                            .bm-cart__coupon--text Do you have a coupon?
+                            .bm-cart__coupon--form(style="display:none")
+                                .bm-cart-box-coupon
+                                    .bm-cart-box-coupon__inner
+                                        .bm-cart-box-coupon__input
+                                            input(type="text" placeholder="Mã ưu đãi")
+                                        .bm-cart-box-coupon__button
+                                            button(type="submit") Áp dụng
+
+                    .bm-cart__body
+                        include ../../components/_common/CartBox/cart-box-product
+                        include ../../components/_common/CartBox/cart-box-summary                                          
+                        include ../../components/_common/CartBox/cart-box-total
+                    
+                    .bm-cart__footer
+                        .bm-cart-buttons
+                            .bm-cart-buttons__item
+                                a.bm-btn.bm-btn-outline-primary(href="#") Tiếp tục mua sắm
+                            .bm-cart-buttons__item
+                                a.bm-btn.bm-btn-primary(href="#") Thanh toán
+
+block pageScripts
+    script(src="./js/pages/cart.min.js")

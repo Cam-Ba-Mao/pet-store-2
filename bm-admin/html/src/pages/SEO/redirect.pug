@@ -1,0 +1,135 @@
+extends ../../_core/layouts/layout-admin-panel
+
+append vars
+    -bodyClass = "bm-admin module-redirect"
+    -typeMenu = ""
+
+block container
+    .bm-admin-title 
+        h1 Chuyển hướng URL
+        div#toolbar(class="toolbar")
+            a(href="#", class="bm-btn") Thêm mới
+
+    .bm-admin-content
+        form(action="#" method="POST")
+            .posts-filter
+                ul.subsubsub
+                    li
+                        a.current(href="#") Tất cả 
+                            span.count (135)
+                    li
+                        a(href="#") Không sử dụng 
+                            span.count (135)
+                .search-box
+                    input#keyword.bm-form-control.text-search(type="text" name="keyword" value= autocomplete="off")
+                    input.bm-btn.btn-search(type="submit" name="submitted" value="Tìm kiếm")
+            .tablenav
+                .btn-group.pull-left
+                    .actions.bulkactions
+                        select#doaction(name="doaction", class="bm-form-control")
+                            option(value="", selected="selected") Hành động
+                            option(value="enable") Bật
+                            option(value="disable") Tắt
+                            option(value="delete") Xóa
+
+                        input(type="submit", name="submitted", value="Áp dụng", class="bm-btn")
+                .tablenav-pages.pull-right
+                    span.displaying-num 135 mục
+                    ul.pagination
+                        li.active
+                            span 1
+                        li
+                            a(href="#") 2
+                        li
+                            a(href="#")
+                                i.fa.fa-angle-right
+                        li
+                            a(href="#")
+                                i.fa.fa-angle-double-right
+            table#manage.bm-table-list
+                thead
+                    tr
+                        th.column-checkbox
+                            .label-wrap
+                                input(type="checkbox" name="checkall" value="")
+                        th.column-old_url
+                            a.sorted.desc(href="#") URL cũ
+                        th.column-new_url
+                            a.sorted.desc(href="#") URL mới
+                        th.column-method
+                            a.sorted.desc(href="#") Phương thức
+                        th.column-code
+                            a.sorted.desc(href="#") Mã phản hồi
+                        th.column-display
+                            a.sorted.desc(href="#") Tắt / Bật
+                tbody
+                    tr.row-item(id="row_141")
+                        td.column-checkbox
+                            span
+                                input.checkbox(type="checkbox" name="ids[]" value="141")
+                        td(class="manage-column column-old_url")
+                            span
+                                a.title-link-edit(href="#") ws-content/themes/dienmaytonghop/assets/js/templates/404.js
+                                .row-actions
+                                    ul
+                                        li
+                                            a.row-action.row-action-edit(href="#") Chỉnh sửa
+                                        li
+                                            a.row-action.do-action.row-action-display(href="#" onclick="do_check(141); do_submit('display')") Hiển thị
+                                        li
+                                            a.row-action.row-action-delete(href="#" onclick="return do_delete(141)") Thùng rác
+                                        li
+                                            a(href="#" target="_blank") Xem
+                        td(class="manage-column column-new_url")
+                            span /
+                        td.column-method
+                            span
+                                a.label.bg-gray(href="#" style="font-size: 13px") auto
+                        td.column-code
+                            span
+                                a.badge.bg-red(href="#" style="font-size: 13px") 301
+                        td.column-display
+                            span
+                                .text-center
+                                    label.switch
+                                        input(type="checkbox" name="display[141]" value="1" onchange="do_check(141); do_submit('display')")
+                                        span.slider.round
+                
+                tfoot
+                    tr
+                        td.column-checkbox
+                            span.label-wrap
+                                input(type="checkbox" name="checkall" value="")
+                        td(class="manage-column column-old_url")
+                            a.sorted.desc(href="#") URL cũ
+                        td(class="manage-column column-new_url")
+                            a.sorted.desc(href="#") URL mới
+                        td.column-method
+                            a.sorted.desc(href="#") Phương thức
+                        td.column-code
+                            a.sorted.desc(href="#") Mã phản hồi
+                        td.column-display
+                            a.sorted.desc(href="#") Tắt / Bật
+            .tablenav
+                .btn-group.pull-left
+                    .actions.bulkactions
+                        select#doaction(name="doaction2", class="bm-form-control")
+                            option(value="", selected="selected") Hành động
+                            option(value="enable") Bật
+                            option(value="disable") Tắt
+                            option(value="delete") Xóa
+
+                .tablenav-pages.pull-right
+                    span.displaying-num 135 mục
+                    ul.pagination
+                        li.active
+                            span 1
+                        li
+                            a(href="#") 2
+                        li
+                            a(href="#")
+                                i.fa.fa-angle-right
+                        li
+                            a(href="#")
+                                i.fa.fa-angle-double-right
+            

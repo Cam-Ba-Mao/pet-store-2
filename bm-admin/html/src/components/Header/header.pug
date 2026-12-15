@@ -1,0 +1,50 @@
+.bm-adminbar
+    .bm-adminbar__left
+        ul(dropdown)
+            li 
+                a.bm-collapse-menu-mobile(href="javascript:void(0)")
+                    i.fa-solid.fa-bars
+            li
+                a(href="./bm-index.html" class="site-name") 
+                    //- img(src="./images/logo-color.png", alt="")
+                    i.fa-solid.fa-home
+                    span.title Pet Store
+                ul.dropdown-menu
+                    li
+                        a(href="./bm-index.html") Bảng tin
+                    li
+                        a(href="./bm-theme.html") Giao diện
+                    li
+                        a(href="./bm-menu.html") Menus
+            li
+                a(href="#") 
+                    i.fa-solid.fa-plus
+                    span.title Tạo Mới
+                ul.dropdown-menu
+                    li
+                        a(href="./bm-new-page.html") Trang
+                    li
+                        a(href="./bm-new-post.html") Bài viết
+                    li
+                        a(href="#") Sản phẩm
+                    li
+                        a(href="#") Bảng giá
+            li
+                a(href="#", class="bm-adminbar-edit") 
+                    i(class="fa-solid fa-pen") 
+                    span.title Sửa trang
+    
+    .bm-adminbar__right
+        ul(dropdown)
+            li
+                a(href="#") Chào, Bá Mão 
+                    img(width="25", src="../images/default-avatar.png", alt="Bá Mão")
+                ul.dropdown-menu
+                    li
+                        a(href="./bm-edit-user.html")
+                            i(class="fa fa-user")
+                            | Sửa hồ sơ
+                    li
+                        a(href="#")
+                            i(class="fa fa-sign-out")
+                            | Đăng xuất

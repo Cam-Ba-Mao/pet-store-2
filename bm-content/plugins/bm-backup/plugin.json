@@ -1,0 +1,8 @@
+{
+    "name": "BM Backup",
+    "slug": "bm-backup",
+    "version": "1.0.0",
+    "description": "Giải pháp sao lưu và khôi phục dữ liệu toàn diện cho BM CMS. Hỗ trợ tự động sao lưu Database SQL, mã nguồn, thư mục Media/Uploads và đồng bộ đám mây an toàn.",
+    "author": "Cầm Bá Mão",
+    "author_uri": "https://bamaodev.com"
+}

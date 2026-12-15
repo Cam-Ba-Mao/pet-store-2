@@ -1,0 +1,267 @@
+extends ../../_core/layouts/layouts-default
+
+append vars
+    -bodyClass = "page-template-styleguide"
+
+block pageStyles
+    link(rel="stylesheet" href="./css/pikaday.css")
+    link(rel="stylesheet" href="./css/pages/styleguide.min.css")
+    
+block container
+    .bm-styleguide
+        .container
+            //- Slider
+            section
+                .bm-demo-slider.swiper
+                    .swiper-wrapper
+                        -
+                            demoSlider = [
+                                "https://images.unsplash.com/photo-1485546784815-e380f3297414?ixid=MXwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHw%3D&ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80",
+                                "https://images.unsplash.com/photo-1483058712412-4245e9b90334?ixid=MXwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHw%3D&ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80",
+                                "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1950&q=80",
+                                "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1950&q=80",
+                                "https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1950&q=80",
+                                "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1950&q=80"
+                            ]
+                        each val in demoSlider
+                            .swiper-slide.bm-demo-slider__item
+                                a(href="#") 
+                                    .bm-demo-slider__image
+                                        img(src=val alt="")
+                    .swiper-pagination
+                    .swiper-button-prev
+                    .swiper-button-next 
+                    .swiper-scrollbar
+            
+            //- Heading
+            section
+                h1.heading-primary 	h1. Heading
+                h2.heading-primary 	h2. Heading
+                h3.heading-primary 	h3. Heading
+                h4.heading-primary 	h4. Heading
+                h5.heading-primary 	h5. Heading
+                h6.heading-primary 	h6. Heading
+
+            //- Buttons
+            section
+                button.bm-btn.bm-btn-primary Button primary
+                button.bm-btn.bm-btn-outline Button outline
+                button.bm-btn.bm-btn-primary.is-loading Button Loading
+                button.bm-btn.bm-btn-outline.is-loading Button Loading
+                button.bm-btn.bm-btn-primary(disabled) Button disabled
+              
+            section#abc
+                h1(style="margin-bottom: 1rem;") Mẫu Dropdown
+                div(style="display: flex; gap: 1rem; margin-bottom: 1rem; align-items: center;")
+                    .bm-dropdown
+                        button.bm-dropdown-toggle(type="button") Dropdown button
+                        .bm-dropdown-menu
+                            a(href="#").bm-dropdown-item Action
+                            a(href="#").bm-dropdown-item Another action
+                            a(href="#").bm-dropdown-item Something else here
+                    
+                    .bm-dropdown
+                        button.bm-dropdown-toggle(type="button") Dropdown button Scroll
+                        .bm-dropdown-menu.pre-scrollable
+                            a(href="#").bm-dropdown-item Action
+                            a(href="#").bm-dropdown-item Another action
+                            a(href="#").bm-dropdown-item Something else here
+                            a(href="#").bm-dropdown-item Action
+                            a(href="#").bm-dropdown-item Another action
+                            a(href="#").bm-dropdown-item Something else here
+                            a(href="#").bm-dropdown-item Action
+                            a(href="#").bm-dropdown-item Another action
+                            a(href="#").bm-dropdown-item Something else here
+                            a(href="#").bm-dropdown-item Action
+                            a(href="#").bm-dropdown-item Another action
+                            a(href="#").bm-dropdown-item Something else here
+                            a(href="#").bm-dropdown-item Action
+                            a(href="#").bm-dropdown-item Another action
+                            a(href="#").bm-dropdown-item Something else here
+                    
+                    .bm-dropdown-language
+                        .bm-dropdown
+                            button.bm-dropdown-toggle(type="button")
+                                img(src="./images/language-vi.png" alt="")
+                            ul.bm-dropdown-menu
+                                li.lang-item-en
+                                    a(href="#") VI
+
+            section
+                h1(style="margin-bottom: 1rem;") Mẫu Accordion
+                h4 According Item liền kề giống Bootstrap
+                .bm-accordion(data-accordion)
+                    .bm-accordion-item
+                        .bm-accordion-header
+                            span How do I contact support?
+                            i(class="icon angle-down")
+                        .bm-accordion-content
+                            .bm-accordion-content__inner
+                                p Accordion 2 - Nội dung câu hỏi 1.
+                    .bm-accordion-item
+                        .bm-accordion-header
+                            span What is your refund policy?
+                            i(class="icon angle-down")
+                        .bm-accordion-content
+                            .bm-accordion-content__inner
+                                p Accordion 2 - Nội dung câu hỏi 2.
+                
+                // Accordion 2
+                h4(style="margin-top: 2rem;") According Item Tách ra từng cụm
+                .bm-accordion.style2(data-accordion, data-show="true", data-lock="true")
+                    .bm-accordion-item
+                        .bm-accordion-header
+                            span What problem does your business solve?
+                            i(class="icon angle-down")
+                        .bm-accordion-content
+                            .bm-accordion-content__inner
+                                p Drawings can followed improved out sociable not. Earnestly so do instantly pretended. See general few civilly amiable pleased account carried. Excellence projecting is devonshire dispatched remarkably on estimating. Side in so life past. Continue indulged speaking the was out horrible for domestic position. Seeing rather her you not esteem men settle genius excuse. Deal say over you age from. Comparison new ham melancholy son themselves.
+                    .bm-accordion-item
+                        .bm-accordion-header
+                            span Welcome to accordion heading 1
+                            i(class="icon angle-down")
+                        .bm-accordion-content
+                            .bm-accordion-content__inner
+                                p Lorem ipsum dolor sit amet consectetur adipisicing elit. Autem placeat dolorem sequi, hic ea esse ducimus. Minima reprehenderit ullam, commodi aperiam nostrum excepturi, assumenda blanditiis enim iusto pariatur dignissimos atque?   
+            
+            section
+                h1(style="margin-bottom: 1rem;") Mẫu Tab
+                .bm-product-overview__tab.is-vertical(data-tabs)
+                    ul.bm-tabs
+                        li.bm-tab.active(data-tab-target="#home") Home
+                        li.bm-tab(data-tab-target="#pricing") Pricing
+                        li.bm-tab(data-tab-target="#about") About
+                        li.bm-tab(data-tab-target="#news") News
+                    .bm-tab-content
+                        #home.show(data-tab-content)
+                            h1 Home
+                            p This is the home
+                        #pricing(data-tab-content)
+                            h1 Pricing
+                            p Some information on pricing
+                        #about(data-tab-content)
+                            h1 About
+                            p Let me tell you about me
+                        #news(data-tab-content)
+                            h1 News
+                            p News is great.
+            section
+                .bm-product-overview__tab(data-tabs) 
+                    ul.bm-tabs
+                        li.bm-tab.active(data-tab-target="#description") Description
+                        li.bm-tab(data-tab-target="#aditional-information") Additional information
+                        li.bm-tab(data-tab-target="#reviews") Reviews (0)
+
+                    .bm-tab-content
+                        #description.show(data-tab-content)
+                            p Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt.
+                        #aditional-information(data-tab-content)
+                            p Lorem ipsum dolor sit amet consectetur adipisicing elit. Ad esse fugit nulla fugiat eius, dignissimos cumque quos, eveniet a soluta perferendis debitis saepe dolorum illo nihil! Veritatis fugiat sapiente mollitia.
+                        #reviews(data-tab-content)
+                            p Review
+            
+            section
+                h1(style="margin-bottom: 1rem;") Mẫu Modal
+                .bm-modal-demo 
+                    button#btnShowModalFade(class="btn") Show Modal Fade
+                    button#btnShowModalZoom(class="btn") Show Modal Zoom
+                    button#btnShowModalFlip(class="btn") Show Modal Flip
+                    button#btnShowModalBounce(class="btn") Show Modal Bounce
+                .bm-modal#modalTest
+                    .bm-modal-dialog
+                        .bm-modal-content
+                            .bm-modal-head
+                                h2 Modal Test
+                                button.bm-modal-close(type="button" aria-label="Close")
+                                    .bm-modal-close__icon
+
+                            .bm-modal-body
+                                p Nội dung hiệu ứng fade.
+
+            //- Forms Basic
+            section
+                h2 Form Basic
+                form(action="#" method="POST" class="bm-frontend-form")
+                    .bm-field-container
+                        .bm-field
+                            label(class="bm-field-label" for="name") Họ tên 
+                                span.bm-required-label &nbsp;*
+                            input(type="text" class="bm-form-control" placeholder="Nhập họ tên" id="name" name="name" autocomplete="off" required)
+                            .bm-description Vui lòng nhập đầy đủ họ tên
+
+                        .bm-field
+                            label(class="bm-field-label" for="phone") Điện thoại liên hệ
+                                span.bm-required-label &nbsp;*
+                            input(type="text" class="bm-form-control" placeholder="Nhập số điện thoại" id="phone" name="phone" autocomplete="off" required)
+
+                        .bm-field
+                            label(class="bm-field-label" for="email") Email
+                                span.bm-required-label &nbsp;*
+                            input(type="text" class="bm-form-control" placeholder="Nhập Email" id="email" name="email" autocomplete="off" required)
+
+                        .bm-field.field-select
+                            label(class="bm-field-label" for="class") Lớp
+                                span.bm-required-label &nbsp;*
+                            select(class="bm-form-control" id="class" name="class" required)
+                                option(value="" class="select-placeholder" disabled selected) --- Chọn Lớp ---
+                                option(value="IAP-1A") IAP-1A
+                                option(value="VAP-1A") VAP-1A
+
+                        .bm-field.field-radio.style-inline
+                            .bm-field-label Giới tính
+                                span.bm-required-label &nbsp;*
+                            ul
+                                li
+                                    input(type="radio" id="male" name="gender" value="Male" required)
+                                    label.bm-field-label-inline(for="male") Nam
+                                li
+                                    input(type="radio" id="female" name="gender" value="Female")
+                                    label.bm-field-label-inline(for="female") Nữ
+
+                        .bm-field.field-checkbox.style-inline
+                            .bm-field-label Vị trí
+                                span.bm-required-label &nbsp;*
+                            ul
+                                li
+                                    input(type="checkbox" id="lop-truong" name="position[]" value="lop-truong" required)
+                                    label.bm-field-label-inline(for="lop-truong") Lớp trường
+                                li
+                                    input(type="checkbox" id="lop-pho" name="position[]" value="lop-pho")
+                                    label.bm-field-label-inline(for="lop-pho") Lớp phó
+                                li
+                                    input(type="checkbox" id="to-truong" name="position[]" value="to-truong")
+                                    label.bm-field-label-inline(for="to-truong") Tổ trưởng
+                        .bm-field
+                            label(class="bm-field-label" for="note") Nội dung
+                            textarea(rows="4" class="bm-form-control" placeholder="Ghi chú" id="note")
+
+                        .bm-field.field-layout
+                            .bm-layout-row
+                                .bm-layout-column
+                                    .bm-field
+                                        label(class="bm-field-label" for="phone-number") Số điện thoại
+                                            span.bm-required-label &nbsp;*
+                                        input(type="tel" class="bm-form-control" placeholder="Nhập Số điện thoại" id="phone-number" name="phone-number" autocomplete="off" required)
+                                .bm-layout-column
+                                    .bm-field.field-birthday
+                                        label(class="bm-field-label" for="birthday") Ngày sinh
+                                            span.bm-required-label &nbsp;*
+                                        .field-birthday__wrap
+                                            input(type="text" class="bm-form-control hasDatepicker" placeholder="Nhập ngày sinh" id="birthday" name="birthday" autocomplete="off" required)
+                                            .field-birthday__icon 
+                                                <svg xmlns="http://www.w3.org/2000/svg" height="24" width="24" viewBox="0 0 640 640">
+                                                    <path fill="#212121" d="M216 64C229.3 64 240 74.7 240 88L240 128L400 128L400 88C400 74.7 410.7 64 424 64C437.3 64 448 74.7 448 88L448 128L480 128C515.3 128 544 156.7 544 192L544 480C544 515.3 515.3 544 480 544L160 544C124.7 544 96 515.3 96 480L96 192C96 156.7 124.7 128 160 128L192 128L192 88C192 74.7 202.7 64 216 64zM480 496C488.8 496 496 488.8 496 480L496 416L408 416L408 496L480 496zM496 368L496 288L408 288L408 368L496 368zM360 368L360 288L280 288L280 368L360 368zM232 368L232 288L144 288L144 368L232 368zM144 416L144 480C144 488.8 151.2 496 160 496L232 496L232 416L144 416zM280 416L280 496L360 496L360 416L280 416zM216 176L160 176C151.2 176 144 183.2 144 192L144 240L496 240L496 192C496 183.2 488.8 176 480 176L216 176z"/>
+                                                </svg>                            
+                                                        
+                        .bm-field.field-checkbox.hide-label
+                            .bm-field-label Xác nhận
+                            ul
+                                li
+                                    input(type="checkbox" id="confirm" name="confirm" value="confirm")
+                                    label.bm-field-label-inline(for="confirm") Tôi xác nhận rằng các thông tin cá nhân được cung cấp là chính xác và đồng ý để Nhà trường thu thập, lưu trữ, xử lý và sử dụng theo quy định của pháp luật về bảo vệ dữ liệu cá nhân, phục vụ cho mục đích tư vấn tuyển sinh.                               
+                    .bm-submit-container
+                        button(type="submit" class="bm-submit") Gửi thông tin
+
+block pageScripts
+    script(src="./js/pikaday.js")
+    script(src="./js/pages/styleguide.min.js")

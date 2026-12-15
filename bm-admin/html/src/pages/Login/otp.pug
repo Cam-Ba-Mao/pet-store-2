@@ -1,0 +1,38 @@
+extends ../../_core/layouts/layout-admin-login
+
+append vars
+    -bodyClass = "bm-login module-otp"
+    -title = "Xác minh OTP"
+
+block container
+    script.
+        window.otpResendUrl = "https://petstore.com/bm-admin/otp/resend";
+        window.otpRemainingSeconds = 2;
+    .bm-admin-login
+        .bm-admin-login__logo(style="--logoWidth: 238px;")
+            a(href="#", title="Pet Store")
+                img(src="../images/logo-color.png" alt="Pet Store")
+        .bm-admin-notice.notice-error
+            .bm-admin-notice__content Bạn cần đăng nhập trước!
+            button.notice-dismiss(type="button")
+        .bm-admin-login__wrapper
+            form(method="POST" action="https://petstore.com/bm-admin/otp/checkOtp")
+                input(type="hidden" name="_token" value="orRUUHWp3vIw4qiBsxSsQlRDwYntBIFHeizXaIRe" autocomplete="off")
+                p.bm-description Nhập mã 6 chữ số được gửi đến Email
+                .bm-field-container
+                    .bm-form-field.field-otp
+                        label.bm-field-label(for="otp") Mã xác minh
+                        .otp-number
+                            input(type="number" name="otp[]" min="0" max="9" inputmode="numeric" required)
+                            input(type="number" name="otp[]" min="0" max="9" inputmode="numeric" required)
+                            input(type="number" name="otp[]" min="0" max="9" inputmode="numeric" required)
+                            input(type="number" name="otp[]" min="0" max="9" inputmode="numeric" required)
+                            input(type="number" name="otp[]" min="0" max="9" inputmode="numeric" required)
+                            input(type="number" name="otp[]" min="0" max="9" inputmode="numeric" required)
+                        //- input.bm-form-control(id="otp" type="text" name="otp" maxlength="6" pattern="[0-9]{6}" inputmode="numeric" oninput="this.value = this.value.replace(/\D/g, '')" required)
+                    .bm-form-field.field-btn
+                        p.resend-code
+                            button#resendBtn.bm-btn(type="button" style="display:none;") Gửi lại mã
+                            span#countdown(style="display: inline;") Gửi lại mã sau: 6 giây
+                        .bm-form-field__wrap
+                            input.bm-btn-submit(type="submit" value="Đăng nhập")

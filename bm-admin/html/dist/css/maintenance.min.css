@@ -1,0 +1,227 @@
+*, ::after, ::before {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.bm-notice {
+  background: #f8d7da;
+  border: 1px solid #f1aeb5;
+  color: #58151c;
+  padding: 1rem;
+  border-radius: 8px;
+  max-width: 960px;
+  margin: 0 auto;
+  margin-bottom: 1rem;
+}
+
+.page-maintenance .bm-maintenance {
+  margin: 5rem 0;
+}
+.page-maintenance .bm-maintenance__inner {
+  background-color: #ffffff;
+  border-radius: 10px;
+  box-shadow: -5px -4px 47px 3px rgba(198, 198, 198, 0.3);
+  text-align: center;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 5rem 1rem;
+}
+@media screen and (min-width: 576px) {
+  .page-maintenance .bm-maintenance__inner {
+    padding: 6rem 2rem;
+  }
+}
+.page-maintenance .bm-maintenance__wrap {
+  padding: 0 12px;
+  width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+}
+@media screen and (min-width: 576px) {
+  .page-maintenance .bm-maintenance__wrap {
+    max-width: 540px;
+  }
+}
+@media screen and (min-width: 768px) {
+  .page-maintenance .bm-maintenance__wrap {
+    max-width: 720px;
+  }
+}
+@media screen and (min-width: 992px) {
+  .page-maintenance .bm-maintenance__wrap {
+    max-width: 960px;
+  }
+}
+@media screen and (min-width: 1200px) {
+  .page-maintenance .bm-maintenance__wrap {
+    max-width: 1140px;
+  }
+}
+@media screen and (min-width: 1400px) {
+  .page-maintenance .bm-maintenance__wrap {
+    max-width: 1320px;
+  }
+}
+.page-maintenance .bm-maintenance__image {
+  margin-bottom: 1.5rem;
+}
+@media screen and (min-width: 992px) {
+  .page-maintenance .bm-maintenance__image {
+    margin-bottom: 2.25rem;
+  }
+}
+.page-maintenance .bm-maintenance__image img {
+  max-width: 610px;
+}
+.page-maintenance .bm-maintenance .bm-title {
+  margin: 0;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+  font-size: 20px;
+}
+@media screen and (min-width: 576px) {
+  .page-maintenance .bm-maintenance .bm-title {
+    font-size: 24px;
+  }
+}
+@media screen and (min-width: 992px) {
+  .page-maintenance .bm-maintenance .bm-title {
+    font-size: 32px;
+  }
+}
+.page-maintenance .bm-maintenance__desc {
+  font-size: 16px;
+}
+.page-maintenance .bm-maintenance__cta {
+  position: fixed;
+  right: 0;
+  top: 30%;
+  transform: translate(0, -50%);
+  background: #b35a00;
+  padding: 10px;
+  border-radius: 10px 0 0 10px;
+  cursor: pointer;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+  line-height: 0;
+  box-shadow: none;
+  border: none;
+}
+.page-maintenance .bm-maintenance__cta img {
+  max-width: 32px;
+  width: 100%;
+  height: auto;
+  -o-object-fit: cover;
+  object-fit: cover;
+  aspect-ratio: 1/1;
+}
+.page-maintenance #modalProtectedForm h2 {
+  margin: 0;
+  font-weight: 500;
+  font-size: 20px;
+}
+.page-maintenance #modalProtectedForm .bm-field-container .bm-field:not(:last-child) {
+  margin-bottom: 1rem;
+}
+.page-maintenance #modalProtectedForm .bm-field-container .bm-field .bm-field-label {
+  margin-bottom: 0.5rem;
+  color: #212121;
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 1.5;
+  width: 100%;
+  display: block;
+}
+.page-maintenance #modalProtectedForm .bm-field-container .bm-field .bm-field-label .bm-required-label {
+  color: #ff0000;
+  font-weight: 400;
+}
+.page-maintenance #modalProtectedForm .bm-field-container .bm-field .bm-form-control {
+  display: block;
+  width: 100%;
+  height: 50px;
+  background-color: transparent;
+  border: 1px solid #212121;
+  border-radius: 4px;
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #212121;
+  outline: 0;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  padding: 8px 1rem;
+}
+.page-maintenance #modalProtectedForm .bm-field-container .bm-field .bm-form-control:focus {
+  border-color: #b35a00;
+}
+.page-maintenance #modalProtectedForm .bm-field-container .bm-field .bm-input-wrapper {
+  position: relative;
+}
+.page-maintenance #modalProtectedForm .bm-field-container .bm-field .bm-input-wrapper .eye-icon {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  right: 12px;
+  cursor: pointer;
+  width: 20px;
+  height: 20px;
+  background-size: contain;
+  background-repeat: no-repeat;
+}
+.page-maintenance #modalProtectedForm .bm-field-container .bm-field .bm-input-wrapper .eye-icon.show {
+  background-image: url("../images/maintenance/eye-off.svg");
+}
+.page-maintenance #modalProtectedForm .bm-field-container .bm-field .bm-input-wrapper .eye-icon.hide {
+  background-image: url("../images/maintenance/eye.svg");
+}
+.page-maintenance #modalProtectedForm .bm-field-container .bm-field .bm-input-wrapper input {
+  width: 100%;
+}
+.page-maintenance #modalProtectedForm .bm-field-container .bm-field.bm-has-error input, .page-maintenance #modalProtectedForm .bm-field-container .bm-field.bm-has-error select {
+  border-color: #c33130 !important;
+}
+.page-maintenance #modalProtectedForm .bm-field-container .bm-field.bm-has-error .invalid-message {
+  display: block;
+  font-size: 12px;
+  color: #c33130;
+  margin-top: 6px;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+.page-maintenance #modalProtectedForm .bm-submit-container {
+  margin-top: 1rem;
+}
+.page-maintenance #modalProtectedForm .bm-submit-container .bm-submit {
+  display: inline-block;
+  text-align: center;
+  vertical-align: middle;
+  position: relative;
+  border-radius: 4px;
+  padding: 0.75rem 1.25rem;
+  background: #b35a00;
+  border: 1px solid #b35a00;
+  color: #ffffff;
+  font-size: 16px;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+.page-maintenance #modalProtectedForm .bm-submit-container .bm-submit:hover {
+  border-color: #b35a00;
+  color: #b35a00;
+  background: transparent;
+}

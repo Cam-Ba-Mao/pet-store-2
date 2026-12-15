@@ -1,0 +1,49 @@
+@use "../../../_core/styles/variables" as *;
+@use "../../../_core/styles/mixins" as *;
+
+.bm-quantity {
+    color: #212121;
+
+    &__inner {
+        display: inline-flex;
+        align-items: center;
+        border: thin solid $black-1;
+
+        button, input {
+            color: inherit;
+            width: 32px;
+            height: 32px;
+            appearance: none;
+            border: none;
+            background: none;
+        }
+
+        button {
+            font-weight: 500;
+            font-size: 20px;
+            line-height: 0;
+            padding: 0;
+            margin: 0;                
+        }
+
+        input[type="number"] {
+            border-radius: 4px;
+            display: block;
+            text-align: center;
+
+            /* Firefox */
+            -moz-appearance: textfield;
+
+            /* Chrome, Edge, Safari */
+            &::-webkit-outer-spin-button,
+            &::-webkit-inner-spin-button {
+                -webkit-appearance: none;
+                margin: 0;
+            }
+        }
+    }
+
+    &__text {
+        color: inherit;
+    }
+}

@@ -1,0 +1,305 @@
+<?php
+namespace BmAdmin\Core\Services;
+
+if (!defined('LARAVEL_START')) {
+    http_response_code(403);
+    exit('403 Forbidden');
+}
+
+use BmAdmin\Modules\User\Models\BmUser;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Str;
+
+class BmAuth
+{
+    // ✨ THÊM MEMORY CACHE
+    protected static ?BmUser $cachedUser = null;
+
+    // Thử đăng nhập bằng login + password
+    public static function attempt(array $credentials, $remember = false, callable $afterLogin = null)
+    {
+        $login = $credentials['login'] ?? null;
+        $password = $credentials['password'] ?? null;
+
+        if (!$login || !$password) return false;
+
+        $user = BmUser::where('user_login', $login)
+            ->orWhere('user_email', $login)
+            ->first();
+
+        if (!$user || !Hash::check($password, $user->user_pass)) {
+            return false;
+        }
+
+        return static::login($user, $remember, $afterLogin);
+    }
+
+    // Đăng nhập user + set session + cookie
+    public static function login(BmUser $user, $remember = false, callable $afterLogin = null)
+    {
+        // Gán user vào memory cache ngay khi login
+        static::$cachedUser = $user;
+        $user->last_login = now();
+        $userData = [
+            'user_id' => $user->id,
+            'user_name' => $user->user_login,
+            'user_role' => $user->role->role_key ?? null,
+        ];
+
+        Session::put($userData);
+
+        static::setMultipleDevices($user);
+        static::setCookieUserRFM($userData);
+
+        static::setPublicLoggedInCookie(true);
+
+        if ($remember) {
+            // 1️⃣ Tạo token ngẫu nhiên
+            $plainToken = Str::random(60);
+            $hashedToken = hash('sha256', $plainToken);
+
+            // 2️⃣ Lưu bản hash vào DB (không lưu bản gốc)
+            $user->remember_token = $hashedToken;
+            $user->save();
+
+            // 3️⃣ Gắn thêm user_id vào cookie để xác định người dùng
+            $cookieValue = base64_encode(json_encode([
+                'id' => $user->id,
+                'token' => $plainToken,
+            ]));
+
+            static::setCookie('bm_remember', $cookieValue, 30); // 30 ngày
+        } else {
+            $user->save();
+        }
+
+        if (is_callable($afterLogin)) {
+            $afterLogin($user);
+        }
+
+        return true;
+    }
+
+    public static function logout()
+    {
+        // Reset memory cache
+        static::$cachedUser = null;
+
+        $userId = session('user_id');
+
+        // Xóa token trong DB
+        if ($userId) {
+            $user = \BmAdmin\Modules\User\Models\BmUser::find($userId);
+            if ($user) {
+                $user->remember_token = null;
+                $user->save();
+            }
+        }
+
+        $sessionId = session('session_id');
+
+        if (BmAuth::check() && $sessionId) {
+            $user = BmAuth::user();
+            if ($user) {
+                $sessions = json_decode($user->getMeta('session_ids', '[]'), true);
+                // Xóa phiên hiện tại khỏi danh sách
+                $sessions = array_filter($sessions, fn($s) => $s['id'] !== $sessionId);
+                $user->setMeta('session_ids', json_encode(array_values($sessions)));
+            }
+        }
+
+        // THÊM DÒNG NÀY: Xóa cookie công khai
+        static::setPublicLoggedInCookie(false);
+
+        // Xóa session
+        Session::forget(['user_id', 'user_name', 'user_role', 'session_id']);
+        
+        // Xóa cookie remember và cookie Responsive FileManager
+        static::forgetCookie('bm_remember');
+        setcookie('bm_rfm_access_token', '', time() - 3600, "/");
+    }
+
+    // Lấy user hiện tại
+    public static function user()
+    {
+        // 1. Trả về ngay lập tức nếu đã lưu trong bộ nhớ tạm của Request
+        if (static::$cachedUser !== null) {
+            return static::$cachedUser;
+        }
+
+        $id = Session::get('user_id');
+
+        if ($id) {
+            // ✨ SỬA LỖI: Gán kết quả vào static::$cachedUser trước khi trả về
+            static::$cachedUser = BmUser::find($id);
+            return static::$cachedUser;
+        }
+
+        // Nếu không có session, thử lấy từ cookie remember
+        $cookie = static::getCookie('bm_remember');
+        if ($cookie) {
+            $decoded = json_decode(base64_decode($cookie), true);
+            if (isset($decoded['id'], $decoded['token'])) {
+                $user = BmUser::find($decoded['id']);
+                if ($user && $user->remember_token && hash_equals($user->remember_token, hash('sha256', $decoded['token']))) {
+                    static::$cachedUser = $user;
+                    static::login($user, true);
+                    return static::$cachedUser;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    public static function check()
+    {
+        return static::user() !== null;
+    }
+
+    /* ============================================================
+     *  PHP & LARAVEL COMPATIBLE HELPERS
+     * ============================================================ */
+
+    /**
+     * Set hoặc Xóa cookie công khai để JavaScript có thể đọc trạng thái đăng nhập
+     */
+    protected static function setPublicLoggedInCookie($active = true)
+    {
+        $name = 'bm_logged_in';
+        $value = 'yes';
+        $expire = $active ? time() + (86400 * 30) : time() - 3600;
+        $secure = function_exists('request') ? request()->secure() : !empty($_SERVER['HTTPS']);
+
+        setcookie($name, $active ? $value : '', [
+            'expires'  => $expire,
+            'path'     => '/',
+            'secure'   => $secure,
+            'httponly' => false, // QUAN TRỌNG: Để false để JS đọc được
+            'samesite' => 'Lax',
+        ]);
+    }
+
+    protected static function laravelCookieActive(): bool
+    {
+        return function_exists('response')
+            && class_exists(\Illuminate\Support\Facades\Cookie::class)
+            && empty($GLOBALS['bm_rendering_php_view']);
+    }
+
+    protected static function setCookie($name, $value, $days)
+    {
+        $minutes = $days * 24 * 60;
+
+        if (static::laravelCookieActive()) {
+            \Illuminate\Support\Facades\Cookie::queue($name, $value, $minutes);
+        } else {
+            setcookie($name, $value, [
+                'expires'  => time() + ($days * 86400),
+                'path'     => '/',
+                'secure'   => !empty($_SERVER['HTTPS']),
+                'httponly' => true,
+                'samesite' => 'Lax',
+            ]);
+        }
+    }
+
+    protected static function getCookie($name)
+    {
+        if (static::laravelCookieActive()) {
+            return \Illuminate\Support\Facades\Cookie::get($name);
+        }
+        return $_COOKIE[$name] ?? null;
+    }
+
+    protected static function forgetCookie($name)
+    {
+        if (static::laravelCookieActive()) {
+            \Illuminate\Support\Facades\Cookie::queue(
+                \Illuminate\Support\Facades\Cookie::forget($name)
+            );
+        } else {
+            setcookie($name, '', [
+                'expires'  => time() - 3600,
+                'path'     => '/',
+                'secure'   => !empty($_SERVER['HTTPS']),
+                'httponly' => true,
+                'samesite' => 'Lax',
+            ]);
+        }
+
+        unset($_COOKIE[$name]);
+    }
+
+    protected static function setMultipleDevices($user) {
+        // Phiên đăng nhập (Đăng xuất khỏi những nơi khác)
+        // Nhiều phiên
+        // Lấy danh sách sessions hiện tại
+        $allSessions = json_decode($user->getMeta('session_ids', '[]'), true) ?: [];
+        $sessionId = Str::random(40);
+        $ip = request()->ip();
+        $userAgent = request()->userAgent();
+        $uaData = parse_user_agent($userAgent);
+        $textUserAgent = "{$uaData['browser']} ({$uaData['browser_version']}) - {$uaData['platform']}";
+
+        $found = false;
+
+        // Kiểm tra session trùng
+        foreach ($allSessions as &$session) {
+            if (
+                $session['ip'] === $ip &&
+                $session['user_agent'] === substr($textUserAgent, 0, 255)
+            ) {
+                // Update id + thời gian
+                $session['id'] = $sessionId;
+                $session['created_at'] = now()->toDateTimeString();
+                $found = true;
+                break;
+            }
+        }
+        unset($session);
+
+        // Nếu chưa tồn tại thì thêm mới
+        if (!$found) {
+            $allSessions[] = [
+                'id' => $sessionId,
+                'ip' => $ip,
+                'user_agent' => substr($textUserAgent, 0, 255),
+                'created_at' => now()->toDateTimeString(),
+            ];
+        }
+
+        // Lưu lại
+        $user->setMeta('session_ids', json_encode($allSessions));
+        session(['session_id' => $sessionId]);
+
+        return $sessionId;
+    }
+
+    // Cái này để xài cho Responsive FileManager
+    protected static function setCookieUserRFM($userData) {
+        $secretKey = 'abcdefghijklmnopqrstuvwxyz0123456789';
+        // Thêm thời gian hết hạn vào payload (ví dụ: khớp 12h của Session hoặc tùy chỉnh)
+        $userData['exp'] = time() + (60 * 60 * 12); // 60 giây × 60 phút × 12 giờ = 43,200 giây (nữa ngày)
+        $payload = json_encode($userData);
+        $signature = hash_hmac('sha256', $payload, $secretKey);
+        $cookieValue = base64_encode($payload) . '.' . $signature;
+        $secure = function_exists('request')
+            ? request()->secure()
+            : !empty($_SERVER['HTTPS']);
+
+        // Set cookie an toàn
+        setcookie(
+            'bm_rfm_access_token',
+            $cookieValue,
+            [
+                'expires' => $userData['exp'], // Cookie trình duyệt cũng sống 12 tiếng
+                'path' => '/',
+                'secure' => $secure, // tự động true nếu là HTTPS
+                'httponly' => true,
+                'samesite' => 'Lax' // hoặc 'Strict' nếu muốn chặt hơn
+            ]
+        );
+    }
+}

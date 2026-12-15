@@ -1,0 +1,29 @@
+=====================================================
+          GHI CHÚ HỆ THỐNG X-BM-CACHE HEADER
+=====================================================
+
+Header response: X-Bm-Cache
+
+[1] HIT (Đã dính cache - Chuẩn & Nhanh nhất)
+    - Ý nghĩa: Lấy file HTML tĩnh đã tạo ra trả về ngay lập tức.
+    - Đặc điểm: Không tốn CPU/RAM render PHP, không query Database. Tốc độ tải cực nhanh.
+
+[2] MISS (Chưa có cache)
+    - Ý nghĩa: Lần đầu truy cập (hoặc cache cũ vừa bị xóa/hết hạn).
+    - Đặc điểm: PHP render lại trang HTML và tự động lưu file cache mới cho lượt sau. F5 lại sẽ chuyển thành HIT.
+
+[3] SKIPPED (Bỏ qua cache)
+    - Ý nghĩa: Bị bỏ qua do các điều kiện bảo mật/trạng thái người dùng.
+    - Lý do: Đang đăng nhập (Admin/User), request POST/Ajax, hoặc tính năng cache chưa được bật trong Setting.
+
+[4] EXCLUDED (Ngoại lệ)
+    - Ý nghĩa: URL này nằm trong danh sách cấm cache.
+    - Lý do: Khớp với danh sách đường dẫn ngoại lệ đã cấu hình trong cài đặt plugin.
+
+[5] BYPASS (Bị Middleware khác chặn)
+    - Ý nghĩa: Có middleware khác chạy trước yêu cầu không cache (truyền header X-BM-No-Cache).
+
+-----------------------------------------------------
+* Thư mục chứa các file cache: storage/bm-cache/pages/
+* Thời gian hết hạn mặc định (TTL): 24 giờ (86400s)
+=====================================================

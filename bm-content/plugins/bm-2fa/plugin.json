@@ -1,0 +1,8 @@
+{
+    "name": "BM 2FA",
+    "slug": "bm-2fa",
+    "version": "1.0.0",
+    "description": "Plugin xác thực 2 bước",
+    "author": "Cầm Bá Mão",
+    "author_uri": "https://bamaodev.com"
+}

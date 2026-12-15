@@ -1,0 +1,270 @@
+@use "../../_core/styles/variables" as *;
+@use "../../_core/styles/mixins" as *;
+
+.bm-blog-single {
+
+    .bm-title {
+        font-size: 20px;
+        color: $black-1;
+        margin-bottom: .5rem;
+
+        @media screen and (min-width: 992px){        
+            font-size: 28px;
+        }
+    }
+
+    &__date {
+        position: relative;
+        display: flex;
+        align-items: center;
+
+        @media screen and (min-width: 380px) {
+            &::after {
+                content: '|';
+                position: absolute;
+                top: 50%;
+                transform: translateY(-50%);
+                right: -0.5rem;
+            }
+        }
+    
+        svg {
+            margin-right: 8px;
+            width: 20px;
+        }
+    }
+
+    &__box-author {
+        font-size: 14px;
+        margin-bottom: 1rem;
+        
+        @media screen and (min-width: 380px){
+            gap: 1rem;
+            align-items: center;
+            display: flex;
+        }
+
+        @media screen and (min-width: 992px){
+            margin-bottom: 2rem;
+        }
+    }
+
+    &__row {
+        justify-content: space-between;
+    }
+
+    &__banner {
+        margin-bottom: 1rem;
+
+        @include breakpoint-up(lg) {
+            margin-bottom: 2rem;
+        }
+
+        img {
+            border-radius: 8px;
+            width: 100%;
+        }
+    }
+
+    &__inner {
+        position: unset;
+        top: unset;
+
+        @include breakpoint-up(lg) {
+            position: sticky;
+            top: calc(var(--mh));
+            margin-left: auto;
+            max-width: 360px;
+        }
+
+        @include breakpoint-down(md) {
+            padding-top: 24px;
+        }
+    }
+
+    &__social-media {
+        padding-bottom: 2rem;
+        
+        &-title {
+            font-weight: 600;
+            font-size: 16px;
+            line-height: 24px;
+            color: #202121;
+            margin-left: 16px;
+        }
+      
+        .bm-social-media-title {
+            font-weight: 700;
+            font-size: 18px;
+            line-height: 28px;
+            margin-bottom: 1rem;
+            letter-spacing: 0.08em;
+        }
+
+        a {
+            display: flex;
+            align-items: center;
+            font-size: 16px;
+            line-height: 24px;
+            color: $black;
+            background: #F6F6F6;
+            border-radius: 40px;
+            padding: 4px 4px;
+            margin-bottom: 8px;
+        }
+    }   
+    
+    &__content {
+        padding: 0;
+        @include breakpoint-up(lg) {
+            padding-bottom: 3rem;
+        }
+
+        & > * {
+            margin-left: auto;
+            margin-right: auto;
+            max-width: 100%;
+
+            @include breakpoint-up(lg) {
+                max-width: 856px;
+            }
+
+            & + .wp-block-image {
+                margin-bottom: 1.5rem;
+
+                @include breakpoint-up(lg) {
+                    margin-bottom: 2.5rem;
+                }
+            }
+        }
+
+        h2 {
+            font-weight: 600;
+            font-size: 24px;
+            margin-bottom: 1rem;
+        }
+
+        h3 {
+            font-weight: 600;
+            font-size: 22px;
+            margin-bottom: 1rem;
+        }
+
+        h4 {
+            font-weight: 600;
+            font-size: 20px;
+            margin-bottom: 1rem;
+        }
+
+        h5 {
+            font-weight: 600;
+            font-size: 18px;
+            margin-bottom: 1rem;
+        }
+
+        * + h2,
+        * + h3 {
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        p {
+            line-height: 1.7;
+            margin-bottom: 14px; // khoảng cách đoạn văn cơ bản
+
+            &:last-child {
+                margin-bottom: 0;
+            }
+
+            // đoạn có hình -> cho thở hơn
+            &:has(img) {
+                margin: 16px 0;
+            }
+
+            // nếu p chỉ là "tiêu đề section"
+            > strong {
+                display: inline-block;
+                font-weight: 700;
+                margin: 24px 0 10px;
+            }
+        }
+
+        // nếu trước ul là p thì bớt dính
+        p + ul,
+        p + ol {
+            margin-top: 10px;
+        }
+
+        ol {
+            padding-left: 1.6em;
+            list-style-position: outside;
+
+            li {
+                margin-bottom: 22px;
+            }
+        }
+
+        ul {
+            @include reset-list;
+
+            li {
+                position: relative;
+                padding-left: 16px;
+                margin-bottom: 1rem;
+
+                &::before {
+                    content: "";
+                    display: block;
+                    width: 4px;
+                    height: 4px;
+                    border-radius: 50%;
+                    background-color: currentColor;
+                    position: absolute;
+                    top: 8px;
+                    left: 0;
+                }
+            }
+        }
+
+        img, video {
+            height: auto;
+            width: 100%;
+        }
+
+        figure {
+            figcaption {
+                font-size: 14px;
+                font-style: italic;
+                text-align: center;
+            }
+        }
+
+        .wp-embed-aspect-16-9 {
+            position: relative;
+            display: block;
+            width: 100%;
+            padding: 0;
+            overflow: hidden;
+
+            .wp-block-embed__wrapper {
+                padding-top: calc(9 / 16) * 100%;
+            }
+            
+            
+            iframe {
+                position: absolute;
+                top: 0;
+                bottom: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                border: 0;
+            }
+        }
+
+        iframe {
+            width: 100%;
+            height: 500px;
+        }
+    }
+}

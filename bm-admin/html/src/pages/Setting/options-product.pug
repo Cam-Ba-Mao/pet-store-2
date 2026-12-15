@@ -1,0 +1,222 @@
+extends ../../_core/layouts/layout-admin-panel
+
+append vars
+    -bodyClass = "bm-admin module-options"
+    -typeMenu = ""
+
+block container
+    .bm-admin-title 
+        h1 Tùy chọn sản phẩm
+    .bm-admin-content
+        form(action="#", method="post", accept-charset="utf-8")
+            table.bm-form-table
+                tbody
+                    tr
+                        th(scope="row")
+                            label(for="is_share") Chia sẻ sản phẩm
+                        td
+                            div(class="td-label")
+                                label(class="switch")
+                                    input(type="checkbox", name="is_share", value="1", id="is_share")
+                                    span(class="slider round")
+                                span(class="description") Bật chức năng này nếu bạn muốn Chia sẻ sản phẩm qua các mạng xã hội.
+                    tr
+                        th(scope="row")
+                            label(for="is_cmtweb") Bình luận Website
+                        td
+                            div(class="td-label")
+                                label(class="switch")
+                                    input(type="checkbox", name="is_cmtweb", value="1", checked="checked", id="is_cmtweb")
+                                    span(class="slider round")
+                                span(class="description") Bật chức năng này nếu bạn muốn hiển thị Khung bình luận Website.
+                    tr
+                        th(scope="row")
+                            label(for="is_cmtfb") Bình luận Facebook
+                        td
+                            div(class="td-label")
+                                label(class="switch")
+                                    input(type="checkbox", name="is_cmtfb", value="1", id="is_cmtfb")
+                                    span(class="slider round")
+                                span(class="description") Bật chức năng này nếu bạn muốn hiển thị Khung bình luận Facebook.
+                    tr
+                        th(scope="row")
+                            label(for="variation_price") Sử dụng giá biến thể
+                        td
+                            div(class="td-label")
+                                label(class="switch")
+                                    input(type="checkbox", name="variation_price", value="1", checked="checked", id="variation_price")
+                                    span(class="slider round")
+                                span(class="description") Bật chức năng này Nếu muốn áp dụng giá thấp nhất của 
+                                    b BIẾN THỂ MÀU SẮC 
+                                    | là giá mặc định của sản phẩm.
+                    tr
+                        th(scope="row")
+                            label(for="suggest") Gợi ý tìm kiếm
+                        td
+                            div(class="td-label")
+                                span(class="description") tối đa
+                                input#suggest(type="number", name="setting[suggest]", value="5", min="5", step="5", max="20", class="form-control small-text", onkeypress="return is_num(event)")
+                                span(class="description") sản phẩm.
+                    tr
+                        th(scope="row")
+                            label(for="n_list") Sản phẩm trên trang
+                        td
+                            input(type="number", name="setting[n_list]", value="20", id="n_list", class="form-control small-text", onkeypress="return is_num(event)")
+                    tr
+                        th(scope="row")
+                            label(for="n_more") Sản phẩm xem thêm
+                        td
+                            input(type="number", name="setting[n_more]", value="10", id="n_more", class="form-control small-text", onkeypress="return is_num(event)")
+                    tr
+                        th(scope="row")
+                            label(for="n_other") Sản phẩm liên quan
+                        td
+                            input(type="number", name="setting[n_other]", value="5", id="n_other", class="form-control small-text", onkeypress="return is_num(event)")
+                    tr
+                        th(scope="row")
+                            label(for="w_thumb") Chiều ngang ảnh đại diện
+                        td
+                            div(class="form-row")
+                                input(type="number", name="setting[w_thumb]", value="210", min="100", id="w_thumb", class="form-control small-text", onkeypress="return is_num(event)")
+                    tr
+                        th(scope="row")
+                            label(for="catid") Danh mục mặc định
+                        td
+                            select#catid(name="setting[catid]", class="form-control")
+                                option(value="20") Máy lạnh
+                                option(value="31") Tivi
+                                option(value="29") Tủ lạnh
+                                option(value="32") Máy giặt
+                                option(value="33") Tủ đông
+                                option(value="34") Máy sấy quần áo
+                                option(value="35") Máy lọc nước
+                                option(value="36") Máy hút bụi
+                                option(value="38") Máy nước nóng
+                                option(value="19", selected="selected") Gia dụng
+                           
+                    tr
+                        th(scope="row")
+                            label(for="folder_upload") Thư mục lưu trữ
+                        td
+                            select(name="folder_upload", id="folder_upload", class="form-control")
+                                option(value="none") Không tạo thư mục
+                                option(value="m-Y", selected="selected") Theo tháng (m-Y)
+                                option(value="d-m-Y") Theo ngày (d-m-Y)
+                                option(value="m-Y/d") Theo ngày trong tháng (m-Y/d)
+                           
+                    tr
+                        th(scope="row")
+                            label(for="stock_hide") Ẩn danh sách sản phẩm
+                        td
+                            ul(class="list-check", type="checkbox")
+                                li
+                                    label
+                                        input(type="checkbox", name="stock_hide[]", value="1")
+                                        | Còn hàng
+                                li
+                                    label
+                                        input(type="checkbox", name="stock_hide[]", value="4")
+                                        | Liên hệ
+                                li
+                                    label
+                                        input(type="checkbox", name="stock_hide[]", value="5")
+                                        | Sắp ra mắt
+                                li
+                                    label
+                                        input(type="checkbox", name="stock_hide[]", value="3")
+                                        | Tạm hết hàng
+                                li
+                                    label
+                                        input(type="checkbox", name="stock_hide[]", value="2", checked="checked")
+                                        | Hết hàng
+                    tr
+                        th(scope="row")
+                            label(for="prices_range") Khoảng giá tìm kiếm
+                        td
+                            div(class="large-text")
+                                div(class="bootstrap-tagsinput")
+                                    span(class="tag label label-info") 2000000
+                                        span(data-role="remove")
+                                    span(class="tag label label-info") 4000000
+                                        span(data-role="remove")
+                                    span(class="tag label label-info") 7000000
+                                        span(data-role="remove")
+                                    span(class="tag label label-info") 13000000
+                                        span(data-role="remove")
+                                    span(class="tag label label-info") 20000000
+                                        span(data-role="remove")
+                                    input(type="text", placeholder="")
+                                input(type="text", name="setting[prices_range]", value="2000000,4000000,7000000,13000000,20000000", id="prices_range", class="form-control", data-role="tagsinput", style="display: none;")
+                    tr
+                        th(scope="row")
+                            label(for="pic_nophoto") Ảnh nophoto
+                        td
+                            .bm-upload-button
+                                .bm-upload-button__picture
+                                    img(src="../images/noimage.jpg", alt="")
+                                button(type="button", class="remove-thumbnail button") Xóa ảnh
+                                button(type="button", href="https://trac-nghiem.io.vn/plugins/filemanager/dialog.php?type=1&amp;multiple=0&amp;field_id=pic_nophoto&amp;fldr=product/&amp;akey=feb0d17ef521e6cabe064baaf11a03eb", class="set-thumbnail button btn-upload hide") Chọn ảnh
+                                input(type="hidden", name="pic_nophoto", value="GBO.png", id="pic_nophoto", onchange="changeUpload('#pic_nophoto')")
+                    tr
+                        th(scope="row")
+                            label(for="online_store") Kho online
+                        td
+                            div(class="form-field")
+                                input(type="hidden", name="online_store[status]", value="0")
+                                label(class="switch")
+                                    input(type="checkbox", name="online_store[status]", value="1", id="online_store")
+                                    span(class="slider round")
+                            div(id="field-online_store-title", class="form-field field-toggle", style="display: none;")
+                                div(class="input-group regular-text")
+                                    input(type="text", name="online_store[title]", value="Kho online", class="form-control", id="online_store-title")
+                                    label(for="online_store-title", class="input-group-addon bg-gray") Tiêu đề
+                            div(id="field-online_store-content", class="form-field field-toggle last", style="display: none;")
+                                textarea(data-editor="true", name="online_store[content]", cols="40", rows="10", id="editor-online_storecontent", class="form-control", style="visibility: hidden; height: 212px; overflow: hidden; display: none;")
+                                    | &amp;lt;p&amp;gt;Giao hàng trong 3h - 3 ngày&amp;lt;br /&amp;gt;
+                                    | &amp;lt;strong&amp;gt;Hotline: &amp;lt;/strong&amp;gt;&amp;lt;a href=&quot;tel:0917 936 797&quot;&amp;gt;&amp;lt;b&amp;gt;0917 936 797&amp;lt;/b&amp;gt;&amp;lt;/a&amp;gt;&amp;lt;/p&amp;gt;
+                               
+                    tr
+                        th(scope="row")
+                            label(for="product_selling") Sản phẩm bán chạy
+                        td
+                            div(class="form-field")
+                                input(type="hidden", name="product_selling[status]", value="0")
+                                label(class="switch")
+                                    input(type="checkbox", name="product_selling[status]", value="1", id="product_selling")
+                                    span(class="slider round")
+                            div(class="form-field field-toggle", style="display: none;")
+                                div(class="input-group regular-text")
+                                    label(for="product_selling-title", class="input-group-addon bg-gray") Tiêu đề
+                                    input(type="text", name="product_selling[title]", value="Sản phẩm bán chạy", class="form-control", id="product_selling-title")
+                                div(class="input-group regular-text")
+                                    label(for="product_selling-showposts", class="input-group-addon bg-gray") Số sản phẩm hiển thị
+                                    input(type="number", name="product_selling[showposts]", value="5", id="product_selling-showposts", class="form-control small-text", onkeypress="return is_num(event)")
+                                div(class="input-group regular-text")
+                                    label(for="product_selling-orderby", class="input-group-addon bg-gray") Sắp xếp theo
+                                    select(name="product_selling[orderby]", id="product_selling-orderby", class="form-control")
+                                        option(value="price", selected="selected") Giá
+                                        option(value="date_post") Ngày
+                                        option(value="menu_order") Thứ tự
+                                    
+                                    select(name="product_selling[order]", id="product_selling-order", class="form-control")
+                                        option(value="asc", selected="selected") Tăng dần
+                                        option(value="desc") Giảm dần
+                                  
+                                div(class="field-checkbox")
+                                    input(type="hidden", name="product_selling[hide_price]", value="0")
+                                    input(type="checkbox", name="product_selling[hide_price]", value="1", checked="checked", id="product_selling-hide_price")
+                                    label(for="product_selling-hide_price") Ẩn sản phẩm không có giá?
+                    tr
+                        th(scope="row")
+                            label(for="slug_mod") Trang cửa hàng
+                        td
+                            div#edit-slug-box(style="z-index:1")
+                                span#sample-permalink
+                                    a(href="https://trac-nghiem.io.vn/san-pham/san-pham", target="_blank") https://trac-nghiem.io.vn/san-pham/
+                                        span#editable-post-name san-pham
+                                    input(type="hidden", name="slug_mod", value="san-pham", autocomplete="off", class="post-slug form-control")
+                                span#edit-slug-buttons
+                                    button(type="button", class="edit-slug button") Chỉnh sửa
+                            p(class="description") Chuỗi đường dẫn trang sản phẩm. Chuỗi này bao gồm chữ cái thường, số và dấu gạch ngang (-).
+            br
+            input(type="submit", name="submitted", value="Lưu thay đổi", class="button btn-submit")

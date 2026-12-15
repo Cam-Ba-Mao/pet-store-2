@@ -1,0 +1,8 @@
+{
+    "name": "BM Security",
+    "slug": "bm-security",
+    "version": "1.0.0",
+    "description": "Giải pháp bảo vệ website toàn diện, giúp ghi nhật ký truy cập, chống tấn công Brute Force đăng nhập, phát hiện và tự động cấm IP dò quét file nhạy cảm (.env, config, xmlrpc).",
+    "author": "Cầm Bá Mão",
+    "author_uri": "https://bamaodev.com"
+}

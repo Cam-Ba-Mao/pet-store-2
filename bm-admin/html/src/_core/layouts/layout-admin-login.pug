@@ -1,0 +1,37 @@
+block vars
+    -title = title || "Title"
+
+doctype html
+html(lang="en")
+    head
+        meta(charset="utf-8")
+        meta(http-equiv="X-UA-Compatible" content="IE=edge")
+        meta(name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, maximum-scale=1.0, user-scalable=no")
+        meta(name="robots" content="noindex,nofollow")
+        title=title
+        
+        // Favicon
+        link(rel="icon" href="../images/favicon.png")
+      
+        // Template syle
+        link(rel="stylesheet" href="./css/admin.css")
+
+        // Font Awesome style
+        link(rel="stylesheet" href="./font-awesome/css/fontawesome.min.css")
+        link(rel="stylesheet" href="./font-awesome/css/solid.min.css")
+        link(rel="stylesheet" href="./font-awesome/css/brands.min.css")
+        
+        //- script(src="https://accounts.google.com/gsi/client") 
+
+    body(class=(bodyClass && bodyClass))
+
+        // START CONTENT
+        main.bm-login-container
+            block container
+        // CLOSE CONTENT
+        
+        // ForDev
+        include ../../components/Fordev/fordev
+        
+        // Template script
+        script(src="./js/admin.min.js")

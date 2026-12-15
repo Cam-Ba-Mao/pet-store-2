@@ -1,0 +1,28 @@
+block vars
+    -title = "Title"
+doctype html
+html(lang="vi")
+    head
+        meta(charset="utf-8")
+        meta(http-equiv="X-UA-Compatible" content="IE=edge")
+        meta(name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no")
+        title=title
+        // Favicon
+        link(rel="icon" href="./images/favicon.png")
+
+        // Plugins style
+        link(rel="stylesheet" href="./css/bm-lib.css")
+
+        // Page specific CSS
+        link(rel="stylesheet" href="./css/maintenance.min.css")
+
+    body(class=(bodyClass && bodyClass))
+        // START CONTENT
+        block container
+        // CLOSE CONTENT
+
+        // Plugins script
+        script(src="./js/bm-lib.js")
+
+        // Include JS riêng của từng trang
+        script(src="./js/maintenance.min.js")

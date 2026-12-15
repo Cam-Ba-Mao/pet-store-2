@@ -1,0 +1,54 @@
+block vars
+    -title = "Title"
+
+doctype html
+html(lang="vi")
+    head
+        meta(charset="utf-8")
+        meta(name="theme-color" content="#9A0937")
+        meta(http-equiv="X-UA-Compatible" content="IE=edge")
+        meta(name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no")
+        title=title
+        
+        // Favicon
+        link(rel="icon" href="./images/favicon.png")
+
+        // Font Awesome style
+        link(rel="stylesheet" href="./font-awesome/css/fontawesome.min.css")
+        link(rel="stylesheet" href="./font-awesome/css/solid.min.css")
+        link(rel="stylesheet" href="./font-awesome/css/brands.min.css")
+
+        // Plugin css
+        link(rel="stylesheet" href="./css/locomotive-scroll.css")
+        link(rel="stylesheet" href="./css/bm-lib.css")
+                
+        // Theme css
+        link(rel="stylesheet" href="./css/main.css")
+        
+    body(class=(bodyClass && bodyClass))
+        .bm-wrap
+            // START HEADER
+            include ../../components/Header/header
+            // CLOSE HEADER
+
+            // START CONTENT
+            main.bm-content
+                block container
+            // CLOSE CONTENT
+
+            // START FOOTER
+            include ../../components/Footer/footer
+            // CLOSE FOOTER
+
+        // ForDev
+        include ../../components/Fordev/fordev
+        include ../../components/ScrollToTop/scroll-to-top
+        
+        // Plugin script
+        script(src="./js/bm-lib.js")
+        script(src="./js/locomotive-scroll.min.js")
+        script(src="./js/sticky-sidebar.min.js")
+        //- <script src="https://cdn.jsdelivr.net/npm/sticky-sidebar@3.3.1/dist/sticky-sidebar.min.js"></script>
+        
+        // Template script
+        script(src="./js/scripts.min.js")

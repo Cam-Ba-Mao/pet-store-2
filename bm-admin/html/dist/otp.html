@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, maximum-scale=1.0, user-scalable=no">
+        <meta name="robots" content="noindex,nofollow">
+        <title>Xác minh OTP</title>
+        <!-- Favicon-->
+        <link rel="icon" href="../images/favicon.png">
+        <!-- Template syle-->
+        <link rel="stylesheet" href="./css/admin.css">
+        <!-- Font Awesome style-->
+        <link rel="stylesheet" href="./font-awesome/css/fontawesome.min.css">
+        <link rel="stylesheet" href="./font-awesome/css/solid.min.css">
+        <link rel="stylesheet" href="./font-awesome/css/brands.min.css">
+    </head>
+    <body class="bm-login module-otp">
+        <!-- START CONTENT-->
+        <main class="bm-login-container">
+            <script>
+                window.otpResendUrl = "https://petstore.com/bm-admin/otp/resend";
+                window.otpRemainingSeconds = 2;
+            </script>
+            <div class="bm-admin-login">
+                <div class="bm-admin-login__logo" style="--logoWidth: 238px;"><a href="#" title="Pet Store"><img src="../images/logo-color.png" alt="Pet Store"></a></div>
+                <div class="bm-admin-notice notice-error">
+                    <div class="bm-admin-notice__content">Bạn cần đăng nhập trước!</div>
+                    <button class="notice-dismiss" type="button"></button>
+                </div>
+                <div class="bm-admin-login__wrapper">
+                    <form method="POST" action="https://petstore.com/bm-admin/otp/checkOtp">
+                        <input type="hidden" name="_token" value="orRUUHWp3vIw4qiBsxSsQlRDwYntBIFHeizXaIRe" autocomplete="off">
+                        <p class="bm-description">Nhập mã 6 chữ số được gửi đến Email</p>
+                        <div class="bm-field-container">
+                            <div class="bm-form-field field-otp">
+                                <label class="bm-field-label" for="otp">Mã xác minh</label>
+                                <div class="otp-number">
+                                    <input type="number" name="otp[]" min="0" max="9" inputmode="numeric" required>
+                                    <input type="number" name="otp[]" min="0" max="9" inputmode="numeric" required>
+                                    <input type="number" name="otp[]" min="0" max="9" inputmode="numeric" required>
+                                    <input type="number" name="otp[]" min="0" max="9" inputmode="numeric" required>
+                                    <input type="number" name="otp[]" min="0" max="9" inputmode="numeric" required>
+                                    <input type="number" name="otp[]" min="0" max="9" inputmode="numeric" required>
+                                </div>
+                            </div>
+                            <div class="bm-form-field field-btn">
+                                <p class="resend-code">
+                                    <button class="bm-btn" id="resendBtn" type="button" style="display:none;">Gửi lại mã</button><span id="countdown" style="display: inline;">Gửi lại mã sau: 6 giây</span>
+                                </p>
+                                <div class="bm-form-field__wrap">
+                                    <input class="bm-btn-submit" type="submit" value="Đăng nhập">
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+        <!-- CLOSE CONTENT-->
+        <!-- ForDev-->
+        <div class="bm-fordev">
+            <input id="bm-fordev-toggler" type="checkbox">
+            <div class="bm-fordev__inner">
+                <label class="bm-fordev__header" for="bm-fordev-toggler">FOR DEV</label>
+                <div class="bm-fordev__body">
+                    <div class="bm-fordev__title">
+                        <div class="bm-custom-control">
+                            <input type="checkbox" id="enable-admin-bar">
+                            <label for="enable-admin-bar">Admin bar</label>
+                        </div>
+                    </div>
+                    <div class="bm-fordev__content">
+                        <ul class="bm-fordev-list">
+                            <li><a href="./login.html">Login</a></li>
+                            <li><a href="./lostpassword.html">Lost password</a></li>
+                            <li><a href="./confirm-lostpassword.html">Confirm lost password</a></li>
+                            <li><a href="./reset-password.html">Reset password</a></li>
+                            <li><a href="./index.html">Home</a></li>
+                            <li><a href="./page.html">Page</a></li>
+                            <li><a href="./page-create.html">Page Create</a></li>
+                            <li><a href="./page-edit.html">Page edit</a></li>
+                            <li><a href="./post.html">Post</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Template script-->
+        <script src="./js/admin.min.js"></script>
+    </body>
+</html>

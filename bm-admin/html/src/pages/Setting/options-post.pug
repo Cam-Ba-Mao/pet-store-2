@@ -1,0 +1,152 @@
+extends ../../_core/layouts/layout-admin-panel
+
+append vars
+    -bodyClass = "bm-admin module-options"
+    -typeMenu = ""
+
+block container
+    .bm-admin-title 
+        h1 Tùy chọn bài viết
+    .bm-admin-content
+        form(action="#", method="POST")
+            input(type="hidden", name="sub", value="update")
+            table.bm-form-table
+                tbody
+                    tr
+                        th(scope="row")
+                            label(for="friendly_title") Tiêu đề trang
+                        td
+                            input(type="text", name="setting[friendly_title]", value="Blog", id="friendly_title", class="bm-form-control")
+                            p(class="description") Thẻ tiêu đề trang hiệu quả phải dài từ 10-70 ký tự, bao gồm cả dấu cách.
+                    tr
+                        th(scope="row")
+                            label(for="metadesc") Meta description
+                        td
+                            textarea#metadesc(name="setting[metadesc]", cols="40", rows="3", class="bm-form-control", style="height: 2px; overflow: hidden;") Blog
+                            p(class="description") Thẻ meta description hiệu quả phải dài từ 160-300 ký tự, ngắn gọn và chứa các từ khóa tốt nhất.
+                    tr
+                        th(scope="row")
+                            label(for="metakey") Meta keywords
+                        td
+                            textarea#metakey(name="setting[metakey]", cols="40", rows="3", class="bm-form-control", style="height: 2px; overflow: hidden;") Blog
+                            p(class="description") Thẻ meta keywords hiệu quả phải chứa các từ hoặc cụm từ liên quan đến nội dung của trang.
+                    tr
+                        th(scope="row")
+                            label(for="slug_mod") Đường dẫn
+                        td
+                            div#edit-slug-box(style="z-index:1")
+                                span#sample-permalink
+                                    a(href="#", target="_blank") https://trac-nghiem.io.vn/
+                                        span#editable-post-name tin-tuc
+                                    input(type="hidden", name="slug_mod", value="tin-tuc", autocomplete="off", class="post-slug bm-form-control")
+                                span#edit-slug-buttons
+                                    button(type="button", class="edit-slug bm-btn") Chỉnh sửa
+                            p(class="description") Đường dẫn trang Bài viết. Chuỗi này bao gồm chữ cái thường, số và dấu gạch ngang (-).
+                    tr
+                        th(scope="row")
+                            label(for="n_list") Số bài viết trên trang
+                        td
+                            input(type="number", name="setting[n_list]", value="20", id="n_list", class="bm-form-control small-text", onkeypress="return is_num(event)")
+                            p(class="description") Số bài viết được hiển thị tối đa trên 1 trang.
+                    tr
+                        th(scope="row")
+                            label(for="n_related") Số bài viết liên quan
+                        td
+                            input(type="number", name="setting[n_related]", value="4", id="n_related", class="bm-form-control small-text", onkeypress="return is_num(event)")
+                            p(class="description") Hiển thị số bài viết liên quan.
+                    tr
+                        th(scope="row")
+                            label(for="n_other") Số bài viết khác
+                        td
+                            input(type="number", name="setting[n_other]", value="8", id="n_other", class="bm-form-control small-text", onkeypress="return is_num(event)")
+                            p(class="description") Hiển thị số bài viết khác.
+                    tr
+                        th(scope="row")
+                            label(for="w_thumb") Chiều ngang ảnh đại diện
+                        td
+                            input(type="number", name="setting[w_thumb]", value="290", class="bm-form-control small-text", id="w_thumb", min="0", onkeypress="return is_num(event)")
+                            p(class="description") Chiều ngang ảnh đại diện của các bài viết trang danh sách, được tính bằng pixel (px).
+                    tr
+                        th(scope="row")
+                            label(for="is_share") Chia sẻ bài viết
+                        td
+                            div(class="td-check")
+                                input(type="checkbox", name="setting[is_share]", value="1", id="is_share")
+                                p(class="description") Cho phép bài viết chia sẽ qua các trang mạng xã hội.
+                    tr
+                        th(scope="row")
+                            label(for="is_cmtweb") Bình luận website
+                        td
+                            select(name="setting[is_cmtweb]", id="is_cmtweb", class="bm-form-control")
+                                option(value="1", selected="selected") Có
+                                option(value="0") Không
+                           
+                            p(class="description") Cho phép bình luận website.
+                    tr
+                        th(scope="row")
+                            label(for="is_cmtfb") Bình luận facebook
+                        td
+                            select(name="setting[is_cmtfb]", id="is_cmtfb", class="bm-form-control")
+                                option(value="1") Có
+                                option(value="0", selected="selected") Không
+                            p(class="description") Cho phép bình luận facebook.
+                    tr
+                        th(scope="row")
+                            label(for="catid") Chuyên mục mặc định
+                        td
+                            select#catid(name="setting[catid]", class="bm-form-control")
+                                option(value="1", selected="selected") Tin tức
+                                option(value="11") Tuyển dụng
+                                option(value="54") Khuyến mãi
+                           
+                    tr
+                        th(scope="row")
+                            label(for="folder_upload") Thư mục lưu trữ
+                        td
+                            select(name="folder_upload", id="folder_upload", class="bm-form-control")
+                                option(value="none") Không tạo thư mục
+                                option(value="m-Y", selected="selected") Theo tháng (m-Y)
+                                option(value="d-m-Y") Theo ngày (d-m-Y)
+                                option(value="m-Y/d") Theo ngày trong tháng (m-Y/d)
+                           
+                            p(class="description") Nơi lưu trữ dữ liệu media (hình ảnh, video, ...) của bài viết.
+                    tr
+                        th(scope="row")
+                            label(for="pic_nophoto") Ảnh nophoto
+                        td
+                            div(style="max-width: 290px;")
+                                .bm-upload-button
+                                    div(class="bm-upload-button__picture")
+                                        img(src="../images/noimage.jpg", alt="")
+                                    button(type="button", class="remove-thumbnail button") Xóa ảnh
+                                    button(type="button", href="#", class="set-thumbnail bm-btn btn-upload") Chọn ảnh
+                                    input(type="hidden", name="pic_nophoto", value="news/noimage.jpg", id="pic_nophoto", onchange="changeUpload('#pic_nophoto')")
+                    tr
+                        th(scope="row")
+                            label(for="content") Mô tả trang
+                        td
+                            textarea#editor-setting(data-editor="true", cols="40", rows="10", class="bm-form-control", style="visibility: hidden; height: 2px; overflow: hidden; display: none;")
+                                
+                    tr
+                        th(scope="row")
+                            label(for="category_base") Cơ sở của Chuyên mục
+                        td
+                            input(type="text", name="setting[category_base]", value="category", id="category_base", class="bm-form-control regular-text", placeholder="category")
+                            p(class="description") Nếu bạn thích, bạn có thể nhập chuỗi địa chỉ tuỳ biến cho Chuyên mục tại đây. Ví dụ, sử dụng 
+                                code category
+                                | sẽ thay đổi các liên kết tới từng thẻ thành
+                                code https://trac-nghiem.io.vn/category/duong-dan-chuyen-muc
+                                | . Bỏ trống sẽ sử dụng thiết lập mặc định.
+                    tr
+                        th(scope="row")
+                            label(for="tag_base") Cơ sở của Thẻ
+                        td
+                            input(type="text", name="setting[tag_base]", value="tag", id="tag_base", class="bm-form-control regular-text", placeholder="news-tag")
+                            p(class="description") Nếu bạn thích, bạn có thể nhập chuỗi địa chỉ tuỳ biến cho thẻ tại đây. Ví dụ, sử dụng 
+                                code tag
+                                | sẽ thay đổi các liên kết tới từng thẻ thành
+                                code https://trac-nghiem.io.vn/tag/duong-dan-the
+                                | . Bỏ trống sẽ sử dụng thiết lập mặc định.
+                    tr#field-submitted
+                        th(scope="row")
+                            input(type="submit", name="submitted", value="Lưu thay đổi", class="bm-btn-submit")

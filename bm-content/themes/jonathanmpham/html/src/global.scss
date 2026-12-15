@@ -1,0 +1,915 @@
+@use "_core/styles/variables" as *;
+@use "_core/styles/mixins" as *;
+
+/*---------------------------------
+**** CSS Reset
+-----------------------------------*/
+* {
+    margin: 0;
+    padding: 0;
+}
+
+*, ::after, ::before {
+    box-sizing: border-box;
+}
+
+input,
+textarea,
+select,
+button {
+    outline: none;
+}
+
+input {
+    line-height: normal;
+}
+
+label,
+button {
+    cursor: pointer;
+}
+
+a {
+    display: inline-block;
+    text-decoration: none;
+    color: #00f;
+
+    &:hover {
+        color: #00f;
+    }
+}
+
+img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+}
+
+ol,
+ul {
+    padding-left: 2rem;
+}
+
+
+body {
+    font-family: $font-family-primary;
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 1.4;
+    color: #595959;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    margin-top: 0;
+    margin-bottom: .5rem;
+    font-weight: 500;
+    line-height: 1.2;
+    color: #212121;
+}
+
+/*---------------------------------
+**** Style General
+-----------------------------------*/
+.bm-wrap {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 100vh;
+    width: 100%;
+}
+
+.bm-content {
+    flex: 1 1 auto;
+
+    /* Hoặc giữ khung chuẩn nếu biết tỉ lệ ảnh */
+    img {
+        aspect-ratio: attr(width) / attr(height);
+    }
+}
+
+/*---------------------------------
+**** Scrollbar
+-----------------------------------*/
+/* width */
+::-webkit-scrollbar {
+    width: 6px;
+}
+
+/* Track */
+::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+
+/* Handle */
+::-webkit-scrollbar-thumb {
+    background: $black;
+}
+
+/* Handle on hover */
+::-webkit-scrollbar-thumb:hover {
+    background: $black;
+}
+
+/*---------------------------------
+**** SimpleBar Custom Style
+-----------------------------------*/
+
+/* 1. Track - Đường ray của thanh cuộn */
+.simplebar-track.simplebar-vertical {
+    background-color: #f1f1f1 !important;
+    width: 6px !important; /* Độ rộng của thanh cuộn dọc tương đương width: 6px cũ */
+}
+
+/* 2. Handle - Cục cuộn (Mặc định SimpleBar dùng pseudo-element ::before để làm cục cuộn) */
+.simplebar-scrollbar::before {
+    background-color: #fca311 !important;
+    border-radius: 0px !important; /* Reset bo góc về vuông giống CSS cũ nếu muốn, hoặc xóa dòng này nếu muốn bo tròn */
+    left: 0 !important;
+    right: 0 !important;
+    opacity: 1 !important; /* Ép luôn hiện rõ màu, không bị mờ mờ theo cơ chế mặc định của thư viện */
+}
+
+/* 3. Handle on hover - Khi di chuột vào cục cuộn */
+.simplebar-scrollbar.simplebar-visible::before {
+    background-color: #fca311 !important;
+    opacity: 1 !important;
+}
+
+/* LƯU Ý CHO TRỤC NGANG (Nếu có cuộn ngang thì chỉnh độ cao ở đây) */
+.simplebar-track.simplebar-horizontal {
+    background-color: #f1f1f1 !important;
+    height: 6px !important; 
+}
+.simplebar-track.simplebar-horizontal .simplebar-scrollbar::before {
+    top: 0 !important;
+    bottom: 0 !important;
+}
+
+/*---------------------------------
+**** Title
+-----------------------------------*/
+.bm-title {
+    font-family: $font-family-primary;
+    font-weight: 700;
+    font-size: clamp(1.25rem, 0.8889rem + 1.4815vw, 2rem);
+    line-height: 1.4;
+    color: $black;
+}
+
+/*---------------------------------
+**** Text Selection Color
+-----------------------------------*/
+::-moz-selection { /* Code for Firefox */
+    color: #FFFFFF;
+    background: #fca311;
+}
+  
+::selection {
+    color: #FFFFFF;
+    background: #fca311;
+}
+
+/*---------------------------------
+**** Placeholder
+-----------------------------------*/
+::placeholder { /* Chrome, Firefox, Opera, Safari 10.1+ */
+    color: #212121;
+    opacity: 1; /* Firefox */
+}
+
+:-ms-input-placeholder { /* Internet Explorer 10-11 */
+    color: #212121;
+}
+
+::-ms-input-placeholder { /* Microsoft Edge */
+    color: #212121;
+}
+
+/*---------------------------------
+**** Pagination
+-----------------------------------*/
+.bm-pagination {
+    margin-top: 3rem;
+    
+    ul.page-numbers {
+        @include reset-list;
+        display: flex;
+        justify-content: center;
+    }
+
+    li {
+        & + li {
+            margin-left: 1rem;
+        }
+
+        .page-numbers {
+            width: 18px;
+            height: 18px;
+            background: transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            line-height: 24px;
+            color: rgba(#212121, .7);
+            font-weight: 400;
+
+            @include breakpoint-up(sm) {
+                width: 20px;
+                height: 20px;
+                font-size: 24px;
+            }
+
+            &:last-child {
+                margin-right: 0;
+            }
+
+            &.current {
+                color: #212121;
+            }
+
+            &.next {
+                background-image: url("data:image/svg+xml,%3Csvg width='11' height='19' viewBox='0 0 11 19' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cline x1='1.29289' y1='18.2431' x2='10.2929' y2='9.24309' stroke='%23939494' stroke-width='2'/%3E%3Cline x1='10.2929' y1='10.6573' x2='1.29289' y2='1.6573' stroke='%23939494' stroke-width='2'/%3E%3C/svg%3E%0A");
+                background-repeat: no-repeat;
+                background-position: 50% 50%;
+
+                svg {
+                    display: none;
+                }
+            } 
+
+            &.prev {
+                background-image: url("data:image/svg+xml,%3Csvg width='11' height='19' viewBox='0 0 11 19' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cline x1='9.70711' y1='1.6573' x2='0.707107' y2='10.6573' stroke='%23939494' stroke-width='2'/%3E%3Cline x1='0.707107' y1='9.24309' x2='9.70711' y2='18.2431' stroke='%23939494' stroke-width='2'/%3E%3C/svg%3E%0A");
+                background-repeat: no-repeat;
+                background-position: 50% 50%;
+
+                svg {
+                    display: none;
+                }
+            }
+        }
+
+        a {
+            &:hover {
+                color: $black;
+
+                &.next {
+                    background-image: url("data:image/svg+xml,%3Csvg width='11' height='19' viewBox='0 0 11 19' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cline x1='1.29289' y1='18.2431' x2='10.2929' y2='9.24309' stroke='%23000000' stroke-width='2'/%3E%3Cline x1='10.2929' y1='10.6573' x2='1.29289' y2='1.6573' stroke='%23000000' stroke-width='2'/%3E%3C/svg%3E%0A");
+                } 
+    
+                &.prev {
+                    background-image: url("data:image/svg+xml,%3Csvg width='11' height='19' viewBox='0 0 11 19' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cline x1='9.70711' y1='1.6573' x2='0.707107' y2='10.6573' stroke='%23000000' stroke-width='2'/%3E%3Cline x1='0.707107' y1='9.24309' x2='9.70711' y2='18.2431' stroke='%23000000' stroke-width='2'/%3E%3C/svg%3E%0A");
+                }
+            }
+        }
+    }
+}
+
+/*---------------------------------
+**** Breadcrumb
+-----------------------------------*/
+.bm-breadcrumb {
+    margin: 1rem 0;
+
+    ul {
+        @include reset-list;
+    }
+
+    li {
+        position: relative;
+        display: inline-block;
+        
+        &:not(:last-child) {
+            margin-right: 1rem;
+        }
+
+        &:not(:last-child) {
+            &:after {
+                content: '»';
+                position: absolute;
+                left: calc(100% + 6px);
+                top: 55%;
+                transform: translateY(-50%);
+            }
+        }
+
+        a {
+            text-decoration: none;
+            font-size: 14px;
+            
+            @include breakpoint-up(md) {
+                font-size: 16px;
+            }
+
+            &.active {
+                color: #595959;
+                pointer-events: none;
+                font-weight: 600;
+            }
+        }
+    }
+}
+
+/*---------------------------------
+**** Bootstrap
+-----------------------------------*/
+.container {
+    width: 100%;
+    padding: 0 12px;
+    margin-left: auto;
+    margin-right: auto;
+
+    @media screen and (min-width: 576px) {
+        max-width: 540px;
+    }
+
+    @media screen and (min-width: 768px) {
+        max-width: 720px;
+    }
+
+    @media screen and (min-width: 992px) {
+        max-width: 960px;
+    }
+
+    @media screen and (min-width: 1200px) {
+        max-width: 1140px;
+    }
+
+    @media screen and (min-width: 1400px) {
+        max-width: 1320px;
+    }
+}
+
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0 -12px;
+
+    > * {
+        flex-shrink: 0;
+        width: 100%;
+        max-width: 100%;
+        padding: 0 12px;
+    }
+
+    @media (min-width: 576px) {
+        .col-sm {
+            flex: 1 0 0%
+        }
+
+        .col-sm-1 {
+            flex: 0 0 auto;
+            width: 8.33333333%
+        }
+
+        .col-sm-2 {
+            flex: 0 0 auto;
+            width: 16.66666667%
+        }
+
+        .col-sm-3 {
+            flex: 0 0 auto;
+            width: 25%
+        }
+
+        .col-sm-4 {
+            flex: 0 0 auto;
+            width: 33.33333333%
+        }
+
+        .col-sm-5 {
+            flex: 0 0 auto;
+            width: 41.66666667%
+        }
+
+        .col-sm-6 {
+            flex: 0 0 auto;
+            width: 50%
+        }
+
+        .col-sm-7 {
+            flex: 0 0 auto;
+            width: 58.33333333%
+        }
+
+        .col-sm-8 {
+            flex: 0 0 auto;
+            width: 66.66666667%
+        }
+
+        .col-sm-9 {
+            flex: 0 0 auto;
+            width: 75%
+        }
+
+        .col-sm-10 {
+            flex: 0 0 auto;
+            width: 83.33333333%
+        }
+
+        .col-sm-11 {
+            flex: 0 0 auto;
+            width: 91.66666667%
+        }
+
+        .col-sm-12 {
+            flex: 0 0 auto;
+            width: 100%
+        }
+    }
+
+    @media (min-width: 768px) {
+        .col-md {
+            flex: 1 0 0%
+        }
+
+        .col-md-auto {
+            flex: 0 0 auto;
+            width: auto
+        }
+
+        .col-md-1 {
+            flex: 0 0 auto;
+            width: 8.33333333%
+        }
+
+        .col-md-2 {
+            flex: 0 0 auto;
+            width: 16.66666667%
+        }
+
+        .col-md-3 {
+            flex: 0 0 auto;
+            width: 25%
+        }
+
+        .col-md-4 {
+            flex: 0 0 auto;
+            width: 33.33333333%
+        }
+
+        .col-md-5 {
+            flex: 0 0 auto;
+            width: 41.66666667%
+        }
+
+        .col-md-6 {
+            flex: 0 0 auto;
+            width: 50%
+        }
+
+        .col-md-7 {
+            flex: 0 0 auto;
+            width: 58.33333333%
+        }
+
+        .col-md-8 {
+            flex: 0 0 auto;
+            width: 66.66666667%
+        }
+
+        .col-md-9 {
+            flex: 0 0 auto;
+            width: 75%
+        }
+
+        .col-md-10 {
+            flex: 0 0 auto;
+            width: 83.33333333%
+        }
+
+        .col-md-11 {
+            flex: 0 0 auto;
+            width: 91.66666667%
+        }
+
+        .col-md-12 {
+            flex: 0 0 auto;
+            width: 100%
+        }
+    }
+
+    @media (min-width: 992px) {
+        .col-lg {
+            flex: 1 0 0%
+        }
+
+        .col-lg-auto {
+            flex: 0 0 auto;
+            width: auto
+        }
+
+        .col-lg-1 {
+            flex: 0 0 auto;
+            width: 8.33333333%
+        }
+
+        .col-lg-2 {
+            flex: 0 0 auto;
+            width: 16.66666667%
+        }
+
+        .col-lg-3 {
+            flex: 0 0 auto;
+            width: 25%
+        }
+
+        .col-lg-4 {
+            flex: 0 0 auto;
+            width: 33.33333333%
+        }
+
+        .col-lg-5 {
+            flex: 0 0 auto;
+            width: 41.66666667%
+        }
+
+        .col-lg-6 {
+            flex: 0 0 auto;
+            width: 50%
+        }
+
+        .col-lg-7 {
+            flex: 0 0 auto;
+            width: 58.33333333%
+        }
+
+        .col-lg-8 {
+            flex: 0 0 auto;
+            width: 66.66666667%
+        }
+
+        .col-lg-9 {
+            flex: 0 0 auto;
+            width: 75%
+        }
+
+        .col-lg-10 {
+            flex: 0 0 auto;
+            width: 83.33333333%
+        }
+
+        .col-lg-11 {
+            flex: 0 0 auto;
+            width: 91.66666667%
+        }
+
+        .col-lg-12 {
+            flex: 0 0 auto;
+            width: 100%
+        }
+    }
+
+    @media (min-width: 1200px) {
+        .col-xl {
+            flex: 1 0 0%
+        }
+
+        .col-xl-auto {
+            flex: 0 0 auto;
+            width: auto
+        }
+
+        .col-xl-1 {
+            flex: 0 0 auto;
+            width: 8.33333333%
+        }
+
+        .col-xl-2 {
+            flex: 0 0 auto;
+            width: 16.66666667%
+        }
+
+        .col-xl-3 {
+            flex: 0 0 auto;
+            width: 25%
+        }
+
+        .col-xl-4 {
+            flex: 0 0 auto;
+            width: 33.33333333%
+        }
+
+        .col-xl-5 {
+            flex: 0 0 auto;
+            width: 41.66666667%
+        }
+
+        .col-xl-6 {
+            flex: 0 0 auto;
+            width: 50%
+        }
+
+        .col-xl-7 {
+            flex: 0 0 auto;
+            width: 58.33333333%
+        }
+
+        .col-xl-8 {
+            flex: 0 0 auto;
+            width: 66.66666667%
+        }
+
+        .col-xl-9 {
+            flex: 0 0 auto;
+            width: 75%
+        }
+
+        .col-xl-10 {
+            flex: 0 0 auto;
+            width: 83.33333333%
+        }
+
+        .col-xl-11 {
+            flex: 0 0 auto;
+            width: 91.66666667%
+        }
+
+        .col-xl-12 {
+            flex: 0 0 auto;
+            width: 100%
+        }
+    }
+
+    @media (min-width: 1400px) {
+        .col-xxl {
+            flex: 1 0 0%
+        }
+
+        .col-xxl-auto {
+            flex: 0 0 auto;
+            width: auto
+        }
+
+        .col-xxl-1 {
+            flex: 0 0 auto;
+            width: 8.33333333%
+        }
+
+        .col-xxl-2 {
+            flex: 0 0 auto;
+            width: 16.66666667%
+        }
+
+        .col-xxl-3 {
+            flex: 0 0 auto;
+            width: 25%
+        }
+
+        .col-xxl-4 {
+            flex: 0 0 auto;
+            width: 33.33333333%
+        }
+
+        .col-xxl-5 {
+            flex: 0 0 auto;
+            width: 41.66666667%
+        }
+
+        .col-xxl-6 {
+            flex: 0 0 auto;
+            width: 50%
+        }
+
+        .col-xxl-7 {
+            flex: 0 0 auto;
+            width: 58.33333333%
+        }
+
+        .col-xxl-8 {
+            flex: 0 0 auto;
+            width: 66.66666667%
+        }
+
+        .col-xxl-9 {
+            flex: 0 0 auto;
+            width: 75%
+        }
+
+        .col-xxl-10 {
+            flex: 0 0 auto;
+            width: 83.33333333%
+        }
+
+        .col-xxl-11 {
+            flex: 0 0 auto;
+            width: 91.66666667%
+        }
+
+        .col-xxl-12 {
+            flex: 0 0 auto;
+            width: 100%
+        }
+    }
+}
+
+.d-none {
+    display: none !important;
+}
+
+.d-block {
+    display: block !important;
+}
+
+.d-lg-none {
+    @media screen and (min-width: 992px) {
+        display: none !important;
+    }
+}
+
+.d-lg-block {
+    @media screen and (min-width: 992px) {
+        display: block !important;
+    }
+}
+
+.bm-popup-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    background-color: #000;
+    opacity: .5;
+    z-index: 50
+}
+
+.bm-editor {
+    img {
+        max-width: 100%;
+        height: auto;
+        display: block;
+    }
+
+    h1,h2,h3,h4,h5,h6 {
+        color: #555;
+        width: 100%;
+        margin-top: 0;
+        margin-bottom: .5em;
+        text-rendering: optimizeSpeed
+    }
+
+    .h1,h1 {
+        font-size: 1.7em;
+        line-height: 1.3
+    }
+
+    .h2,h2 {
+        font-size: 1.6em;
+        line-height: 1.3
+    }
+
+    .h3,h3 {
+        font-size: 1.25em
+    }
+
+    .h4,h4 {
+        font-size: 1.125em
+    }
+
+    .h5,h5 {
+        font-size: 1em
+    }
+
+    .h6,h6 {
+        font-size: .85em;
+        opacity: .8
+    }
+
+    h1.entry-title.mb {
+        margin-bottom: 30px
+    }
+
+    @media(max-width: 549px) {
+        h1 {
+            font-size:1.4em
+        }
+
+        h2 {
+            font-size: 1.2em
+        }
+
+        h3 {
+            font-size: 1em
+        }
+    }
+
+    h6 span {
+        font-weight: normal;
+        font-weight: 500
+    }
+
+    h3 label {
+        display: inline-block;
+        margin-right: 10px
+    }
+
+    p {
+        margin-top: 0
+    }
+
+    ul {
+        list-style: disc
+    }
+
+    ol {
+        list-style: decimal
+    }
+
+    ol,ul {
+        margin-top: 0;
+        padding: 0
+    }
+
+    ul ul,ul ol,ol ol,ol ul {
+        margin: 1.5em 0 1.5em 3em
+    }
+
+    li {
+        margin-bottom: .6em
+    }
+
+    h2 {
+        font-weight: 700;
+        font-size: 24px;
+        margin-bottom: 1rem;
+    }
+
+    h3 {
+        font-weight: 700;
+        font-size: 20px;
+    }
+
+    ul,ol {
+        padding-left: 20px;
+
+        li {
+            margin-bottom: 12px;
+        }
+    }
+
+    p {
+        margin-bottom: 1rem;
+    }
+
+    blockquote {
+        position: relative;
+        font-size: 1.2em;
+        margin: 0 0 1.25em;
+        padding: 0 1.25em 0 1.875em;
+        border-left: 2px solid #446084;
+        font-style: italic;
+        color: #333;
+    }
+
+    table {
+        width: 100%;
+        margin-bottom: 1em;
+        border-color: #ececec;
+        border-spacing: 0;
+
+        th, td {
+            padding: .5em;
+            text-align: left;
+            border-bottom: 1px solid #ececec;
+            line-height: 1.3;
+            font-size: .9em;
+        }
+        
+        td {
+            color: #666;
+        }
+    }
+
+    iframe {
+        width: 100%;
+    }
+}
+
+.anim-img {
+    overflow: hidden;
+
+    img {
+        transition: .4s ease;
+        transform: scale(1);
+
+        &:hover {
+            transform: scale(1.06);
+        }
+    }
+}
+
+.is-divider {
+    height: 2px;
+    display: block;
+    background-color: rgba(0, 0, 0, .1);
+    margin: 10px auto;
+    width: 100%;
+    max-width: 30px;
+
+    &.medium {
+        height: 3px;
+        margin: 20px auto;
+    }
+}

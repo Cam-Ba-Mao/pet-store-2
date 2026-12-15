@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, maximum-scale=1.0, user-scalable=no">
+        <meta name="robots" content="noindex,nofollow">
+        <title>Đăng nhập ‹ PetStore — BM CMS</title>
+        <!-- Favicon-->
+        <link rel="icon" href="../images/favicon.png">
+        <!-- Template syle-->
+        <link rel="stylesheet" href="./css/admin.css">
+        <!-- Font Awesome style-->
+        <link rel="stylesheet" href="./font-awesome/css/fontawesome.min.css">
+        <link rel="stylesheet" href="./font-awesome/css/solid.min.css">
+        <link rel="stylesheet" href="./font-awesome/css/brands.min.css">
+    </head>
+    <body class="bm-login module-login">
+        <!-- START CONTENT-->
+        <main class="bm-login-container">
+            <div class="bm-admin-login">
+                <div class="bm-admin-login__logo" style="--logoWidth: 238px;"><a href="#" title="Pet Store"><img src="../images/logo-color.png" alt="Pet Store"></a></div>
+                <div class="bm-admin-notice notice-error">
+                    <div class="bm-admin-notice__content">Bạn cần đăng nhập trước!</div>
+                    <button class="notice-dismiss" type="button"></button>
+                </div>
+                <div class="bm-admin-login__wrapper">
+                    <div class="bm-social-login">
+                        <script>
+                            window.GOOGLE_CLIENT_ID = "24178137709-79kp4jnjtg7dl3alap98nh0gqsuka7a4.apps.googleusercontent.com";
+                            window.REDIRECT_URI =  "https://petstore.com/bm-login/auth/google-login";
+                            window.BM_USE_POPUP = 0;
+                            
+                        </script>
+                        <button class="bm-btn-google-login is-loading" id="bm-ggLogin" data-url="https://petstore.com/bm-login/auth/google-login"><img src="./images/login/icon-login-google.svg" alt="icon-login-google"><span>Đăng nhập với Google</span></button><a class="bm-btn-zalo-login" href="#"> <img src="./images/login/icon-login-zalo.svg" alt="icon-login-zalo"><span>Đăng nhập với Zalo</span></a>
+                    </div>
+                    <form action="https://petstore.com/bm-login" method="POST" accept-charset="utf-8"><input type="hidden" name="_token" value="orRUUHWp3vIw4qiBsxSsQlRDwYntBIFHeizXaIRe" autocomplete="off">            
+                        <div class="bm-field-container">
+                            <div class="bm-form-field">
+                                <label class="bm-field-label" for="log">Tên người dùng hoặc Địa chỉ Email</label>
+                                <input class="bm-form-control" id="log" type="text" name="log" value="" tabindex="1" autofocus="1" autocomplete="off">
+                            </div>
+                            <div class="bm-form-field field-pwd">
+                                <label class="bm-field-label" for="pwd">Mật khẩu</label>
+                                <div class="bm-form-field__wrap">
+                                    <input class="bm-form-control" id="pwd" type="password" name="pwd" value="" tabindex="2">
+                                    <button class="button-eye" type="button" tabindex="3"><i class="fa fa-eye"></i></button>
+                                </div>
+                            </div>
+                            <div class="bm-form-field field-pwd">
+                                <label class="bm-field-label" for="inputProtect">Mật khẩu bảo vệ</label>
+                                <div class="bm-form-field__wrap">
+                                    <input class="bm-form-control" id="inputProtect" type="password" name="inputProtect" value="" tabindex="4">
+                                    <button class="button-eye" type="button" tabindex="3"><i class="fa fa-eye"></i></button>
+                                </div>
+                            </div>
+                            <div class="bm-form-field field-btn">
+                                <label class="bm-field-label">
+                                    <input type="checkbox" name="rememberme" value="1" tabindex="6"><span>Tự động đăng nhập</span>
+                                </label>
+                                <div class="bm-form-field__wrap">
+                                    <input class="bm-btn-submit" type="submit" value="Đăng nhập" tabindex="7">
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="bm-admin-login__lostpassword"><a href="./lostpassword.html">Bạn quên mật khẩu? </a></div>
+                <div class="bm-admin-login__backtoblog"><a href="./index.html">← Quay lại Pet Store</a></div>
+            </div>
+        </main>
+        <!-- CLOSE CONTENT-->
+        <!-- ForDev-->
+        <div class="bm-fordev">
+            <input id="bm-fordev-toggler" type="checkbox">
+            <div class="bm-fordev__inner">
+                <label class="bm-fordev__header" for="bm-fordev-toggler">FOR DEV</label>
+                <div class="bm-fordev__body">
+                    <div class="bm-fordev__title">
+                        <div class="bm-custom-control">
+                            <input type="checkbox" id="enable-admin-bar">
+                            <label for="enable-admin-bar">Admin bar</label>
+                        </div>
+                    </div>
+                    <div class="bm-fordev__content">
+                        <ul class="bm-fordev-list">
+                            <li><a href="./login.html">Login</a></li>
+                            <li><a href="./lostpassword.html">Lost password</a></li>
+                            <li><a href="./confirm-lostpassword.html">Confirm lost password</a></li>
+                            <li><a href="./reset-password.html">Reset password</a></li>
+                            <li><a href="./index.html">Home</a></li>
+                            <li><a href="./page.html">Page</a></li>
+                            <li><a href="./page-create.html">Page Create</a></li>
+                            <li><a href="./page-edit.html">Page edit</a></li>
+                            <li><a href="./post.html">Post</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Template script-->
+        <script src="./js/admin.min.js"></script>
+    </body>
+</html>

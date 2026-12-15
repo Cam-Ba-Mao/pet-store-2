@@ -1,0 +1,50 @@
+.bm-fordev
+    input#bm-fordev-toggler(type="checkbox")
+    .bm-fordev__inner
+        label.bm-fordev__header(for="bm-fordev-toggler") FOR DEV
+        .bm-fordev__body
+            .bm-fordev__content
+                -
+                    devNav = [
+                        {
+                            "name": "StyleGuide",
+                            "url": "./styleGuide.html"
+                        },
+                        {
+                            "name": "Login",
+                            "url": "./login-form.html"
+                        },
+                        {
+                            "name": "Register",
+                            "url": "./register-form.html"
+                        },
+                        {
+                            "name": "Account",
+                            "url": "./account.html"
+                        },
+                        {
+                            "name": "Cart",
+                            "url": "./cart.html"
+                        },
+                        {
+                            "name": "Checkout",
+                            "url": "./checkout.html"
+                        },
+                        {
+                            "name": "Checkout Success",
+                            "url": "./checkout-success.html"
+                        },
+                        {
+                            "name": "Category Product",
+                            "url": "./category-product.html"
+                        },
+                        {
+                            "name": "Product Detail",
+                            "url": "./product-detail.html"
+                        },
+                    ]
+                    
+                ul.bm-fordev-list
+                    each val in devNav
+                        li
+                            a(href= val["url"])= val["name"]

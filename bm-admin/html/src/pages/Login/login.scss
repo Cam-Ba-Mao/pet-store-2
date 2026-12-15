@@ -1,0 +1,73 @@
+body.bm-login.module-login, .bm-login.module-otp {
+    padding: 0;
+}
+
+.bm-login-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 100vh;
+    background: #f0f0f1;
+}
+
+.bm-admin-login {
+    margin-top: 4rem;
+    padding: 0 1rem;
+    max-width: 380px;
+    width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+
+    &__logo {
+        position: relative;
+        margin: 0 auto 1.5rem;
+        
+        a {
+            width: var(--logoWidth);
+            height: auto;
+            display: block;
+        }
+
+        img {
+            max-width: 100%;
+            position: relative;
+            z-index: 1;
+            display: block;
+            margin: 0 auto;
+        }
+    }
+
+    &__wrapper {
+        background: #fff;
+        padding: 1.5rem;
+        border: 1px solid #ccd0d4;
+        box-shadow: 0 1px 3px rgb(0 0 0 / 4%);
+
+        .bm-form-control {
+            height: 40px;
+        }
+    }
+
+    &__lostpassword, &__backtoblog {
+        font-size: 13px;
+        padding: 0 24px;
+        margin: 24px 0 0;
+
+        a {
+            text-decoration: none;
+            color: #50575e;
+
+            &:hover {
+                color: #135e96;
+            }
+        }
+    }
+
+    .bm-description {
+        font-style: italic;
+        margin-bottom: .5rem;
+    }
+}

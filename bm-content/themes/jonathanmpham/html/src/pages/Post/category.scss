@@ -1,0 +1,32 @@
+@use "../../_core/styles/variables" as *;
+@use "../../_core/styles/mixins" as *;
+
+.bm-category {
+    padding-top: 3rem;
+    padding-bottom: 3rem;
+
+    &__head {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    &__image {
+        img {
+            width: 100%;
+        }
+    }
+
+    &__row {
+        margin-top: 3rem;
+        display: grid;
+        gap: 2rem;
+        
+        @media screen and (min-width: 576px){
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        @media screen and (min-width: 768px){
+            grid-template-columns: repeat(3, 1fr);
+        }
+    }
+}

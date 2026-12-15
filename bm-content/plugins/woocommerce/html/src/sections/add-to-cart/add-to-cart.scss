@@ -1,0 +1,49 @@
+@use "../../_core/styles/variables" as *;
+@use "../../_core/styles/mixins" as *;
+@use "../quantity/quantity";
+
+.bm-add-to-cart {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    background-color: $orange;
+    font-size: 16px;
+    color: $white;
+    padding: 0 .5rem;
+
+    &.is-loading {
+        &::after {
+            background-image: url(../images/loading-light.svg);
+        }
+    }
+
+    .bm-quantity {
+        position: relative;
+        max-width: 90px;
+        color: $white;
+        
+        &__inner {
+            border: none;
+        }
+        
+        &:after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            right: -8px;
+            width: 1px;
+            height: 50%;
+            background-color: rgba($white, .3);
+        }
+    }
+
+    &__cta {
+        flex: 1;
+        cursor: pointer;
+        background-color: transparent;
+        color: $white;
+        font-weight: 500;
+        padding: 12px 10px;
+    }
+}

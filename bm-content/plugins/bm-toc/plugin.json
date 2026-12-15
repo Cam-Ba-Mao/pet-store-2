@@ -1,0 +1,11 @@
+{
+    "name": "BM Toc",
+    "slug": "bm-toc",
+    "description": "Tạo bảng mục lục tự động (Table of Contents) cho bài viết/trang trên website.",
+    "version": "1.0.0",
+    "author": "Cầm Bá Mão",
+    "php_required": "7.4 hoặc hơn",
+    "banner": "",
+    "setting": "<p>Từ trang quản trị của bạn</p>\n<ul>\n<li>Cài đặt và kích hoạt BM Toc từ trang Plugins của bạn.</li>\n</ul>",
+    "change_log": "<h4>1.0.0</h4>\n<p>Ngày phát hành: 2 tháng 6 năm 2026</p>\n<ul>\n<li>Cập nhập lại giao diện và fix bug</li>\n</ul>"
+}

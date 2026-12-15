@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="vi">
+    <head>
+        <meta charset="utf-8">
+        <meta name="theme-color" content="#9A0937">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+        <title>Đặt hàng thành công</title>
+        <!-- Favicon-->
+        <link rel="icon" href="./images/logo.svg">
+        <!-- Plugin css-->
+        <link rel="stylesheet" href="./css/swiper-bundle.min.css">
+        <link rel="stylesheet" href="./css/bm-lib.min.css">
+        <!-- Global CSS-->
+        <link rel="stylesheet" href="./css/main.min.css">
+        <!-- Page specific CSS-->
+        <link rel="stylesheet" href="./css/pages/checkout-success.min.css">
+    </head>
+    <body class="woocommerce-page woocommerce-checkout">
+        <div class="bm-wrap">
+            <!-- START HEADER-->
+            <!-- CLOSE HEADER-->
+            <!-- START CONTENT-->
+            <main class="bm-content">
+                <div class="woocommerce">
+                    <div class="bm-checkout-success">
+                        <div class="container">
+                            <div class="bm-checkout-success__inner">
+                                <div class="bm-checkout-success__image"> <img src="./images/checkout/checkout-success.svg" alt="checkout-success"></div>
+                                <h1 class="bm-checkout-success__title">Đặt hàng thành công!</h1>
+                                <div class="bm-checkout-success__desc"> 
+                                    <p>Chúng tôi sẽ liên hệ với bạn sớm nhất</p>
+                                </div>
+                                <div class="bm-bank-info" id="bank_transfer_info" style="display:none;">
+                                    <div class="bm-bank-info__row">
+                                        <div class="bm-bank-info__content">
+                                            <h2>Thông tin chuyển khoản</h2>
+                                            <ul>
+                                                <li><strong>Ngân hàng:</strong><span id="bank_name">Ngân hàng TMCP Kỹ thương Việt Nam</span></li>
+                                                <li><strong>Chủ tài khoản:</strong><span id="account_name">Cầm Bá Mão</span></li>
+                                                <li><strong>Số tài khoản:</strong>
+                                                    <div class="info-wrap"><span id="account_number">19036891784010 </span>
+                                                        <button class="copy-btn" data-copy="account_number">Copy</button>
+                                                    </div>
+                                                </li>
+                                                <li><strong>Nội dung chuyển khoản:</strong>
+                                                    <div class="info-wrap"><span id="note">UKLF0MDVOO </span>
+                                                        <button class="copy-btn" data-copy="note">Copy</button>
+                                                    </div>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                        <div class="bm-bank-qr" id="vietqr_section">
+                                            <div class="bm-bank-qr__title">Hoặc quét mã QR để chuyển khoản:</div>
+                                            <div class="bm-bank-qr__image"><img id="vietqr_image" src="QR chuyển khoản"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="bm-checkout-success__cta"> <a class="bm-btn bm-btn-primary" href="#">Quay lại trang chủ</a></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+            <!-- CLOSE CONTENT-->
+            <!-- START FOOTER-->
+            <!-- CLOSE FOOTER-->
+        </div>
+        <!-- ForDev-->
+        <div class="bm-fordev">
+            <input id="bm-fordev-toggler" type="checkbox">
+            <div class="bm-fordev__inner">
+                <label class="bm-fordev__header" for="bm-fordev-toggler">FOR DEV</label>
+                <div class="bm-fordev__body">
+                    <div class="bm-fordev__content">
+                        <ul class="bm-fordev-list">
+                            <li><a href="./styleGuide.html">StyleGuide</a></li>
+                            <li><a href="./login-form.html">Login</a></li>
+                            <li><a href="./register-form.html">Register</a></li>
+                            <li><a href="./account.html">Account</a></li>
+                            <li><a href="./cart.html">Cart</a></li>
+                            <li><a href="./checkout.html">Checkout</a></li>
+                            <li><a href="./checkout-success.html">Checkout Success</a></li>
+                            <li><a href="./category-product.html">Category Product</a></li>
+                            <li><a href="./product-detail.html">Product Detail</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Plugin script-->
+        <script src="./js/swiper-bundle.min.js"></script>
+        <script src="./js/bm-lib.min.js"></script>
+        <!-- Global script-->
+        <script src="./js/main.min.js"></script>
+        <!-- Include JS riêng của từng trang-->
+        <script src="./js/pages/checkout-success.min.js"></script>
+    </body>
+</html>

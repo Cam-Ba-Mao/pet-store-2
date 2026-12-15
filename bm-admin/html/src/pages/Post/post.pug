@@ -1,0 +1,156 @@
+extends ../../_core/layouts/layout-admin-panel
+
+append vars
+    -bodyClass = "bm-admin module-post"
+    -typeMenu = ""
+
+block container
+    
+    .bm-admin-title 
+        h1 Bài viết
+        a.bm-btn(href="#") Viết bài mới
+    .bm-admin-content
+        form(action="#" method="POST")
+            input(type="hidden" name="_token" value="553BDRNHgyfgqUvMD5JF8xnUfGX0SMUbSpL38u7I" autocomplete="off")
+            input(type="hidden" name="action" value="")
+            .posts-filter
+                ul.subsubsub
+                    li.all
+                        a.current(href="#") Tất cả 
+                            span.count (14)
+                    li.publish
+                        a(href="#?status=publish") Đã xuất bản 
+                            span.count (10)
+                    li.draft
+                        a(href="#?status=draft") Bản nháp 
+                            span.count (4)
+                .search-box
+                    input.bm-form-control.text-search(type="text" name="keyword" value="")
+                    input.bm-btn(type="submit" value="Tìm trang")
+            .tablenav.top
+                .btn-group
+                    .actions.bulkactions
+                        select#doaction.bm-form-control
+                            option(value= selected="selected") Hành động
+                            option(value="draft") Bản nháp
+                            option(value="publish") Xuất bản
+                            option(value="trash") Thùng rác
+                        input.bm-btn(type="submit" value="Áp dụng")
+                    .actions.bulkfilters
+                        select(name="cat_id", id="cat_id", class="bm-form-control")
+                            option(value="") Tất cả chuyên mục
+                            option(value="1") Chưa phân loại
+                            option(value="2") Tin tức
+                            option(value="3") Sự kiện
+                      
+                        select(name="filter_date", id="filter_date", class="bm-form-control")
+                            option(value="", selected="selected") Tất cả các ngày
+                            option(value="today") Hôm nay
+                            option(value="yesterday") Hôm qua
+                            option(value="this_week") Tuần này
+                            option(value="this_month") Tháng này
+                            option(value="7_days_ago") 7 ngày trước
+                            option(value="30_days_ago") 30 ngày gần đây
+                            option(value="90_days_last") 90 ngày gần đây
+                      
+                        input.bm-btn(type="submit" value="Lọc")
+                .tablenav-pages
+                    span.displaying-num 14 mục
+                    ul.pagination
+                        li.disabled
+                            span
+                                i.fa.fa-angle-left
+                        li.active
+                            span 1
+                        li
+                            a(href="#?page=2") 2
+                        li
+                            a(href="#?page=2" rel="next")
+                                i.fa.fa-angle-right
+            .bm-table-responsive
+                table.bm-table-list
+                    thead
+                        tr
+                            th.column-checkbox
+                                input(type="checkbox" name="checkall" value="")
+                            th.column-title
+                                a.sorted.desc(href="#") Tiêu đề
+                            th.column-picture
+                                a.sorted.desc(href="#") Hình ảnh
+                            th.column-categories
+                                a.sorted.desc(href="#") Chuyên mục
+                            th.column-status
+                                a.sorted.desc(href="#") Trạng thái
+                            th.column-date
+                                a.sorted.desc(href="#") Thời gian
+                            th.column-action Tác vụ
+
+                    tbody
+                        tr.row-item(id="row_1")
+                            td.column-checkbox
+                                span
+                                    input.checkbox(type="checkbox" name="ids[]" value="1")
+                            td.column-title
+                                span
+                                    a.title-link-edit(href="#") Tại sao bạn nên chọn nệm nằm cho chó mèo chất lượng?
+                                    .row-actions
+                                        ul
+                                            li
+                                                a.row-action.row-action-edit(href="#") Chỉnh sửa
+                                            li
+                                                a.row-action.row-action-hidden(href="#") Bản nháp
+                                            li
+                                                a.row-action.row-action-delete(href="#") Thùng rác
+                                            li
+                                                a.preview-link(href="#" target="_blank") Xem
+                            td.column-picture
+                                img(src="http://127.0.0.1:8000/uploads/post/12-06-2025/nem-nam-cho-cho-meo.webp" width="50" alt="")
+                            td.column-categories
+                                a(href="#") Chưa phân loại
+                            td.column-status
+                                span.badge.badge-success Đã xuất bản
+                            td.column-date 21/03/2025 00:00
+                            td.column-action
+                                span
+                                    .row_action
+                                        a.btn-action.action-edit(href="#" tooltip="Chỉnh sửa")
+                                            img(src="./images/button-action/icon-edit.svg" alt="Chỉnh sửa")
+                                        a.btn-action.action-publish(href="#" tooltip="Bản nháp")
+                                            img(src="./images/button-action/icon-publish.svg" alt="Xuất bản")
+                    tfoot
+                        tr
+                            td.column-checkbox
+                                input(type="checkbox" name="checkall" value="")
+                            td.column-title
+                                a.sorted.desc(href="#") Tiêu đề
+                            td.column-picture
+                                a.sorted.desc(href="#") Hình ảnh
+                            td.column-categories
+                                a.sorted.desc(href="#") Chuyên mục
+                            td.column-status
+                                a.sorted.desc(href="#") Trạng thái
+                            td.column-date
+                                a.sorted.desc(href="#") Thời gian
+                            td.column-action Tác vụ
+            .tablenav.bottom
+                .btn-group
+                    .actions.bulkactions
+                        select#doaction2.bm-form-control
+                            option(value= selected="selected") Hành động
+                            option(value="draft") Bản nháp
+                            option(value="publish") Xuất bản
+                            option(value="trash") Thùng rác
+                        input.bm-btn(type="submit" value="Áp dụng")
+                .tablenav-pages
+                    span.displaying-num 14 mục
+                    ul.pagination
+                        li.disabled
+                            span
+                                i.fa.fa-angle-left
+                        li.active
+                            span 1
+                        li
+                            a(href="#") 2
+                        li
+                            a(href="#" rel="next")
+                                i.fa.fa-angle-right

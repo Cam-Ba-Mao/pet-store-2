@@ -1,0 +1,79 @@
+extends ../../_core/layouts/layout-admin-panel
+
+append vars
+    -bodyClass = "bm-admin module-menu"
+    -typeMenu = ""
+
+block container
+    .bm-admin-title 
+        h1 Sửa menu
+        a.bm-btn(href="#") Thêm mới   
+
+    .bm-admin-content
+        form(action="#" method="POST")
+            input(type="hidden" name="_token" value="ui9x0l8gQhMOvGMZYwizcsvBxtU5t0iBqw3fArXr" autocomplete="off")
+            input(type="hidden" name="_method" value="PUT")
+            table.bm-form-table
+                tbody
+                    tr
+                        th(scope="row")
+                            label(for="menu_order") Thứ tự
+                        td
+                            input.bm-form-control.regular-text(type="number" name="menu_order" value="1" required)
+                    tr
+                        th(scope="row")
+                            label(for="title") Tiêu đề
+                        td
+                            input.bm-form-control.regular-text(type="text" name="title" value="Dịch vụ" required)
+                    tr
+                        th(scope="row")
+                            label(for="slug") Slug
+                        td
+                            input.bm-form-control.regular-text(type="text" name="slug" value="#" required)
+                    tr
+                        th(scope="row")
+                            label(for="icon") Icon
+                        td
+                            .bm-upload-button
+                                button.remove-thumbnail.bm-btn.hide(type="button") Xóa ảnh
+                                button.set-thumbnail.bm-btn.btn-upload(type="button" href="/filemanager/dialog.php?type=1&amp;multiple=0&amp;field_id=icon&amp;fldr=menu") Chọn ảnh
+                                input#icon(type="hidden" name="icon" value= onchange="changeUpload('#icon')")
+                    tr
+                        th(scope="row")
+                            label(for="parent_id") Menu cha
+                        td
+                            select.bm-form-control(name="parent_id")
+                                option(value="") -- Không có --
+                                option(value="6") Blog
+                                option(value="17") Blog
+                                option(value="14") Chính sách bảo mật
+                                option(value="13") Điều khoản chung
+                                option(value="9") ĐIỀU KHOẢN VÀ THANH TOÁN
+                                option(value="7") Giới thiệu
+                                option(value="18") Giới thiệu
+                                option(value="8") Liên hệ
+                                option(value="19") Liên hệ
+                                option(value="16") LIÊN KẾT NHANH
+                                option(value="4") Pet Grooming spa dành cho thú cưng
+                                option(value="3") Pet Hotel khách sạn cho thú cưng
+                                option(value="2") Pet Store thú cưng
+                                option(value="5") Sản phẩm độc quyền
+                                option(value="15") Thanh toán
+                    tr
+                        th(scope="row")
+                            label(for="active") Trạng thái
+                        td
+                            .group-control-wrap
+                                label.switch
+                                    input#active(type="checkbox" name="active" value="1" checked)
+                                    span.slider.round
+                    tr
+                        th(scope="row")
+                            label(for="location") Vị trí
+                        td
+                            select#location.bm-form-control(name="location")
+                                option(value="header" selected) Menu Header
+                                option(value="menu-footer-1") Menu Footer 1
+                                option(value="menu-footer-2") Menu Footer 2
+                           
+            button.bm-btn-submit(type="submit") Lưu

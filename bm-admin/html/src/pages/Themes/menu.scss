@@ -1,0 +1,294 @@
+input.menu-order {
+    width: 48px;
+    text-align: center;
+    display: inline-block;
+}
+
+.column-order {
+    min-width: 120px;
+
+    img {
+        vertical-align: middle;
+        display: inline-block;
+    }
+}
+
+body.module-menus {
+    .menu-location-selector {
+        width: 100%;
+        max-width: 400px;
+        margin-bottom: 2rem;
+
+        form {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .bm-form-field {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+
+            .bm-field-label {
+                margin-bottom: 0;
+            }
+        }
+
+        .bm-submit-container {
+            margin: 0;
+        }
+    }
+
+    /* Layout chính */
+    .bm-menu-container {
+        display: flex;
+        gap: 20px;
+        align-items: flex-start;
+
+        @media screen and (max-width: 991px) {
+            flex-direction: column !important;
+        }
+    }
+
+    .bm-menu-sidebar {
+        width: 320px;
+        flex-shrink: 0;
+
+        h3 {
+            margin-bottom: 1rem;
+        }
+
+        .search-source-input {
+            margin-bottom: 8px;
+            font-size: 13px;
+            padding: 5px 10px;
+        }
+
+        .menu-source-list {
+            max-height: 200px;
+            overflow-y: auto;
+            margin-bottom: 1rem;
+            padding-left: 1px;
+            padding-right: 0.5rem;
+
+            label {
+                display: block;
+                margin-bottom: 5px;
+            }
+        }
+
+        @media screen and (max-width: 991px) {
+            width: 100% !important;
+        }
+    }
+
+    .bm-menu-main {
+        flex: 1;
+        min-width: 0;
+        
+        &__wrap {
+            padding: 16px 10px 6px;
+            background: #ffffff;
+            border-radius: 8px;
+        }
+
+        h3 {
+            font-size: 18px;
+            margin-bottom: 1rem;
+        }
+
+        .bm-description {
+            color: #3c434a;
+            margin-bottom: 1rem;
+            margin-top: 0;
+        }
+
+        .bm-submit-container {
+            margin-top: 16px;
+            position: sticky;
+            bottom: 0;
+            background: #fff;
+            padding: 10px 0;
+        }
+
+        @media screen and (max-width: 991px) {
+            width: 100% !important;
+        }
+    }
+
+    .bm-checkbox-label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+        user-select: none;
+        font-weight: normal !important;
+
+        input[type="checkbox"] {
+            margin: 0;
+            cursor: pointer;
+        }
+    }
+
+    .menu-item-title {
+        font-weight: 600;
+        font-size: 13px;
+
+        .sub-indicator {
+            display: inline-block;
+            color: #50575e;
+            font-style: italic;
+            font-weight: 400;
+            margin-left: 4px;
+        }
+    }
+
+    .menu-item-controls {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+
+        .menu-item-type {
+            display: inline-block;
+            color: #646970;
+            font-size: 12px;
+            line-height: 1.5;
+            // background: #e2e4e7;
+            padding: 2px 6px;
+            // border-radius: 3px;
+        }
+
+        .item-order-text {
+            font-size: 12px;
+            color: #888;
+        }
+
+        .bm-btn-icon {
+            background: none;
+            border: 1px solid #ccc;
+            cursor: pointer;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 11px;
+        }
+
+        .menu-toggle-icon {
+            cursor: pointer;
+            padding: 5px;
+            transition: transform 0.2s;
+        }
+    }
+
+    .menu-item-settings {
+        display: none;
+        padding: 15px;
+        border-top: 1px solid #ccd0d4;
+        background: #fff;
+
+        .bm-form-field {
+            margin-bottom: 12px;
+
+            .bm-field-label {
+                font-size: 13px;
+                font-weight: 500;
+                margin-bottom: 6px;
+            }
+
+            .menu-order-select {
+                width: 130px;
+            }
+        }
+
+        .menu-item-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+            border-top: 1px dashed #eee;
+            padding-top: 10px;
+
+            .remove-menu-item {
+                color: #d63638;
+                text-decoration: none;
+                font-size: 13px;
+            }
+
+            span {
+                font-size: 12px;
+                color: #666;
+            }
+        }
+    }
+
+    .menu-edit-list {
+        max-width: 500px;
+    }
+
+    li.menu-item {
+        position: relative; // Giúp định vị vùng chứa con chính xác hơn
+        list-style: none;
+        
+        &:not(:last-child) {
+            margin-bottom: 10px; /* Khoảng cách giữa các item cùng cấp */
+        }
+    }
+
+    .menu-item-transport:empty {
+        display: none;
+    }
+
+    @for $i from 0 through 11 {
+        .menu-item-depth-#{$i} {
+            margin-left: #{$i * 30}px;
+            
+            .menu-item-transport {
+                margin-left: #{-$i * 30}px;
+            }
+        }
+    }
+
+    .menu-item-handle-box {
+        border: 1px solid #dcdcde;
+        background: #f6f7f7;
+        border-radius: 4px;
+        overflow: hidden;
+
+        &:hover {
+            border-color: #8c8f94;
+        }
+    }
+
+    .menu-item-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 15px;
+        cursor: grab;
+        user-select: none;
+        gap: 0.5rem;
+
+        &:active {
+            cursor: grabbing;
+        }
+    }
+
+    /* 🌟 CSS BÓNG HIỂN THỊ KHI KÉO (GHOST) */
+    li.sortable-ghost {
+        background: #ffffff;
+        border: 1px dashed #8c8f94;
+        border-radius: 4px;
+        position: unset;
+        z-index: unset;
+
+        * {
+            opacity: 0;
+        }
+    }
+
+    // .highlight {
+    //     .menu-item-handle-box {
+    //         background-color: #f9c7c8 !important;
+    //     }
+    // }
+}

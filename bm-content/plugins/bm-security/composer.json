@@ -1,0 +1,8 @@
+{
+    "name": "bm-plugin/bm-security",
+    "autoload": {
+        "psr-4": {
+            "BmContent\\Plugins\\BmSecurity\\": ""
+        }
+    }
+}

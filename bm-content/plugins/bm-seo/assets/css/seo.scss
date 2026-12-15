@@ -1,0 +1,65 @@
+body.module-bm-seo {
+	.wsseo-radio-block {
+		gap: 5px;
+		display: flex;
+		align-items: center;
+		
+		input {
+			position: absolute;
+			left: -9999em;
+			width: 1px;
+			height: 1px;
+
+			&:checked {
+				& + label {
+					padding: 7px 4px;
+					background-color: white;
+					border: 3px solid #2271b1;
+				}
+			}
+
+			& + label {
+				float: left;
+				width: 44px;
+				margin: 0;
+				padding: 9px 6px;
+				border: 1px solid #ccc;
+				font-family: Arial,Helvetica,sans-serif!important;
+				font-size: 18px;
+				line-height: 24px;
+				text-align: center;
+				cursor: pointer;
+			}
+		}
+	}
+
+	.wsseo_content_wrapper {
+		input {
+			margin: 6px 10px 6px 0;
+		}
+	}
+}
+
+code {
+	padding: 2px 4px;
+	font-size: 90%;
+	color: #c7254e;
+	background-color: #f9f2f4;
+	border-radius: 4px;
+}
+
+.group-control-wrap {
+	gap: 10px;
+	display: grid;
+	grid-template-columns: 60px calc(100% - 70px);
+}
+
+.group-control {
+	gap: 10px;
+	display: flex;
+	align-items: center;
+	.description {
+		margin: 0;
+		white-space: nowrap;
+	}
+}

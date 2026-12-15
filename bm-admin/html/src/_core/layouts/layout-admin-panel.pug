@@ -1,0 +1,77 @@
+block vars
+    -title = title || "Title"
+
+doctype html
+html(lang="en")
+    head
+        meta(charset="utf-8")
+        meta(http-equiv="X-UA-Compatible" content="IE=edge")
+        meta(name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, maximum-scale=1.0, user-scalable=no")
+        meta(name="robots" content="noindex,nofollow")
+        title=title
+        
+        // Favicon
+        link(rel="icon" href="./images/favicon.png")
+        
+        // Plugins style
+        link(rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@simonwep/pickr/dist/themes/classic.min.css")
+        link(rel="stylesheet" href="./css/flatpickr.min.css")
+        link(rel="stylesheet" href="./css/bm-lib.min.css")
+        link(rel="stylesheet" href="./css/bm-tooltip.min.css")
+        link(rel="stylesheet" href="./css/bm-select.min.css")
+
+
+        // Font Awesome style
+        link(rel="stylesheet" href="./font-awesome/css/fontawesome.min.css")
+        link(rel="stylesheet" href="./font-awesome/css/solid.min.css")
+        link(rel="stylesheet" href="./font-awesome/css/brands.min.css")
+        
+        // Template syle
+        link(rel="stylesheet" href="./css/admin.css")
+        
+        script.
+            var MODULEJS = 'page';
+            var BASE_URL = 'http://127.0.0.1:8000';
+            var UPLOAD_URL = 'http://127.0.0.1:8000/uploads/';
+
+    body(class=(bodyClass && bodyClass))
+
+        // START HEADER
+        include ../../components/Header/header
+        // CLOSE HEADER
+
+        // START SIDEBAR
+        include ../../components/SideBar/sidebar
+        // CLOSE SIDEBAR
+        
+        // START CONTENT
+        main.bm-admin-main
+            block container
+        // CLOSE CONTENT
+        
+        // START FOOTER
+        include ../../components/Footer/footer
+        // CLOSE FOOTER
+
+        // ForDev
+        include ../../components/Fordev/fordev
+
+        // Plugins script
+        script(src="https://cdn.jsdelivr.net/npm/@simonwep/pickr")
+        script(src="./js/flatpickr.js")
+        script(src="./js/Sortable.min.js")
+        script(src="./js/bm-lib.min.js")
+        script(src="./js/bm-tooltip.min.js")
+        script(src="./js/bm-select.min.js")
+
+        // TinyMCE
+        script(src="./editors/tinymce/tinymce.min.js")
+
+        // CKEditor
+        script(src="./editors/ckeditor/ckeditor.js")
+
+        // Template script
+        script(src="./js/admin.min.js")
+
+        // Common script
+        //- script(src="./admin/js/common.min.js")

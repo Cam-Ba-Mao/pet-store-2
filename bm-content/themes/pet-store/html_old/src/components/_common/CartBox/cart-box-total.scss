@@ -1,0 +1,47 @@
+@use "../../../_core/styles/variables" as *;
+@use "../../../_core/styles/mixins" as *;
+
+// cart total
+.bm-cart-box-total {
+    width: 100%;
+
+    &__inner {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: .5rem;
+    }
+
+    &__title {
+        position: relative;
+        flex-grow: 1;
+        font-weight: 600;
+        color: $black-1;
+        line-height: 1;
+
+        @include breakpoint-up(md) {
+            font-size: 18px;
+        }
+    }
+
+    &__content {
+        font-size: 18px;
+        font-weight: 600;
+        line-height: 1;
+        color: $blue-3;
+        white-space: nowrap;
+
+        @include breakpoint-up(md) {
+            font-size: 24px;
+        }
+
+        strong {
+            font-weight: inherit;
+        }
+    }
+
+    &__desc {
+        color: #1b4aa0;
+        margin-top: 1rem;
+    }
+}

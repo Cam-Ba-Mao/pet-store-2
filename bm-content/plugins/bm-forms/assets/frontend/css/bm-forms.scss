@@ -1,0 +1,826 @@
+// sass bm-forms.scss bm-forms.min.css --watch --style=compressed --no-source-map
+// Common Form Styles
+// https://intl-tel-input.com/docs/vanilla-javascript
+.bm-field-container {
+    .bm-field {
+        &:not(:last-child) {
+            margin-bottom: 1rem;
+        }
+
+        .bm-field-label {
+            font-weight: 500;
+            font-size: 16px;
+            line-height: 1.5;
+            color: #212121;
+            width: 100%;
+            display: block;
+            margin-bottom: 0.5rem;
+
+            .bm-required-label {
+                font-weight: 400;
+                color: #ff0000;
+            }
+        }
+
+        .bm-description {
+            font-weight: 400;
+            font-size: 14px;
+            line-height: 1.5;
+            color: rgba(0, 0, 0, 0.6);
+            margin-top: 8px;
+        }
+
+        &.hide-label {
+            .bm-field-label {
+                display: none;
+            }
+        }
+
+        input[type=text],
+        input[type=number],
+        input[type=email],
+        input[type=password],
+        input[type=date],
+        input[type=tel],
+        input[type=search],
+        input[type=url],
+        select,
+        textarea {
+            border: 1px solid #d0d0d0;
+            border-radius: 8px;
+            display: block;
+            width: 100%;
+            height: 50px;
+            background: #f9f9f9;
+            font-family: inherit;
+            font-size: 16px;
+            font-weight: 500;
+            line-height: inherit;
+            color: #212121;
+            outline: 0;
+            appearance: none;
+            padding: 8px 1.25rem;
+            transition: border-color .2s;
+
+            &:focus {
+                border-color: #212121;
+            }
+
+            &:disabled {
+                background: #ededee;
+            }
+
+            &::placeholder {
+                color: #212121;
+                font-weight: 400;
+            }
+        }
+
+        textarea {
+            height: 150px;
+        }
+
+        &.field-select {
+            position: relative;
+
+            select {
+                padding: 12px 16px;
+                -webkit-appearance: none; /* For WebKit browsers */
+                -moz-appearance: none;    /* For Mozilla browsers */
+                appearance: none;         /* Standard property */
+                outline: none;            /* Remove focus outline */
+            }
+
+            select:not([multiple]) {
+                background: #f9f9f9 url("data:image/svg+xml,%3Csvg width='11' height='7' viewBox='0 0 11 7' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L5.5 5.5L10 1' stroke='black'/%3E%3C/svg%3E") no-repeat right 15px top 50%;
+                transition: background 0.25s ease;
+
+                &.open {
+                    background: #f9f9f9 url("data:image/svg+xml,%3Csvg width='11' height='7' viewBox='0 0 11 7' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 6L5.5 1L10 6' stroke='black'/%3E%3C/svg%3E") no-repeat right 15px top 50%;
+                }
+            }
+
+            option {
+                &.select-placeholder {
+                    display: inline-block;
+                    min-height: 1em;
+                    vertical-align: middle;
+                    cursor: wait;
+                }
+            }
+        }
+
+        &.field-radio, &.field-checkbox {
+            ul {
+                margin: 0;
+                padding: 0;
+                list-style: none;
+                width: 100%;
+
+                li {                    
+                    input[type=radio], input[type=checkbox] {
+                        display: none;
+
+                        &:checked {
+                            & + label {
+                                &:after {
+                                    opacity: 1;
+                                }
+                            }
+                        }
+                    }    
+                    
+                    label.bm-field-label-inline {
+                        padding-left: 1.75rem;
+                        position: relative;
+                        user-select: none;
+                        display: inline-block;
+                        font-weight: 400;
+                        font-size: 16px;
+                        line-height: 1.5;
+
+                        &::after, &::before {
+                            content: "";
+                            display: block;
+                            width: 18px;
+                            height: 18px;
+                            position: absolute;
+                            top: 3px;
+                            left: 0;
+                        }
+
+                        &:before {
+                            border: 1px solid #202121;
+                        }
+
+                        &::after {
+                            opacity: 0;
+                            background-repeat: no-repeat;
+                            background-position: 50% 50%;
+                        }   
+                    }
+                }
+            }
+            
+            &.style-inline {
+                ul {
+                    li {
+                        display: inline-block;   
+                        margin-right: 1rem;     
+                        
+                        label {
+                            margin: 0;
+                        }
+                    }
+                }
+            }
+
+            .bmform-image-choices {
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+                gap: 12px;
+                list-style: none;
+                padding: 0;
+                margin: 0;
+
+                &__item {
+                    input {
+                        display: none;
+                    }
+
+                    label.bm-field-label-inline {
+                        display: block;
+                        border: 2px solid #e5e7eb;
+                        border-radius: 8px;
+                        padding: 8px;
+                        text-align: center;
+                        cursor: pointer;
+                        transition: all .2s ease;
+
+                        &::before, &::after {
+                            content: none;
+                        }
+                    }
+
+                    img {
+                        max-width: 100%;
+                        height: 80px;
+                        object-fit: contain;
+                        margin-bottom: 6px;
+                    }
+
+                    input:checked + label {
+                        border-color: #2563eb;
+                        box-shadow: 0 0 0 2px rgba(37,99,235,.15);
+                    }
+                }
+            }
+        }
+
+        &.field-radio {
+            ul {
+                li {
+                    label {
+                        &::after, &::before {
+                            border-radius: 50%;
+                        }
+
+                        &::after {
+                            background-image: url("data:image/svg+xml,%3Csvg width='8' height='8' viewBox='0 0 8 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='4' cy='4' r='4' fill='black'/%3E%3C/svg%3E%0A");
+                            background-size: 8px auto;
+                        }
+                    }
+                }               
+            }
+        }
+
+        &.field-checkbox {
+            ul {
+                li {
+                    label {
+                        &::after {
+                            background-color: #161f38;
+                            background-image: url("data:image/svg+xml,%3Csvg width='10' height='8' viewBox='0 0 10 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 3.5L3.77551 6.33333L9 1' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E%0A");
+                            background-size: 10px auto;
+                        }
+                    }
+                }
+            }
+        }
+
+        &.field-layout {
+            .bm-layout-row {
+                display: flex;
+                flex-wrap: nowrap;
+                justify-content: space-between;
+
+                @media screen and (max-width: 767px){
+                    flex-direction: column;
+                }
+
+                @media screen and (min-width: 768px){
+                    margin-right: -10px;
+                    margin-left: -10px;
+                }   
+            }
+
+            .bm-layout-column {
+                width: 50%;
+            
+                @media screen and (max-width: 767px){
+                    width: 100%;
+                }
+
+                @media screen and (min-width: 768px){
+                    padding: 0 10px;
+                }   
+
+                &:not(:last-child) {
+                    .bm-field {
+                        @media screen and (max-width: 767px){
+                            margin-bottom: 1rem;
+                        }
+                    }
+                }
+            }
+        }
+
+        &.field-phone {
+            // Styling hỗ trợ intl-tel-input
+            .iti {
+                width: 100%;
+                display: block;
+
+                &--allow-dropdown {
+                    .iti__search-input {
+                        width: 98%;
+                        margin: 4px auto;
+                        border: 1px solid #d0d0d0;
+                    }
+                }
+            }
+        }
+
+        &.field-date {
+            input {
+                padding-right: 52px;
+            }
+
+            .field-birthday {
+                &__wrap {
+                    position: relative;
+                }
+
+                &__icon {
+                    position: absolute;
+                    top: 50%;
+                    transform: translateY(-50%);
+                    right: 1px;
+                    background: #eee;
+                    border-left: 1px solid #ccc;
+                    height: calc(100% - 2px);
+                    width: 50px;
+                    border-top-right-radius: 8px;
+                    border-bottom-right-radius: 8px;
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                }
+            }
+        }
+
+        &.field-signature {
+            position: relative;
+
+            .bm-signature-input {
+                position: absolute;
+                bottom: 0;
+                left: 0;
+                height: 1px;
+                padding: 0;
+                border: none;
+
+                &:focus ~ .bm-signature canvas {
+                    border-color: #066aab;
+                }
+            }
+
+            .bm-signature {
+                position: relative;
+                overflow: hidden;    
+
+                canvas {
+                    width: 100%;
+                    height: 200px;
+                    display: block;
+                    border: 1px solid #ccc;
+                    border-radius: 8px;
+                    background: #fff;
+                    cursor: crosshair;
+                    transition: border-color .2s;
+
+                    &.is-active {
+                        border-color: #212121; /* xanh */
+                    }
+                }
+
+                &__placeholder {
+                    position: absolute;
+                    top: 50%;
+                    left: 50%;
+                    transform: translate(-50%, -50%);
+                    color: #888;
+                    font-size: 18px;
+                    pointer-events: none;
+                    user-select: none;
+                    opacity: 0.6;
+                }
+
+                &__clear-btn {
+                    position: absolute;
+                    top: 6px;
+                    right: 6px;
+                    width: 24px;
+                    height: 24px;
+                    border: none;
+                    border-radius: 50%;
+                    padding: 0;
+                    background: rgba(0, 0, 0, 0.6);
+                    cursor: pointer;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    transition: background 0.2s ease;
+
+                    &:hover {
+                        background: rgba(0, 0, 0, 0.8);
+                    }
+
+                    svg {
+                        width: 18px;
+                        height: 18px;
+                    }
+                }
+            }
+            
+        }
+
+        &.field-file-upload {
+            .bm-dropzone {
+                border: 1px dashed #ccc;
+                border-radius: 8px;
+                display:flex;
+                align-items:center;
+                justify-content:center;
+                flex-direction:column;
+                cursor: pointer;
+                padding: 1rem;
+
+                .dz-message {
+                    margin: 1rem 0;
+                    text-align: center;
+
+                    svg {
+                        width: 40px;
+                        height: 40px;
+                        margin-bottom: .5rem;
+                    }
+
+                    h3 {
+                        font-size: 18px;
+                        margin-bottom: 2px;
+                        line-height: 1.5;
+                    }
+
+                    p {
+                        font-size: 16px;
+                        margin: 0;
+                        line-height: 1.5;
+                    }
+                }
+            }
+            
+            .bm-form-control {
+                height: 1px;
+                padding: 0;
+                border: none;
+            }
+        }
+
+        &.field-select {
+            position: relative;
+
+            select {
+                padding: 12px 16px;
+                -webkit-appearance: none; /* For WebKit browsers */
+                -moz-appearance: none;    /* For Mozilla browsers */
+                appearance: none;         /* Standard property */
+                outline: none;            /* Remove focus outline */
+
+                /* ========================================================
+                   1. ĐỔI MÀU HIỂN THỊ TRÊN KHUNG SELECT KHI CHƯA CHỌN VALUE
+                   ======================================================== */
+                /* Trường hợp 1: Nếu dùng `:has()` (Trình duyệt hiện đại) */
+                &:has(option[value=""]:checked),
+                &:has(option.select-placeholder:checked) {
+                    color: #9ea7b4;
+                }
+
+                /* Trường hợp 2: Dự phòng nếu select có thuộc tính required và chọn option rỗng */
+                &:invalid {
+                    color: #9ea7b4;
+                }
+            }
+
+            select:not([multiple]) {
+                background: #f9f9f9 url("data:image/svg+xml,%3Csvg width='11' height='7' viewBox='0 0 11 7' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L5.5 5.5L10 1' stroke='black'/%3E%3C/svg%3E") no-repeat right 15px top 50%;
+                transition: background 0.25s ease;
+
+                &.open {
+                    background: #f9f9f9 url("data:image/svg+xml,%3Csvg width='11' height='7' viewBox='0 0 11 7' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 6L5.5 1L10 6' stroke='black'/%3E%3C/svg%3E") no-repeat right 15px top 50%;
+                }
+            }
+
+            option {
+                /* Reset lại màu đen chuẩn cho các option thông thường khi danh sách xổ xuống */
+                color: #212121;
+
+                /* ========================================================
+                   2. ĐỔI MÀU OPTION PLACEHOLDER TRONG MENU SỔ XUỐNG
+                   ======================================================== */
+                &.select-placeholder,
+                &[value=""] {
+                    display: inline-block;
+                    min-height: 1em;
+                    vertical-align: middle;
+                    color: #9ea7b4; /* Màu xám placeholder */
+                }
+            }
+        }
+
+        &.bm-has-error {
+            input, textarea, select {
+                border-color: #d63637 !important;
+            }
+
+            .bm-invalid-message {
+                display: block;
+                font-size: 14px;
+                color: #d63637;
+                margin-top: 8px;
+                user-select: none;
+
+                &::before {
+                    mask-image: url(data:image/svg+xml;charset=US-ASCII,%3Csvg%20width%3D%2217%22%20height%3D%2215%22%20viewBox%3D%220%200%2017%2015%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Cpath%20d%3D%22M16.0264%2012.3086L9.46387%200.90625C8.97168%200.0585938%207.68652%200.03125%207.19434%200.90625L0.631836%2012.3086C0.139648%2013.1562%200.768555%2014.25%201.78027%2014.25H14.8779C15.8896%2014.25%2016.5186%2013.1836%2016.0264%2012.3086ZM8.34277%209.92969C9.02637%209.92969%209.60059%2010.5039%209.60059%2011.1875C9.60059%2011.8984%209.02637%2012.4453%208.34277%2012.4453C7.63184%2012.4453%207.08496%2011.8984%207.08496%2011.1875C7.08496%2010.5039%207.63184%209.92969%208.34277%209.92969ZM7.13965%205.41797C7.1123%205.22656%207.27637%205.0625%207.46777%205.0625H9.19043C9.38184%205.0625%209.5459%205.22656%209.51855%205.41797L9.32715%209.13672C9.2998%209.32812%209.16309%209.4375%208.99902%209.4375H7.65918C7.49512%209.4375%207.3584%209.32812%207.33105%209.13672L7.13965%205.41797Z%22%20fill%3D%22currentColor%22%2F%3E%0A%3C%2Fsvg%3E%0A);
+                    content: '';
+                    position: relative;
+                    display: inline-block;
+                    right: 5px;
+                    top: 1.5px;
+                    width: 16px;
+                    height: 14px;
+                    background-color: #d63637;
+                }
+            }
+        }
+    }
+}
+
+.bm-submit-container {
+    margin-top: 2rem;
+
+    .bm-submit {
+        border: 1px solid #b35a00;
+        padding: 12px 1.75rem;
+        background-color: #b35a00;
+        color: #ffffff;
+        border-radius: 4px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+
+        &:hover {
+            border-color: #ffffff;
+            background: #212121;
+            color: #ffffff;
+        }
+
+        &:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        &.bm-loading {
+            .bm-spinner {
+                display: inline-block !important;
+                width: 16px;
+                height: 16px;
+                border: 2px solid rgba(255, 255, 255, 0.3);
+                border-radius: 50%;
+                border-top-color: #fff;
+                animation: bm-spin 0.8s linear infinite;
+            }
+        }
+    }
+}
+
+@keyframes bm-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/*---------------------------------
+**** Datepicker (Hỗ trợ Single & Range)
+-----------------------------------*/
+.flatpickr-calendar.bm-flatpickr {
+    padding: 12px;
+    width: 338px;
+
+    /* Layout chung cho phần header */
+    .flatpickr-months {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 8px;
+
+        .flatpickr-month {
+            order: 1; 
+            flex: 1;
+            text-align: left;
+            margin-left: 0;
+
+            .flatpickr-current-month {
+                width: unset;
+                position: unset;
+                font-size: 16px;
+                line-height: 145%;
+                color: #18181B;
+                display: flex;
+                align-items: center;
+                padding: 0;
+
+                select, input {
+                    font-weight: 700;
+                }
+
+                input.cur-year {
+                    padding: 0 0 0 .9ch;
+                }
+            }
+        }
+
+        .flatpickr-prev-month, .flatpickr-next-month {
+            position: static;
+            height: unset;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        .flatpickr-prev-month { order: 2; }
+        .flatpickr-next-month { order: 3; }
+    }
+
+    /* Gióng hàng cho Header các Thứ (T2 -> CN) */
+    .flatpickr-weekdays {
+        height: auto;
+        margin-bottom: 8px;
+
+        .flatpickr-weekdaycontainer {
+            display: flex;
+            width: 100%;
+            column-gap: 6px;
+        }
+
+        span.flatpickr-weekday {
+            flex-basis: calc((100% - 36px) / 7);
+            max-width: none;
+            font-weight: 500;
+            font-size: 14px;
+            line-height: 145%;
+            color: #71717A;
+            text-align: center;
+        }
+    }
+
+    /* Cấu hình container chứa ngày */
+    .flatpickr-days {
+        width: 100% !important;
+    }
+
+    .dayContainer {
+        width: 100% !important;
+        min-width: 100% !important;
+        max-width: 100% !important;
+        padding: 0;
+        row-gap: 8px;
+        column-gap: 6px;
+        justify-content: flex-start;
+    }
+
+    /* Cấu hình các ô ngày */
+    .flatpickr-day {
+        font-weight: 500;
+        font-size: 14px;
+        color: #18181B;
+        border-radius: 4px;
+        height: 38px;
+        line-height: 38px;
+        margin: 0 !important;
+        flex-basis: calc((100% - 36px) / 7) !important;
+        max-width: none !important;
+
+        &.selected, 
+        &.startRange, 
+        &.endRange {
+            background: #b35a00 !important;
+            border-color: #b35a00 !important;
+            color: #FFFFFF !important;
+        }
+
+        &.inRange {
+            background: #E8F0F0 !important;
+            border-color: #E8F0F0 !important;
+            color: #18181B;
+            box-shadow: -6px 0 0 #E8F0F0, 6px 0 0 #E8F0F0 !important;
+        }
+
+        &.today {
+            border-color: #b35a00;
+
+            &:hover {
+                background: #b35a00;
+                border-color: #b35a00;
+                color: #ffffff;
+            }
+
+            &.inRange {
+                &:hover {
+                    color: #000000;
+                }
+            }
+        }
+    }
+
+    /* Cấu hình riêng khi ở chế độ RANGE */
+    &.rangeMode {
+        border-radius: 16px;
+        box-shadow: 0px 8px 24px -3px rgba(16, 24, 40, 0.05), 0px 8px 24px -3px rgba(16, 24, 40, 0.1);
+
+        .fp-custom-header {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            text-align: left;
+
+            .fp-input-group {
+                flex: 1;
+
+                &__wrap {
+                    position: relative;
+                }
+
+                &__btn-clear {
+                    position: absolute;
+                    top: 50%;
+                    transform: translateY(-50%);
+                    right: 12px;
+                    line-height: 0;
+                    display: inline-block;
+                    cursor: pointer;
+                }
+
+                label {
+                    display: block;
+                    font-weight: 500;
+                    font-size: 14px;
+                    color: #18181B;
+                    margin-bottom: 6px;
+                }
+
+                input {
+                    width: 100%;
+                    padding: 10px 12px;   
+                    height: 40px;         
+                    background: #FFFFFF;
+                    border: 1px solid #E5E7EB;
+                    box-shadow: 0px 1px 1.5px rgba(44, 54, 53, 0.025);
+                    border-radius: 10px;
+                    font-weight: 500;
+                    font-size: 14px;
+                    color: #18181B;
+
+                    &::placeholder {
+                        color: #A1A1AA;
+                        background: url("data:image/svg+xml,%3Csvg width='20' height='20' viewBox='0 0 20 20' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M2.5 6.66663H17.5M5.83333 1.66663V3.33329M14.1667 1.66663V3.33329M6.25 9.99996C6.25 10.2301 6.06345 10.4166 5.83333 10.4166C5.60321 10.4166 5.41667 10.2301 5.41667 9.99996M6.25 9.99996C6.25 9.76984 6.06345 9.58329 5.83333 9.58329C5.60321 9.58329 5.41667 9.76984 5.41667 9.99996M6.25 9.99996H5.41667M10.4167 9.99996C10.4167 10.2301 10.2301 10.4166 10 10.4166C9.76988 10.4166 9.58333 10.2301 9.58333 9.99996M10.4167 9.99996C10.4167 9.76984 10.2301 9.58329 10 9.58329C9.76988 9.58329 9.58333 9.76984 9.58333 9.99996M10.4167 9.99996H9.58333M14.5833 9.99996C14.5833 10.2301 14.3968 10.4166 14.1667 10.4166C13.9365 10.4166 13.75 10.2301 13.75 9.99996M14.5833 9.99996C14.5833 9.76984 14.3968 9.58329 14.1667 9.58329C13.9365 9.58329 13.75 9.76984 13.75 9.99996M14.5833 9.99996H13.75M5 17.5H15C16.3807 17.5 17.5 16.3807 17.5 15V4.99996C17.5 3.61925 16.3807 2.49996 15 2.49996H5C3.61929 2.49996 2.5 3.61925 2.5 4.99996V15C2.5 16.3807 3.61929 17.5 5 17.5Z' stroke='%23A1A1AA' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E%0A") no-repeat top left / contain, #FFFFFF;
+                        padding-left: 24px;
+                    }
+                }
+            }
+        }
+    }
+}
+
+// Thông báo
+.bm-admin-notice {
+    border-left: 4px solid #72aee6;
+    background: #ffffff;
+    margin: 0 0 20px;
+    box-shadow: 0 1px 1px 0 rgba(0, 0, 0, 0.1);
+    padding: 12px; // Mặc định padding đều các bên nếu KHÔNG có nút dismiss
+    width: 100%;
+    position: relative;
+
+    // Kiểm tra nếu thông báo có chứa nút .notice-dismiss bên trong
+    &:has(.notice-dismiss) {
+        padding-right: 40px; // Chỉ thêm khoảng trống bên phải khi có nút
+    }
+
+    &.notice-error {
+        border-left-color: #d63638;
+    }
+
+    &.notice-success {
+        border-left-color: #00a32a;
+    }
+
+    &__content {
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    .notice-dismiss {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        right: 8px;
+        border: none;
+        margin: 0;
+        padding: 6px;
+        background: transparent;
+        color: #b4b9be;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: opacity 0.2s ease;
+
+        &:hover {
+            opacity: 0.7;
+        }
+
+        &::before {
+            content: "";
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' height='20' width='20' viewBox='0 0 512 512'%3E%3C!--!Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2025 Fonticons, Inc.--%3E%3Cpath fill='%23b4b9be' d='M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM175 175c9.4-9.4 24.6-9.4 33.9 0l47 47 47-47c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9l-47 47 47 47c9.4 9.4 9.4 24.6 0 33.9s-24.6 9.4-33.9 0l-47-47-47 47c-9.4 9.4-24.6 9.4-33.9 0s-9.4-24.6 0-33.9l47-47-47-47c-9.4-9.4-9.4-24.6 0-33.9z'/%3E%3C/svg%3E")
+                no-repeat center center/contain;
+            display: block;
+            height: 20px;
+            width: 20px;
+        }
+    }
+}

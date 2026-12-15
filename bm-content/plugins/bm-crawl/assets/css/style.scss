@@ -1,0 +1,301 @@
+.bm-admin-content {
+    .bm-row {
+        display: flex;
+        gap: 25px;
+        flex-wrap: wrap;
+
+        .bm-column {
+            flex: 1;
+            min-width: 350px;
+            background: #fff;
+            padding: 20px;
+            border-radius: 6px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+
+            .column-title {
+                font-weight: 500;
+                font-size: 16px;
+                margin-bottom: 1.5rem;
+                border-bottom: 2px solid #f1f1f1;
+                padding-bottom: 10px;
+            }
+
+            // Style cho cột cấu trúc bên trái
+            &.settings-column {
+                .form-group {
+                    margin-bottom: 15px;
+
+                    .form-label {
+                        display: block;
+                        font-weight: bold;
+                        margin-bottom: 5px;
+                    }
+
+                    .form-input, .form-select {
+                        width: 100%;
+                        padding: 8px;
+                        border: 1px solid #ccc;
+                        border-radius: 4px;
+                    }
+
+                    .radio-group {
+                        display: flex;
+                        gap: 15px;
+                        margin-top: 5px;
+
+                        .radio-label {
+                            font-weight: normal;
+                            cursor: pointer;
+                        }
+                    }
+
+                    #partial_fields_wrapper {
+                        margin-top: 12px; 
+                        padding-left: 20px; 
+                        border-left: 2px solid #ddd;
+
+                        p {
+                            font-weight: bold; 
+                            font-size: 13px; 
+                            margin-bottom: 8px; 
+                            color: #555;
+                        }
+
+                        .list-option-update {
+                            display: flex; 
+                            flex-direction: column; 
+                            gap: 6px;
+
+                            label {
+                                font-weight: normal; 
+                                font-size: 13px;
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Style cho cột thực thi bên phải
+            &.action-column {
+                .action-recommendation {
+                    color: #666;
+                    font-size: 13px;
+                    line-height: 1.6;
+                }
+
+                .button-group {
+                    margin-top: 20px;
+                    display: flex;
+                    gap: 10px;
+
+                    .btn {
+                        padding: 12px 15px;
+                        border: none;
+                        cursor: pointer;
+                        border-radius: 4px;
+                        font-weight: bold;
+                        flex: 1;
+                        font-size: 14px;
+                        transition: all 0.2s;
+
+                        &.btn-preview {
+                            background: #28a745;
+                            color: #fff;
+                        }
+
+                        &.btn-start {
+                            background: #007bff;
+                            color: #fff;
+                        }
+                    }
+                }
+
+                #progress-container {
+                    margin-top: 25px;
+                    display: none;
+
+                    .progress-info {
+                        display: flex;
+                        justify-content: space-between;
+                        font-size: 13px;
+                        font-weight: bold;
+                        margin-bottom: 5px;
+                        color: #333;
+                    }
+
+                    .progress-track {
+                        width: 100%;
+                        background-color: #e0e0e0;
+                        border-radius: 10px;
+                        height: 18px;
+                        overflow: hidden;
+                        box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.1);
+
+                        #progress-bar {
+                            width: 0%;
+                            height: 100%;
+                            background: linear-gradient(90deg, #28a745, #218838);
+                            transition: width 0.3s ease;
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                        }
+                    }
+                }
+
+                #crawl-status {
+                    margin-top: 15px;
+                    padding: 15px;
+                    border: 1px dashed #ccc;
+                    display: none;
+                    background: #fffde7;
+                    border-radius: 4px;
+                    font-size: 14px;
+                    max-height: 150px;
+                    overflow-y: auto;
+
+                    // Các trạng thái được JS điều khiển class thay vì đổi màu inline
+                    &.status-loading {
+                        background-color: #fffde7;
+                    }
+                    &.status-success {
+                        background-color: #e8f5e9;
+                    }
+                    &.status-error {
+                        background-color: #ffebee;
+                    }
+                    &.status-execute {
+                        background-color: #e3f2fd;
+                    }
+                }
+            }
+        }
+    }
+
+    // Khu vực bảng Preview kết quả ở dưới cùng
+    #preview-container {
+        margin-top: 25px;
+        background: #fff;
+        padding: 20px;
+        border-radius: 6px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        display: none;
+
+        .preview-title {
+            font-weight: 500;
+            font-size: 16px;
+            margin-bottom: 15px;
+            color: #28a745;
+            border-bottom: 2px solid #e8f5e9;
+            padding-bottom: 10px;
+        }
+
+        .preview-url-meta {
+            font-size: 13px;
+            color: #555;
+        }
+
+        .preview-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            font-size: 14px;
+
+            tr {
+                background: #f9f9f9;
+
+                td:first-child {
+                    width: 180px; 
+                    font-weight: bold;
+                    background: #fdfdfd; // Tạo chút khác biệt với cột giá trị nếu muốn
+                }
+            }
+
+            th, td {
+                border: 1px solid #ddd;
+                padding: 10px;
+                text-align: left;
+            }
+
+            th {
+                &:first-child {
+                    width: 180px;
+                }
+            }
+
+            td {
+                #preview-img-wrapper {
+                    margin-bottom: 5px;
+
+                    #preview-thumb-src {
+                        max-width: 180px;
+                        max-height: 120px;
+                        object-fit: cover;
+                        border: 1px solid #ddd;
+                        border-radius: 4px;
+                        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+                        display: none;
+                    }
+                }
+
+                #preview-thumb-url {
+                    font-family: monospace;
+                    font-size: 12px;
+                    color: #666;
+                    word-break: break-all;
+                }
+
+                #preview-content {
+                    max-height: 250px;
+                    overflow-y: auto;
+                    background: #fafafa;
+                    padding: 10px;
+                    border: 1px solid #eee;
+                    border-radius: 4px;
+                }
+
+                .translation-list {
+                    margin: 0;
+                    padding-left: 20px;
+
+                    li {
+                        margin-bottom: 5px;
+
+                        strong {
+                            color: #007bff;
+                            text-transform: uppercase;
+                        }
+
+                        span {
+                            color: #666;
+                            font-size: 13px;
+
+                            code {
+                                font-family: monospace;
+                            }
+                        }
+
+                        a {
+                            font-size: 12px;
+                            color: #28a745;
+                            text-decoration: none;
+                            word-break: break-all;
+                        }
+                    }
+                }
+
+                // Các class helper định dạng text
+                &.text-bold { font-weight: bold; }
+                &.text-blue { color: #0056b3; }
+                &.text-code { font-family: monospace; color: #333; }
+                &.text-muted { color: #555; }
+                &.text-italic { font-style: italic; color: #666; }
+                &.text-pink { color: #e91e63; }
+            }
+        }
+    }
+}
+
+#sitemap_wrapper, #manual_url_wrapper {
+    margin-top: 8px;
+}

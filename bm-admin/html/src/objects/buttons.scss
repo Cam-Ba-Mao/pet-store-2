@@ -1,0 +1,84 @@
+@use "../_core/styles/variables" as *;
+@use "../_core/styles/mixins" as *;
+
+// Button Normal
+.bm-btn {
+    padding: 7px 12px;
+    white-space: nowrap;
+    font-family: $font-family-primary;
+    font-weight: 500;
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--bm-admin-theme-color);
+    border: 1px solid var(--bm-admin-theme-color);
+    border-radius: 4px;
+    background: #f6f7f7;
+    cursor: pointer;
+    appearance: none;
+    outline: none;
+    vertical-align: middle;
+    display: inline-block;
+
+    &.cancel {
+        border: none;
+        color: var(--bm-admin-theme-color);
+        text-decoration: underline;
+        box-shadow: none !important;
+        background: none !important;
+        transform: translateY(0) !important;
+    }
+
+    &:hover {
+        background: #f0f0f1;
+        border-color: var(--bm-admin-theme-color);
+        color: var(--bm-admin-theme-color);
+    }
+
+    &.is-loading {
+        padding-right: 2rem;
+    }
+}
+
+// Button Submit
+.bm-btn-submit {
+    background: var(--bm-admin-theme-color);
+    box-shadow: none;
+    color: #fff;
+    border: none;
+    line-height: 1.4;
+    padding: 8px 16px;
+    display: inline-block;
+    margin: 0;
+    cursor: pointer;
+    border-radius: 4px;
+    white-space: nowrap;
+    outline: 0;
+    appearance: none;
+
+    &:active,
+    &:focus {
+        outline: none;
+        vertical-align: top;
+
+        background: var(--bm-admin-theme-color);
+        border-color: transparent;
+        color: #fff;
+        box-shadow: 0 0 0 var(--bm-admin-border-width-focus, 1.5px) var(--bm-admin-theme-color), inset 0 0 0 1px #fff;
+        outline: 1px solid transparent;
+    }
+
+    &:disabled {
+        color: #a7aaad !important;
+        background: #f6f7f7 !important;
+        border: 1px solid #dcdcde !important;
+        box-shadow: none !important;
+        text-shadow: none !important;
+        cursor: default;
+    }
+
+    &:hover {
+        background: var(--bm-admin-theme-color-darker-10);
+        border-color: transparent;
+        color: #fff;
+    }
+}

@@ -1,0 +1,209 @@
+@use "../../_core/styles/variables" as *;
+@use "../../_core/styles/mixins" as *;
+
+// Import các section cần thiết
+@use "../../components/_common/ProductItem/product-item";
+@use "../../components/_common/RelatedBlog/related-blog";
+   
+.bm-hero {
+    padding-top: 3rem;
+    padding-bottom: 3rem;
+    background-color: $pink; 
+
+    &__item {
+        display: block;
+        width: 100%;
+        aspect-ratio: 1200 / 400;
+        overflow: hidden;
+
+        img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; 
+            object-position: center;
+            transition: opacity 0.3s ease;
+        }
+    }
+
+    &__pagination {
+        position: unset;
+        margin-top: 16px;
+
+        .swiper-pagination-bullet {
+            width: 12px;
+            height: 12px;
+            
+            // --- THÊM CÁC THUỘC TÍNH DƯỚI ĐÂY ---
+            display: inline-block; /* Đảm bảo thuộc tính kích thước và margin/padding hoạt động chuẩn */
+            box-sizing: content-box; /* Giúp padding không làm teo nhỏ vòng tròn 12px lại */
+            padding: 2px; /* Tạo vùng click vô hình xung quanh nút (12px + 10px*2 = 32px) */
+            margin: 0 8px !important; /* Tăng khoảng cách giữa các chấm để không bị dính vào nhau */
+            // ------------------------------------
+
+            &.swiper-pagination-bullet-active {
+                background: $orange;
+            }
+        }
+    }
+}
+
+.bm-category {
+    padding-top: 3rem;
+    padding-bottom: 1.5rem;
+
+    .bm-title {
+        margin-bottom: 2rem;
+    }
+
+    .container {
+        @include breakpoint-down(767px) {
+            max-width: 100%;
+        }
+    }
+    
+    &__row {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+    }
+    
+    &__item {
+        a {
+            display: block;
+            position: relative;
+            overflow: hidden;
+        }
+
+        img {
+            transform: translate3d(-18px, 0, 0) scale(1.1);
+            width: 100%;
+            opacity: 1;
+            transition: opacity .35s, transform .35s;
+            display: block;
+            -webkit-transform-style: preserve-3d;
+        }
+
+        &--caption {
+            position: absolute;
+            top: 18px;
+            left: 30px;
+        }   
+
+        &--title {
+            color: #fff;
+            font-weight: 500;
+            text-transform: uppercase;
+            font-size: 24px;
+            line-height: 1.1;
+            margin: 1rem 0 3rem;
+
+            span {
+                font-weight: 300;
+                font-size: 18px;
+                display: block;
+            }
+        }
+
+        &--button {
+            text-transform: none;
+            color: #ffffff;
+            background-color: #27150b;
+            border-radius: 2px;
+            display: inline-block;
+            cursor: pointer;
+            border: 0;
+            box-shadow: none;
+            transition: background-color .3s ease-out, color .3s ease-out;
+            padding: 0 20px;
+            height: 40px;
+            line-height: 40px;
+        }
+
+        &:hover {
+            img {
+                opacity: 1;
+                transform: translate3d(0, 0, 0) scale(1);
+            }
+
+            .bm-category {
+                &__item {
+                    &--button {
+                        background-color: #8b572a;
+                        color: #ffffff;
+                    }
+                }
+            }
+        } 
+    }
+}
+
+.bm-policy {
+    padding-top: 3rem;
+    padding-bottom: 3rem;
+    // background: #C49A6C;
+    background: $orange;
+
+    &__row {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+
+        @include breakpoint-up(lg) {
+            grid-template-columns: repeat(4, 1fr);
+            gap: 2.5rem;
+        }
+    }
+
+    &__item {
+        display: flex;
+        align-items: stretch;
+        flex-direction: row;
+
+        &--img {
+            width: 60px;
+            height: 60px;
+            display: block;
+            float: left;
+
+            img {
+                transition: all 400ms ease;
+                transform-style: preserve-3d;
+            }
+        }
+
+        &--inner {
+            position: relative;
+            flex: 1 1 auto;
+            width: calc(100% - 100px) !important;
+            display: block;
+            float: left;
+            padding: 0px !important;
+            padding-left: 20px !important;
+            margin: 0;
+
+            span {
+                color: #fff;
+                font-weight: bold;
+                font-size: 15px;
+                text-transform: uppercase;
+            }
+
+            p {
+                color: #fff;
+                font-size: 14px;
+            }
+        }
+
+        &:hover {
+            .bm-policy {
+                &__item {
+                    &--img {
+                        img {
+                            transform: rotateY(360deg);
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

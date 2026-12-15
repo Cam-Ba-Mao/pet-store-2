@@ -1,0 +1,17 @@
+extends ../../_core/layouts/layouts-default
+
+append vars
+    -bodyClass = "page-template-404"
+
+block container                            
+    //- 404
+    section.bm-404
+        .container
+            .bm-404__inner
+                h1.bm-title 404 Not Found
+
+                .bm-404__desc 
+                    p Trang bạn tìm kiếm không tồn tại
+                
+                .bm-404__cta 
+                    a(href="#" class="bm-btn bm-btn-outline") Quay lại trang chủ

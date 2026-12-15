@@ -1,0 +1,59 @@
+section.bm-related-blog
+    .container
+        .bm-related-blog__wrap
+            h2.bm-title.bm-title__medium(data-aos="fade-down" data-aos-duration="600" data-aos-delay="100") Tin tức
+            a(hef="#" class="bm-btn bm-btn-outline-primary") Xem thêm
+
+        .bm-related-blog__inner
+            .bm-related-blog__list.swiper
+                .swiper-wrapper
+                    -
+                        posts = [
+                            {
+                                "img": "sua-tam-cho-cho-meo",
+                                "date" : "15/03/2025",
+                                "title" : "Sữa tắm cho chó mèo: lưu ý khi sử dụng để bảo vệ da lông",
+                                "desc" : "Chọn đúng sữa tắm giúp bảo vệ da lông, ngăn kích ứng và giữ thú cưng luôn sạch khỏe. Khám phá cách dùng an toàn và lưu ý quan trọng.",
+                            },
+                            {
+                                "img": "pate-cho-meo-con",
+                                "date" : "22/02/2025",
+                                "title" : "Pate cho mèo con: Lựa chọn dinh dưỡng tốt nhất 2025",
+                                "desc" : "Pate giàu protein, vitamin và khoáng chất hỗ trợ mèo con tiêu hóa tốt, khỏe mạnh và mượt lông. Xem ngay tiêu chí chọn mua phù hợp.",
+                            },
+                            {
+                                "img": "bang-ten-cho-cho-meo",
+                                "date" : "19/03/2025",
+                                "title" : "Top 05 bảng tên cho chó mèo được ưa chuộng nhất hiện nay",
+                                "desc" : "Bảng tên khắc thông tin giúp giảm nguy cơ thất lạc thú cưng và dễ dàng liên hệ khi cần. Khám phá top 5 mẫu được ưa chuộng hiện nay.",
+                            },
+                            {
+                                "img": "xo-giun-cho-meo",
+                                "date" : "22/01/2025",
+                                "title" : "Hướng dẫn cách xổ giun cho mèo tại nhà hiệu quả",
+                                "desc" : "Xổ giun định kỳ giúp mèo khỏe mạnh, tránh tiêu chảy, suy dinh dưỡng và lây nhiễm cho gia đình. Tìm hiểu cách thực hiện tại nhà an toàn.",
+                            },
+                            {
+                                "img": "vong-co-cho-meo",
+                                "date" : "22/01/2025",
+                                "title" : "Vòng cổ cho mèo: Những lưu ý quan trọng khi chọn mua",
+                                "desc" : "Vòng cổ vừa là phụ kiện vừa hỗ trợ nhận diện, bảo vệ mèo khi di chuyển. Nắm ngay những lưu ý quan trọng để chọn mẫu êm ái, an toàn.",
+                            },
+                            {
+                                "img": "vong-co-cho-cho",
+                                "date" : "05/01/2025",
+                                "title" : "Cách chọn vòng cổ cho chó theo kích cỡ và chất liệu mới nhất",
+                                "desc" : "Kết hợp vòng cổ và dây dắt phù hợp giúp chó thoải mái và an toàn khi dạo chơi. Xem hướng dẫn chọn kích cỡ và chất liệu chuẩn xác.",
+                            },
+                        ]
+
+                    each val in posts
+                        .swiper-slide.bm-related-blog__item
+                            a(href="#" class="bm-related-blog__item--inner")
+                                .bm-related-blog__item--image.bm-img-drop
+                                    img.swiper-lazy(src="./images/blog/"+ val.img +".webp" alt="")
+                                .bm-related-blog__item--date= val.date
+                                h3.bm-related-blog__item--title= val.title
+                                .bm-related-blog__item--desc= val.desc
+            .bm-related-blog-arrow.bm-swiper-arrow.bm-swiper-next
+            .bm-related-blog-arrow.bm-swiper-arrow.bm-swiper-prev

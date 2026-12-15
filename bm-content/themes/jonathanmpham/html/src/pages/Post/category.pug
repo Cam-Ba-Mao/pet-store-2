@@ -1,0 +1,88 @@
+extends ../../_core/layouts/layouts-default
+
+append vars
+    -bodyClass = "page-template-category"
+    -title = "Tự nhận thức"
+
+block container
+    section.bm-category
+        .container 
+            .bm-category__head 
+                h1.bm-title Tự nhận thức
+                .bm-breadcrumb
+                    ul
+                        li
+                            a(href="#") Trang chủ 
+                        li
+                            a.active(href="") Tự nhận thức
+                .bm-category__image
+                    img(src="./images/category/self-awareness.jpg" alt="Tự nhận thức")
+            .bm-editor 
+                p(style="text-align: left") Chuyên mục tổng hợp các bài viết phân tích các khía cạnh của năng lực tự nhận thức, qua đó giúp bạn đọc hình thành tâm thế chủ động và sống đời mãn nguyện.
+                ul
+                    li(style="text-align: left")
+                        strong Trí tuệ xúc cảm: 
+                        | Chia sẻ hướng dẫn và những câu chuyện đời thực về trí tuệ cảm xúc (EQ) – nền tảng cho các mối quan hệ lành mạnh và có chiều sâu.
+                    li(style="text-align: left")
+                        strong Tỉnh thức:
+                        | Kỹ thuật thực hành chánh niệm – tỉnh thức mỗi ngày, góp phần duy trì tinh thần minh mẫn, giảm căng thẳng và tăng cường hạnh phúc.
+                    li(style="text-align: left")
+                        strong Tư duy: 
+                        | Sức mạnh của góc nhìn cá nhân, tư duy cầu tiến, năng lực bền bỉ và suy nghĩ tích cực.
+                    li(style="text-align: left")
+                        strong Phát triển cá nhân:
+                        | Cách thiết lập mục tiêu, quản lý thời gian và tạo động lực bản thân – làm tiền đề cho thành công trong tương lai.
+                    li(style="text-align: left")
+                        strong Cái tôi:
+                        | Chuyên mục chia sẻ về giá trị bản thân và các chiều kích sâu xa đằng sau cái được gọi là “bản ngã”.
+            .bm-category__row 
+                -
+                    items = [
+                        {
+                            "image" : "chu-nghia-hu-vo-hien-sinh-phi-ly-doi-dien-voi-vuc-tham-cuoc-doi",
+                            "title" : "Chủ nghĩa hư vô, hiện sinh & phi lý: Đối diện với “vực thẳm” cuộc đời",
+                            "desc": "Bạn đã bao giờ trải qua tình huống như thế này chưa? Buổi sáng đầu [...]",
+                        },
+                        {
+                            "image" : "55-cau-hoi-hien-sinh-kham-pha-chiem-nghiem-cac-chieu-kich-cua-doi-song",
+                            "title" : "55 câu hỏi hiện sinh: Khám phá & chiêm nghiệm các chiều kích của đời sống",
+                            "desc": "Tổng hợp những câu hỏi hiện sinh sâu sắc và ý nghĩa theo đa dạng [...]",
+                        },
+                        {
+                            "image" : "khung-hoang-hien-sinh-anh-sang-hy-vong-giua-vuc-tham-cuoc-doi",
+                            "title" : "Khủng hoảng hiện sinh: Ánh sáng hy vọng giữa “vực thẳm” cuộc đời",
+                            "desc": "Lần đầu tiên tôi đối mặt với “vực thẳm” của cuộc đời là khi còn [...]",
+                        },
+                        {
+                            "image" : "loi-song-khac-ky-stoicism-12-nguyen-tac-thuc-hanh-hang-dau",
+                            "title" : "Lối sống khắc kỷ (Stoicism): 12 nguyên tắc thực hành hàng đầu",
+                            "desc": "Sơ lược về lối sống khắc kỷ và các nguyên tắc thực hành để hỗ [...]",
+                        },
+                        {
+                            "image" : "amor-fati-yeu-lay-dinh-menh-giao-diem-cua-khac-ky-hien-sinh",
+                            "title" : "Amor Fati (Yêu lấy định mệnh): Giao điểm của khắc kỷ & hiện sinh",
+                            "desc": "Trò chơi điện tử từng là niềm đam mê lớn của tôi thời thơ ấu. [...]",
+                        },
+                        {
+                            "image" : "memento-mori-loi-nhac-nho-ve-su-vo-thuong-cua-cuoc-song-vi-sao-can-song-cho-dung-dan",
+                            "title" : "Memento Mori: Lời nhắc nhở về sự vô thường của cuộc sống & vì sao cần sống cho đúng đắn",
+                            "desc": "Khám phá ý nghĩa của triết lý Memento Mori trên hành trình buông bỏ mọi [...]",
+                        },
+                        {
+                            "image" : "khung-hoang-tam-linh-di-tim-anh-sang-giua-dem-toi-cua-linh-hon",
+                            "title" : "Khủng hoảng tâm linh: Đi tìm ánh sáng giữa “Đêm tối của linh hồn”",
+                            "desc": "Hãy thử hình dung thế này: Sau bao năm vất vả ngược xuôi, cuối cùng [...]",
+                        },
+                        {
+                            "image" : "hiep-si-cua-duc-tin-knight-of-faith-luon-vung-tin-giua-dong-doi-phi-ly",
+                            "title" : "Hiệp sĩ của Đức tin (Knight of Faith): Luôn vững tin giữa dòng đời “phi lý”",
+                            "desc": "Chắc hẳn ai trong chúng ta cũng từng trải qua những khoảnh khắc mà khi [...]",
+                        },
+                        {
+                            "image" : "muc-tu-cua-hien-huu-hirt-des-seins-tro-thanh-nguoi-canh-giu-the-gian",
+                            "title" : "Mục tử của Hiện hữu (Hirt des Seins): Trở thành người canh giữ thế gian",
+                            "desc": "Đây có phải là một ngày sống rất “điển hình” của thời hiện đại phải [...]",
+                        },
+                    ]
+                each val, key in items
+                    include ../../components/PostCard/post-card

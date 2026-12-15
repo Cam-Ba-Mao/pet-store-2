@@ -1,0 +1,159 @@
+import gulp from 'gulp';
+const { src, dest, lastRun, watch, series, parallel } = gulp;
+
+import autoprefixer from 'gulp-autoprefixer';
+import babel from 'gulp-babel';
+import browserSyncConnector from 'browser-sync';
+const browserSync = browserSyncConnector.create();
+import cleanCSS from 'gulp-clean-css';
+import concat from 'gulp-concat';
+import { deleteAsync } from 'del'; // Chú ý: del bản mới dùng deleteAsync
+import dependents from 'gulp-dependents';
+import filter from 'gulp-filter';
+import sharpOptimizeImages from 'gulp-sharp-optimize-images';
+import newer from 'gulp-newer';
+import pug from 'gulp-pug';
+import rename from 'gulp-rename';
+import * as dartSass from 'sass';
+import gulpSass from 'gulp-sass';
+const sass = gulpSass(dartSass);
+import terser from 'gulp-terser';
+
+/**
+ * Define dependents
+ */
+const dependentsPugConfig = {
+    '.pug': {
+        parserSteps: [
+            /^\s*(?:extends|include)\s+(.+?)\s*$/gm,
+            function (str) {
+                const absolute = str.match(/^[\\/]+(.+)/);
+                if (absolute) {
+                    str = resolve(absolute[1]);
+                }
+                return [str];
+            },
+        ],
+        prefixes: ['_'],
+        postfixes: ['.pug'],
+    }
+};
+
+const filterAllPages = () => filter((file) => file.path.includes('pages'));
+const filterPages = () => filter(['**/*.pug', '!**/_*.pug']);
+
+/**
+ * Define paths
+ */
+
+const SRC = 'src/';
+const DEST = 'dist/';
+
+/**
+ * Tasks
+ */
+
+export function clean() {
+    return deleteAsync([DEST]);
+}
+
+export function images() {
+    return src([SRC + 'assets/images/**/*'], { since: lastRun(images) })
+        .pipe(newer(DEST + 'images'))
+        .pipe(sharpOptimizeImages({
+            // Nén JPEG
+            jpg_to_jpg: {
+                quality: 80,
+            },
+            // Nén PNG
+            png_to_png: {
+                quality: 80,
+                compressionLevel: 9,
+            },
+            // Nén WebP
+            webp_to_webp: {
+                quality: 80,
+            },
+            gif_to_gif: {},
+        }))
+        .pipe(dest(DEST + 'images'));
+}
+
+export function fonts() {
+    return src(SRC + 'assets/fonts/**/*', { encoding: false }) // Ép Gulp không đọc nội dung file
+        .pipe(dest(DEST + 'fonts/'));
+}
+
+export function fontawesome() {
+    return src([SRC + 'assets/font-awesome/**/*'], { encoding: false })
+        .pipe(dest(DEST + 'font-awesome'))
+}
+
+export function html() {
+    return src(SRC + '**/*.pug', { since: lastRun(html), encoding: 'utf8' }) 
+        .pipe(dependents(dependentsPugConfig))
+        .pipe(filterAllPages())
+        .pipe(filterPages())
+        .pipe(pug({ pretty: '    ' }))
+        .pipe(rename({ dirname: '' }))
+        .pipe(dest(DEST))
+        .pipe(browserSync.stream({once: true}));
+}
+
+export function css() {
+    return src(SRC + 'main.scss', { sourcemaps: true })
+        .pipe(sass({ outputStyle: 'expanded' }).on('error', sass.logError))
+        .pipe(autoprefixer({ cascade: false }))
+        .pipe(dest(DEST + 'css', { sourcemaps: true }))
+        .pipe(browserSync.stream())
+        .pipe(cleanCSS({ debug: true }, (details) => {
+            console.log(`${details.name}: ${details.stats.originalSize} -> ${details.stats.minifiedSize}`);
+        }))
+        .pipe(rename({ suffix: '.min' }))
+        .pipe(dest(DEST + 'css'));
+}
+
+export function js() {
+    return src(
+        [SRC + 'main.js', SRC + 'components/**/*.js', SRC + 'pages/**/*.js'],
+        { sourcemaps: false }
+    )
+        .pipe(concat('scripts.js'))
+        .pipe(babel({ presets: ['@babel/preset-env'] }))
+        .pipe(dest(DEST + 'js'))
+        .pipe(terser())
+        .pipe(rename('scripts.min.js'))
+        // .pipe(sourcemaps.write('.'))
+        .pipe(dest(DEST + 'js'));
+}
+
+export function pluginsCss() {
+    return src([SRC + 'assets/plugins/*.css', '!' + SRC + 'assets/plugins/_*.css'])
+        .pipe(dest(DEST + 'css'));    
+}
+
+export function pluginsJs() {
+    return src([SRC + 'assets/plugins/*.js', '!' + SRC + 'assets/plugins/_*.js'])
+        .pipe(dest(DEST + 'js'));
+}
+
+function watcher() {
+    browserSync.init({
+        server: DEST,
+        port: 8191,
+        injectChanges: false,
+        notify: false,
+    });
+    watch(SRC + '**/*.pug', html);
+    watch([SRC + '**/*.scss', '!' + SRC + 'assets/**/*.scss'], css);
+    watch([SRC + 'main.js', SRC + 'components/**/*.js', SRC + 'pages/**/*.js'], js);
+}
+
+/**
+ * Export tasks
+ */
+export const build = series(clean, images, fonts, html, css, js, pluginsCss, pluginsJs, fontawesome);
+export const plugins = parallel(pluginsCss, pluginsJs, fontawesome);
+export const start = series(html, css, js, watcher);
+
+export default build;

@@ -1,0 +1,72 @@
+extends ../../_core/layouts/layouts-default
+
+append vars
+    -title = "Khách hàng Đăng nhập"
+    -bodyClass = "page-login-form"
+    -typeMenu = ""
+
+block pageStyles
+    link(rel="stylesheet" href="./css/pages/login-form.min.css")
+
+block container
+
+    section.bm-guest-login
+        .container 
+            .bm-guest-login__title Đăng nhập
+            .bm-guest-login__wrap
+                .bm-guest-login__row 
+                    .bm-guest-login__form 
+                        form(action="#" method="POST" class="bm-frontend-form")
+                            .bm-field-container
+                                .bm-field
+                                    label(class="bm-field-label" for="username") Tên đăng nhập 
+                                        span.bm-required-label &nbsp;*
+                                    input(type="text" class="bm-form-control" placeholder="Nhập tên đăng nhập" id="username" name="username" autocomplete="off" required)
+
+                                .bm-field
+                                    label(class="bm-field-label" for="password") Mật khẩu
+                                        span.bm-required-label &nbsp;*
+                                    input(type="text" class="bm-form-control" placeholder="Nhập mật khẩu" id="password" name="password" autocomplete="off" required)
+                                
+                                .bm-field.field-layout
+                                    .bm-layout-row
+                                        .bm-layout-column
+                                            .bm-field.field-checkbox.hide-label
+                                                .bm-field-label Ghi nhớ đăng nhập
+                                                ul
+                                                    li
+                                                        input(type="checkbox" class="bm-form-control" id="remember-me" name="remember-me" value="ok")
+                                                        label.bm-field-label-inline(for="remember-me") Ghi nhớ đăng nhập                 
+                                        .bm-layout-column
+                                            .bm-field.forgot-password
+                                                a(href="./forgot-password.html") Quên mật khẩu                
+
+                            .bm-submit-container
+                                button(type="submit" class="bm-submit bm-btn bm-btn-primary") Đăng nhập
+                        .bm-guest-login__text-or
+                            span 
+                            span Hoặc
+                            span
+                        .bm-social-login
+                            //- script.
+                            //-     window.GOOGLE_CLIENT_ID = "{{ googleClientId|e('js') }}";
+                    
+                            button.bm-btn-social-login.bm-btn-google-login.is-loading#bm-ggLogin
+                                img(src="./images/login/icon-login-google.svg", alt="icon-login-google") 
+                                span Đăng nhập với Google
+                            a.bm-btn-social-login.bm-btn-zalo-login(href="#") 
+                                img(src="./images/login/icon-login-zalo.svg", alt="icon-login-zalo") 
+                                span Đăng nhập với Zalo
+                    .bm-guest-login__content
+                        h3 Nếu bạn chưa là thành viên? Đăng ký ngay để:
+                        ul 
+                            li Được hưởng đầy đủ các ưu đãi mua hàng
+                            li Cập nhật thông tin sản phẩm mới, tin tức ngành, tin khuyến mại
+                            li Cập nhật giá sản phẩm, báo giá hàng ngày
+                            li Theo dõi quản lý đơn hàng, điểm thưởng mua hàng
+                            li Ưu đã bảo hành, giảm giá mua hàng và phí dịch vụ
+                        .bm-guest-login__cta 
+                            a(href="#" class="bm-btn bm-btn-primary") Đăng ký ngay
+block pageScripts
+    script(src="./js/pages/register-form.min.js")
+    script(src="./js/pages/login-form.min.js")

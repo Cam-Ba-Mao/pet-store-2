@@ -1,0 +1,54 @@
+.bm-fordev
+    input#bm-fordev-toggler(type="checkbox")
+    .bm-fordev__inner
+        label.bm-fordev__header(for="bm-fordev-toggler") FOR DEV
+        .bm-fordev__body
+            .bm-fordev__title
+                .bm-custom-control
+                    input(type="checkbox" id="enable-admin-bar")
+                    label(for="enable-admin-bar") Admin bar
+            .bm-fordev__content
+                -
+                    devNav = [
+                        {
+                            "name": "Login",
+                            "url": "./login.html"
+                        },
+                        {
+                            "name": "Lost password",
+                            "url": "./lostpassword.html"
+                        },
+                        {
+                            "name": "Confirm lost password",
+                            "url": "./confirm-lostpassword.html"
+                        },
+                        {
+                            "name": "Reset password",
+                            "url": "./reset-password.html"
+                        },
+                        {
+                            "name": "Home",
+                            "url": "./index.html"
+                        },
+                        {
+                            "name": "Page",
+                            "url": "./page.html"
+                        },
+                        {
+                            "name": "Page Create",
+                            "url": "./page-create.html"
+                        },
+                        {
+                            "name": "Page edit",
+                            "url": "./page-edit.html"
+                        },
+                        {
+                            "name": "Post",
+                            "url": "./post.html"
+                        },
+                    ]
+                    
+                ul.bm-fordev-list
+                    each val in devNav
+                        li
+                            a(href= val["url"])= val["name"]

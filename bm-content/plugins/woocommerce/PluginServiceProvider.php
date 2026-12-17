@@ -52,6 +52,24 @@ class PluginServiceProvider extends ServiceProvider
             if (is_admin()) {
                 // 🔹 Init admin
                 \BmContent\Plugins\Woocommerce\Classes\Admin::init();
+
+                add_filter('bm_available_page_templates', function ($templates) {
+                    $wooTemplates = [
+                        'page-templates/shop'             => 'Shop',
+                        'page-templates/cart'             => 'Cart',
+                        'page-templates/checkout'         => 'Checkout',
+                        'page-templates/checkout-success' => 'Checkout Success',
+                    ];
+
+                    foreach ($wooTemplates as $key => $label) {
+                        // Chỉ thêm nếu chưa có trong theme (hoặc ghi đè tùy ý)
+                        if (!array_key_exists($key, $templates)) {
+                            $templates[$key] = $label;
+                        }
+                    }
+
+                    return $templates;
+                }, 10, 1);
                 
                 // 🔹 Only load hook when needed (performance)
                 // if(SCREEN_ID === 'product') {

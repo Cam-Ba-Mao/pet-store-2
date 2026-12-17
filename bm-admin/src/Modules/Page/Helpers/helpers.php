@@ -29,11 +29,9 @@ if (!function_exists('bm_get_available_templates')) {
         $phpFiles = bm_get_all_php_files_in_theme();
         $themeDir = realpath(get_template_directory());
 
-        return collect($phpFiles)->mapWithKeys(function ($file) use ($themeDir) {
-
+        $templates = collect($phpFiles)->mapWithKeys(function ($file) use ($themeDir) {
             $filePath = realpath($file);
 
-            // 👉 luôn ra relative path: template-parts/xxx/yyy
             $relative = \Illuminate\Support\Str::after(
                 $filePath,
                 $themeDir . DIRECTORY_SEPARATOR
@@ -43,7 +41,6 @@ if (!function_exists('bm_get_available_templates')) {
 
             $contents = file_get_contents($file);
 
-            // Chỉ lấy file có Template Name
             if (preg_match('/Template Name:\s*(.+)/i', $contents, $matches)) {
                 $label = trim($matches[1]);
                 return [$relative => $label];
@@ -51,5 +48,10 @@ if (!function_exists('bm_get_available_templates')) {
 
             return [];
         });
+
+        // Bắn hook cho plugin/theme thêm hoặc chỉnh sửa danh sách page template trong Admin
+        $filtered = apply_filters('bm_available_page_templates', $templates->all(), $themeDir);
+
+        return collect(is_array($filtered) ? $filtered : $templates->all());
     }
 }

@@ -101,8 +101,9 @@ class Checkout
         $data = \BmAdmin\Modules\Page\Models\PageModel::findOrFail($id)->toArray();
         $data = array_merge($data, get_fields($id) ?? []);
 
-        $pageCheckOutID = get_page_id_by_template('page-templates/checkout-success');
-        $linkCheckoutSuccess = $pageCheckOutID ? get_page_link($pageCheckOutID) : '';
+        $shopPageId = get_page_id_by_template('page-templates/shop');
+        $shopUrl = $shopPageId ? get_page_link($shopPageId) : url('/shop');
+        $data['shopUrl'] = $shopUrl;
 
         $paymentMethod = \BmContent\Plugins\Woocommerce\Models\PaymentMethodModel::where('code', 'vnpay')->first();
         $vnp_HashSecret = $paymentMethod->settings['vnp_HashSecret'] ?? '';

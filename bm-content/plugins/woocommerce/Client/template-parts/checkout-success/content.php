@@ -2,7 +2,7 @@
     <div class="container">
         <div class="bm-checkout-success__inner">
             <div class="bm-checkout-success__image">
-                <img src='<?= get_template_directory_uri() . '/html/dist/images/checkout/checkout-success.svg' ?>' alt="checkout-success">
+                <img src='<?= plugin_url('woocommerce/html/dist/images/checkout/checkout-success.svg'); ?>' alt="checkout-success">
             </div>
             <h1 class="bm-checkout-success__title">Đặt hàng thành công!</h1>
             <div class="bm-checkout-success__desc"> 
@@ -46,7 +46,7 @@
                 </div>
             </div>
             <div class="bm-checkout-success__cta">
-                <a class="bm-btn bm-btn-primary" href="<?= URL::to('/') ?>">Quay lại trang chủ</a>
+                <a class="bm-btn bm-btn-primary" href="<?= $page['shopUrl'] ?>">Tiếp tục mua hàng</a>
             </div>
         </div>
     </div>

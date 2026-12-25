@@ -1,0 +1,50 @@
+/* editor-content.scss: kiểu ảnh do CKEditor 5 chèn, nạp ngoài website.
+   CKEditor 5 canh ảnh bằng class chứ không bằng style nên theme cần các luật này. */
+.image,
+.image-inline {
+    &.image_resized {
+        display: block;
+        box-sizing: border-box;
+        max-width: 100%;
+
+        img { width: 100%; }
+    }
+
+    &.image-style-align-left {
+        float: left;
+        margin: 0 1.5em 1em 0;
+    }
+
+    &.image-style-align-right {
+        float: right;
+        margin: 0 0 1em 1.5em;
+    }
+}
+
+figure.image {
+    display: table;
+    clear: both;
+    margin: 1em auto;
+    text-align: center;
+
+    img {
+        display: block;
+        max-width: 100%;
+        height: auto;
+        margin: 0 auto;
+    }
+
+    &.image-style-align-left,
+    &.image-style-align-right {
+        clear: none;
+    }
+
+    > figcaption {
+        display: table-caption;
+        caption-side: bottom;
+        padding: .6em;
+        font-size: .875em;
+    }
+
+    &.image_resized > figcaption { display: block; }
+}

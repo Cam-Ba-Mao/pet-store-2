@@ -106,9 +106,9 @@ var news = {
 						<label>
 							<input type="checkbox" name="categories[]" value="${catId}" checked>
 							<input type="radio" name="cat_id" value="${catId}">
-							${name}
 						</label>
 					`;
+					newItem.querySelector('label').append(name);
 
 					if (parentId) {
 						// Tìm category cha
@@ -160,10 +160,9 @@ var news = {
 
 		if (!metabox || !jaxtag) return;
 
-		const taglist = jaxtag.querySelector('.jaxtag__list');
-
-		// Click ngoài danh sách tag thì xóa
+		// Click ngoài danh sách gợi ý thì xóa (danh sách được nạp sau nên phải tìm lúc click)
 		document.addEventListener('click', (e) => {
+			const taglist = jaxtag.querySelector('.jaxtag__list');
 			if (taglist && !taglist.contains(e.target)) {
 				taglist.remove();
 			}
@@ -361,6 +360,20 @@ var news = {
 	init: () => {
 		news.categoryAdder();
 		news.tagAdder();
+
+		// Enter / Escape trong khung sửa nhanh: chỉ đăng ký một lần
+		document.addEventListener('keydown', (ev) => {
+			const editjs = document.getElementById('editjs');
+			if (!editjs) return;
+
+			if (ev.key === 'Enter' && ev.target.tagName !== 'TEXTAREA') {
+				ev.preventDefault();
+				editjs.querySelector('.btn-submit')?.click();
+			} else if (ev.key === 'Escape') {
+				editjs.querySelector('.btn-cancel')?.click();
+			}
+		});
+
 		news.doAction('click', '.row-action-editjs', (el) => {
 			const rowitem = el.closest('tr.row-item');
 			const tablelist = rowitem.closest('table');
@@ -466,20 +479,6 @@ var news = {
 								});
 						});
 					}
-
-					// Enter / Escape key
-					document.addEventListener('keydown', (ev) => {
-						const editjs = document.getElementById('editjs');
-						if (editjs) {
-							if (ev.key === "Enter") {
-								ev.preventDefault();
-								editjs.querySelector('.btn-submit')?.click();
-							}
-							if (ev.key === "Escape") {
-								editjs.querySelector('.btn-cancel')?.click();
-							}
-						}
-					});
 				});
 		});
 	}

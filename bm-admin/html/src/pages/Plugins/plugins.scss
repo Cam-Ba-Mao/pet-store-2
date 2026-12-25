@@ -46,7 +46,7 @@ body.module-plugins {
                 .bm-tab-content [data-tab-content] {
                     h4 {
                         font-weight: 600;
-                        font-style: 14px;
+                        font-size: 14px;
                         margin-bottom: 1rem;
                     }
 
@@ -98,11 +98,6 @@ body.module-plugins {
             top: 1rem;
             right: 1rem;
 
-            &__icon {
-                &::before, &::after {
-                    // border-color: #ffffff;
-                }
-            }
         }
 
         &__banner {

@@ -1,39 +1,5 @@
-// const themes = [
-//     {
-//         img: './images/screenshot.png',
-//         title: 'PetStore',
-//         version: '1.0',
-//         author: 'Cầm Bá Mão',
-//         description: [
-//             'Pet Store là giao diện thiết kế tối ưu cho các cửa hàng bán sản phẩm thú cưng.',
-//             'Giao diện hỗ trợ trải nghiệm mượt mà trên mọi thiết bị...',
-//             'Phù hợp cho các shop thú cưng, spa, doanh nghiệp...'
-//         ]
-//     },
-//     {
-//         img: './images/screenshot.png',
-//         title: 'Twenty Twenty-Four',
-//         version: '2.1',
-//         author: 'WordPress Team',
-//         description: [
-//             'Một theme hiện đại, đa mục đích...',
-//             'Thiết kế linh hoạt, tối ưu Gutenberg...',
-//         ]
-//     },
-//     {
-//         img: './images/screenshot.png',
-//         title: 'Twenty Twenty-Three',
-//         version: '2.0',
-//         author: 'WordPress Team',
-//         description: [
-//             'Theme nhẹ, tối ưu tốc độ...',
-//             'Phù hợp blog và các trang đơn giản...',
-//         ]
-//     }
-// ];
-const themes = window.themeData;
-
 function modalTheme() {
+    const themes = window.themeData || [];
     const modal = document.querySelector('.bm-single-theme');
     const themeItems = document.querySelectorAll('.bm-theme-item');
     const btnClose = document.querySelector('.bm-single-theme__close');
@@ -50,7 +16,6 @@ function modalTheme() {
     const bottomBtn = document.querySelector('.bm-single-theme__bottom .bm-btn');
 
     if (!modal || !themeItems.length || !imgEl || !nameEl || !versionEl || !authorEl || !descBox || !currentLabel || !bottomBtn) {
-        // console.warn('Theme modal elements missing!');
         return;
     }
 
@@ -59,7 +24,6 @@ function modalTheme() {
     // Hàm render theme vào modal
     function loadTheme(index) {
         const t = themes[index];
-        console.log(t);
 
         imgEl.src = t.screenshot;
         nameEl.childNodes[0].nodeValue = t.name + " "; // giữ span version

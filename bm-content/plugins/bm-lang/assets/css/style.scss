@@ -79,7 +79,7 @@ th.column-lang {
 /* Tùy chỉnh màu nền khi đang kích hoạt lọc ngôn ngữ */
 .bm-adminbar {
     .filtered-languages {
-        background-color: var(--bm-admin-sidebar-active-bg); /* Thay đổi màu nền tùy ý */
+        background-color: var(--bm-admin-theme-color); /* Thay đổi màu nền tùy ý */
 
         > a {
             color: #fff; /* Đổi màu chữ/icon nếu cần */

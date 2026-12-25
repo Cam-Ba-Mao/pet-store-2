@@ -61,7 +61,7 @@ body.bm-login.module-login, .bm-login.module-otp {
             color: #50575e;
 
             &:hover {
-                color: #135e96;
+                color: var(--bm-admin-theme-color);
             }
         }
     }

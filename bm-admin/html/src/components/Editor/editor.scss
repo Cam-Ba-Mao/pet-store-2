@@ -1,0 +1,57 @@
+@use "../../_core/styles/variables" as *;
+/* editor.scss: khung CKEditor 5 trong admin (TinyMCE có CSS riêng trong iframe) */
+.ck.ck-editor {
+    --ck-color-focus-border: var(--bm-admin-theme-color);
+    --ck-color-base-border: #{$border-color};
+    max-width: 100%;
+}
+
+// Chiều cao theo loại ô soạn thảo, nội dung dài thì cuộn bên trong
+@each $mode, $height in (full: 600px, short: 300px, note: 200px) {
+    textarea.editor-#{$mode} + .ck-editor .ck-editor__main > .ck-editor__editable,
+    textarea.editor-#{$mode} + .ck-editor .ck-source-editing-area {
+        height: $height;
+        overflow-y: auto;
+    }
+}
+
+// CKEditor 5 không dùng iframe nên phải trả lại kiểu chữ mà reset.scss đã xóa
+.ck.ck-content {
+    padding: 10px 20px;
+    color: #333;
+    font-size: 16px;
+    line-height: 1.6;
+
+    p,
+    ul,
+    ol,
+    pre,
+    table,
+    blockquote,
+    h1, h2, h3, h4, h5, h6 {
+        margin: 0 0 1rem;
+    }
+
+    h1 { font-size: 2em; }
+    h2 { font-size: 1.5em; }
+    h3 { font-size: 1.25em; }
+    h4 { font-size: 1.1em; }
+    h5 { font-size: 1em; }
+    h6 { font-size: .9em; }
+
+    ul,
+    ol {
+        padding-left: 40px;
+    }
+
+    ul { list-style: disc; }
+
+    a { text-decoration: underline; }
+}
+
+// Cửa sổ và bảng chọn của CKEditor nằm trên thanh admin
+:root {
+    --ck-z-default: 10;
+    --ck-z-panel: 10000;
+    --ck-z-dialog: 10001;
+}

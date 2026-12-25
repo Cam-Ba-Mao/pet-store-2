@@ -30,14 +30,9 @@
 
                 const element = e.target;
                 if (element.matches('.bm-generate-pw')) {
-                    let password = '';
                     const fieldPwd = document.getElementById('reset-pwd');
                     const charset = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()_+{}[]:;<>,.?/=|~`-';
-                    for (let i = 0; i < 16; i++) {
-                        let randomIndex = Math.floor(Math.random() * charset.length);
-                        password += charset[randomIndex];
-                    }
-                    fieldPwd.value = password;
+                    fieldPwd.value = generatePassword(16, charset);
                     fieldPwd.focus();
                     checkPasswordStrength();
                 }

@@ -4,51 +4,31 @@ var users = {
 
 		switch (action) {
 			default:
-				// Gửi AJAX POST (dùng fetch)
-				fetch(ajaxUrl, {
-					method: "POST",
-					headers: {
-						"Content-Type": "application/x-www-form-urlencoded",
-					},
-					body: new URLSearchParams({
-						_token: bm_vars.csrf_token,
-					})
-				})
-					.then(response => response.text()) 
-					.then(data => {
-						btn.style.display = "none"; // ẩn nút "Tạo mật khẩu"
+				btn.style.display = "none"; // ẩn nút "Tạo mật khẩu"
 
-						const length = 12;
-						const charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()_+";
-						let password = "";
-						for (let i = 0; i < length; i++) {
-							const randomIndex = Math.floor(Math.random() * charset.length);
-							password += charset[randomIndex];
-						}
+				const password = generatePassword(12, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()_+");
+				const container = node.querySelector("#generated-password-field");
 
-						const container = node.querySelector("#generated-password-field");
+				if (container && !document.getElementById("password")) {
+					container.innerHTML = `
+						<div class="password-input-wrapper">
+							<input type="text" name="user_pass" id="password" minlength="8" required class="bm-form-control check-pwd regular-text">
+							<div id="pass-strength-result"></div>
+						</div>
+						<button name="hide-pw" type="button" id="hide-pw" class="bm-btn">
+							<i class="fa-solid fa-eye-slash"></i>Ẩn đi
+						</button>
+						<button name="cancel-pw" type="button" id="cancel-pw" class="bm-btn">Hủy</button>
+					`;
+				}
 
-						if (container && !document.getElementById("password")) {
-							container.innerHTML = `
-								<div class="password-input-wrapper">
-									<input type="text" name="user_pass" value="${password}" id="password" minlength="8" required class="bm-form-control check-pwd regular-text">
-									<div id="pass-strength-result"></div>
-								</div>
-								<button name="hide-pw" type="button" id="hide-pw" class="bm-btn">
-									<i class="fa-solid fa-eye-slash"></i>Ẩn đi
-								</button>
-								<button name="cancel-pw" type="button" id="cancel-pw" class="bm-btn">Hủy</button>
-							`;
-						}
-
-						const pwdInput = document.getElementById("password");
-						if (pwdInput) {
-							checkPasswordStrength(); // kiểm tra ban đầu
-							pwdInput.focus();
-							pwdInput.addEventListener("input", checkPasswordStrength);
-						}
-					})
-					.catch(err => console.error("❌ error", err));
+				const pwdInput = document.getElementById("password");
+				if (pwdInput) {
+					pwdInput.value = password;
+					checkPasswordStrength(); // kiểm tra ban đầu
+					pwdInput.focus();
+					pwdInput.addEventListener("input", checkPasswordStrength);
+				}
 				break;
 
 			case "cancel":
@@ -82,23 +62,6 @@ var users = {
 		}
 	},
 
-	rowActions: function (action) {
-		document.addEventListener("click", function (e) {
-			const target = e.target.closest(".row-action-" + action);
-			if (!target) return;
-			const row = target.closest("tr.row-item");
-			if (!row) return;
-
-			const rowid = Number(row.id.replace("row-", ""));
-
-			if (action === "delete" && !confirm(jLang.user_delete_mess)) {
-				e.preventDefault();
-				return false;
-			}
-			return rowid;
-		});
-	},
-
 	bulkActions: function (tag, action = false) {
 		const form = tag.form;
 		let name = tag.name;
@@ -125,17 +88,12 @@ var users = {
 
 	init: function () {
 		document.addEventListener("click", function (e) {
-			if (e.target.matches("#hide-pw")) {
+			// closest: bấm trúng icon bên trong nút vẫn nhận
+			const pwBtn = e.target.closest("#hide-pw, #cancel-pw, #generate-pw");
+			if (pwBtn) {
 				e.preventDefault();
-				users.password(e.target, "hide");
-			}
-			if (e.target.matches("#cancel-pw")) {
-				e.preventDefault();
-				users.password(e.target, "cancel");
-			}
-			if (e.target.matches("#generate-pw")) {
-				e.preventDefault();
-				users.password(e.target, "generate");
+				users.password(pwBtn, pwBtn.id.replace("-pw", ""));
+				return;
 			}
 			if (e.target.matches(".btn-search")) {
 				users.bulkActions(e.target, "search");

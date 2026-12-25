@@ -1,24 +1,6 @@
 (function () {
 
     const hoverShowSubmenu = function () {
-        // Hover cho menu cấp 1
-        document.querySelectorAll('.bm-admin-sidebar > ul > li:not(.line)').forEach(li => {
-            li.addEventListener('mouseenter', () => {
-                const subMenu = li.querySelector('.sub-menu');
-                if ((!subMenu || !isVisible(subMenu)) && !li.classList.contains('hover')) {
-                    const dropdown = li.querySelector('.dropdown-menu');
-                    if (dropdown) dropdown.style.display = 'block';
-                    li.classList.add('hover');
-                }
-            });
-
-            li.addEventListener('mouseleave', () => {
-                const dropdown = li.querySelector('.dropdown-menu');
-                if (dropdown) dropdown.style.display = 'none';
-                li.classList.remove('hover');
-            });
-        });
-
         // Hover cho dropdown cấp con
         document.querySelectorAll('[dropdown] > li').forEach(li => {
             li.addEventListener('mouseenter', () => {
@@ -86,17 +68,6 @@
                 icon.classList.add('fa-arrow-circle-right');
             }
         }
-    }
-
-    function isVisible(el) {
-        if (!el) return false;
-        const style = window.getComputedStyle(el);
-        return (
-            style.display !== 'none' &&
-            style.visibility !== 'hidden' &&
-            style.opacity !== '0' &&
-            el.offsetParent !== null
-        );
     }
 
     const handleDropdownSidebar = () => {        
@@ -293,10 +264,6 @@
                 const submenu = item.querySelector('.dropdown-submenu');
                 if (submenu) submenu.style.display = 'none';
             });
-        });
-
-        window.addEventListener('resize', () => {
-            // Có thể thêm xử lý nếu cần
         });
     });
 

@@ -1,9 +1,5 @@
 <!DOCTYPE html>
-@php 
-    // Hàm nguyên bản của WP để lấy metadata của user
-    $current_color = get_user_meta(session('user_id'), 'admin_color', true);
-@endphp
-<html lang="{{ admin_locale() }}" {!! $current_color ? 'data-theme="' . $current_color . '"' : '' !!}>
+<html lang="{{ admin_locale() }}" data-theme="{{ admin_color_scheme() }}">
     <head>
         <meta charset="utf-8">
         <meta http-equiv="X-UA-Compatible" content="IE=edge">
@@ -25,14 +21,11 @@
             bm_enqueue_style('select', bm_admin_directory_uri('html/dist/css/bm-select.min.css'), true);
             bm_enqueue_style('lib', bm_admin_directory_uri('html/dist/css/bm-lib.min.css'), true);
             bm_enqueue_style('flatpickr', bm_admin_directory_uri('html/dist/css/flatpickr.min.css'), true);
+            enqueue_admin_editor('styles');
             bm_enqueue_style('admin', bm_admin_directory_uri('html/dist/css/admin.min.css'), true);
             do_action('admin_head')
         @endphp
         @php bm_print_styles(); @endphp
-        @php
-            $file = bm_admin_directory_uri('html/json-lang/jlang-' . admin_locale() . '.json');
-            $json = file_exists($file) ? file_get_contents($file) : '{}';
-        @endphp
         <script>
             var MODULEJS = '{{ PAGENOW }}';
             var BASE_URL = '{{ url('') }}';
@@ -41,15 +34,10 @@
                 "ajax_url" : "{{ url('bm-ajax') }}",
                 "csrf_token" : "{{ csrf_token() }}",
                 "taxonomy" : "{{ TAXONOMY ?? '' }}",
-                "screen_id" : "{{ SCREEN_ID ?? '' }}"
+                "screen_id" : "{{ SCREEN_ID ?? '' }}",
+                "editor" : "{{ admin_editor() }}"
             };
             var ajaxUrl = '{{ request()->url() }}';
-            var jLang = @json(
-                json_decode(
-                    $json, 
-                    true
-                )
-            );
         </script>
     </head>
     @php
@@ -106,9 +94,8 @@
             bm_enqueue_script('select', bm_admin_directory_uri('html/dist/js/bm-select.min.js'), true);
             bm_enqueue_script('lib', bm_admin_directory_uri('html/dist/js/bm-lib.min.js'), true);
             bm_enqueue_script('tooltip', bm_admin_directory_uri('html/dist/js/bm-tooltip.min.js'), true);
-            // CKEditor
-            bm_enqueue_script('ckeditor', bm_admin_directory_uri('html/dist/editors/ckeditor/ckeditor.js'), true);
-            bm_enqueue_script('tinymce', bm_admin_directory_uri('html/dist/editors/tinymce/tinymce.min.js'), true);
+            // Chỉ tải trình soạn thảo đang chọn trong Cài đặt > Tổng quan
+            enqueue_admin_editor('scripts');
             // Template script
             bm_enqueue_script('admin', bm_admin_directory_uri('html/dist/js/admin.min.js'), true);
             do_action('admin_footer')

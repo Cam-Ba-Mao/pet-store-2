@@ -3,7 +3,7 @@
         <style>
             #replyrow td {
                 padding: 0;
-                border: 1px solid var(--ws-color-border);
+                border: 1px solid #c3c4c7;
             }
             #replyrow .comment-reply {
                 gap: 5px;
@@ -46,7 +46,7 @@
                 var data = new FormData();
                 data.append("_token", "{{ csrf_token() }}");
                 data.append("submitted", 1);
-                data.append("replycontent", editor_replycontent.getData());
+                data.append("replycontent", BMEditor.getContent("editor-replycontent"));
 
                 fetch(action, {
                     method: "POST",
@@ -100,37 +100,7 @@
         <div class="comment-reply">
             <span id="replyhead" class="replyhead">Trả lời phản hồi</span>
             <div id="replycontainer">
-                <script src="{{ bm_admin_directory_uri('html/dist/editors/ckeditor/ckeditor.js') }}" language="javascript"></script>
-                <textarea name="replycontent" cols="40" rows="10" id="editor-replycontent" class="bm-form-control"></textarea>
-                <script>
-                    var editor_replycontent = CKEDITOR.replace('editor-replycontent', {
-                    	toolbar: 'Normal',
-                    	height: '150',
-                    	versionCheck: false,
-                    	allowedContent: true,
-                    	autoParagraph : false,
-                    	language : 'vi',
-                    	toolbarGroups: [{
-                    		name: 'paragraph',
-                    		groups: [
-                    			'basicstyles',
-                    			'list',
-                    			'align',
-                    			'links',
-                    			'colors',
-                    		]
-                    	}],
-                    	removeButtons: 'Save,NewPage,Preview,Print,Cut,Copy,Find,Replace,SelectAll,Scayt,Form,Checkbox,Radio,TextField,Textarea,Select,Button,ImageButton,HiddenField,Outdent,Indent,BidiLtr,BidiRtl,Language,Flash,Smiley,SpecialChar,About,Subscript,Superscript,HorizontalRule,PageBreak,Strike,RemoveFormat,Anchor,Paste,PasteFromWord,CreateDiv,ShowBlocks,Youtube,NumberedList'
-                    });
-                    CKEDITOR.on('dialogDefinition', function(ev){
-                    	var dialogName = ev.data.name;
-                    	var dialogDefinition = ev.data.definition;
-                    	if(['link', 'image2'].includes(dialogName)) {
-                    		dialogDefinition.removeContents('upload');
-                    		dialogDefinition.removeContents('Upload');
-                    	}
-                    });
-                </script>			
+                <textarea name="replycontent" cols="40" rows="10" id="editor-replycontent" class="bm-form-control editor-note"></textarea>
             </div>
             <div id="replysubmit" class="submit">
                 <p class="reply-submit-buttons">

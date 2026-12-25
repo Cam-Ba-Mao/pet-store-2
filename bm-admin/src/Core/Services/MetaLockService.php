@@ -7,6 +7,7 @@ if (!defined('LARAVEL_START')) {
 }
 
 use BmAdmin\Modules\User\Models\BmUser;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Session;
 
 class MetaLockService
@@ -14,9 +15,41 @@ class MetaLockService
     protected $lockDuration = 150; // 2.5 phút
     protected $module;
 
+    // Khóa và người giữ khóa đã đọc trong request này: [module][id] => giá trị, [user_id] => user
+    protected static array $locks = [];
+    protected static array $users = [];
+
     public function __construct($module)
     {
         $this->module = $module;
+    }
+
+    /**
+     * Đọc khóa của cả danh sách bằng 1 truy vấn, gọi trước khi in bảng.
+     */
+    public static function preload(string $module, iterable $rows): void
+    {
+        if (!in_array($module, ['post', 'page', 'product'], true)) {
+            return;
+        }
+
+        $ids = [];
+        foreach ($rows as $row) {
+            $ids[] = $row->id;
+        }
+
+        if (!$ids) {
+            return;
+        }
+
+        $locks = DB::table("bm_{$module}_meta")
+            ->whereIn("{$module}_id", $ids)
+            ->where('meta_key', '_edit_lock')
+            ->pluck('meta_value', "{$module}_id");
+
+        foreach ($ids as $id) {
+            static::$locks[$module][$id] = $locks[$id] ?? null;
+        }
     }
 
     protected function getMeta($id, $key)
@@ -39,7 +72,11 @@ class MetaLockService
 
     public function getLockInfo($objectId)
     {
-        $lock = $this->getMeta($objectId, '_edit_lock');
+        if (!array_key_exists($objectId, static::$locks[$this->module] ?? [])) {
+            static::$locks[$this->module][$objectId] = $this->getMeta($objectId, '_edit_lock');
+        }
+
+        $lock = static::$locks[$this->module][$objectId];
         $isLocked = false;
         $lockingUser = null;
         $timestamp = null;
@@ -52,7 +89,7 @@ class MetaLockService
             // Nếu thời gian lock chưa hết VÀ người đang giữ lock KHÔNG PHẢI người dùng hiện tại
             if (time() - $timestamp < $this->lockDuration && $userId != Session::get('user_id')) {
                 $isLocked = true;
-                $lockingUser = BmUser::find($userId);
+                $lockingUser = static::$users[$userId] ??= BmUser::find($userId);
             }
         }
 
@@ -71,7 +108,9 @@ class MetaLockService
 
     public function updateLock($objectId)
     {
-        $this->updateMeta($objectId, '_edit_lock', time() . ':' . Session::get('user_id'));
+        $lock = time() . ':' . Session::get('user_id');
+        $this->updateMeta($objectId, '_edit_lock', $lock);
+        static::$locks[$this->module][$objectId] = $lock;
     }
 
     // Gán trực tiếp Lock cho người dùng hiện tại

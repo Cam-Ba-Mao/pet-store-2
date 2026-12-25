@@ -41,6 +41,17 @@ if (!function_exists('maybe_unserialize')) {
  *  WORDPRESS ALLOPTIONS PRELOADER (LƯU VÀO MEMORY TRONG 1 REQUEST)
  * ========================================================================= */
 
+if (!function_exists('bm_options_ready')) {
+    /**
+     * Bảng bm_options đã có chưa. Chỉ nhớ khi đã có, nên lúc cài đặt vẫn nhận ra bảng vừa tạo.
+     */
+    function bm_options_ready(): bool {
+        static $ready = false;
+
+        return $ready = $ready || Schema::hasTable('bm_options');
+    }
+}
+
 if (!function_exists('wp_load_alloptions')) {
     /**
      * Tải toàn bộ autoload options vào Memory (Giống wp_load_alloptions trong WP)
@@ -50,9 +61,9 @@ if (!function_exists('wp_load_alloptions')) {
 
         if ($alloptions === null) {
             // Nếu chưa có bảng bm_options thì trả về mảng rỗng ngay, không query DB
-            if (!Schema::hasTable('bm_options')) {
-                $alloptions = [];
-                return $alloptions;
+            if (!bm_options_ready()) {
+                $empty = [];
+                return $empty;
             }
 
             // Lấy từ Laravel Cache hoặc DB (1 Query duy nhất cho toàn bộ autoload options)
@@ -89,7 +100,7 @@ if (!function_exists('get_option')) {
         }
 
         // 🟢 BỔ SUNG: Nếu chưa có bảng bm_options trong DB thì trả về $default ngay, không query DB
-        if (!Schema::hasTable('bm_options')) {
+        if (!bm_options_ready()) {
             return $default;
         }
 
@@ -116,18 +127,24 @@ if (!function_exists('get_option')) {
         }
 
         // 4. Nếu là option không autoload (`autoload = 'no'`), lấy lẻ từ Cache/DB
-        $value = Cache::rememberForever("option_{$key}", function () use ($key, &$notoptions) {
-            $option = OptionsModel::where('option_name', $key)->first();
-            return $option ? $option->option_value : null;
-        });
+        $value = Cache::get("option_{$key}");
 
-        // 5. Nếu không thấy trong DB
-        if ($value === null && !OptionsModel::where('option_name', $key)->exists()) {
-            $notoptions[$key] = true;
-            $value = $default;
-        } else {
-            $value = maybe_unserialize($value);
+        if ($value === null) {
+            $option = OptionsModel::where('option_name', $key)->first();
+
+            if (!$option) {
+                // 5. Không có trong DB
+                $notoptions[$key] = true;
+                return function_exists('apply_filters') ? apply_filters("option_{$key}", $default) : $default;
+            }
+
+            $value = $option->option_value;
+            if ($value !== null) {
+                Cache::forever("option_{$key}", $value);
+            }
         }
+
+        $value = maybe_unserialize($value);
 
         // 6. WordPress Post-Filter Hook
         return function_exists('apply_filters') ? apply_filters("option_{$key}", $value) : $value;
@@ -210,11 +227,20 @@ if (!function_exists('update_option')) {
 
         unset($notoptions[$key]);
 
-        if (array_key_exists($key, $alloptions) || ($autoload !== 'no' && $autoload !== false)) {
+        // Không truyền $autoload thì giữ nguyên nhóm hiện tại của option
+        $wasAutoload = array_key_exists($key, $alloptions);
+        $isAutoload  = $autoload === null ? $wasAutoload : ($updateData['autoload'] === 'yes');
+
+        if ($isAutoload) {
             $alloptions[$key] = $serializedValue;
-            Cache::forever('all_autoload_options', $alloptions);
+            Cache::forget("option_{$key}");
         } else {
+            unset($alloptions[$key]);
             Cache::forever("option_{$key}", $serializedValue);
+        }
+
+        if ($isAutoload || $wasAutoload) {
+            Cache::forever('all_autoload_options', $alloptions);
         }
 
         return true;

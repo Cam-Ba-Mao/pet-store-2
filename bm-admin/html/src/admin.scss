@@ -5,6 +5,7 @@
 @use "_core/styles/variables";
 @use "_core/styles/mixins";
 @use "_core/styles/fonts";
+@use "_core/styles/themes"; // Biến màu theme
 
 // 2. Global Styles
 @use "global";

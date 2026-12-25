@@ -166,7 +166,9 @@ class UserController extends BaseController
         // Lưu trạng thái hiển thị thanh công cụ ở frontend
         $adminBarFront = $request->has('admin_bar_front') ? '1' : '0';
         update_user_meta($id, 'admin_bar_front', $adminBarFront);
-        
+
+        save_admin_color_scheme($id, $request->input('admin_color'));
+
         $user->user_email = $request->user_email;
         $user->display_name = $request->display_name;
         $user->phone = $request->phone;

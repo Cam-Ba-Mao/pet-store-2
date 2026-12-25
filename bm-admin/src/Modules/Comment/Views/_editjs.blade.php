@@ -6,7 +6,7 @@
             }
             #replyrow td {
                 padding: 0;
-                border: 1px solid var(--ws-color-border);
+                border: 1px solid #c3c4c7;
             }
             #replyrow .comment-reply {
                 gap: 5px;
@@ -14,7 +14,7 @@
                 display: grid;
                 transform: translateY(-1px);
                 background: #fafafa !important;
-                border-top: 1px solid var(--ws-color-border);
+                border-top: 1px solid #c3c4c7;
             }
             #replyrow .comment-reply .replyhead {
                 font-weight: 500;
@@ -100,7 +100,6 @@
             if (btnCancel) {
                 btnCancel.addEventListener("click", function (e) {
                     e.preventDefault();
-                    console.log("object");
                     fadeOut(replyrow, 200, function () {
                         this.remove();
                     });
@@ -119,7 +118,7 @@
                     data.append("phone", form.querySelector('[name="newcomment_phone"]').value);
                     data.append("email", form.querySelector('[name="newcomment_email"]').value);
                     data.append("mark", form.querySelector('[name="newcomment_mark"]').value);
-                    data.append("replycontent", editor_replycontent.getData());
+                    data.append("replycontent", BMEditor.getContent("editor-replycontent"));
 
                     fetch(editjsURL, {
                         method: "POST",
@@ -162,37 +161,7 @@
         <div class="comment-reply">
             <span id="replyhead" class="replyhead">Sửa phản hồi</span>
             <div id="replycontainer">
-                <script src="{{ bm_admin_directory_uri('html/dist/editors/ckeditor/ckeditor.js') }}" language="javascript"></script>
-                <textarea name="replycontent" cols="40" rows="10" id="editor-replycontent" class="form-control" style="visibility: hidden; display: none;">{{ $comment->content }}</textarea>
-                <script>
-                    var editor_replycontent = CKEDITOR.replace('editor-replycontent', {
-                    	toolbar: 'Normal',
-                    	height: '150',
-                    	versionCheck: false,
-                    	allowedContent: true,
-                    	autoParagraph : false,
-                    	language : 'vi',
-                    	toolbarGroups: [{
-                    		name: 'paragraph',
-                    		groups: [
-                    			'basicstyles',
-                    			'list',
-                    			'align',
-                    			'links',
-                    			'colors',
-                    		]
-                    	}],
-                    	removeButtons: 'Save,NewPage,Preview,Print,Cut,Copy,Find,Replace,SelectAll,Scayt,Form,Checkbox,Radio,TextField,Textarea,Select,Button,ImageButton,HiddenField,Outdent,Indent,BidiLtr,BidiRtl,Language,Flash,Smiley,SpecialChar,About,Subscript,Superscript,HorizontalRule,PageBreak,Strike,RemoveFormat,Anchor,Paste,PasteFromWord,CreateDiv,ShowBlocks,Youtube,NumberedList'
-                    });
-                    CKEDITOR.on('dialogDefinition', function(ev){
-                    	var dialogName = ev.data.name;
-                    	var dialogDefinition = ev.data.definition;
-                    	if(['link', 'image2'].includes(dialogName)) {
-                    		dialogDefinition.removeContents('upload');
-                    		dialogDefinition.removeContents('Upload');
-                    	}
-                    });
-                </script>			
+                <textarea name="replycontent" cols="40" rows="10" id="editor-replycontent" class="bm-form-control editor-note">{{ $comment->content }}</textarea>
             </div>
             <div id="edithead-wrap">
                 <div class="edithead">

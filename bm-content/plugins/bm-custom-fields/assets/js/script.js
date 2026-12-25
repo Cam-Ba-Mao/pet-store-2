@@ -133,8 +133,11 @@ function repeaterDoSort(repeater) {
             animation: 150,
             handle: '.move-row',
             direction: 'vertical',
+            // Trình soạn thảo mất nội dung khi bị dời chỗ, nên gỡ ra trước và bật lại sau khi thả
+            onStart: () => BMEditor.remove(repeater),
             onEnd: () => {
                 repeaterDoRename(repeater);
+                BMEditor.init(repeater);
             }
         });
     });
@@ -315,19 +318,30 @@ function repeaterDoRename(repeater, currentLevel = null) {
     return false;
 }
 
+// Thêm / chép / xóa hàng làm đổi id của các ô, nên gỡ trình soạn thảo trước và bật lại sau
+function repeaterRun(action, button) {
+    let root = button.closest('.bm-field-repeater');
+    while (root.parentElement.closest('.bm-field-repeater')) {
+        root = root.parentElement.closest('.bm-field-repeater');
+    }
+
+    BMEditor.remove(root);
+    action(button);
+    BMEditor.init(root);
+}
+
 function initRepeater() {
+    const actions = {
+        '.add-item': repeaterDoAdd,
+        '.add-row': repeaterDoInsert,
+        '.remove-row': repeaterDoRemove,
+        '.copy-row': repeaterDoCopy
+    };
+
     document.addEventListener('click', (e) => {
-        if (e.target.closest('.add-item')) {
-            repeaterDoAdd(e.target);
-        }
-        if (e.target.closest('.add-row')) {
-            repeaterDoInsert(e.target);
-        }
-        if (e.target.closest('.remove-row')) {
-            repeaterDoRemove(e.target);
-        }
-        if (e.target.closest('.copy-row')) {
-            repeaterDoCopy(e.target);
+        for (const selector in actions) {
+            const button = e.target.closest('.bm-field-repeater ' + selector);
+            if (button) return repeaterRun(actions[selector], button);
         }
     });
     document.querySelectorAll('.bm-field-repeater').forEach(repeater => {

@@ -1,5 +1,5 @@
 :root {
-  --bm-color-primary: #2271b1;
+  --bm-color-primary: var(--bm-admin-theme-color, #2271b1);
   --bm-color-border: #c3c4c7;
 }
 

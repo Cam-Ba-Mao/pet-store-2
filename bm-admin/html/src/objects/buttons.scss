@@ -63,7 +63,7 @@
         background: var(--bm-admin-theme-color);
         border-color: transparent;
         color: #fff;
-        box-shadow: 0 0 0 var(--bm-admin-border-width-focus, 1.5px) var(--bm-admin-theme-color), inset 0 0 0 1px #fff;
+        box-shadow: 0 0 0 1.5px var(--bm-admin-theme-color), inset 0 0 0 1px #fff;
         outline: 1px solid transparent;
     }
 
@@ -77,7 +77,7 @@
     }
 
     &:hover {
-        background: var(--bm-admin-theme-color-darker-10);
+        background: $theme-color-dark;
         border-color: transparent;
         color: #fff;
     }

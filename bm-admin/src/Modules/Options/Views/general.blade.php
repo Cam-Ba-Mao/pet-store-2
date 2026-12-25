@@ -137,6 +137,22 @@
             </tr>
             <tr>
                 <th>
+                    <label for="admin_editor">{{ __('options::options.Trình soạn thảo') }}</label>
+                </th>
+                <td>
+                    <select class="bm-form-control" name="admin_editor" id="admin_editor">
+                        @foreach (admin_editors() as $key => $editor)
+                            <option value="{{ $key }}" @selected(admin_editor() === $key)>{{ $editor['label'] }}</option>
+                        @endforeach
+                    </select>
+                    <p class="bm-description">{{ __('options::options.Áp dụng cho tất cả ô soạn thảo trong trang quản trị.') }}</p>
+                    @error('admin_editor')
+                        <p class="text-danger">{{ $message }}</p>
+                    @enderror
+                </td>
+            </tr>
+            <tr>
+                <th>
                     <label for="logo">Logo</label>
                 </th>
                 <td>

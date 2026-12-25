@@ -1,357 +1,78 @@
 "use strict";
 
-function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
-function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
-function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
-function _slicedToArray(r, e) { return _arrayWithHoles(r) || _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest(); }
-function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
-function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (null != t) { var e, n, i, u, a = [], f = !0, o = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; f = !1; } else for (; !(f = (e = i.call(t)).done) && (a.push(e.value), a.length !== l); f = !0); } catch (r) { o = !0, n = r; } finally { try { if (!f && null != t.return && (u = t.return(), Object(u) !== u)) return; } finally { if (o) throw n; } } return a; } }
-function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
-function _toConsumableArray(r) { return _arrayWithoutHoles(r) || _iterableToArray(r) || _unsupportedIterableToArray(r) || _nonIterableSpread(); }
-function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
-function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
-function _iterableToArray(r) { if ("undefined" != typeof Symbol && null != r[Symbol.iterator] || null != r["@@iterator"]) return Array.from(r); }
-function _arrayWithoutHoles(r) { if (Array.isArray(r)) return _arrayLikeToArray(r); }
-function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
-function _readOnlyError(r) { throw new TypeError('"' + r + '" is read-only'); }
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-(function () {
-  function initTinyMCE() {
-    var globalOptions = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : {};
-    var optionsByClassOrId = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : {};
-    var elems = document.querySelectorAll(".editor-full, .editor-short, .editor-note");
-    if (elems.length === 0) {
-      return null;
-    }
-
-    // 1️⃣ Cấu hình Toolbar giả lập chuẩn CKEditor 4
-
-    // CKEditor Full Toolbar
-    var ckFullToolbar = [
-    // Dòng 1: Lịch sử, Định dạng văn bản, Màu sắc, Xóa style
-    'undo redo | blocks fontfamily fontsize | bold italic underline strikethrough subscript superscript | forecolor backcolor | removeformat visualblocks',
-    // Dòng 2: Căn chỉnh, Danh sách, Thẻ khối, Hướng chữ, Đường kẻ
-    'alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | blockquote div hr pagebreak | ltr rtl',
-    // Dòng 3: Liên kết, Media, Bảng, Code, Icon, Tìm kiếm & Fullscreen
-    'link unlink anchor | image media table codesample emoticons charmap | searchreplace code preview fullscreen'].join(' | ');
-
-    // CKEditor Short Toolbar (Giống nhóm toolbarGroups cơ bản)
-    var ckShortToolbar = 'bold italic underline forecolor backcolor | bullist numlist | alignleft aligncenter alignright alignjustify | link unlink | code';
-
-    // CKEditor Note Toolbar (Thu gọn tối đa, không có nút Source)
-    var ckNoteToolbar = 'bold italic underline forecolor backcolor | bullist numlist | alignleft aligncenter alignright | link unlink';
-    var baseUrl = typeof BASE_URL !== 'undefined' ? BASE_URL : '';
-    elems.forEach(function (item, index) {
-      // Tự tạo ID nếu phần tử chưa có ID (Giống logic CKEditor)
-      if (!item.id) {
-        item.id = 'tinymce_' + Math.random().toString(36).substr(2, 9) + '_' + index;
-      }
-      if (typeof tinymce !== 'undefined') {
-        var defaultConfig = {
-          selector: '#' + item.id,
-          height: 400,
-          menubar: 'file edit view insert format tools table help',
-          resize: true,
-          language: 'vi',
-          // 💡 BỔ SUNG CÁC CẤU HÌNH ĐƯỜNG DẪN TẠI ĐÂY:
-          relative_urls: false,
-          // Tắt tự động biến đổi thành đường dẫn tương đối (../../)
-          remove_script_host: true,
-          // Xóa domain đi để chỉ giữ lại /uploads/ (ví dụ: /uploads/logo.png)
-          document_base_url: baseUrl,
-          // Cung cấp base URL chuẩn cho editor
-          entity_encoding: "raw",
-          language_url: 'https://cdn.jsdelivr.net/npm/tinymce-i18n@24.7.29/langs5/vi.js',
-          branding: false,
-          license_key: 'gpl',
-          promotion: false,
-          toolbar_mode: 'wrap',
-          // Giữ định dạng dòng chuẩn
-          forced_root_block: 'p',
-          // CSS tùy chỉnh giao diện người dùng
-          content_css: [baseUrl + '/bm-admin/html/dist/editors/tinymce/editor-custom.css'],
-          // Cho phép thẻ HTML tự do (Giống allowedContent: true của CKEditor)
-          extended_valid_elements: 'iframe[src|title|width|height|allow|allowfullscreen|frameborder|style|class],figure[*],figcaption[*],script[src|async|defer|type]',
-          valid_children: '+body[style],+p[strong|b|em|i|span|a|#text]',
-          verify_html: false,
-          // Tắt tab Upload mặc định của TinyMCE để dùng Responsive FileManager
-          image_uploadtab: false,
-          // Danh sách Plugins hỗ trợ
-          plugins: ['preview', 'importcss', 'searchreplace', 'autolink', 'autosave', 'save', 'directionality', 'code', 'visualblocks', 'visualchars', 'fullscreen', 'image', 'link', 'media', 'codesample', 'table', 'charmap', 'pagebreak', 'nonbreaking', 'anchor', 'insertdatetime', 'advlist', 'lists', 'wordcount', 'help', 'quickbars', 'emoticons'],
-          quickbars_selection_toolbar: 'bold italic | quicklink h2 h3 blockquote',
-          quickbars_insert_toolbar: 'image quicktable',
-          toolbar: ckFullToolbar,
-          paste_as_text: false,
-          table_default_attributes: {
-            border: '1'
-          },
-          media_live_embeds: true,
-          // Tích hợp FileManager (Responsive Filemanager)
-          file_picker_callback: function file_picker_callback(callback, value, meta) {
-            var moduleJs = typeof MODULEJS !== 'undefined' ? MODULEJS : '';
-            var baseUrl = typeof BASE_URL !== 'undefined' ? BASE_URL : '';
-            var type = meta.filetype === 'image' ? 1 : 2;
-            var fieldName = meta.fieldname || 'url_input';
-            var cmsURL = "".concat(baseUrl, "/bm-admin/filemanager/dialog.php?type=").concat(type, "&editor=tinymce&fldr=").concat(moduleJs, "&field_id=").concat(fieldName);
-            var instanceApi = tinymce.activeEditor.windowManager.openUrl({
-              title: 'BM Media Manager',
-              url: cmsURL,
-              width: Math.round(window.innerWidth * 0.92),
-              height: Math.round(window.innerHeight * 0.88),
-              onMessage: function onMessage(api, message) {
-                if (message.mceAction === 'insert') {
-                  callback(message.content, {
-                    alt: message.alt || ''
-                  });
-                  api.close();
-                }
-              }
-            });
-            window.responsive_filemanager_callback = function (fileUrl) {
-              if (fileUrl) {
-                if (!fileUrl.startsWith('http://') && !fileUrl.startsWith('https://') && !fileUrl.startsWith('/')) {
-                  fileUrl = baseUrl + '/' + fileUrl.replace(/^\.\//, '');
-                }
-                callback(fileUrl);
-              }
-              instanceApi.close();
-            };
-          },
-          setup: function setup(editor) {
-            // Đồng bộ dữ liệu ra Textarea realtime
-            editor.on('keyup change Undo Redo ExecCommand', function () {
-              item.value = editor.getContent();
-            });
-            if (typeof globalOptions.setup === 'function') globalOptions.setup(editor);
-          }
-        };
-
-        // 2️⃣ Ánh xạ cấu hình mặc định theo Class CSS
-        var classOptions = {};
-        if (item.classList.contains('editor-short')) {
-          classOptions.height = 300;
-          classOptions.toolbar = ckShortToolbar;
-        }
-        if (item.classList.contains('editor-note')) {
-          classOptions.height = 200;
-          classOptions.toolbar = ckNoteToolbar;
-          classOptions.menubar = false; // Thu gọn hoàn toàn thanh Menu
-        }
-        if (item.classList.contains('editor-full')) {
-          classOptions.height = 500;
-          classOptions.toolbar = ckFullToolbar;
-        }
-
-        // 3️⃣ Tìm cấu hình riêng theo Class Name hoặc ID được truyền từ ngoài
-        var customOptions = {};
-        if (item.classList.contains('editor-short') && optionsByClassOrId['editor-short']) {
-          customOptions = optionsByClassOrId['editor-short'];
-        } else if (item.classList.contains('editor-note') && optionsByClassOrId['editor-note']) {
-          customOptions = optionsByClassOrId['editor-note'];
-        } else if (item.classList.contains('editor-full') && optionsByClassOrId['editor-full']) {
-          customOptions = optionsByClassOrId['editor-full'];
-        } else if (optionsByClassOrId[item.id]) {
-          customOptions = optionsByClassOrId[item.id];
-        }
-        var editorOptions = Object.assign({}, defaultConfig, classOptions, globalOptions, customOptions);
-
-        // Hủy instance cũ nếu có trước khi khởi tạo
-        if (tinymce.get(item.id)) {
-          tinymce.get(item.id).remove();
-        }
-        tinymce.init(editorOptions);
-      }
-    });
-  }
-  function initCKEditor(selector, options) {
-    var elements = document.querySelectorAll(selector);
-    if (!elements.length) return;
-    var baseUrl = typeof BASE_URL !== 'undefined' ? BASE_URL : '';
-    var moduleJs = typeof MODULEJS !== 'undefined' ? MODULEJS : '';
-    elements.forEach(function (el, index) {
-      // 1. Tự tạo ID nếu phần tử chưa có ID
-      if (!el.id) {
-        el.id = 'ckeditor_' + Math.random().toString(36).substr(2, 9) + '_' + index;
-      }
-      var defaultConfig = {
-        height: '600',
-        allowedContent: true,
-        extraAllowedContent: 'iframe[*]; img[*]; figure[*]; figcaption[*]; *(*);*{*}',
-        autoParagraph: false,
-        language: 'vi',
-        filebrowserBrowseUrl: baseUrl + '/bm-admin/filemanager/dialog.php?type=all&editor=ckeditor&fldr=' + moduleJs,
-        filebrowserUploadUrl: baseUrl + '/bm-admin/filemanager/dialog.php?type=all&editor=ckeditor&upload=1&fldr=' + moduleJs,
-        filebrowserImageBrowseUrl: baseUrl + '/bm-admin/filemanager/dialog.php?type=image&editor=ckeditor&multiple=0&fldr=' + moduleJs,
-        removePlugins: 'image, exportpdf, easyimage, cloudservices, uploadimage, scayt, wsc',
-        extraPlugins: 'image2, youtube, video, customkeyboardshortcuts',
-        versionCheck: false,
-        image2_captionedClass: 'image-captioned',
-        contentsCss: [(typeof CKEDITOR !== 'undefined' ? CKEDITOR.basePath : '') + 'contents.css', baseUrl + '/bm-admin/html/dist/editors/ckeditor/editor-custom.css']
+// zxcvbn nặng hơn 800KB nên chỉ tải khi thật sự cần chấm mật khẩu
+let zxcvbnLoading = null;
+function loadZxcvbn() {
+  if (typeof window.zxcvbn === 'function') return Promise.resolve();
+  if (!zxcvbnLoading) {
+    zxcvbnLoading = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = BASE_URL + '/bm-admin/html/dist/js/zxcvbn.min.js';
+      script.onload = resolve;
+      script.onerror = () => {
+        zxcvbnLoading = null;
+        reject(new Error('Không tải được zxcvbn.min.js'));
       };
-
-      // Nếu options truyền vào có toolbarGroups, hãy xóa toolbar mặc định
-      if (options && options.toolbarGroups) {
-        delete defaultConfig.toolbar;
-      } else {
-        defaultConfig.toolbar = 'Normal';
-      }
-      var config = Object.assign({}, defaultConfig, options || {});
-      if (typeof CKEDITOR !== 'undefined') {
-        if (CKEDITOR.instances[el.id]) {
-          CKEDITOR.instances[el.id].destroy(true);
-        }
-        var editor = CKEDITOR.replace(el.id, config);
-        editor.on('instanceReady', function () {
-          editor.dataProcessor.dataFilter.addRules({
-            elements: {
-              iframe: function iframe(element) {
-                return element;
-              }
-            }
-          });
-        });
-        editor.on('dialogDefinition', function (ev) {
-          var dialogName = ev.data.name;
-          var dialogDefinition = ev.data.definition;
-          if (['link', 'image2'].includes(dialogName)) {
-            dialogDefinition.removeContents('upload');
-            dialogDefinition.removeContents('Upload');
-          }
-        });
-      } else {
-        console.error('CKEDITOR chưa được nạp vào trang!');
-      }
+      document.head.appendChild(script);
     });
   }
-  document.addEventListener("DOMContentLoaded", function () {
-    // initCKEditor('.editor-short', {
-    // 	allowedContent: true,
-    // 	autoParagraph: false,
-    // 	height: 300,
-    // 	language: 'vi',
-    // 	toolbarGroups: [{
-    // 		name: 'paragraph',
-    // 		groups: [
-    // 			'basicstyles',
-    // 			'list',
-    // 			'align',
-    // 			'links',
-    // 			'colors'
-    // 		]
-    // 	}, {
-    // 		name: 'document',
-    // 		groups: ['mode'] // Nhóm chứa nút Source
-    // 	}],
-    // 	removeButtons: 'Save,NewPage,Preview,Print,Cut,Copy,Find,Replace,SelectAll,Scayt,Form,Checkbox,Radio,TextField,Textarea,Select,Button,ImageButton,HiddenField,Outdent,Indent,BidiLtr,BidiRtl,Language,Flash,Smiley,SpecialChar,About,Subscript,Superscript,HorizontalRule,PageBreak,Strike,RemoveFormat,Anchor,Paste,PasteFromWord,CreateDiv,ShowBlocks,Youtube,NumberedList',
-    // 	extraPlugins: 'sourcearea' // Quan trọng: đảm bảo plugin chỉnh HTML được bật
-    // });
-
-    // initCKEditor('.editor-note', {
-    // 	allowedContent: true,
-    // 	autoParagraph: false,
-    // 	height: 200,
-    // 	toolbar: 'Normal',
-    // 	language: 'vi',
-    // 	toolbarGroups: [{
-    // 		name: 'paragraph',
-    // 		groups: [
-    // 			'basicstyles',
-    // 			'list',
-    // 			'align',
-    // 			'links',
-    // 			'colors',
-    // 		]
-    // 	}],
-    // 	removeButtons: 'Save,NewPage,Preview,Print,Cut,Copy,Find,Replace,SelectAll,Scayt,Form,Checkbox,Radio,TextField,Textarea,Select,Button,ImageButton,HiddenField,Outdent,Indent,BidiLtr,BidiRtl,Language,Flash,Smiley,SpecialChar,About,Subscript,Superscript,HorizontalRule,PageBreak,Strike,RemoveFormat,Anchor,Paste,PasteFromWord,CreateDiv,ShowBlocks,Youtube,NumberedList'
-
-    // });
-
-    // initCKEditor('.editor-full', {
-    // 	language : 'vi',
-    // 	removeButtons: 'Scayt'
-    // });
-
-    initTinyMCE(
-    // 1️⃣ Cấu hình chung cho tất cả các editor TinyMCE
-    {
-      language: 'vi',
-      branding: false
-    },
-    // 2️⃣ Cấu hình riêng biệt cho từng loại giống hệt CKEditor trong core.js
-    {
-      // Tương đương với: initCKEditor('.editor-short', { height: 300, ... })
-      'editor-short': {
-        height: 300,
-        toolbar: 'bold italic underline forecolor backcolor | alignleft aligncenter alignright | bullist numlist | link | code'
-      },
-      // Tương đương với: initCKEditor('.editor-note', { height: 200, ... })
-      'editor-note': {
-        height: 200,
-        toolbar: 'bold italic underline forecolor backcolor | alignleft aligncenter alignright | bullist numlist | link'
-      },
-      // Tương đương với: initCKEditor('.editor-full', { height: 600, ... })
-      'editor-full': {
-        height: 600
-      }
-    });
-  });
-})();
+  return zxcvbnLoading;
+}
 function checkPasswordStrength() {
-  var input = document.querySelector(".check-pwd");
-  var pwd = input.value.trim();
-  var el = document.getElementById("pass-strength-result");
+  loadZxcvbn().then(() => {
+    const input = document.querySelector(".check-pwd");
+    const el = document.getElementById("pass-strength-result");
+    if (!input || !el) return;
+    const pwd = input.value.trim();
+    el.className = "";
+    input.classList.remove("short", "bad", "good", "strong");
+    if (pwd === "") {
+      el.classList.add("hide");
+      el.textContent = "";
+      return;
+    }
+    const score = zxcvbn(pwd).score;
+    const strengthClass = ["short", "bad", "bad", "good", "strong"][score];
+    el.classList.add(strengthClass);
+    input.classList.add(strengthClass);
+    el.textContent = ["Rất yếu", "Yếu", "Trung bình", "Tốt", "Mạnh"][score];
+  }).catch(err => console.error(err));
+}
 
-  // Reset class
-  el.className = "";
-  input.classList.remove("short", "bad", "good", "strong");
-
-  // Nếu input rỗng → thêm class "hide" và kết thúc
-  if (pwd === "") {
-    el.classList.add("hide");
-    el.textContent = "";
-    return;
-  }
-
-  // Nếu có dữ liệu → hiện và đánh giá độ mạnh
-  var result = zxcvbn(pwd);
-  var strengthClass = result.score === 4 ? "strong" : result.score === 3 ? "good" : result.score === 2 ? "bad" : result.score === 1 ? "bad" : "short";
-  el.classList.add(strengthClass);
-  input.classList.add(strengthClass);
-  el.textContent = ["Rất yếu", "Yếu", "Trung bình", "Tốt", "Mạnh"][result.score];
+// Tạo mật khẩu bằng bộ sinh số ngẫu nhiên an toàn của trình duyệt
+function generatePassword(length, charset) {
+  return Array.from(crypto.getRandomValues(new Uint32Array(length)), n => charset[n % charset.length]).join('');
 }
 var POST = {
-  slugStr: function slugStr(str) {
-    var slug = str.toLowerCase();
+  slugStr: str => {
+    let slug = str.toLowerCase();
     slug = slug.replace(/á|à|ả|ạ|ã|ă|ắ|ằ|ẳ|ẵ|ặ|â|ấ|ầ|ẩ|ẫ|ậ/gi, 'a').replace(/é|è|ẻ|ẽ|ẹ|ê|ế|ề|ể|ễ|ệ/gi, 'e').replace(/i|í|ì|ỉ|ĩ|ị/gi, 'i').replace(/ó|ò|ỏ|õ|ọ|ô|ố|ồ|ổ|ỗ|ộ|ơ|ớ|ờ|ở|ỡ|ợ/gi, 'o').replace(/ú|ù|ủ|ũ|ụ|ư|ứ|ừ|ử|ữ|ự/gi, 'u').replace(/ý|ỳ|ỷ|ỹ|ỵ/gi, 'y').replace(/đ/gi, 'd').replace(/\`|\~|\!|\@|\#|\||\$|\%|\^|\&|\*|\(|\)|\+|\=|\,|\.|\/|\?|\>|\<|\'|\"|\:|\;|_/gi, '').replace(/ /gi, "-").replace(/\-+/g, '-');
     slug = '@' + slug + '@';
     slug = slug.replace(/\@\-|\-\@|\@/gi, '');
     return slug;
   },
-  handleSlugButtons: function handleSlugButtons() {
-    document.addEventListener('click', function (e) {
-      var target = e.target;
-      var box = document.querySelector('#edit-slug-box');
-      if (!box) return;
+  handleSlugButtons: () => {
+    document.addEventListener('click', e => {
+      const target = e.target;
+      const box = document.querySelector('#edit-slug-box');
+      if (!box || !box.contains(target)) return;
 
       // ----- 1️⃣ Bấm "Chỉnh sửa" -----
       if (target.classList.contains('edit-slug')) {
-        var _box$querySelector;
-        var hiddenInput = box.querySelector('input[type="hidden"][name="slug"]');
-        var slugFromHidden = hiddenInput ? hiddenInput.value : '';
-        var slugFromView = (((_box$querySelector = box.querySelector('#editable-post-name')) === null || _box$querySelector === void 0 ? void 0 : _box$querySelector.textContent) || '').trim();
-        var currentSlug = slugFromHidden || slugFromView || '';
-        var link = box.querySelector('#sample-permalink a');
-        var prefix = box.dataset.prefix;
-        var hasTrailingSlash = box.dataset.trailingSlash;
-        var queryString = box.dataset.queryString || '';
+        const hiddenInput = box.querySelector('input[type="hidden"][name="slug"]');
+        const slugFromHidden = hiddenInput ? hiddenInput.value : '';
+        const slugFromView = (box.querySelector('#editable-post-name')?.textContent || '').trim();
+        const currentSlug = slugFromHidden || slugFromView || '';
+        const link = box.querySelector('#sample-permalink a');
+        let prefix = box.dataset.prefix;
+        let hasTrailingSlash = box.dataset.trailingSlash;
+        let queryString = box.dataset.queryString || '';
         if (!prefix && link) {
-          var fullHref = link.getAttribute('href') || '';
+          const fullHref = link.getAttribute('href') || '';
 
           // Tách Query String (?...) hoặc Anchor (#...) ra khỏi URL chính
-          var qIndex = fullHref.search(/[?#]/);
-          var baseUrl = fullHref;
+          const qIndex = fullHref.search(/[?#]/);
+          let baseUrl = fullHref;
           if (qIndex !== -1) {
             baseUrl = fullHref.substring(0, qIndex);
             queryString = fullHref.substring(qIndex);
@@ -363,7 +84,7 @@ var POST = {
           box.dataset.queryString = queryString;
 
           // Tách prefix chính xác bằng cách bỏ slash cuối (nếu có) rồi lấy vị trí slash cuối cùng
-          var cleanPath = baseUrl.replace(/\/$/, '');
+          const cleanPath = baseUrl.replace(/\/$/, '');
           prefix = cleanPath.substring(0, cleanPath.lastIndexOf('/') + 1);
           box.dataset.prefix = prefix;
         }
@@ -371,28 +92,28 @@ var POST = {
         target.textContent = 'Ok';
         target.className = 'save bm-btn';
         if (!box.querySelector('.cancel')) {
-          var btns = box.querySelector('#edit-slug-buttons');
+          const btns = box.querySelector('#edit-slug-buttons');
           if (btns) btns.insertAdjacentHTML('beforeend', '<button type="button" class="cancel bm-btn">Hủy</button>');
         }
-        var trailingSlash = hasTrailingSlash === '1' || box.dataset.trailingSlash === '1' ? '/' : '';
-        var currentQuery = queryString || box.dataset.queryString || '';
+        const trailingSlash = hasTrailingSlash === '1' || box.dataset.trailingSlash === '1' ? '/' : '';
+        const currentQuery = queryString || box.dataset.queryString || '';
 
         // Render giao diện chỉnh sửa inline (Plain Text + Input + Slash + Query String)
-        box.querySelector('#sample-permalink').innerHTML = "\n\t\t\t\t\t".concat(prefix, "<span id=\"editable-post-name\"><input class=\"post-slug bm-form-control\" type=\"text\" name=\"slug\" value=\"").concat(currentSlug, "\" autocomplete=\"off\"></span>").concat(trailingSlash).concat(currentQuery, "\n\t\t\t\t");
-        var inputEl = box.querySelector('input.post-slug');
+        box.querySelector('#sample-permalink').innerHTML = `
+					${prefix}<span id="editable-post-name"><input class="post-slug bm-form-control" type="text" name="slug" value="${currentSlug}" autocomplete="off"></span>${trailingSlash}${currentQuery}
+				`;
+        const inputEl = box.querySelector('input.post-slug');
         if (inputEl) {
           inputEl.focus();
 
           // Bắt sự kiện phím Enter (Lưu) & Esc (Hủy) trong ô input
-          inputEl.addEventListener('keydown', function (evt) {
+          inputEl.addEventListener('keydown', evt => {
             if (evt.key === 'Enter') {
-              var _box$querySelector2;
               evt.preventDefault();
-              (_box$querySelector2 = box.querySelector('.save')) === null || _box$querySelector2 === void 0 || _box$querySelector2.click();
+              box.querySelector('.save')?.click();
             } else if (evt.key === 'Escape') {
-              var _box$querySelector3;
               evt.preventDefault();
-              (_box$querySelector3 = box.querySelector('.cancel')) === null || _box$querySelector3 === void 0 || _box$querySelector3.click();
+              box.querySelector('.cancel')?.click();
             }
           });
         }
@@ -401,31 +122,31 @@ var POST = {
 
       // ----- 2️⃣ Bấm "Ok" (Lưu) -----
       if (target.classList.contains('save')) {
-        var input = box.querySelector('input.post-slug');
-        var newSlug = ((input === null || input === void 0 ? void 0 : input.value) || '').trim();
-        var oldSlug = box.dataset.slug || '';
-        var _prefix = box.dataset.prefix || '';
-        var _hasTrailingSlash = box.dataset.trailingSlash === '1';
-        var _trailingSlash = _hasTrailingSlash ? '/' : '';
-        var _queryString = box.dataset.queryString || '';
+        const input = box.querySelector('input.post-slug');
+        let newSlug = (input?.value || '').trim();
+        const oldSlug = box.dataset.slug || '';
+        const prefix = box.dataset.prefix || '';
+        const hasTrailingSlash = box.dataset.trailingSlash === '1';
+        const trailingSlash = hasTrailingSlash ? '/' : '';
+        const queryString = box.dataset.queryString || '';
 
         // Nếu người dùng để trống ô slug -> Lấy tiêu đề bài viết làm fallback
         if (!newSlug) {
-          var titleInput = document.querySelector('input[name="title"]') || document.querySelector('#title');
-          var postTitle = ((titleInput === null || titleInput === void 0 ? void 0 : titleInput.value) || '').trim();
+          const titleInput = document.querySelector('input[name="title"]') || document.querySelector('#title');
+          const postTitle = (titleInput?.value || '').trim();
           newSlug = postTitle || oldSlug; // Nếu tiêu đề cũng trống thì lấy slug cũ
         }
 
         // Tối ưu slug (chuyển tiếng Việt có dấu thành chao-tat-ca-moi-nguoi)
-        var slug = typeof POST !== 'undefined' && POST.slugStr ? POST.slugStr(newSlug) : newSlug;
-        var permalink = "".concat(_prefix).concat(slug).concat(_trailingSlash).concat(_queryString);
+        const slug = typeof POST !== 'undefined' && POST.slugStr ? POST.slugStr(newSlug) : newSlug;
+        const permalink = `${prefix}${slug}${trailingSlash}${queryString}`;
         box.dataset.edited = '1';
 
         // Render lại giao diện thẻ <a> hiển thị link mới
-        box.querySelector('#sample-permalink').innerHTML = "<a href=\"".concat(permalink, "\" target=\"_blank\">").concat(_prefix, "<span id=\"editable-post-name\">").concat(slug, "</span>").concat(_trailingSlash).concat(_queryString, "</a>");
+        box.querySelector('#sample-permalink').innerHTML = `<a href="${permalink}" target="_blank">${prefix}<span id="editable-post-name">${slug}</span>${trailingSlash}${queryString}</a>`;
 
         // Cập nhật giá trị slug (sạch hoặc rỗng tùy theo logic backend nhận)
-        var hidden = box.querySelector('input[type="hidden"][name="slug"]');
+        let hidden = box.querySelector('input[type="hidden"][name="slug"]');
         if (!hidden) {
           hidden = document.createElement('input');
           hidden.type = 'hidden';
@@ -436,7 +157,7 @@ var POST = {
         hidden.value = slug;
         target.textContent = 'Chỉnh sửa';
         target.className = 'edit-slug bm-btn';
-        var cancelBtn = box.querySelector('.cancel');
+        const cancelBtn = box.querySelector('.cancel');
         if (cancelBtn) cancelBtn.remove();
         delete box.dataset.slug;
         delete box.dataset.prefix;
@@ -447,14 +168,14 @@ var POST = {
 
       // ----- 3️⃣ Bấm "Hủy" -----
       if (target.classList.contains('cancel')) {
-        var _slug = box.dataset.slug || '';
-        var _prefix2 = box.dataset.prefix || '';
-        var _hasTrailingSlash2 = box.dataset.trailingSlash === '1';
-        var _trailingSlash2 = _hasTrailingSlash2 ? '/' : '';
-        var _queryString2 = box.dataset.queryString || '';
-        var _permalink = "".concat(_prefix2).concat(_slug).concat(_trailingSlash2).concat(_queryString2);
-        box.querySelector('#sample-permalink').innerHTML = "<a href=\"".concat(_permalink, "\" target=\"_blank\">").concat(_prefix2, "<span id=\"editable-post-name\">").concat(_slug, "</span>").concat(_trailingSlash2).concat(_queryString2, "</a>");
-        var saveBtn = box.querySelector('.save');
+        const slug = box.dataset.slug || '';
+        const prefix = box.dataset.prefix || '';
+        const hasTrailingSlash = box.dataset.trailingSlash === '1';
+        const trailingSlash = hasTrailingSlash ? '/' : '';
+        const queryString = box.dataset.queryString || '';
+        const permalink = `${prefix}${slug}${trailingSlash}${queryString}`;
+        box.querySelector('#sample-permalink').innerHTML = `<a href="${permalink}" target="_blank">${prefix}<span id="editable-post-name">${slug}</span>${trailingSlash}${queryString}</a>`;
+        const saveBtn = box.querySelector('.save');
         if (saveBtn) {
           saveBtn.textContent = 'Chỉnh sửa';
           saveBtn.className = 'edit-slug bm-btn';
@@ -467,50 +188,47 @@ var POST = {
       }
     });
   },
-  slugAdd: function slugAdd() {
+  slugAdd: () => {
     if (typeof bm_vars !== 'undefined' && bm_vars.screen_id === 'post_create') {
-      var title = document.querySelector('#title');
+      const title = document.querySelector('#title');
       if (!title) return;
-      title.addEventListener('keyup', function () {
-        var _document$querySelect;
-        var val = title.value;
-        var slug = POST.slugStr(val);
-        var box = document.querySelector('#edit-slug-box');
+      title.addEventListener('keyup', () => {
+        let val = title.value;
+        let slug = POST.slugStr(val);
+        let box = document.querySelector('#edit-slug-box');
         if (!box) return;
         if (box.dataset.edited == '1') return;
-        var permalinkText = ((_document$querySelect = document.querySelector('#sample-permalink')) === null || _document$querySelect === void 0 ? void 0 : _document$querySelect.innerText) || '';
-        var href = permalinkText + slug + '/';
-        console.log(href);
         if (val) box.style.removeProperty('z-index');else box.style.zIndex = -1;
-        var saveBtn = box.querySelector('.save');
+        const saveBtn = box.querySelector('.save');
         if (saveBtn) saveBtn.click();
-        var hidden = box.querySelector('input[name="slug"]');
+        const hidden = box.querySelector('input[name="slug"]');
         if (hidden) hidden.value = slug;
-        var link = box.querySelector('a');
-        if (link) link.setAttribute('href', href);
-        var editable = box.querySelector('#editable-post-name');
+        const editable = box.querySelector('#editable-post-name');
         if (editable) editable.textContent = slug;
+
+        // Chữ của liên kết chính là đường dẫn đầy đủ
+        const link = box.querySelector('#sample-permalink a');
+        if (link) link.href = link.textContent.trim();
       });
     }
   },
-  init: function init() {
+  init: function () {
     core.init();
     POST.slugAdd();
     POST.handleSlugButtons(); // ✅ chỉ còn 1 listener cho cả edit/save/cancel
   }
 };
-function changeUpload(field_id) {
-  var type = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : 'picture';
-  var obj = typeof field_id === 'string' ? document.querySelector(field_id) : field_id;
+function changeUpload(field_id, type = 'picture') {
+  let obj = typeof field_id === 'string' ? document.querySelector(field_id) : field_id;
   if (!obj) return;
-  var parent = obj.parentElement;
+  let parent = obj.parentElement;
   if (!parent) return;
-  var rawSrc = obj.value.trim();
+  let rawSrc = obj.value.trim();
   if (!rawSrc) return;
 
   // Chuẩn hóa URL hiển thị (fullUrl) và URL lưu database (relativeUrl)
-  var fullUrl = rawSrc;
-  var relativeUrl = rawSrc;
+  let fullUrl = rawSrc;
+  let relativeUrl = rawSrc;
 
   // Giả định UPLOAD_URL được khai báo toàn cục (ví dụ: 'https://domain.com/uploads/')
   if (typeof UPLOAD_URL !== 'undefined') {
@@ -525,39 +243,43 @@ function changeUpload(field_id) {
   obj.value = relativeUrl;
 
   // Xóa ảnh/video preview cũ
-  var oldPreview = parent.querySelector('.bm-upload-button__picture');
+  let oldPreview = parent.querySelector('.bm-upload-button__picture');
   if (oldPreview) oldPreview.remove();
 
   // Tạo thẻ chứa preview mới
-  var picWrap = document.createElement('div');
+  let picWrap = document.createElement('div');
   picWrap.classList.add('bm-upload-button__picture');
   picWrap.style.marginBottom = '10px';
   parent.prepend(picWrap);
   switch (type) {
     case 'video':
-      picWrap.innerHTML = "\n                <div class=\"embed-video embed-responsive embed-responsive-16by9\">\n                    <video controls preload=\"metadata\" src=\"".concat(fullUrl, "\"></video>\n                </div>\n            ");
+      picWrap.innerHTML = `
+                <div class="embed-video embed-responsive embed-responsive-16by9">
+                    <video controls preload="metadata" src="${fullUrl}"></video>
+                </div>
+            `;
       break;
     default:
-      var box = document.getElementById('site-icon-preview');
+      const box = document.getElementById('site-icon-preview');
       if (box && field_id === '#favicon') {
         box.classList.remove('hide');
-        var appIcon = document.getElementById('app-icon-preview');
-        var browserIcon = document.getElementById('browser-icon-preview');
-        var siteIconUrl = document.getElementById('site-icon-url');
+        let appIcon = document.getElementById('app-icon-preview');
+        let browserIcon = document.getElementById('browser-icon-preview');
+        let siteIconUrl = document.getElementById('site-icon-url');
         if (appIcon) appIcon.src = fullUrl;
         if (browserIcon) browserIcon.src = fullUrl;
-        if (siteIconUrl) siteIconUrl.textContent = ":root{--site-icon-url: url('".concat(fullUrl, "')}");
+        if (siteIconUrl) siteIconUrl.textContent = `:root{--site-icon-url: url('${fullUrl}')}`;
       }
-      var img = document.createElement('img');
+      let img = document.createElement('img');
       img.src = fullUrl;
       picWrap.appendChild(img);
       break;
   }
 
   // Cập nhật trạng thái nút bấm
-  var setThumb = parent.querySelector('.set-thumbnail');
+  let setThumb = parent.querySelector('.set-thumbnail');
   if (setThumb) setThumb.classList.add('hide');
-  var removeThumb = parent.querySelector('.remove-thumbnail');
+  let removeThumb = parent.querySelector('.remove-thumbnail');
   if (removeThumb) removeThumb.classList.remove('hide');
 
   // Đóng Fancybox nếu có
@@ -581,8 +303,7 @@ window.responsive_filemanager_callback = function (field_id) {
 
 // number_format
 function number_format(number, decimals, dec_point, thousands_sep) {
-  number = number.replaceAll('.', ',');
-  number = number.split(',').join('');
+  number = String(number).replace(/[.,]/g, '');
   var n = number,
     c = isNaN(decimals = Math.abs(decimals)) ? 0 : decimals;
   var d = dec_point == undefined ? "." : dec_point;
@@ -595,11 +316,11 @@ function number_format(number, decimals, dec_point, thousands_sep) {
 
 // do_delete
 function do_delete(id) {
-  var notice = "Bạn có chắc chắn xóa ID: " + id;
+  let notice = "Bạn có chắc chắn xóa ID: " + id;
   notice += '\n\n"Hủy bỏ" để dừng lại. "OK" để tiếp tục?';
   if (confirm(notice)) {
     // Tìm form ẩn theo ID và submit để gửi phương thức DELETE
-    var form = document.getElementById('delete-form-' + id);
+    let form = document.getElementById('delete-form-' + id);
     if (form) {
       form.submit();
     } else {
@@ -610,19 +331,13 @@ function do_delete(id) {
 }
 
 // is_num
-function is_num(event, f) {
-  if (event.srcElement) {
-    kc = event.keyCode;
-  } else {
-    kc = event.which;
-  }
-  if ((kc < 47 || kc > 57) && kc != 8 && kc != 0) return false;
-  return true;
+function is_num(event) {
+  // Chỉ cho gõ chữ số; phím điều khiển (Enter, Ctrl+V...) vẫn dùng được
+  return event.ctrlKey || event.metaKey || event.key.length > 1 || /\d/.test(event.key);
 }
 
 // do_submit
-var do_submit = function do_submit(action) {
-  var mess = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : "";
+const do_submit = function (action, mess = "") {
   document.manage.action.value = action;
   if (selected_item()) {
     if (action == "delete" || action == "del") {
@@ -630,8 +345,7 @@ var do_submit = function do_submit(action) {
         mess = "Bạn có chắc chắn xóa dữ liệu?";
         mess += '\n\n"Hủy bỏ" để dừng lại. "OK" để tiếp tục?';
       }
-      _confirm = confirm(mess);
-      if (!_confirm) return false;
+      if (!confirm(mess)) return false;
     }
     document.manage.submit();
   }
@@ -640,11 +354,11 @@ var do_submit = function do_submit(action) {
 
 // do_check
 function do_check(id) {
-  var row = document.getElementById('row_' + id);
+  const row = document.getElementById('row_' + id);
   if (!row) return;
 
   // Tìm input có class "checkbox" bên trong
-  var checkbox = row.querySelector('.checkbox');
+  const checkbox = row.querySelector('.checkbox');
   if (checkbox) {
     checkbox.checked = true;
   }
@@ -659,9 +373,9 @@ function do_check(id) {
 }
 
 // selected_item
-var selected_item = function selected_item() {
-  var ok = 0;
-  var checkboxes = document.querySelectorAll("table.bm-table-list tbody input.checkbox");
+var selected_item = function () {
+  let ok = 0;
+  const checkboxes = document.querySelectorAll("table.bm-table-list tbody input.checkbox");
   checkboxes.forEach(function (checkbox) {
     if (checkbox.checked) {
       ok = 1;
@@ -675,81 +389,41 @@ var selected_item = function selected_item() {
   }
 };
 
-// checkAll
-var checkAll = function checkAll() {
+// Chọn dòng trong bảng: nghe trên document nên chạy cả với dòng nạp bằng ajax
+var checkAll = function () {
   document.addEventListener("change", function (e) {
-    var target = e.target;
+    const target = e.target;
     if (target.matches('input[name=checkall]')) {
-      e.preventDefault();
-      var table = target.closest('table');
-      var checkboxes = table.querySelectorAll('input.checkbox');
-      var allToggles = table.querySelectorAll('input[name=checkall]');
-      var isChecked = target.checked;
-
-      // Đồng bộ trạng thái của tất cả nút "checkall" trong cùng bảng
-      allToggles.forEach(function (chk) {
-        return chk.checked = isChecked;
+      const table = target.closest('table');
+      table.querySelectorAll('input[name=checkall]').forEach(chk => chk.checked = target.checked);
+      table.querySelectorAll('input.checkbox').forEach(cb => {
+        cb.checked = target.checked;
+        cb.closest('tr').classList.toggle('checked', target.checked);
       });
-
-      // Duyệt qua các checkbox trong bảng
-      checkboxes.forEach(function (cb) {
-        cb.checked = isChecked;
-        var tr = cb.closest('tr');
-        if (isChecked) {
-          tr.classList.add('checked');
-        } else {
-          tr.classList.remove('checked');
-        }
-      });
-      return false;
+    } else if (target.matches('input.checkbox')) {
+      target.closest('tr')?.classList.toggle('checked', target.checked);
+      allCheck(target);
     }
   });
 };
 
-// chkClick
-function chkClick() {
-  document.querySelectorAll("input.checkbox").forEach(function (checkbox) {
-    checkbox.addEventListener("click", function () {
-      var tr = this.closest("tr");
-      if (this.checked) {
-        tr.classList.add("checked");
-      } else {
-        tr.classList.remove("checked");
-      }
-      allCheck(this);
-    });
-  });
-}
-
 // allCheck
 function allCheck(obj) {
-  var parents = obj.closest('.bm-table-list');
-  var checkboxes = parents.querySelectorAll('tbody input.checkbox');
-  var checked = parents.querySelectorAll('tbody input.checkbox:checked');
-  var checkAllInputs = parents.querySelectorAll('input[name=checkall]');
-
-  // console.log(parents, checkboxes.length);
-
-  if (checked.length === checkboxes.length) {
-    checkAllInputs.forEach(function (input) {
-      return input.checked = true;
-    });
-  } else {
-    checkAllInputs.forEach(function (input) {
-      return input.checked = false;
-    });
-  }
+  const table = obj.closest('.bm-table-list');
+  if (!table) return;
+  const isAll = !table.querySelector('tbody input.checkbox:not(:checked)');
+  table.querySelectorAll('input[name=checkall]').forEach(input => input.checked = isAll);
 }
 
 //==========
-document.addEventListener('DOMContentLoaded', function () {
+document.addEventListener('DOMContentLoaded', () => {
   // Khi click .btn-upload mới load Fancybox
   document.addEventListener('click', function (e) {
-    var btn = e.target.closest('.btn-upload');
+    const btn = e.target.closest('.btn-upload');
     if (!btn) return;
     e.preventDefault();
-    var fileManagerUrl = btn.getAttribute('data-src');
-    var iframe = document.getElementById('bm-filemanager-iframe');
+    const fileManagerUrl = btn.getAttribute('data-src');
+    const iframe = document.getElementById('bm-filemanager-iframe');
     if (iframe) {
       // Đổi URL iframe thành đường dẫn dialog
       iframe.src = fileManagerUrl;
@@ -759,7 +433,7 @@ document.addEventListener('DOMContentLoaded', function () {
         show: true,
         backdrop: true,
         animation: 'fade',
-        onClose: function onClose() {
+        onClose: () => {
           iframe.src = ''; // Reset iframe khi đóng
         }
       });
@@ -771,52 +445,50 @@ document.addEventListener('DOMContentLoaded', function () {
     // --- Sự kiện: click vào .remove-thumbnail ---
     if (e.target.closest('.remove-thumbnail')) {
       e.preventDefault();
-      var el = e.target.closest('.remove-thumbnail');
-      var parent = el.closest('.bm-upload-button');
+      const el = e.target.closest('.remove-thumbnail');
+      const parent = el.closest('.bm-upload-button');
       el.classList.add('hide');
-      var input = parent.querySelector('input');
+      const input = parent.querySelector('input');
       if (input) input.value = '';
-      var picture = parent.querySelector('.bm-upload-button__picture');
+      const picture = parent.querySelector('.bm-upload-button__picture');
       if (picture) picture.remove();
-      var setThumbnail = parent.querySelector('.set-thumbnail');
+      const setThumbnail = parent.querySelector('.set-thumbnail');
       if (setThumbnail) setThumbnail.classList.remove('hide');
-      var field = el.closest('.site-icon-section');
+      const field = el.closest('.site-icon-section');
       if (field) {
-        var siteIconUrl = field.querySelector('#site-icon-url');
+        const siteIconUrl = field.querySelector('#site-icon-url');
         if (siteIconUrl) siteIconUrl.innerHTML = '';
-        var preview = field.querySelector('.site-icon-preview');
+        const preview = field.querySelector('.site-icon-preview');
         if (preview) preview.classList.add('hide');
       }
       return false;
     }
 
     // --- Sự kiện: click vào .bm-upload-button__picture ---
-    var pictureWrap = e.target.closest('.bm-upload-button__picture');
+    const pictureWrap = e.target.closest('.bm-upload-button__picture');
     if (pictureWrap) {
-      var _parent = pictureWrap.closest('.bm-upload-button');
-      var btn = _parent.querySelector('.btn-upload');
+      const parent = pictureWrap.closest('.bm-upload-button');
+      const btn = parent.querySelector('.btn-upload');
       if (btn) btn.click();
       return;
     }
 
     // --- 1. Xử lý click nút đóng thông báo ---
     if (e.target.matches('button.notice-dismiss')) {
-      var _el = e.target.parentNode;
+      const el = e.target.parentNode;
 
       // Hiệu ứng fadeOut thủ công (400ms)
-      _el.style.transition = 'opacity 0.4s';
-      _el.style.opacity = '0';
-      setTimeout(function () {
-        return _el.remove();
-      }, 400);
+      el.style.transition = 'opacity 0.4s';
+      el.style.opacity = '0';
+      setTimeout(() => el.remove(), 400);
       return;
     }
 
     // --- 2. Xử lý click metabox ---
     if (e.target.matches('.metabox .metabox__btn')) {
-      var self = e.target;
-      var node = self.closest('.metabox'); // Dùng closest để an toàn hơn parentNode nếu cấu trúc HTML thay đổi
-      var inside = node.querySelector('.metabox__inside');
+      const self = e.target;
+      const node = self.closest('.metabox'); // Dùng closest để an toàn hơn parentNode nếu cấu trúc HTML thay đổi
+      const inside = node.querySelector('.metabox__inside');
       if (node.classList.contains('open')) {
         // Đang mở → đóng lại
         self.classList.add('down');
@@ -833,14 +505,13 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   });
   checkAll();
-  chkClick();
 
   //edit slug post
   POST.init();
 });
 var ws = {
-  dropdown: function dropdown(sel) {
-    var el = typeof sel === 'string' ? document.querySelector(sel) : sel;
+  dropdown: function (sel) {
+    let el = typeof sel === 'string' ? document.querySelector(sel) : sel;
     if (!el) return;
 
     // 🚫 Kiểm tra xem BMSelect có tồn tại hay không trước khi gọi
@@ -856,7 +527,7 @@ var ws = {
     if (el.dataset.bmSelectInit === '1') {
       return;
     }
-    var optionCount = el.options.length;
+    let optionCount = el.options.length;
     BMSelect(el, {
       showSearch: optionCount >= 10,
       floating: true,
@@ -866,20 +537,18 @@ var ws = {
     // đánh dấu đã init
     el.dataset.bmSelectInit = '1';
   },
-  autoResize: function autoResize(el) {
+  autoResize: function (el) {
     el.style.height = "auto";
     el.style.overflow = "hidden";
     if (el.scrollHeight > 0) {
       el.style.height = el.scrollHeight + 2 + "px";
     }
   },
-  bulkActions: function bulkActions() {
-    var doactionTopId = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : "doaction";
-    var doactionBottomId = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : "doaction2";
-    var topSel = document.getElementById(doactionTopId);
-    var bottomSel = document.getElementById(doactionBottomId);
+  bulkActions: function (doactionTopId = "doaction", doactionBottomId = "doaction2") {
+    const topSel = document.getElementById(doactionTopId);
+    const bottomSel = document.getElementById(doactionBottomId);
     if (!topSel || !bottomSel) return;
-    var form = topSel.form;
+    const form = topSel.form;
     function syncSelect(fromSel, toSel) {
       // Chỉ xử lý nếu giá trị khác nhau để tránh vòng lặp vô tận
       if (toSel.value !== fromSel.value) {
@@ -895,16 +564,12 @@ var ws = {
         toSel.dispatchEvent(new Event('change'));
       }
     }
-    topSel.addEventListener("change", function () {
-      return syncSelect(topSel, bottomSel);
-    });
-    bottomSel.addEventListener("change", function () {
-      return syncSelect(bottomSel, topSel);
-    });
-    var submitBtns = form.querySelectorAll(".bulkactions input[type=submit]");
-    submitBtns.forEach(function (btn) {
+    topSel.addEventListener("change", () => syncSelect(topSel, bottomSel));
+    bottomSel.addEventListener("change", () => syncSelect(bottomSel, topSel));
+    const submitBtns = form.querySelectorAll(".bulkactions input[type=submit]");
+    submitBtns.forEach(btn => {
       btn.addEventListener("click", function (e) {
-        var action = form.action.value;
+        let action = form.action.value;
         if (action) {
           e.preventDefault();
           form.submit();
@@ -913,14 +578,14 @@ var ws = {
       });
     });
   },
-  init: function init() {
+  init: function () {
     // Khởi tạo bulk action nếu có
     if (document.getElementById("doaction")) {
       ws.bulkActions("doaction", "doaction2");
     }
 
     // Khởi tạo dropdowns hàng loạt
-    document.querySelectorAll("select").forEach(function (sel) {
+    document.querySelectorAll("select").forEach(sel => {
       // 1. Bỏ qua select của Flatpickr
       if (sel.closest('.flatpickr-calendar')) return;
 
@@ -929,8 +594,8 @@ var ws = {
 
       // 3. Kiểm tra xem select này có nằm trong bảng điều khiển (tablenav) hay không
       // Các select trong .tablenav-top hoặc .bulkactions mới cần bật dropdownAutoWidth
-      var isTableNavSelect = sel.closest('.tablenav, .bulkactions, .bulkfilters') !== null;
-      var optionCount = sel.options.length;
+      let isTableNavSelect = sel.closest('.tablenav, .bulkactions, .bulkfilters') !== null;
+      let optionCount = sel.options.length;
 
       // Gọi trực tiếp BMSelect với cấu hình riêng biệt tùy theo vị trí
       if (typeof BMSelect === 'function') {
@@ -949,9 +614,7 @@ var ws = {
     });
 
     // Tự động resize textarea
-    document.querySelectorAll("textarea").forEach(function (area) {
-      return ws.autoResize(area);
-    });
+    document.querySelectorAll("textarea").forEach(area => ws.autoResize(area));
     document.addEventListener("keyup", function (e) {
       if (e.target.matches("textarea")) {
         ws.autoResize(e.target);
@@ -963,12 +626,11 @@ var ws = {
 // Chạy khi DOM sẵn sàng
 document.addEventListener("DOMContentLoaded", ws.init);
 (function () {
-  function initDatepicker() {
-    var selector = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : '.initDatepicker';
-    var lang = document.documentElement.lang || 'vi';
+  function initDatepicker(selector = '.initDatepicker') {
+    const lang = document.documentElement.lang || 'vi';
 
     // Locale VI
-    var locale_vi = {
+    const locale_vi = {
       weekdays: {
         shorthand: ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'],
         longhand: ['Chủ nhật', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy']
@@ -981,28 +643,53 @@ document.addEventListener("DOMContentLoaded", ws.init);
     };
     document.querySelectorAll(selector).forEach(function (input) {
       // Lấy cấu hình từ data attributes
-      var mode = input.dataset.mode === "range" ? "range" : "single";
-      var useTime = input.dataset.time === "true"; // <input data-time="true">
-      var dateFormat = useTime ? "d/m/Y H:i" : "d/m/Y";
-      var fp = flatpickr(input, {
+      const mode = input.dataset.mode === "range" ? "range" : "single";
+      const useTime = input.dataset.time === "true"; // <input data-time="true">
+      const dateFormat = useTime ? "d/m/Y H:i" : "d/m/Y";
+      const fp = flatpickr(input, {
         mode: mode,
         enableTime: useTime,
         time_24hr: true,
         dateFormat: dateFormat,
         locale: locale_vi,
-        showMonths: mode === "range" ? 1 : 1,
-        onReady: function onReady(selectedDates, dateStr, instance) {
+        showMonths: 1,
+        onReady: function (selectedDates, dateStr, instance) {
           // Chỉ hiển thị Header tùy chỉnh (Từ ngày - Đến ngày) nếu là chế độ RANGE
           if (mode === "range") {
-            var customHeaderHTML = "\n\t\t\t\t\t\t\t<div class=\"fp-custom-header\">\n\t\t\t\t\t\t\t\t<div class=\"fp-input-group\">\n\t\t\t\t\t\t\t\t\t<label>T\u1EEB ng\xE0y</label>\n\t\t\t\t\t\t\t\t\t<div class=\"fp-input-group__wrap\">\n\t\t\t\t\t\t\t\t\t\t<input type=\"text\" class=\"start-date-display\" readonly placeholder=\"Ch\u1ECDn\">\n\t\t\t\t\t\t\t\t\t\t<div class=\"fp-input-group__btn-clear\" style=\"display: none;\">\n\t\t\t\t\t\t\t\t\t\t\t<svg width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n\t\t\t\t\t\t\t\t\t\t\t\t<path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M0.833252 10C0.833252 4.93743 4.93731 0.833374 9.99992 0.833374C15.0625 0.833374 19.1666 4.93743 19.1666 10C19.1666 15.0627 15.0625 19.1667 9.99992 19.1667C4.93731 19.1667 0.833252 15.0627 0.833252 10ZM7.67252 6.49412C7.34708 6.16868 6.81944 6.16868 6.49401 6.49412C6.16857 6.81955 6.16857 7.34719 6.49401 7.67263L8.82142 10L6.49401 12.3275C6.16857 12.6529 6.16857 13.1805 6.49401 13.506C6.81944 13.8314 7.34708 13.8314 7.67252 13.506L9.99993 11.1786L12.3273 13.506C12.6528 13.8314 13.1804 13.8314 13.5058 13.506C13.8313 13.1805 13.8313 12.6529 13.5058 12.3275L11.1784 10L13.5058 7.67263C13.8313 7.34719 13.8313 6.81955 13.5058 6.49412C13.1804 6.16868 12.6528 6.16868 12.3273 6.49412L9.99993 8.82153L7.67252 6.49412Z\" fill=\"#A1A1AA\"/>\n\t\t\t\t\t\t\t\t\t\t\t</svg>\n\t\t\t\t\t\t\t\t\t\t</div>\n\t\t\t\t\t\t\t\t\t</div>\n\t\t\t\t\t\t\t\t</div>\n\t\t\t\t\t\t\t\t<div class=\"fp-input-group\">\n\t\t\t\t\t\t\t\t\t<label>\u0110\u1EBFn ng\xE0y</label>\n\t\t\t\t\t\t\t\t\t<div class=\"fp-input-group__wrap\">\n\t\t\t\t\t\t\t\t\t\t<input type=\"text\" class=\"end-date-display\" readonly placeholder=\"Ch\u1ECDn\">\n\t\t\t\t\t\t\t\t\t\t<div class=\"fp-input-group__btn-clear\" style=\"display: none;\">\n\t\t\t\t\t\t\t\t\t\t\t<svg width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n\t\t\t\t\t\t\t\t\t\t\t\t<path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M0.833252 10C0.833252 4.93743 4.93731 0.833374 9.99992 0.833374C15.0625 0.833374 19.1666 4.93743 19.1666 10C19.1666 15.0627 15.0625 19.1667 9.99992 19.1667C4.93731 19.1667 0.833252 15.0627 0.833252 10ZM7.67252 6.49412C7.34708 6.16868 6.81944 6.16868 6.49401 6.49412C6.16857 6.81955 6.16857 7.34719 6.49401 7.67263L8.82142 10L6.49401 12.3275C6.16857 12.6529 6.16857 13.1805 6.49401 13.506C6.81944 13.8314 7.34708 13.8314 7.67252 13.506L9.99993 11.1786L12.3273 13.506C12.6528 13.8314 13.1804 13.8314 13.5058 13.506C13.8313 13.1805 13.8313 12.6529 13.5058 12.3275L11.1784 10L13.5058 7.67263C13.8313 7.34719 13.8313 6.81955 13.5058 6.49412C13.1804 6.16868 12.6528 6.16868 12.3273 6.49412L9.99993 8.82153L7.67252 6.49412Z\" fill=\"#A1A1AA\"/>\n\t\t\t\t\t\t\t\t\t\t\t</svg>\n\t\t\t\t\t\t\t\t\t\t</div>\n\t\t\t\t\t\t\t\t\t</div>\n\t\t\t\t\t\t\t\t</div>\n\t\t\t\t\t\t\t</div>\n\t\t\t\t\t\t";
-            var container = instance.calendarContainer;
+            const customHeaderHTML = `
+							<div class="fp-custom-header">
+								<div class="fp-input-group">
+									<label>Từ ngày</label>
+									<div class="fp-input-group__wrap">
+										<input type="text" class="start-date-display" readonly placeholder="Chọn">
+										<div class="fp-input-group__btn-clear" style="display: none;">
+											<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+												<path fill-rule="evenodd" clip-rule="evenodd" d="M0.833252 10C0.833252 4.93743 4.93731 0.833374 9.99992 0.833374C15.0625 0.833374 19.1666 4.93743 19.1666 10C19.1666 15.0627 15.0625 19.1667 9.99992 19.1667C4.93731 19.1667 0.833252 15.0627 0.833252 10ZM7.67252 6.49412C7.34708 6.16868 6.81944 6.16868 6.49401 6.49412C6.16857 6.81955 6.16857 7.34719 6.49401 7.67263L8.82142 10L6.49401 12.3275C6.16857 12.6529 6.16857 13.1805 6.49401 13.506C6.81944 13.8314 7.34708 13.8314 7.67252 13.506L9.99993 11.1786L12.3273 13.506C12.6528 13.8314 13.1804 13.8314 13.5058 13.506C13.8313 13.1805 13.8313 12.6529 13.5058 12.3275L11.1784 10L13.5058 7.67263C13.8313 7.34719 13.8313 6.81955 13.5058 6.49412C13.1804 6.16868 12.6528 6.16868 12.3273 6.49412L9.99993 8.82153L7.67252 6.49412Z" fill="#A1A1AA"/>
+											</svg>
+										</div>
+									</div>
+								</div>
+								<div class="fp-input-group">
+									<label>Đến ngày</label>
+									<div class="fp-input-group__wrap">
+										<input type="text" class="end-date-display" readonly placeholder="Chọn">
+										<div class="fp-input-group__btn-clear" style="display: none;">
+											<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+												<path fill-rule="evenodd" clip-rule="evenodd" d="M0.833252 10C0.833252 4.93743 4.93731 0.833374 9.99992 0.833374C15.0625 0.833374 19.1666 4.93743 19.1666 10C19.1666 15.0627 15.0625 19.1667 9.99992 19.1667C4.93731 19.1667 0.833252 15.0627 0.833252 10ZM7.67252 6.49412C7.34708 6.16868 6.81944 6.16868 6.49401 6.49412C6.16857 6.81955 6.16857 7.34719 6.49401 7.67263L8.82142 10L6.49401 12.3275C6.16857 12.6529 6.16857 13.1805 6.49401 13.506C6.81944 13.8314 7.34708 13.8314 7.67252 13.506L9.99993 11.1786L12.3273 13.506C12.6528 13.8314 13.1804 13.8314 13.5058 13.506C13.8313 13.1805 13.8313 12.6529 13.5058 12.3275L11.1784 10L13.5058 7.67263C13.8313 7.34719 13.8313 6.81955 13.5058 6.49412C13.1804 6.16868 12.6528 6.16868 12.3273 6.49412L9.99993 8.82153L7.67252 6.49412Z" fill="#A1A1AA"/>
+											</svg>
+										</div>
+									</div>
+								</div>
+							</div>
+						`;
+            const container = instance.calendarContainer;
             // Tránh chèn header nhiều lần
             if (!container.querySelector('.fp-custom-header')) {
               container.insertAdjacentHTML('afterbegin', customHeaderHTML);
             }
 
             // LOGIC CLICK CHO NÚT CLEAR
-            container.querySelectorAll('.fp-input-group__btn-clear').forEach(function (btn) {
+            container.querySelectorAll('.fp-input-group__btn-clear').forEach(btn => {
               btn.addEventListener('click', function (e) {
                 e.stopPropagation(); // Ngăn chặn đóng lịch ngoài ý muốn
                 instance.clear(); // Xóa tất cả ngày đã chọn
@@ -1011,44 +698,44 @@ document.addEventListener("DOMContentLoaded", ws.init);
             });
           }
         },
-        onChange: function onChange(selectedDates, dateStr, instance) {
-          var container = instance.calendarContainer;
+        onChange: function (selectedDates, dateStr, instance) {
+          const container = instance.calendarContainer;
           // LOGIC CHO CHẾ ĐỘ RANGE
           if (mode === "range") {
-            var startInput = container.querySelector('.start-date-display');
-            var endInput = container.querySelector('.end-date-display');
+            const startInput = container.querySelector('.start-date-display');
+            const endInput = container.querySelector('.end-date-display');
 
             // Tìm các nút clear tương ứng
-            var startClearBtn = startInput ? startInput.nextElementSibling : null;
-            var endClearBtn = endInput ? endInput.nextElementSibling : null;
+            const startClearBtn = startInput ? startInput.nextElementSibling : null;
+            const endClearBtn = endInput ? endInput.nextElementSibling : null;
 
             // Cập nhật text và hiển thị nút Clear cho Ngày bắt đầu
             if (startInput) {
-              var hasStart = selectedDates[0] !== undefined;
+              const hasStart = selectedDates[0] !== undefined;
               startInput.value = hasStart ? instance.formatDate(selectedDates[0], "d/m/Y") : "";
               if (startClearBtn) startClearBtn.style.display = hasStart ? "block" : "none";
             }
 
             // Cập nhật text và hiển thị nút Clear cho Ngày kết thúc
             if (endInput) {
-              var hasEnd = selectedDates[1] !== undefined;
+              const hasEnd = selectedDates[1] !== undefined;
               endInput.value = hasEnd ? instance.formatDate(selectedDates[1], "d/m/Y") : "";
               if (endClearBtn) endClearBtn.style.display = hasEnd ? "block" : "none";
             }
 
             // 2. LOGIC CẬP NHẬT LABEL HIỂN THỊ
             if (selectedDates.length === 2) {
-              var formattedRange = "".concat(instance.formatDate(selectedDates[0], "d/m/Y"), " - ").concat(instance.formatDate(selectedDates[1], "d/m/Y"));
+              const formattedRange = `${instance.formatDate(selectedDates[0], "d/m/Y")} - ${instance.formatDate(selectedDates[1], "d/m/Y")}`;
 
               // 'instance.element' chính là input #hidden-datepicker
-              var wrapper = instance.element.closest('.select-time') || instance.element.parentNode;
+              const wrapper = instance.element.closest('.select-time') || instance.element.parentNode;
 
               // Tìm phần tử hiển thị label
-              var displayLabel = wrapper.querySelector('.bm-single-text');
+              const displayLabel = wrapper.querySelector('.bm-single-text');
 
               // Tìm option "Tùy chọn ngày" để cập nhật value ngầm nếu cần
-              var selectElement = wrapper.querySelector('.time-filter-select');
-              var customOption = selectElement ? selectElement.querySelector('option[value="select_date"]') : null;
+              const selectElement = wrapper.querySelector('.time-filter-select');
+              const customOption = selectElement ? selectElement.querySelector('option[value="select_date"]') : null;
               if (displayLabel) {
                 // Thay đổi text hiển thị cho người dùng thấy
                 displayLabel.textContent = formattedRange;
@@ -1076,23 +763,21 @@ document.addEventListener("DOMContentLoaded", ws.init);
   });
 })();
 var core = {
-  dd: function dd(params, isClear) {
+  dd: function (params, isClear) {
     if (isClear === true) console.clear();
     console.log(params);
   },
-  delay: function delay(cb, ms) {
-    var timer = 0;
+  delay: function (cb, ms) {
+    let timer = 0;
     return function () {
-      var context = this,
+      const context = this,
         args = arguments;
       clearTimeout(timer);
-      timer = setTimeout(function () {
-        return cb.apply(context, args);
-      }, ms || 300);
+      timer = setTimeout(() => cb.apply(context, args), ms || 300);
     };
   },
-  element: function element(tag, options, cb) {
-    var node = document.createElement(tag);
+  element: function (tag, options, cb) {
+    const node = document.createElement(tag);
 
     // options là string → innerHTML
     if (typeof options === 'string') {
@@ -1100,11 +785,11 @@ var core = {
     }
 
     // options là object → attributes
-    else if (options && _typeof(options) === 'object') {
+    else if (options && typeof options === 'object') {
       if (options.content !== undefined) {
         node.innerHTML = options.content;
       }
-      for (var name in options) {
+      for (let name in options) {
         if (name === 'content') continue;
         node.setAttribute(name, options[name]);
       }
@@ -1116,16 +801,14 @@ var core = {
     }
     return node;
   },
-  loader: function loader() {
-    var time = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : 300;
-    var cb = arguments.length > 1 ? arguments[1] : undefined;
-    var loader = core.element('div', {
+  loader: function (time = 300, cb) {
+    const loader = core.element('div', {
       class: 'bm-admin-loader'
     });
-    var appLoader = core.element('div', {
+    const appLoader = core.element('div', {
       class: 'bm-admin-loader__wrap'
     });
-    var loading = core.element('div', {
+    const loading = core.element('div', {
       class: 'bm-admin-loader__wrap--icon'
     });
     appLoader.appendChild(loading);
@@ -1133,11 +816,11 @@ var core = {
     document.body.appendChild(loader);
 
     // FadeOut bằng requestAnimationFrame
-    var start = null;
+    let start = null;
     function fade(timestamp) {
       if (!start) start = timestamp;
-      var progress = timestamp - start;
-      var opacity = Math.max(1 - progress / time, 0);
+      const progress = timestamp - start;
+      const opacity = Math.max(1 - progress / time, 0);
       loader.style.opacity = opacity;
       if (progress < time) {
         requestAnimationFrame(fade);
@@ -1148,9 +831,9 @@ var core = {
     }
     requestAnimationFrame(fade);
   },
-  init: function init() {
-    core.loader(300, function () {
-      var main = document.querySelector('main');
+  init: function () {
+    core.loader(300, () => {
+      const main = document.querySelector('main');
       if (main) {
         main.style.transition = 'opacity 0.3s ease';
         main.style.opacity = 1;
@@ -1158,19 +841,443 @@ var core = {
     });
   }
 };
+
+// Lớp dùng chung cho mọi ô soạn thảo trong admin (.editor-full, .editor-short, .editor-note).
+// Loại editor lấy từ Cài đặt > Tổng quan (bm_vars.editor), script do admin_layout nạp.
+window.BMEditor = function () {
+  const SELECTOR = 'textarea.editor-full, textarea.editor-short, textarea.editor-note';
+  const listeners = {};
+  let autoId = 0;
+  const modeOf = el => ['full', 'short', 'note'].find(mode => el.classList.contains('editor-' + mode));
+
+  // Gọi mỗi khi nội dung đổi: đưa nội dung về textarea rồi báo cho nơi đang theo dõi
+  function changed(el, content) {
+    el.value = content;
+    (listeners[el.id] || []).forEach(callback => callback(content));
+  }
+  const ckClosing = new WeakMap();
+
+  // Nút "Chọn từ Media": mở trình quản lý file, chọn xong thì chèn vào vị trí con trỏ
+  function ckMediaPlugin(editor) {
+    editor.ui.componentFactory.add('bmMedia', locale => {
+      const button = new CKEDITOR.ButtonView(locale);
+      button.set({
+        label: 'Chọn từ Media',
+        icon: CKEDITOR.IconBrowseFiles,
+        tooltip: true
+      });
+      button.on('execute', () => pickFile(url => ckInsertFile(editor, url)));
+      return button;
+    });
+  }
+
+  // Không ghi mã nội bộ data-list-item-id vào nội dung
+  function ckCleanOutput(editor) {
+    editor.data.on('get', (evt, args) => {
+      args[0] = {
+        ...args[0],
+        skipListItemIds: true
+      };
+    }, {
+      priority: 'highest'
+    });
+  }
+
+  // Bảng mới chèn có sẵn viền mảnh, ghi thẳng vào style nên email và website đều hiện
+  function ckNewTableBorder(editor) {
+    editor.on('ready', () => {
+      editor.commands.get('insertTable').on('execute', () => {
+        const table = editor.model.document.selection.getFirstPosition()?.findAncestor('table');
+        if (!table) return;
+        editor.model.change(writer => {
+          writer.setAttribute('htmlTableAttributes', {
+            styles: {
+              'border-collapse': 'collapse'
+            }
+          }, table);
+          for (const item of writer.createRangeIn(table).getItems()) {
+            if (!item.is('element', 'tableCell')) continue;
+            writer.setAttributes({
+              tableCellBorderStyle: 'solid',
+              tableCellBorderColor: '#bfbfbf',
+              tableCellBorderWidth: '1px',
+              tableCellPadding: '6px'
+            }, item);
+          }
+        });
+      }, {
+        priority: 'low'
+      });
+    });
+  }
+
+  // Bảng cũ kiểu <table border="1">: CKEditor 5 đổi thành border-width mà thiếu border-style nên mất viền
+  function ckOldTableBorder(editor) {
+    editor.data.upcastDispatcher.on('element', (evt, data) => {
+      const {
+        name
+      } = data.viewItem;
+      if (!['table', 'td', 'th'].includes(name)) return;
+      const table = name === 'table' ? data.viewItem : data.viewItem.findAncestor('table');
+      if (!(parseFloat(table?.getAttribute('border')) > 0)) return;
+      const element = data.modelRange?.start.nodeAfter;
+      const prefix = name === 'table' ? 'tableBorder' : 'tableCellBorder';
+      if (element?.hasAttribute(prefix + 'Width') && !element.hasAttribute(prefix + 'Style')) {
+        editor.model.change(writer => writer.setAttribute(prefix + 'Style', 'solid', element));
+      }
+    }, {
+      priority: 'lowest'
+    });
+  }
+  function pickFile(callback) {
+    const width = Math.round(screen.availWidth * 0.8);
+    const height = Math.round(screen.availHeight * 0.7);
+    const popup = window.open(`${BASE_URL}/bm-admin/filemanager/dialog.php?type=all&editor=ckeditor&fldr=${MODULEJS}`, 'bm-filemanager', `width=${width},height=${height},left=${Math.round((screen.availWidth - width) / 2)},top=60,resizable=yes,scrollbars=yes`);
+    if (!popup) {
+      alert('Trình duyệt đang chặn cửa sổ bật lên. Hãy cho phép để chọn file.');
+      return;
+    }
+    window.addEventListener('message', function onMessage(e) {
+      if (e.source !== popup || e.origin !== location.origin) return;
+      if (e.data?.source !== 'bm-filemanager' || e.data.action !== 'select_file') return;
+      window.removeEventListener('message', onMessage);
+
+      // Bỏ tên miền, chỉ giữ /uploads/... giống TinyMCE
+      const url = new URL(e.data.url, BASE_URL + '/');
+      callback(url.origin === location.origin ? url.pathname + url.search : url.href);
+    });
+  }
+  function ckInsertFile(editor, url) {
+    const path = url.split('?')[0];
+    const safeUrl = url.replace(/"/g, '&quot;');
+    if (/\.(jpe?g|png|gif|webp|svg|avif|bmp|ico)$/i.test(path)) {
+      editor.execute('insertImage', {
+        source: url
+      });
+    } else if (/\.(mp4|webm|ogv|mov)$/i.test(path)) {
+      ckInsertHtml(editor, `<video controls src="${safeUrl}"></video>`);
+    } else if (editor.model.document.selection.isCollapsed) {
+      editor.model.change(writer => {
+        const name = decodeURIComponent(path.split('/').pop());
+        editor.model.insertContent(writer.createText(name, {
+          linkHref: url
+        }));
+      });
+    } else {
+      editor.execute('link', url);
+    }
+    editor.editing.view.focus();
+  }
+  function ckInsertHtml(editor, html) {
+    editor.model.insertContent(editor.data.toModel(editor.data.processor.toView(html)));
+  }
+  function ckConfig(mode) {
+    const C = CKEDITOR;
+    const compact = ['bold', 'italic', 'underline', 'fontColor', 'fontBackgroundColor', '|', 'bulletedList', 'numberedList', '|', 'alignment', 'link'];
+    const noBorder = {
+      borderStyle: 'none',
+      borderColor: '',
+      borderWidth: ''
+    };
+    const toolbars = {
+      full: ['undo', 'redo', 'findAndReplace', '|', 'heading', 'fontFamily', 'fontSize', '|', 'bold', 'italic', 'underline', 'strikethrough', 'subscript', 'superscript', 'removeFormat', '|', 'fontColor', 'fontBackgroundColor', '|', 'alignment', 'bulletedList', 'numberedList', 'outdent', 'indent', '|', 'link', 'bookmark', 'bmMedia', 'insertImage', 'mediaEmbed', 'insertTable', '|', 'blockQuote', 'horizontalLine', 'pageBreak', 'codeBlock', 'htmlEmbed', 'specialCharacters', 'emoji', '|', 'showBlocks', 'sourceEditing', 'fullscreen'],
+      short: [...compact, '|', 'sourceEditing'],
+      note: compact
+    };
+    return {
+      licenseKey: 'GPL',
+      // bản tự lưu trữ, mã nguồn mở
+      language: 'vi',
+      plugins: [C.Essentials, C.Paragraph, C.Heading, C.Autoformat, C.PasteFromOffice, C.Bold, C.Italic, C.Underline, C.Strikethrough, C.Subscript, C.Superscript, C.RemoveFormat, C.FontFamily, C.FontSize, C.FontColor, C.FontBackgroundColor, C.Alignment, C.List, C.ListProperties, C.Indent, C.IndentBlock, C.BlockQuote, C.HorizontalLine, C.PageBreak, C.Link, C.LinkImage, C.AutoLink, C.Bookmark, C.ImageBlock, C.ImageInline, C.ImageToolbar, C.ImageCaption, C.ImageStyle, C.ImageResize, C.ImageTextAlternative, C.ImageInsertViaUrl, C.Table, C.TableToolbar, C.TableProperties, C.TableCellProperties, C.TableColumnResize, C.TableCaption, C.PlainTableOutput, C.MediaEmbed, C.HtmlEmbed, C.CodeBlock, C.SpecialCharacters, C.SpecialCharactersEssentials, C.Mention, C.Emoji, C.FindAndReplace, C.SourceEditing, C.ShowBlocks, C.Fullscreen, C.GeneralHtmlSupport, C.HtmlComment, ckMediaPlugin, ckCleanOutput, ckNewTableBorder, ckOldTableBorder],
+      toolbar: {
+        items: toolbars[mode],
+        shouldNotGroupWhenFull: true
+      },
+      ui: {
+        viewportOffset: {
+          top: 40
+        }
+      },
+      // chừa thanh admin phía trên
+      heading: {
+        options: [{
+          model: 'paragraph',
+          title: 'Đoạn văn',
+          class: 'ck-heading_paragraph'
+        }, ...[1, 2, 3, 4, 5, 6].map(level => ({
+          model: 'heading' + level,
+          view: 'h' + level,
+          title: 'Tiêu đề ' + level,
+          class: 'ck-heading_heading' + level
+        }))]
+      },
+      fontFamily: {
+        supportAllValues: true,
+        options: ['default', 'Arial, Helvetica, sans-serif', 'Courier New, Courier, monospace', 'Georgia, serif', 'Tahoma, Geneva, sans-serif', 'Times New Roman, Times, serif', 'Verdana, Geneva, sans-serif', 'Roboto, sans-serif', 'Open Sans, sans-serif']
+      },
+      fontSize: {
+        supportAllValues: true,
+        options: [10, 12, 14, 'default', 18, 20, 24, 28, 36, 48]
+      },
+      list: {
+        properties: {
+          styles: true,
+          startIndex: true,
+          reversed: true
+        }
+      },
+      link: {
+        decorators: {
+          newTab: {
+            mode: 'manual',
+            label: 'Mở trong tab mới',
+            attributes: {
+              target: '_blank',
+              rel: 'noopener'
+            }
+          }
+        }
+      },
+      image: {
+        insert: {
+          integrations: ['url']
+        },
+        resizeUnit: 'px',
+        toolbar: ['imageStyle:inline', 'imageStyle:alignLeft', 'imageStyle:alignCenter', 'imageStyle:alignRight', '|', 'toggleImageCaption', 'imageTextAlternative', 'resizeImage', 'linkImage']
+      },
+      table: {
+        contentToolbar: ['tableColumn', 'tableRow', 'mergeTableCells', 'tableProperties', 'tableCellProperties', 'toggleTableCaption'],
+        // Mặc định là không viền để mọi viền trong bài đều được ghi ra HTML
+        tableProperties: {
+          defaultProperties: noBorder
+        },
+        tableCellProperties: {
+          defaultProperties: noBorder
+        }
+      },
+      mediaEmbed: {
+        previewsInData: true
+      },
+      // lưu sẵn iframe để ngoài web hiện được video
+      // Giữ nguyên HTML có sẵn trong bài, giống allowedContent của bản cũ
+      htmlSupport: {
+        allow: [{
+          name: /.*/,
+          attributes: true,
+          classes: true,
+          styles: true
+        }],
+        allowEmpty: ['i', 'span', 'em', 'b', 'a'] // giữ thẻ rỗng như icon Font Awesome
+      }
+    };
+  }
+  const drivers = {
+    tinymce: {
+      ready: () => typeof tinymce !== 'undefined',
+      all: () => tinymce.get().map(editor => ({
+        el: editor.getElement(),
+        destroy: () => editor.remove()
+      })),
+      get: id => tinymce.get(id),
+      content: editor => editor.initialized ? editor.getContent() : null,
+      create: function (el) {
+        const baseUrl = BASE_URL;
+        const short = 'bold italic underline forecolor backcolor | alignleft aligncenter alignright | bullist numlist | link';
+        const modes = {
+          full: {
+            height: 600
+          },
+          short: {
+            height: 300,
+            toolbar: short + ' | code'
+          },
+          note: {
+            height: 200,
+            toolbar: short,
+            menubar: false
+          }
+        };
+        tinymce.init(Object.assign({
+          target: el,
+          menubar: 'file edit view insert format tools table help',
+          resize: true,
+          language: 'vi',
+          relative_urls: false,
+          // Tắt tự động biến đổi thành đường dẫn tương đối (../../)
+          remove_script_host: true,
+          // Xóa domain đi để chỉ giữ lại /uploads/ (ví dụ: /uploads/logo.png)
+          document_base_url: baseUrl,
+          // Cung cấp base URL chuẩn cho editor
+          entity_encoding: "raw",
+          language_url: 'https://cdn.jsdelivr.net/npm/tinymce-i18n@24.7.29/langs5/vi.js',
+          branding: false,
+          license_key: 'gpl',
+          promotion: false,
+          toolbar_mode: 'wrap',
+          // Giữ định dạng dòng chuẩn
+          forced_root_block: 'p',
+          // CSS tùy chỉnh giao diện người dùng
+          content_css: [baseUrl + '/bm-admin/html/dist/editors/tinymce/editor-custom.css'],
+          // Cho phép thẻ HTML tự do (Giống allowedContent: true của CKEditor)
+          extended_valid_elements: 'iframe[src|title|width|height|allow|allowfullscreen|frameborder|style|class],figure[*],figcaption[*],script[src|async|defer|type]',
+          valid_children: '+body[style],+p[strong|b|em|i|span|a|#text]',
+          verify_html: false,
+          // Tắt tab Upload mặc định của TinyMCE để dùng Responsive FileManager
+          image_uploadtab: false,
+          // Danh sách Plugins hỗ trợ
+          plugins: ['preview', 'importcss', 'searchreplace', 'autolink', 'autosave', 'save', 'directionality', 'code', 'visualblocks', 'visualchars', 'fullscreen', 'image', 'link', 'media', 'codesample', 'table', 'charmap', 'pagebreak', 'nonbreaking', 'anchor', 'insertdatetime', 'advlist', 'lists', 'wordcount', 'help', 'quickbars', 'emoticons'],
+          quickbars_selection_toolbar: 'bold italic | quicklink h2 h3 blockquote',
+          quickbars_insert_toolbar: 'image quicktable',
+          toolbar: ['undo redo | blocks fontfamily fontsize | bold italic underline strikethrough subscript superscript | forecolor backcolor | removeformat visualblocks', 'alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | blockquote div hr pagebreak | ltr rtl', 'link unlink anchor | image media table codesample emoticons charmap | searchreplace code preview fullscreen'].join(' | '),
+          paste_as_text: false,
+          table_default_attributes: {
+            border: '1'
+          },
+          media_live_embeds: true,
+          // Tích hợp FileManager (Responsive Filemanager)
+          file_picker_callback: function (callback, value, meta) {
+            let type = meta.filetype === 'image' ? 1 : 2;
+            let fieldName = meta.fieldname || 'url_input';
+            let cmsURL = `${baseUrl}/bm-admin/filemanager/dialog.php?type=${type}&editor=tinymce&fldr=${MODULEJS}&field_id=${fieldName}`;
+            let instanceApi = tinymce.activeEditor.windowManager.openUrl({
+              title: 'BM Media Manager',
+              url: cmsURL,
+              width: Math.round(window.innerWidth * 0.92),
+              height: Math.round(window.innerHeight * 0.88),
+              onMessage: function (api, message) {
+                if (message.mceAction === 'insert') {
+                  callback(message.content, {
+                    alt: message.alt || ''
+                  });
+                  api.close();
+                }
+              }
+            });
+            window.responsive_filemanager_callback = function (fileUrl) {
+              if (fileUrl) {
+                if (!fileUrl.startsWith('http://') && !fileUrl.startsWith('https://') && !fileUrl.startsWith('/')) {
+                  fileUrl = baseUrl + '/' + fileUrl.replace(/^\.\//, '');
+                }
+                callback(fileUrl);
+              }
+              instanceApi.close();
+            };
+          },
+          setup: function (editor) {
+            // Đồng bộ dữ liệu ra Textarea realtime
+            editor.on('keyup change Undo Redo ExecCommand', () => {
+              changed(el, editor.getContent());
+            });
+          }
+        }, modes[modeOf(el)]));
+      }
+    },
+    ckeditor: {
+      records: new Map(),
+      ready: () => typeof CKEDITOR !== 'undefined' && typeof CKEDITOR.ClassicEditor === 'function',
+      all() {
+        return [...this.records.values()].map(record => ({
+          el: record.el,
+          destroy: () => this.destroy(record)
+        }));
+      },
+      get(id) {
+        return [...this.records.values()].find(record => record.el.id === id);
+      },
+      content: record => record.editor ? record.editor.getData() : null,
+      create(el) {
+        const record = {
+          el,
+          editor: null,
+          removed: false
+        };
+        this.records.set(el, record);
+
+        // Editor cũ trên cùng ô có thể chưa gỡ xong, chờ nó rồi mới tạo
+        record.done = Promise.resolve(ckClosing.get(el)).then(() => record.removed ? null : CKEDITOR.ClassicEditor.create(el, ckConfig(modeOf(el)))).then(editor => {
+          if (!editor) return;
+
+          // Bị gỡ trong lúc đang khởi tạo: đóng lại, không để nó ghi đè textarea
+          if (record.removed) {
+            const value = el.value;
+            const closed = editor.destroy();
+            el.value = value;
+            return closed;
+          }
+          record.editor = editor;
+          const update = () => changed(el, editor.getData());
+          editor.model.document.on('change:data', update);
+          // Chế độ mã HTML không phát sự kiện change:data
+          editor.ui.view.element.addEventListener('input', e => {
+            if (e.target.closest('.ck-source-editing-area')) update();
+          });
+        }).catch(error => {
+          this.records.delete(el);
+          console.error('Không mở được CKEditor:', error);
+        });
+      },
+      destroy(record) {
+        record.removed = true;
+        this.records.delete(record.el);
+        // destroy() trả nội dung về textarea ngay, phần dọn dẹp còn lại chạy sau
+        ckClosing.set(record.el, record.editor ? record.editor.destroy().catch(() => {}) : record.done);
+      }
+    }
+  };
+  const driver = drivers[window.bm_vars?.editor] || drivers.tinymce; // trang mẫu tĩnh không có bm_vars
+
+  // Gỡ các editor nằm trong root (nội dung được trả về textarea)
+  function remove(root) {
+    if (!driver.ready()) return;
+    driver.all().filter(item => root.contains(item.el)).forEach(item => item.destroy());
+  }
+
+  // Bật editor cho mọi ô soạn thảo trong root
+  function init(root = document) {
+    const fields = root.querySelectorAll(SELECTOR);
+    if (!fields.length) return;
+    if (!driver.ready()) {
+      console.error('Chưa tải được trình soạn thảo');
+      return;
+    }
+
+    // Dọn editor cũ mà ô soạn thảo không còn trên trang
+    driver.all().filter(item => !document.contains(item.el)).forEach(item => item.destroy());
+    fields.forEach(el => {
+      if (!el.id) el.id = 'bm_editor_' + ++autoId;
+      if (!driver.get(el.id)) driver.create(el);
+    });
+  }
+
+  // Nội dung hiện tại; editor chưa sẵn sàng thì lấy từ textarea
+  function getContent(id) {
+    const editor = driver.ready() ? driver.get(id) : null;
+    return (editor ? driver.content(editor) : null) ?? document.getElementById(id)?.value ?? '';
+  }
+  function onChange(id, callback) {
+    (listeners[id] = listeners[id] || []).push(callback);
+  }
+  return {
+    init,
+    remove,
+    getContent,
+    onChange
+  };
+}();
+document.addEventListener('DOMContentLoaded', () => BMEditor.init());
 (function () {
   function DemoAdminBarMode() {
-    var enableAdminBar = document.querySelector('#enable-admin-bar');
+    const enableAdminBar = document.querySelector('#enable-admin-bar');
     if (!enableAdminBar) return;
     enableAdminBar.addEventListener('change', function () {
-      var adminBarModeStatus = this.checked;
+      const adminBarModeStatus = this.checked;
       if (adminBarModeStatus) {
         document.documentElement.classList.add('admin-bar-html');
         document.body.classList.add('admin-bar');
 
         // Tạo admin bar nếu chưa có
         if (!document.querySelector('#wpadminbar')) {
-          var adminBar = document.createElement('div');
+          const adminBar = document.createElement('div');
           adminBar.id = 'wpadminbar';
           adminBar.textContent = 'WP Admin bar';
           document.body.appendChild(adminBar);
@@ -1178,9 +1285,9 @@ var core = {
       } else {
         document.documentElement.classList.remove('admin-bar-html');
         document.body.classList.remove('admin-bar');
-        var _adminBar = document.querySelector('#wpadminbar');
-        if (_adminBar) _adminBar.remove();
-        document.querySelectorAll('.js-bm-navbar').forEach(function (el) {
+        const adminBar = document.querySelector('#wpadminbar');
+        if (adminBar) adminBar.remove();
+        document.querySelectorAll('.js-bm-navbar').forEach(el => {
           el.style.marginTop = '';
         });
       }
@@ -1191,90 +1298,72 @@ var core = {
         window.addEventListener('scroll', DemoNavbarMove);
       }
       function DemoNavbarMove() {
-        var top = window.scrollY;
-        var offsetTop = 46 - top > 0 ? 46 - top : 0;
-        var wpadminbar = document.querySelector('#wpadminbar');
-        var navbars = document.querySelectorAll('.js-bm-navbar');
+        const top = window.scrollY;
+        const offsetTop = 46 - top > 0 ? 46 - top : 0;
+        const wpadminbar = document.querySelector('#wpadminbar');
+        const navbars = document.querySelectorAll('.js-bm-navbar');
         if (wpadminbar && navbars.length) {
-          navbars.forEach(function (el) {
-            el.style.marginTop = "".concat(offsetTop, "px");
+          navbars.forEach(el => {
+            el.style.marginTop = `${offsetTop}px`;
           });
         } else {
-          navbars.forEach(function (el) {
+          navbars.forEach(el => {
             el.style.marginTop = '';
           });
         }
       }
     });
   }
-  document.addEventListener('DOMContentLoaded', function () {
+  document.addEventListener('DOMContentLoaded', () => {
     DemoAdminBarMode();
   });
 })();
 (function () {
-  var hoverShowSubmenu = function hoverShowSubmenu() {
-    // Hover cho menu cấp 1
-    document.querySelectorAll('.bm-admin-sidebar > ul > li:not(.line)').forEach(function (li) {
-      li.addEventListener('mouseenter', function () {
-        var subMenu = li.querySelector('.sub-menu');
-        if ((!subMenu || !isVisible(subMenu)) && !li.classList.contains('hover')) {
-          var dropdown = li.querySelector('.dropdown-menu');
-          if (dropdown) dropdown.style.display = 'block';
-          li.classList.add('hover');
-        }
-      });
-      li.addEventListener('mouseleave', function () {
-        var dropdown = li.querySelector('.dropdown-menu');
-        if (dropdown) dropdown.style.display = 'none';
-        li.classList.remove('hover');
-      });
-    });
-
+  const hoverShowSubmenu = function () {
     // Hover cho dropdown cấp con
-    document.querySelectorAll('[dropdown] > li').forEach(function (li) {
-      li.addEventListener('mouseenter', function () {
-        var ul = li.querySelector('ul');
+    document.querySelectorAll('[dropdown] > li').forEach(li => {
+      li.addEventListener('mouseenter', () => {
+        const ul = li.querySelector('ul');
         if (ul) ul.style.display = 'block';
         li.classList.add('active');
       });
-      li.addEventListener('mouseleave', function () {
-        var ul = li.querySelector('ul');
+      li.addEventListener('mouseleave', () => {
+        const ul = li.querySelector('ul');
         if (ul) ul.style.display = 'none';
         li.classList.remove('active');
       });
     });
   };
-  var buttonCollapseMenu = function buttonCollapseMenu() {
+  const buttonCollapseMenu = () => {
     // Toggle menu desktop
-    var btnCollapse = document.querySelector('.bm-collapse-admin-menu');
+    const btnCollapse = document.querySelector('.bm-collapse-admin-menu');
     if (btnCollapse) {
-      btnCollapse.addEventListener('click', function (e) {
-        var _document$querySelect2;
+      btnCollapse.addEventListener('click', e => {
         e.preventDefault();
         document.body.classList.toggle('sidebar-collapse');
-        (_document$querySelect2 = document.querySelector('.bm-admin-sidebar')) === null || _document$querySelect2 === void 0 || _document$querySelect2.classList.toggle('folded');
-        var icon = btnCollapse.querySelector('.fa-solid');
-        if (icon !== null && icon !== void 0 && icon.classList.contains('fa-arrow-circle-left')) {
+        document.querySelector('.bm-admin-sidebar')?.classList.toggle('folded');
+        const icon = btnCollapse.querySelector('.fa-solid');
+        if (icon?.classList.contains('fa-arrow-circle-left')) {
           icon.classList.remove('fa-arrow-circle-left');
           icon.classList.add('fa-arrow-circle-right');
           localStorage.setItem('sidebar', 'true');
         } else {
-          icon === null || icon === void 0 || icon.classList.remove('fa-arrow-circle-right');
-          icon === null || icon === void 0 || icon.classList.add('fa-arrow-circle-left');
+          icon?.classList.remove('fa-arrow-circle-right');
+          icon?.classList.add('fa-arrow-circle-left');
           localStorage.removeItem('sidebar');
         }
       });
     }
 
     // Toggle menu mobile
-    var btnMobile = document.querySelector('.bm-collapse-menu-mobile');
+    const btnMobile = document.querySelector('.bm-collapse-menu-mobile');
     if (btnMobile) {
-      btnMobile.addEventListener('click', function (e) {
+      btnMobile.addEventListener('click', e => {
         e.preventDefault();
         document.body.classList.toggle('sidebar-collapse');
-        var sidebar = document.querySelector('.bm-admin-sidebar');
-        sidebar === null || sidebar === void 0 || sidebar.classList.toggle('folded');
-        if (sidebar !== null && sidebar !== void 0 && sidebar.classList.contains('folded')) {
+        const sidebar = document.querySelector('.bm-admin-sidebar');
+        sidebar?.classList.toggle('folded');
+        if (sidebar?.classList.contains('folded')) {
           localStorage.setItem('sidebar', 'true');
         } else {
           localStorage.removeItem('sidebar');
@@ -1285,23 +1374,18 @@ var core = {
   function sidebarCheck() {
     if (localStorage.getItem('sidebar')) {
       document.body.classList.add('sidebar-collapse');
-      var sidebar = document.querySelector('.bm-admin-sidebar');
-      sidebar === null || sidebar === void 0 || sidebar.classList.add('folded');
-      var icon = document.querySelector('.bm-collapse-admin-menu .fa-solid');
+      const sidebar = document.querySelector('.bm-admin-sidebar');
+      sidebar?.classList.add('folded');
+      const icon = document.querySelector('.bm-collapse-admin-menu .fa-solid');
       if (icon) {
         icon.classList.remove('fa-arrow-circle-left');
         icon.classList.add('fa-arrow-circle-right');
       }
     }
   }
-  function isVisible(el) {
-    if (!el) return false;
-    var style = window.getComputedStyle(el);
-    return style.display !== 'none' && style.visibility !== 'hidden' && style.opacity !== '0' && el.offsetParent !== null;
-  }
-  var handleDropdownSidebar = function handleDropdownSidebar() {
+  const handleDropdownSidebar = () => {
     // 1. Tạo duy nhất 1 hộp chứa dropdown dùng chung ngoài body (nếu chưa có)
-    var sharedDropdown = document.querySelector('.dropdown-menu-sidebar[dropdown-shared]');
+    let sharedDropdown = document.querySelector('.dropdown-menu-sidebar[dropdown-shared]');
     if (!sharedDropdown) {
       sharedDropdown = document.createElement('ul');
       sharedDropdown.className = 'dropdown-menu-sidebar';
@@ -1311,23 +1395,23 @@ var core = {
       document.body.appendChild(sharedDropdown);
 
       // Giữ dropdown luôn mở nếu người dùng rê chuột từ menu vào chính nó
-      sharedDropdown.addEventListener('mouseenter', function () {
+      sharedDropdown.addEventListener('mouseenter', () => {
         // Xóa đếm ngược ẩn menu khi chuột đã vào trong dropdown dùng chung
         clearTimeout(window.sharedDropdownHideTimeout);
       });
-      sharedDropdown.addEventListener('mouseleave', function () {
+      sharedDropdown.addEventListener('mouseleave', () => {
         sharedDropdown.style.display = 'none';
       });
     }
 
     // 2. Lắng nghe sự kiện hover trên từng mục menu chính
-    document.querySelectorAll('.bm-admin-sidebar > ul > li').forEach(function (li) {
+    document.querySelectorAll('.bm-admin-sidebar > ul > li').forEach(li => {
       if (li.classList.contains('active')) return;
-      var subMenu = li.querySelector('.sub-menu');
+      const subMenu = li.querySelector('.sub-menu');
       if (!subMenu) return;
 
       // Khi rê chuột vào mục menu cha
-      li.addEventListener('mouseenter', function () {
+      li.addEventListener('mouseenter', () => {
         clearTimeout(window.sharedDropdownHideTimeout);
 
         // Cập nhật nội dung mới từ sub-menu hiện tại vào hộp dùng chung
@@ -1335,19 +1419,19 @@ var core = {
         sharedDropdown.classList.remove("is-turn-up"); // reset class quay lên
 
         // Tính toán vị trí hiển thị chuẩn xác
-        var rect = li.getBoundingClientRect();
-        var windowWidth = window.innerWidth;
-        var windowHeight = window.innerHeight;
-        var spacing = 4;
+        const rect = li.getBoundingClientRect();
+        const windowWidth = window.innerWidth;
+        const windowHeight = window.innerHeight;
+        const spacing = 4;
 
         // Hiển thị tạm để lấy kích thước thật của nội dung mới nạp vào
         sharedDropdown.style.visibility = 'hidden';
         sharedDropdown.style.display = 'block';
-        var dropdownWidth = sharedDropdown.offsetWidth;
-        var dropdownHeight = sharedDropdown.offsetHeight;
+        const dropdownWidth = sharedDropdown.offsetWidth;
+        const dropdownHeight = sharedDropdown.offsetHeight;
         sharedDropdown.style.visibility = 'visible';
-        var adjustedLeft = rect.right + window.scrollX;
-        var adjustedTop = rect.top + window.scrollY;
+        let adjustedLeft = rect.right + window.scrollX;
+        let adjustedTop = rect.top + window.scrollY;
 
         // Xử lý tràn màn hình bên phải
         if (adjustedLeft + dropdownWidth > windowWidth) {
@@ -1361,14 +1445,14 @@ var core = {
         }
 
         // Áp dụng tọa độ thực tế
-        sharedDropdown.style.top = "".concat(adjustedTop, "px");
-        sharedDropdown.style.left = "".concat(adjustedLeft, "px");
+        sharedDropdown.style.top = `${adjustedTop}px`;
+        sharedDropdown.style.left = `${adjustedLeft}px`;
       });
 
       // Khi rời chuột khỏi mục menu cha
-      li.addEventListener('mouseleave', function () {
+      li.addEventListener('mouseleave', () => {
         // Gắn timeout vào đối tượng window để tất cả các li dùng chung 1 bộ đếm ngược duy nhất
-        window.sharedDropdownHideTimeout = setTimeout(function () {
+        window.sharedDropdownHideTimeout = setTimeout(() => {
           sharedDropdown.style.display = 'none';
         }, 80); // Tăng lên 80ms để trải nghiệm di chuột mượt mà hơn, không bị hụt
       });
@@ -1376,12 +1460,12 @@ var core = {
   };
 
   // Dùng Polling AJAX thay thế cho SSE EventSource
-  var noticeInterval = null;
+  let noticeInterval = null;
   function handleNoticeAjax() {
     if (!location.pathname.startsWith('/bm-admin')) return;
-    var fetchNotice = function fetchNotice() {
+    const fetchNotice = () => {
       // Lấy CSRF Token nếu cần
-      var bodyData = new URLSearchParams({
+      const bodyData = new URLSearchParams({
         _token: bm_vars.csrf_token,
         action: 'admin_notice'
       });
@@ -1392,11 +1476,11 @@ var core = {
           'X-Requested-With': 'XMLHttpRequest'
         },
         body: bodyData
-      }).then(function (response) {
+      }).then(response => {
         if (!response.ok) throw new Error('Network response was not ok');
         return response.json();
-      }).then(function (response) {
-        var sidebar = document.querySelector(".bm-admin-sidebar");
+      }).then(response => {
+        const sidebar = document.querySelector(".bm-admin-sidebar");
         if (!sidebar) return;
 
         // 1. Xử lý Đổi Document Title
@@ -1412,14 +1496,14 @@ var core = {
 
         // 2. Cập nhật Badge trên Menu Sidebar
         if (Array.isArray(response.hooks)) {
-          response.hooks.forEach(function (obj) {
-            var node = document.getElementById("menu-" + obj.hook);
+          response.hooks.forEach(obj => {
+            const node = document.getElementById("menu-" + obj.hook);
             if (!node) return;
-            var small = node.querySelector("small");
+            let small = node.querySelector("small");
             if (obj.notice) {
               // Nếu có thông báo mới -> Thêm hoặc thay thế badge
               if (!small) {
-                var a = node.querySelector("a");
+                let a = node.querySelector("a");
                 if (a) a.insertAdjacentHTML("beforeend", obj.notice);
               } else {
                 small.outerHTML = obj.notice;
@@ -1430,20 +1514,20 @@ var core = {
             }
           });
         }
-      }).catch(function (err) {
+      }).catch(err => {
         console.error("❌ Lỗi Fetch Admin Notice:", err);
       });
     };
 
     // Hàm bắt đầu Polling với chu kỳ 10 giây
-    var startPolling = function startPolling() {
+    const startPolling = () => {
       fetchNotice(); // Gọi ngay lập tức lần đầu
       if (noticeInterval) clearInterval(noticeInterval);
       noticeInterval = setInterval(fetchNotice, 10000); // 10 giây / lần
     };
 
     // Hàm dừng Polling
-    var stopPolling = function stopPolling() {
+    const stopPolling = () => {
       if (noticeInterval) {
         clearInterval(noticeInterval);
         noticeInterval = null;
@@ -1456,7 +1540,7 @@ var core = {
     }
 
     // 2. Lắng nghe sự kiện chuyển/ẩn tab trình duyệt
-    document.addEventListener("visibilitychange", function () {
+    document.addEventListener("visibilitychange", () => {
       if (document.hidden) {
         // Tab bị ẩn / người dùng chuyển sang tab khác -> Ngừng gửi request
         stopPolling();
@@ -1466,7 +1550,7 @@ var core = {
       }
     });
   }
-  document.addEventListener('DOMContentLoaded', function () {
+  document.addEventListener('DOMContentLoaded', () => {
     hoverShowSubmenu();
     buttonCollapseMenu();
     sidebarCheck();
@@ -1474,27 +1558,22 @@ var core = {
     handleNoticeAjax();
     document.querySelectorAll('.bm-adminbar .dropdown-menu > li').forEach(function (item) {
       item.addEventListener('mouseenter', function () {
-        var submenu = item.querySelector('.dropdown-submenu');
+        const submenu = item.querySelector('.dropdown-submenu');
         if (submenu) submenu.style.display = 'block';
       });
       item.addEventListener('mouseleave', function () {
-        var submenu = item.querySelector('.dropdown-submenu');
+        const submenu = item.querySelector('.dropdown-submenu');
         if (submenu) submenu.style.display = 'none';
       });
-    });
-    window.addEventListener('resize', function () {
-      // Có thể thêm xử lý nếu cần
     });
   });
 })();
 (function () {
   var comment = {
-    replyto: function replyto(el) {
-      var rowitem = el.closest("tr.row-item");
-      var rowid = Number(rowitem.id.substring(4));
-      var replyrow = document.getElementById("replyrow");
-      if (replyrow) replyrow.remove();
-      fetch(el.href, {
+    // Gửi thao tác của một dòng bình luận lên máy chủ
+    request: function (el, action) {
+      const rowid = Number(el.closest("tr.row-item").id.substring(4));
+      return fetch(el.href, {
         method: "POST",
         credentials: 'same-origin',
         headers: {
@@ -1505,250 +1584,74 @@ var core = {
         body: JSON.stringify({
           _token: bm_vars.csrf_token,
           id: rowid,
-          action: "replyto"
+          action: action
         })
-      }).then(function (res) {
-        return res.json();
-      }).then(function (response) {
+      }).then(res => res.json());
+    },
+    fadeIn: function (el) {
+      if (!el) return;
+      el.style.opacity = 0;
+      el.style.transition = "opacity 0.3s";
+      setTimeout(() => el.style.opacity = 1, 10);
+    },
+    // Mở khung trả lời / sửa nhanh ngay dưới dòng
+    openRow: function (el, action) {
+      const opened = document.getElementById("replyrow");
+      if (opened) {
+        BMEditor.remove(opened);
+        opened.remove();
+      }
+      comment.request(el, action).then(response => {
+        const row = document.getElementById("row_" + response.id);
+        if (!row) return;
         document.documentElement.scrollTo({
-          top: document.getElementById("row_" + rowid).offsetTop - 40,
+          top: row.offsetTop - 40,
           behavior: "smooth"
         });
-        var row = document.getElementById("row_" + response.id);
         row.insertAdjacentHTML("afterend", response.html);
-        var reply = document.getElementById("replyrow");
+        const reply = document.getElementById("replyrow");
         if (reply) {
-          reply.style.opacity = 0;
-          reply.style.transition = "opacity 0.3s";
-          setTimeout(function () {
-            return reply.style.opacity = 1;
-          }, 10);
-          // comment.bindReplyRowEvents(reply);
+          comment.fadeIn(reply);
           comment.loadScripts(reply);
+          BMEditor.init(reply);
         }
-      });
+      }).catch(err => console.error(err));
     },
-    loadScripts: function loadScripts(container) {
-      container.querySelectorAll('script').forEach(function (oldScript) {
-        var newScript = document.createElement('script');
+    // Đổi trạng thái: approved, unapproved, spam, unspam
+    changeStatus: function (el, action) {
+      const form = el.closest("form");
+      const row = el.closest("tr.row-item");
+      const rowId = row.id;
+      comment.request(el, action).then(response => {
+        if (response.html) {
+          row.outerHTML = response.html;
+          comment.fadeIn(document.getElementById(rowId));
+        }
+        if (response.subsubsub) {
+          const sub = form.querySelector(".subsubsub");
+          if (sub) sub.outerHTML = response.subsubsub;
+        }
+      }).catch(err => console.error(err));
+    },
+    loadScripts: function (container) {
+      container.querySelectorAll('script').forEach(oldScript => {
+        const newScript = document.createElement('script');
         if (oldScript.src) {
           newScript.src = oldScript.src;
         } else {
           // Bọc script cục bộ trong IIFE
-          newScript.text = "(function(){".concat(oldScript.textContent, "})();");
+          newScript.text = `(function(){${oldScript.textContent}})();`;
         }
         document.body.appendChild(newScript);
         oldScript.remove();
       });
     },
-    editjs: function editjs(e) {
-      var rowitem = e.closest("tr.row-item");
-      var rowid = Number(rowitem.id.substring(4));
-      var replyrow = document.getElementById("replyrow");
-      if (replyrow) replyrow.remove();
-      core.loader(300);
-      fetch(e.href, {
-        method: "POST",
-        credentials: 'same-origin',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': bm_vars.csrf_token,
-          'X-Requested-With': 'XMLHttpRequest'
-        },
-        body: JSON.stringify({
-          _token: bm_vars.csrf_token,
-          id: rowid,
-          action: "editjs"
-        })
-      }).then(function (res) {
-        return res.json();
-      }).then(function (response) {
-        document.documentElement.scrollTo({
-          top: document.getElementById("row_" + rowid).offsetTop - 40,
-          behavior: "smooth"
-        });
-        var row = document.getElementById("row_" + response.id);
-        row.insertAdjacentHTML("afterend", response.html);
-        var reply = document.getElementById("replyrow");
-        if (reply) {
-          reply.style.opacity = 0;
-          reply.style.transition = "opacity 0.3s";
-          setTimeout(function () {
-            return reply.style.opacity = 1;
-          }, 10);
-          comment.loadScripts(reply);
-        }
-      });
-    },
-    spam: function spam(e) {
-      var form = e.closest("form");
-      var rowitem = e.closest("tr.row-item");
-      var rowid = Number(rowitem.id.substring(4));
-      fetch(e.href, {
-        method: "POST",
-        credentials: 'same-origin',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': bm_vars.csrf_token,
-          'X-Requested-With': 'XMLHttpRequest'
-        },
-        body: JSON.stringify({
-          _token: bm_vars.csrf_token,
-          id: rowid,
-          action: "spam"
-        })
-      }).then(function (res) {
-        return res.json();
-      }).then(function (response) {
-        rowitem.outerHTML = response.html;
-        var newRow = document.getElementById("row_" + rowid);
-        newRow.style.opacity = 0;
-        newRow.style.transition = "opacity 0.3s";
-        setTimeout(function () {
-          return newRow.style.opacity = 1;
-        }, 10);
-        var sub = form.querySelector(".subsubsub");
-        if (sub) sub.outerHTML = response.subsubsub;
-      });
-    },
-    unspam: function unspam(e) {
-      var form = e.closest("form");
-      var rowitem = e.closest("tr.row-item");
-      var rowid = Number(rowitem.id.substring(4));
-      fetch(e.href, {
-        method: "POST",
-        credentials: 'same-origin',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': bm_vars.csrf_token,
-          'X-Requested-With': 'XMLHttpRequest'
-        },
-        body: JSON.stringify({
-          _token: bm_vars.csrf_token,
-          id: rowid,
-          action: "unspam"
-        })
-      }).then(function (res) {
-        return res.json();
-      }).then(function (response) {
-        rowitem.outerHTML = response.html;
-        var newRow = document.getElementById("row_" + rowid);
-        newRow.style.opacity = 0;
-        newRow.style.transition = "opacity 0.3s";
-        setTimeout(function () {
-          return newRow.style.opacity = 1;
-        }, 10);
-        var sub = form.querySelector(".subsubsub");
-        if (sub) sub.outerHTML = response.subsubsub;
-      });
-    },
-    approved: function approved(e) {
-      var form = e.closest("form");
-      var rowitem = e.closest("tr.row-item");
-      var rowid = Number(rowitem.id.substring(4));
-      fetch(e.href, {
-        method: "POST",
-        credentials: 'same-origin',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': bm_vars.csrf_token,
-          'X-Requested-With': 'XMLHttpRequest'
-        },
-        body: JSON.stringify({
-          _token: bm_vars.csrf_token,
-          id: rowid,
-          action: "approved"
-        })
-      }).then(function (res) {
-        return res.json();
-      }).then(function (response) {
-        if (response.html) {
-          rowitem.outerHTML = response.html;
-          var newRow = document.getElementById("row_" + rowid);
-          newRow.style.opacity = 0;
-          newRow.style.transition = "opacity 0.3s";
-          setTimeout(function () {
-            return newRow.style.opacity = 1;
-          }, 10);
-        }
-        if (response.subsubsub) {
-          var sub = form.querySelector(".subsubsub");
-          if (sub) sub.outerHTML = response.subsubsub;
-        }
-      });
-    },
-    unapproved: function unapproved(e) {
-      var form = e.closest("form");
-      var rowitem = e.closest("tr.row-item");
-      var rowid = Number(rowitem.id.substring(4));
-      fetch(e.href, {
-        method: "POST",
-        credentials: 'same-origin',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': bm_vars.csrf_token,
-          'X-Requested-With': 'XMLHttpRequest'
-        },
-        body: JSON.stringify({
-          _token: bm_vars.csrf_token,
-          id: rowid,
-          action: "unapproved"
-        })
-      }).then(function (res) {
-        return res.json();
-      }).then(function (response) {
-        if (response.html) {
-          rowitem.outerHTML = response.html;
-          var newRow = document.getElementById("row_" + rowid);
-          newRow.style.opacity = 0;
-          newRow.style.transition = "opacity 0.3s";
-          setTimeout(function () {
-            return newRow.style.opacity = 1;
-          }, 10);
-        }
-        if (response.subsubsub) {
-          var sub = form.querySelector(".subsubsub");
-          if (sub) sub.outerHTML = response.subsubsub;
-        }
-      });
-    },
-    delete: function _delete(e) {
-      var form = e.closest("form");
-      var rowitem = e.closest("tr.row-item");
-      var rowid = Number(rowitem.id.substring(4));
-      if (do_delete(rowid)) {
-        fetch(e.href, {
-          method: "POST",
-          credentials: 'same-origin',
-          headers: {
-            'Content-Type': 'application/json',
-            'X-CSRF-TOKEN': bm_vars.csrf_token,
-            'X-Requested-With': 'XMLHttpRequest'
-          },
-          body: JSON.stringify({
-            _token: bm_vars.csrf_token,
-            id: rowid,
-            action: "delete"
-          })
-        }).then(function (res) {
-          return res.json();
-        }).then(function (response) {
-          rowitem.style.transition = "opacity 0.3s";
-          rowitem.style.opacity = 0;
-          setTimeout(function () {
-            return rowitem.remove();
-          }, 300);
-          var sub = form.querySelector(".subsubsub");
-          if (sub) sub.outerHTML = response;
-        });
-      }
-    },
-    init: function init() {
-      var emailField = document.getElementById('is_email');
+    init: function () {
+      const emailField = document.getElementById('is_email');
       if (emailField) {
-        emailField.addEventListener('change', function (e) {
-          var el = e.currentTarget;
-          var field = document.getElementById('field-mailtmp');
+        emailField.addEventListener('change', e => {
+          const el = e.currentTarget;
+          const field = document.getElementById('field-mailtmp');
           if (Number(el.value)) {
             field.classList.remove('hide');
           } else {
@@ -1757,58 +1660,32 @@ var core = {
         });
       }
 
-      // Gán sự kiện click động
+      // Gán sự kiện click động (nút xóa dùng do_delete() ngay trong HTML)
       document.addEventListener("click", function (e) {
-        var target = e.target.closest("a");
+        const target = e.target.closest("a.row-action");
         if (!target) return;
         if (target.classList.contains("row-action-replyto")) {
           e.preventDefault();
-          var replyrow = document.getElementById("replyrow");
-          if (replyrow) {
-            var notice = "Bạn chắc chắn làm điều này?\nNhững bình luận mà bạn thay đổi sẽ bị mất.";
-            if (!confirm(notice)) return false;
-          }
-          return comment.replyto(target);
+          const notice = "Bạn chắc chắn làm điều này?\nNhững bình luận mà bạn thay đổi sẽ bị mất.";
+          if (document.getElementById("replyrow") && !confirm(notice)) return;
+          comment.openRow(target, "replyto");
+          return;
         }
         if (target.classList.contains("row-action-editjs")) {
           e.preventDefault();
-          return comment.editjs(target);
+          core.loader(300);
+          comment.openRow(target, "editjs");
+          return;
         }
-        if (target.classList.contains("row-action-approved")) {
+        const action = ["approved", "unapproved", "spam", "unspam"].find(name => target.classList.contains("row-action-" + name));
+        if (action) {
           e.preventDefault();
-          return comment.approved(target);
+          comment.changeStatus(target, action);
         }
-        if (target.classList.contains("row-action-unapproved")) {
-          e.preventDefault();
-          return comment.unapproved(target);
-        }
-        if (target.classList.contains("row-action-spam")) {
-          e.preventDefault();
-          return comment.spam(target);
-        }
-        if (target.classList.contains("row-action-unspam")) {
-          e.preventDefault();
-          return comment.unspam(target);
-        }
-        if (target.classList.contains("row-action-delete")) {
-          e.preventDefault();
-          return comment.delete(target);
-        }
-      });
-
-      // Datepicker cơ bản (nếu bạn có lib ngoài thì thay đoạn này)
-      document.querySelectorAll('.field-date > input').forEach(function (input) {
-        input.addEventListener('change', function () {
-          var d = new Date();
-          var h = String(d.getHours()).padStart(2, '0');
-          var m = String(d.getMinutes()).padStart(2, '0');
-          var s = String(d.getSeconds()).padStart(2, '0');
-          input.value = input.value; // placeholder cho datepicker nếu dùng lib ngoài
-        });
       });
 
       // Làm sạch thẻ thead/tfoot
-      document.querySelectorAll("thead .manage-column.column-content, tfoot .manage-column.column-content").forEach(function (el) {
+      document.querySelectorAll("thead .manage-column.column-content, tfoot .manage-column.column-content").forEach(el => {
         el.textContent = el.textContent;
       });
     }
@@ -1822,26 +1699,26 @@ var core = {
 (function () {
   function addCommas(nStr) {
     nStr += '';
-    var x = nStr.split('.');
-    var x1 = x[0]; // Đổi từ const sang let ở đây
-    var x2 = x.length > 1 ? '.' + x[1] : '';
-    var rgx = /(\d+)(\d{3})/;
+    const x = nStr.split('.');
+    let x1 = x[0]; // Đổi từ const sang let ở đây
+    const x2 = x.length > 1 ? '.' + x[1] : '';
+    const rgx = /(\d+)(\d{3})/;
     while (rgx.test(x1)) {
       x1 = x1.replace(rgx, '$1' + ',' + '$2');
     }
     return x1 + x2;
   }
   function chartInit(canvas) {
-    var ctx = document.getElementById(canvas);
+    const ctx = document.getElementById(canvas);
     if (!ctx) {
       return;
     }
-    var chartEl = document.getElementById('visitor-chart');
+    const chartEl = document.getElementById('visitor-chart');
     if (chartEl) {
-      var dates = JSON.parse(chartEl.dataset.dates);
-      var guests = JSON.parse(chartEl.dataset.guests);
-      var visits = JSON.parse(chartEl.dataset.visits);
-      var lineChart = new Chart(ctx, {
+      const dates = JSON.parse(chartEl.dataset.dates);
+      const guests = JSON.parse(chartEl.dataset.guests);
+      const visits = JSON.parse(chartEl.dataset.visits);
+      const lineChart = new Chart(ctx, {
         type: 'line',
         data: {
           labels: dates,
@@ -1873,9 +1750,9 @@ var core = {
             },
             tooltip: {
               callbacks: {
-                label: function label(tooltipItem) {
-                  var label = tooltipItem.dataset.label || '';
-                  var value = addCommas(tooltipItem.raw);
+                label: function (tooltipItem) {
+                  const label = tooltipItem.dataset.label || '';
+                  const value = addCommas(tooltipItem.raw);
                   return label + ': ' + value;
                 }
               }
@@ -1899,7 +1776,7 @@ var core = {
                 text: 'Lượt truy cập'
               },
               ticks: {
-                callback: function callback(value) {
+                callback: function (value) {
                   return addCommas(value);
                 }
               }
@@ -1907,10 +1784,10 @@ var core = {
           }
         }
       });
-      window.addEventListener('beforeprint', function () {
+      window.addEventListener('beforeprint', () => {
         lineChart.resize(600, 600);
       });
-      window.addEventListener('afterprint', function () {
+      window.addEventListener('afterprint', () => {
         lineChart.resize();
       });
     }
@@ -1923,15 +1800,15 @@ var core = {
   function handleButtonEyePwd() {
     if (document.body.classList.contains("module-login")) {
       document.addEventListener("click", function (e) {
-        var button = e.target.closest(".button-eye");
+        const button = e.target.closest(".button-eye");
         if (button) {
           e.preventDefault();
 
           // Tìm input cùng field
-          var wrap = button.closest(".bm-form-field__wrap");
+          const wrap = button.closest(".bm-form-field__wrap");
           if (!wrap) return;
-          var input = wrap.querySelector("input[type=password], input[type=text]");
-          var icon = button.querySelector("i");
+          const input = wrap.querySelector("input[type=password], input[type=text]");
+          const icon = button.querySelector("i");
           if (!input) return;
           if (input.type === "password") {
             input.type = "text";
@@ -1944,16 +1821,11 @@ var core = {
           }
           input.focus();
         }
-        var element = e.target;
+        const element = e.target;
         if (element.matches('.bm-generate-pw')) {
-          var password = '';
-          var fieldPwd = document.getElementById('reset-pwd');
-          var charset = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()_+{}[]:;<>,.?/=|~`-';
-          for (var i = 0; i < 16; i++) {
-            var randomIndex = Math.floor(Math.random() * charset.length);
-            password += charset[randomIndex];
-          }
-          fieldPwd.value = password;
+          const fieldPwd = document.getElementById('reset-pwd');
+          const charset = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()_+{}[]:;<>,.?/=|~`-';
+          fieldPwd.value = generatePassword(16, charset);
           fieldPwd.focus();
           checkPasswordStrength();
         }
@@ -1962,20 +1834,18 @@ var core = {
   }
   function handleLoginFormValidation() {
     // 1. Tìm đúng form (tìm theo action hoặc class field chứa nó)
-    var form = document.querySelector('form[action*="bm-login"]');
+    const form = document.querySelector('form[action*="bm-login"]');
     if (!form) return;
 
     // 2. Lấy đúng các input thực tế có trong HTML
-    var inputs = [form.querySelector('[name=log]'), form.querySelector('[name=pwd]'), form.querySelector('[name=inputProtect]')].filter(Boolean); // Lọc bỏ input null nếu form không có
+    const inputs = [form.querySelector('[name=log]'), form.querySelector('[name=pwd]'), form.querySelector('[name=inputProtect]')].filter(Boolean); // Lọc bỏ input null nếu form không có
 
     // 3. Tìm đúng nút submit hoặc container nút
-    var submitBtn = form.querySelector('.bm-btn-submit');
+    const submitBtn = form.querySelector('.bm-btn-submit');
     if (!submitBtn) return;
     function updateButtonStatus() {
       // Check xem có ô nào bị trống không
-      var hasEmptyField = inputs.some(function (input) {
-        return input.value.trim() === '';
-      });
+      const hasEmptyField = inputs.some(input => input.value.trim() === '');
 
       // Thêm/Xóa thuộc tính disabled hoặc class
       submitBtn.disabled = hasEmptyField;
@@ -1991,7 +1861,7 @@ var core = {
   document.addEventListener("DOMContentLoaded", function () {
     handleButtonEyePwd();
     handleLoginFormValidation();
-    var input = document.getElementById("reset-pwd");
+    const input = document.getElementById("reset-pwd");
     if (input) {
       // Kiểm tra mật khẩu khi người dùng gõ
       input.addEventListener("input", checkPasswordStrength);
@@ -2005,11 +1875,11 @@ var core = {
 })();
 (function () {
   function handleInputOTP() {
-    var inputs = document.querySelectorAll('.field-otp input');
-    inputs.forEach(function (input, index) {
+    const inputs = document.querySelectorAll('.field-otp input');
+    inputs.forEach((input, index) => {
       // --- Xử lý Chặn phím không phải là số ---
       input.addEventListener('keypress', function (e) {
-        var charCode = e.which ? e.which : e.keyCode;
+        const charCode = e.which ? e.which : e.keyCode;
         // Chỉ cho phép các số từ 0-9 (charCode từ 48 đến 57)
         if (charCode > 31 && (charCode < 48 || charCode > 57)) {
           e.preventDefault();
@@ -2019,11 +1889,9 @@ var core = {
       // --- Xử lý Sự kiện Paste (Dán mã) ---
       input.addEventListener('paste', function (e) {
         e.preventDefault();
-        var data = e.clipboardData.getData('text').trim();
-        var pasteData = data.split('').filter(function (char) {
-          return !isNaN(char);
-        });
-        pasteData.forEach(function (char, i) {
+        const data = e.clipboardData.getData('text').trim();
+        const pasteData = data.split('').filter(char => !isNaN(char));
+        pasteData.forEach((char, i) => {
           if (inputs[index + i]) {
             inputs[index + i].value = char;
           }
@@ -2031,7 +1899,7 @@ var core = {
         this.dispatchEvent(new Event('input', {
           bubbles: true
         }));
-        var nextFocusIndex = Math.min(index + pasteData.length, inputs.length - 1);
+        const nextFocusIndex = Math.min(index + pasteData.length, inputs.length - 1);
         inputs[nextFocusIndex].focus();
       });
 
@@ -2041,7 +1909,7 @@ var core = {
           this.value = this.value.slice(0, 1);
         }
         if (this.value.length === 1) {
-          var nextInput = inputs[index + 1];
+          const nextInput = inputs[index + 1];
           if (nextInput) {
             nextInput.focus();
           }
@@ -2051,7 +1919,7 @@ var core = {
       // --- Xử lý Sự kiện Keydown ---
       input.addEventListener('keydown', function (e) {
         if (e.key === 'Backspace' && !this.value) {
-          var prevInput = inputs[index - 1];
+          const prevInput = inputs[index - 1];
           if (prevInput) {
             prevInput.focus();
           }
@@ -2062,68 +1930,64 @@ var core = {
       });
     });
   }
-  var BaMao = {
+  const BaMao = {
     resendBtn: document.getElementById("resendBtn"),
     countdownSpan: document.getElementById("countdown"),
     countdownTimer: null,
     // Lưu trữ ID của setInterval tại đây để quản lý tập trung
-    int: function int() {
+
+    int() {
       this.autoSubmit();
       this.autoLoadTime();
       this.countDownOTP();
     },
-    autoSubmit: function autoSubmit() {
-      var inputs = document.querySelectorAll('.field-otp input');
+    autoSubmit() {
+      const inputs = document.querySelectorAll('.field-otp input');
       if (!inputs.length) return;
-      inputs.forEach(function (input) {
-        input.addEventListener('input', function () {
+      inputs.forEach(input => {
+        input.addEventListener('input', () => {
           // Gom tất cả giá trị của các ô input lại
-          var otpCode = Array.from(inputs).map(function (i) {
-            return i.value;
-          }).join('');
+          const otpCode = Array.from(inputs).map(i => i.value).join('');
 
           // Nếu đủ 6 chữ số thì tự động Submit Form
           if (otpCode.length === 6) {
-            var form = input.closest('form');
+            const form = input.closest('form');
             if (form) form.submit();
           }
         });
       });
     },
-    loadTime: function loadTime() {
-      var _this = this;
+    loadTime() {
       // Nếu đang có một bộ đếm chạy ngầm, xóa nó đi trước khi tạo mới để tránh bị lặp đúp
       if (this.countdownTimer) {
         clearInterval(this.countdownTimer);
       }
-      var timeLeft = window.otpRemainingSeconds || 60;
+      let timeLeft = window.otpRemainingSeconds || 60;
       this.resendBtn.style.display = "none";
       this.countdownSpan.style.display = "inline";
-      this.countdownSpan.innerText = "G\u1EEDi l\u1EA1i m\xE3 sau: ".concat(timeLeft, " gi\xE2y");
+      this.countdownSpan.innerText = `Gửi lại mã sau: ${timeLeft} giây`;
 
       // Gán vào thuộc tính của đối tượng BaMao
-      this.countdownTimer = setInterval(function () {
+      this.countdownTimer = setInterval(() => {
         timeLeft--;
-        _this.countdownSpan.innerText = "G\u1EEDi l\u1EA1i m\xE3 sau: ".concat(timeLeft, " gi\xE2y");
+        this.countdownSpan.innerText = `Gửi lại mã sau: ${timeLeft} giây`;
         if (timeLeft <= 0) {
-          clearInterval(_this.countdownTimer);
-          _this.resendBtn.style.display = "inline-block";
-          _this.countdownSpan.style.display = "none";
+          clearInterval(this.countdownTimer);
+          this.resendBtn.style.display = "inline-block";
+          this.countdownSpan.style.display = "none";
         }
       }, 1000);
     },
-    autoLoadTime: function autoLoadTime() {
+    autoLoadTime() {
       if (window.otpRemainingSeconds > 0) {
         this.loadTime();
       }
     },
-    countDownOTP: function countDownOTP() {
-      var _this2 = this;
+    countDownOTP() {
       if (!this.resendBtn || !this.countdownSpan) return;
-      this.resendBtn.addEventListener("click", function (e) {
+      this.resendBtn.addEventListener("click", e => {
         e.preventDefault();
-        _this2.loadTime();
-        console.log('Đang gửi lại mã...');
+        this.loadTime();
 
         // Gửi AJAX yêu cầu resend OTP
         fetch(window.otpResendUrl, {
@@ -2133,28 +1997,28 @@ var core = {
             "X-CSRF-TOKEN": document.querySelector('input[name="_token"]').value
           },
           body: JSON.stringify({})
-        }).then(function (response) {
+        }).then(response => {
           if (response.status === 401) {
             window.location.href = '/bm-login';
             return;
           }
           return response.json();
-        }).then(function (data) {
+        }).then(data => {
           if (!data || !data.success) {
             alert(data && data.message || "Gửi lại mã OTP thất bại.");
 
             // Dừng bộ đếm và hiển thị lại nút bấm nếu API báo lỗi
-            clearInterval(_this2.countdownTimer);
-            _this2.resendBtn.style.display = "inline-block";
-            _this2.countdownSpan.style.display = "none";
+            clearInterval(this.countdownTimer);
+            this.resendBtn.style.display = "inline-block";
+            this.countdownSpan.style.display = "none";
           }
-        }).catch(function () {
+        }).catch(() => {
           alert("Lỗi gửi lại mã OTP.");
 
           // Dừng bộ đếm và hiển thị lại nút bấm nếu lỗi kết nối
-          clearInterval(_this2.countdownTimer);
-          _this2.resendBtn.style.display = "inline-block";
-          _this2.countdownSpan.style.display = "none";
+          clearInterval(this.countdownTimer);
+          this.resendBtn.style.display = "inline-block";
+          this.countdownSpan.style.display = "none";
         });
       });
     }
@@ -2170,11 +2034,11 @@ var core = {
   /**
    * Quản lý tính năng Lock/Unlock và chiếm quyền chỉnh sửa bài viết (Sử dụng AJAX)
    */
-  document.addEventListener('DOMContentLoaded', function () {
+  document.addEventListener('DOMContentLoaded', () => {
     // 1. Lấy toàn bộ cấu hình từ HTML Data Attributes
-    var configEl = document.getElementById('lock-module-config');
+    const configEl = document.getElementById('lock-module-config');
     if (!configEl) return;
-    var config = {
+    const config = {
       isLocked: configEl.dataset.isLocked === 'true',
       moduleId: configEl.dataset.moduleId,
       moduleType: configEl.dataset.moduleType,
@@ -2184,8 +2048,8 @@ var core = {
       ajaxUrl: typeof bm_vars !== 'undefined' ? bm_vars.ajax_url : '',
       csrfToken: typeof bm_vars !== 'undefined' ? bm_vars.csrf_token : ''
     };
-    var keepLockInterval = null;
-    var checkLockInterval = null;
+    let keepLockInterval = null;
+    let checkLockInterval = null;
     window.isTakingOver = false;
     window.isReloading = false;
 
@@ -2200,8 +2064,8 @@ var core = {
           backdrop: true
         });
       }
-      var takeOverBtn = document.getElementById('btn-take-over');
-      var cancelBtn = document.getElementById('btn-cancel');
+      const takeOverBtn = document.getElementById('btn-take-over');
+      const cancelBtn = document.getElementById('btn-cancel');
       if (takeOverBtn) {
         takeOverBtn.addEventListener('click', function () {
           window.isTakingOver = true;
@@ -2218,23 +2082,21 @@ var core = {
               module_id: config.moduleId,
               module: config.moduleType
             })
-          }).then(function (res) {
-            return res.json();
-          }).then(function (data) {
+          }).then(res => res.json()).then(data => {
             if (data.success) {
               window.isReloading = true;
               location.reload();
             } else {
               throw new Error(data.message || 'Không thể chiếm quyền chỉnh sửa.');
             }
-          }).catch(function (err) {
+          }).catch(err => {
             window.isTakingOver = false;
             alert(err.message || 'Có lỗi xảy ra khi chiếm quyền chỉnh sửa.');
           });
         });
       }
       if (cancelBtn) {
-        cancelBtn.addEventListener('click', function (e) {
+        cancelBtn.addEventListener('click', e => {
           e.preventDefault();
           window.location.href = config.cancelUrl;
         });
@@ -2245,7 +2107,7 @@ var core = {
     // ==========================================
     else {
       function keepLocking() {
-        keepLockInterval = setInterval(function () {
+        keepLockInterval = setInterval(() => {
           fetch(config.ajaxUrl, {
             method: 'POST',
             headers: {
@@ -2257,15 +2119,13 @@ var core = {
               module_id: config.moduleId,
               module: config.moduleType
             })
-          }).then(function (response) {
-            return response.json();
-          }).catch(function () {
+          }).then(response => response.json()).catch(() => {
             console.warn("⚠️ Keep locking request failed");
           });
         }, 60000); // 1 phút
       }
       function checkLockStatusAjax() {
-        checkLockInterval = setInterval(function () {
+        checkLockInterval = setInterval(() => {
           fetch(config.ajaxUrl, {
             method: 'POST',
             headers: {
@@ -2277,28 +2137,26 @@ var core = {
               module_id: config.moduleId,
               module: config.moduleType
             })
-          }).then(function (res) {
-            return res.json();
-          }).then(function (data) {
+          }).then(res => res.json()).then(data => {
             // Nếu bài viết đã bị chiếm quyền bởi người khác
             if (data.locked && config.currentUserId !== data.locked_by_user_id) {
               clearInterval(keepLockInterval);
               clearInterval(checkLockInterval);
-              setTimeout(function () {
-                alert("".concat(config.label, " \u0111ang \u0111\u01B0\u1EE3c ch\u1EC9nh s\u1EEDa b\u1EDFi: ").concat(data.locked_by, ". B\u1EA1n s\u1EBD \u0111\u01B0\u1EE3c chuy\u1EC3n v\u1EC1 danh s\xE1ch."));
+              setTimeout(() => {
+                alert(`${config.label} đang được chỉnh sửa bởi: ${data.locked_by}. Bạn sẽ được chuyển về danh sách.`);
                 window.location.href = config.cancelUrl;
               }, 100);
             }
-          }).catch(function () {
+          }).catch(() => {
             console.warn("⚠️ Check lock request failed");
           });
         }, 5000); // 5 giây
       }
       function unlockOnLeave() {
-        var isUnlocked = false;
-        var sendUnlockRequest = function sendUnlockRequest() {
+        let isUnlocked = false;
+        const sendUnlockRequest = () => {
           if (isUnlocked || window.isReloading || window.isTakingOver) return;
-          var payload = new URLSearchParams({
+          const payload = new URLSearchParams({
             action: 'unlock',
             module_id: config.moduleId,
             module: config.moduleType,
@@ -2320,11 +2178,13 @@ var core = {
           }
         };
         window.addEventListener('pagehide', sendUnlockRequest);
-        document.addEventListener('click', function (e) {
-          var link = e.target.closest('a');
+        document.addEventListener('click', e => {
+          // Link đã được xử lý chỗ khác, hoặc mở tab mới
+          if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey) return;
+          const link = e.target.closest('a');
           if (!link) return;
-          var href = link.getAttribute('href');
-          var target = link.getAttribute('target');
+          const href = link.getAttribute('href');
+          const target = link.getAttribute('target');
           if (!href || href.startsWith('#') || href.startsWith('javascript:') || target === '_blank') {
             return;
           }
@@ -2344,86 +2204,78 @@ var core = {
   });
 })();
 var news = {
-  doAction: function doAction(event, selector, callback) {
+  doAction: (event, selector, callback) => {
     document.addEventListener(event, function (e) {
-      var target = e.target.closest(selector);
+      const target = e.target.closest(selector);
       if (!target) return;
       e.preventDefault();
       if (typeof callback === 'function') {
         callback(target);
       } else {
-        fetch(target.href).then(function (res) {
-          return res.text();
-        }).then(function (response) {
+        fetch(target.href).then(res => res.text()).then(response => {
           // Sau khi lấy dữ liệu từ link (response)
-          fetch(window.location.href).then(function (res) {
-            return res.text();
-          }).then(function (html) {
-            var parser = new DOMParser();
-            var doc = parser.parseFromString(html, 'text/html');
-            var newContent = doc.querySelector('.content');
-            var content = document.querySelector('.content');
+          fetch(window.location.href).then(res => res.text()).then(html => {
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(html, 'text/html');
+            const newContent = doc.querySelector('.content');
+            const content = document.querySelector('.content');
             if (content && newContent) {
               content.innerHTML = newContent.innerHTML;
 
               // Gọi lại ws.dropdown cho tất cả <select>
-              content.querySelectorAll('select').forEach(function (e) {
-                return ws.dropdown(e);
-              });
+              content.querySelectorAll('select').forEach(e => ws.dropdown(e));
 
               // Nếu response có thuộc tính "notice" thì prepend vào .content
               try {
-                var json = JSON.parse(response);
+                const json = JSON.parse(response);
                 if (json.notice) {
-                  var temp = document.createElement('div');
+                  const temp = document.createElement('div');
                   temp.innerHTML = json.notice;
                   content.prepend(temp.firstElementChild);
                 }
-              } catch (_unused) {
+              } catch {
                 // response không phải JSON => bỏ qua
               }
 
               // Xóa tooltip
-              document.querySelectorAll('.tooltip').forEach(function (t) {
-                return t.remove();
-              });
+              document.querySelectorAll('.tooltip').forEach(t => t.remove());
             }
           });
         });
       }
     });
   },
-  categoryAdder: function categoryAdder() {
-    var box = document.getElementById('category-adder');
+  categoryAdder: () => {
+    const box = document.getElementById('category-adder');
     if (!box) return;
 
     // Nút mở form thêm category
-    var addNewBtn = box.querySelector('.taxonomy-add-new');
+    const addNewBtn = box.querySelector('.taxonomy-add-new');
     if (addNewBtn) {
-      addNewBtn.addEventListener('click', function () {
-        var addForm = box.querySelector('.category-add');
+      addNewBtn.addEventListener('click', () => {
+        const addForm = box.querySelector('.category-add');
         addForm.classList.toggle('ws-hidden-child');
-        var input = box.querySelector('[name=newcategory]');
+        const input = box.querySelector('[name=newcategory]');
         if (input) input.focus();
       });
     }
 
     // Nút submit thêm category
-    var submitBtn = box.querySelector('#category-add-submit');
+    const submitBtn = box.querySelector('#category-add-submit');
     if (submitBtn) {
-      submitBtn.addEventListener('click', function () {
-        var metabox = box.closest('.metabox');
-        var nameInput = box.querySelector('[name=newcategory]');
-        var parentSelect = box.querySelector('[name=newcategory_parent]');
-        var name = nameInput ? nameInput.value.trim() : '';
-        var parentid = parentSelect && parentSelect.value ? parentSelect.value : null;
+      submitBtn.addEventListener('click', () => {
+        const metabox = box.closest('.metabox');
+        const nameInput = box.querySelector('[name=newcategory]');
+        const parentSelect = box.querySelector('[name=newcategory_parent]');
+        const name = nameInput ? nameInput.value.trim() : '';
+        const parentid = parentSelect && parentSelect.value ? parentSelect.value : null;
         if (!name) {
           if (nameInput) nameInput.focus();
           return;
         }
 
         // CHUYỂN THÀNH AJAX THUẦN (FETCH)
-        var bodyData = new URLSearchParams({
+        const bodyData = new URLSearchParams({
           _token: bm_vars.csrf_token,
           action: 'add_category',
           taxonomy: bm_vars.taxonomy,
@@ -2438,21 +2290,25 @@ var news = {
           },
           credentials: 'include',
           body: bodyData
-        }).then(function (res) {
-          return res.json();
-        }).then(function (response) {
-          var catId = response.data.cat_id;
-          var parentId = response.data.parent_id || null;
+        }).then(res => res.json()).then(response => {
+          const catId = response.data.cat_id;
+          const parentId = response.data.parent_id || null;
 
           // Tạo <li> mới
-          var newItem = document.createElement('li');
-          newItem.innerHTML = "\n\t\t\t\t\t\t<label>\n\t\t\t\t\t\t\t<input type=\"checkbox\" name=\"categories[]\" value=\"".concat(catId, "\" checked>\n\t\t\t\t\t\t\t<input type=\"radio\" name=\"cat_id\" value=\"").concat(catId, "\">\n\t\t\t\t\t\t\t").concat(name, "\n\t\t\t\t\t\t</label>\n\t\t\t\t\t");
+          const newItem = document.createElement('li');
+          newItem.innerHTML = `
+						<label>
+							<input type="checkbox" name="categories[]" value="${catId}" checked>
+							<input type="radio" name="cat_id" value="${catId}">
+						</label>
+					`;
+          newItem.querySelector('label').append(name);
           if (parentId) {
             // Tìm category cha
-            var parentCheckbox = metabox.querySelector(".ul-select input[type=\"checkbox\"][value=\"".concat(parentId, "\"]"));
+            const parentCheckbox = metabox.querySelector(`.ul-select input[type="checkbox"][value="${parentId}"]`);
             if (parentCheckbox) {
-              var parentLi = parentCheckbox.closest('li');
-              var subMenu = parentLi.querySelector('.ul-select-sub');
+              let parentLi = parentCheckbox.closest('li');
+              let subMenu = parentLi.querySelector('.ul-select-sub');
               if (!subMenu) {
                 subMenu = document.createElement('ul');
                 subMenu.classList.add('ul-select-sub');
@@ -2462,7 +2318,7 @@ var news = {
             }
           } else {
             // Thêm vào root list
-            var rootList = metabox.querySelector('.ul-select');
+            const rootList = metabox.querySelector('.ul-select');
             if (rootList) rootList.prepend(newItem);
           }
 
@@ -2481,54 +2337,48 @@ var news = {
             parentSelect.outerHTML = response.data.list_cat;
 
             // Khởi tạo lại dropdown
-            var newSelect = document.getElementById('newcategory_parent');
+            const newSelect = document.getElementById('newcategory_parent');
             if (newSelect) ws.dropdown(newSelect);
           }
-        }).catch(function (err) {
-          return console.error('Fetch Error:', err);
-        });
+        }).catch(err => console.error('Fetch Error:', err));
       });
     }
   },
-  tagAdder: function tagAdder() {
-    var metabox = document.getElementById('post-tag');
-    var jaxtag = document.getElementById('jaxtag');
+  tagAdder: () => {
+    const metabox = document.getElementById('post-tag');
+    const jaxtag = document.getElementById('jaxtag');
     if (!metabox || !jaxtag) return;
-    var taglist = jaxtag.querySelector('.jaxtag__list');
 
-    // Click ngoài danh sách tag thì xóa
-    document.addEventListener('click', function (e) {
+    // Click ngoài danh sách gợi ý thì xóa (danh sách được nạp sau nên phải tìm lúc click)
+    document.addEventListener('click', e => {
+      const taglist = jaxtag.querySelector('.jaxtag__list');
       if (taglist && !taglist.contains(e.target)) {
         taglist.remove();
       }
     });
 
     // Thêm tag mới
-    document.addEventListener('click', function (e) {
+    document.addEventListener('click', e => {
       if (!e.target.classList.contains('tagadd')) return;
-      var tagInput = jaxtag.querySelector('.bm-form-control');
-      var tagchecklist = metabox.querySelector('.tagchecklist');
+      const tagInput = jaxtag.querySelector('.bm-form-control');
+      const tagchecklist = metabox.querySelector('.tagchecklist');
       if (!tagInput.value) {
         tagInput.focus();
         return;
       }
-      var tag_ids = Array.from(document.querySelectorAll('[name="tag_ids[]"]')).map(function (el) {
-        return el.value;
-      });
+      const tag_ids = Array.from(document.querySelectorAll('[name="tag_ids[]"]')).map(el => el.value);
 
       // CHUYỂN THÀNH AJAX THUẦN (FETCH)
-      var list = jaxtag.querySelector('.jaxtag__list');
+      const list = jaxtag.querySelector('.jaxtag__list');
       if (list) list.remove();
-      var bodyData = new URLSearchParams({
+      const bodyData = new URLSearchParams({
         _token: bm_vars.csrf_token,
         action: 'add-tag',
         taxonomy: bm_vars.taxonomy,
         screen_id: bm_vars.screen_id,
         name: tagInput.value
       });
-      tag_ids.forEach(function (id) {
-        return bodyData.append('tag_ids[]', id);
-      });
+      tag_ids.forEach(id => bodyData.append('tag_ids[]', id));
       fetch(bm_vars.ajax_url, {
         method: 'POST',
         headers: {
@@ -2536,39 +2386,31 @@ var news = {
         },
         credentials: 'include',
         body: bodyData
-      }).then(function (res) {
-        return res.json();
-      }).then(function (response) {
+      }).then(res => res.json()).then(response => {
         tagInput.value = '';
         tagInput.focus();
         tagchecklist.outerHTML = response.data.list_tag;
-      }).catch(function (err) {
-        return console.error('Fetch Error:', err);
-      });
+      }).catch(err => console.error('Fetch Error:', err));
     });
 
     // Xóa tag
-    document.addEventListener('click', function (e) {
+    document.addEventListener('click', e => {
       if (!e.target.classList.contains('remove-tag-icon')) return;
-      var item = e.target.parentNode;
+      const item = e.target.parentNode;
       item.style.opacity = '0';
-      setTimeout(function () {
-        return item.remove();
-      }, 100);
+      setTimeout(() => item.remove(), 100);
     });
 
     // Gợi ý tag khi gõ (sử dụng debounce gốc)
     document.addEventListener('keyup', core.delay(function (e) {
       if (e.target.name !== 'newtag') return;
-      var value = e.target.value;
+      const value = e.target.value;
       if (value.length > 1) {
-        var tag_ids = Array.from(document.querySelectorAll('[name="tag_ids[]"]')).map(function (el) {
-          return el.value;
-        });
+        const tag_ids = Array.from(document.querySelectorAll('[name="tag_ids[]"]')).map(el => el.value);
         e.target.classList.add('is-loading-input');
 
         // CHUYỂN THÀNH AJAX THUẦN (FETCH)
-        var bodyData = new URLSearchParams({
+        const bodyData = new URLSearchParams({
           _token: bm_vars.csrf_token,
           action: 'add-tag',
           taxonomy: bm_vars.taxonomy,
@@ -2576,9 +2418,7 @@ var news = {
           name: value,
           type: 'search'
         });
-        tag_ids.forEach(function (id) {
-          return bodyData.append('tag_ids[]', id);
-        });
+        tag_ids.forEach(id => bodyData.append('tag_ids[]', id));
         fetch(bm_vars.ajax_url, {
           method: 'POST',
           headers: {
@@ -2586,61 +2426,55 @@ var news = {
           },
           credentials: 'include',
           body: bodyData
-        }).then(function (res) {
-          return res.json();
-        }).then(function (response) {
-          var oldList = jaxtag.querySelector('.jaxtag__list');
+        }).then(res => res.json()).then(response => {
+          const oldList = jaxtag.querySelector('.jaxtag__list');
           if (response.data.list) {
             if (oldList) oldList.outerHTML = response.data.list;else jaxtag.insertAdjacentHTML('beforeend', response.data.list);
           }
           e.target.classList.remove('is-loading-input');
-        }).catch(function (err) {
+        }).catch(err => {
           console.error('Fetch Error:', err);
           e.target.classList.remove('is-loading-input');
         });
       } else {
-        var oldList = jaxtag.querySelector('.jaxtag__list');
+        const oldList = jaxtag.querySelector('.jaxtag__list');
         if (oldList) oldList.remove();
       }
     }));
 
     // Click vào gợi ý tag
-    document.addEventListener('click', function (e) {
+    document.addEventListener('click', e => {
       if (!e.target.closest('.jaxtag__list button')) return;
-      var btn = e.target.closest('.jaxtag__list button');
-      var value = btn.textContent + ', ';
+      const btn = e.target.closest('.jaxtag__list button');
+      const value = btn.textContent + ', ';
       jaxtag.querySelector('.jaxtag__inner [name="newtag"]').value = value;
-      var list = jaxtag.querySelector('.jaxtag__list');
+      const list = jaxtag.querySelector('.jaxtag__list');
       if (list) list.remove();
     });
 
     // Mở danh sách tag cloud
-    document.addEventListener('click', function (e) {
+    document.addEventListener('click', e => {
       if (!e.target.classList.contains('tagcloud-link')) return;
-      var box = e.target.parentNode;
-      var tag_ids = Array.from(document.querySelectorAll('[name="tag_ids[]"]')).map(function (el) {
-        return el.value;
-      });
+      const box = e.target.parentNode;
+      const tag_ids = Array.from(document.querySelectorAll('[name="tag_ids[]"]')).map(el => el.value);
       if (box.classList.contains('is-open')) {
         box.classList.remove('is-open');
-        var divSelect = box.querySelector('.div-select');
+        const divSelect = box.querySelector('.div-select');
         if (divSelect) divSelect.remove();
       } else {
         e.target.classList.add('is-loading');
-        var list = jaxtag.querySelector('.jaxtag__list');
+        const list = jaxtag.querySelector('.jaxtag__list');
         if (list) list.remove();
 
         // CHUYỂN THÀNH AJAX THUẦN (FETCH)
-        var bodyData = new URLSearchParams({
+        const bodyData = new URLSearchParams({
           _token: bm_vars.csrf_token,
           action: 'add-tag',
           taxonomy: bm_vars.taxonomy,
           screen_id: bm_vars.screen_id,
           type: 'list'
         });
-        tag_ids.forEach(function (id) {
-          return bodyData.append('tag_ids[]', id);
-        });
+        tag_ids.forEach(id => bodyData.append('tag_ids[]', id));
         fetch(bm_vars.ajax_url, {
           method: 'POST',
           headers: {
@@ -2648,15 +2482,13 @@ var news = {
           },
           credentials: 'include',
           body: bodyData
-        }).then(function (res) {
-          return res.json();
-        }).then(function (response) {
+        }).then(res => res.json()).then(response => {
           box.classList.add('is-open');
           if (response.data.list) {
             box.insertAdjacentHTML('beforeend', response.data.list);
           }
           e.target.classList.remove('is-loading');
-        }).catch(function (err) {
+        }).catch(err => {
           console.error('Fetch Error:', err);
           e.target.classList.remove('is-loading');
         });
@@ -2664,27 +2496,23 @@ var news = {
     });
 
     // Click vào tag trong tag cloud
-    document.addEventListener('click', function (e) {
+    document.addEventListener('click', e => {
       if (!e.target.classList.contains('tag-cloud-link')) return;
-      var name = e.target.textContent;
-      var tagchecklist = metabox.querySelector('.tagchecklist');
-      var input = jaxtag.querySelector('[name="newtag"]');
+      const name = e.target.textContent;
+      const tagchecklist = metabox.querySelector('.tagchecklist');
+      const input = jaxtag.querySelector('[name="newtag"]');
       input.focus();
-      var tag_ids = Array.from(document.querySelectorAll('[name="tag_ids[]"]')).map(function (el) {
-        return el.value;
-      });
+      const tag_ids = Array.from(document.querySelectorAll('[name="tag_ids[]"]')).map(el => el.value);
 
       // CHUYỂN THÀNH AJAX THUẦN (FETCH)
-      var bodyData = new URLSearchParams({
+      const bodyData = new URLSearchParams({
         _token: bm_vars.csrf_token,
         action: 'add-tag',
         taxonomy: bm_vars.taxonomy,
         screen_id: bm_vars.screen_id,
         name: name
       });
-      tag_ids.forEach(function (id) {
-        return bodyData.append('tag_ids[]', id);
-      });
+      tag_ids.forEach(id => bodyData.append('tag_ids[]', id));
       fetch(bm_vars.ajax_url, {
         method: 'POST',
         headers: {
@@ -2692,32 +2520,39 @@ var news = {
         },
         credentials: 'include',
         body: bodyData
-      }).then(function (res) {
-        return res.json();
-      }).then(function (response) {
+      }).then(res => res.json()).then(response => {
         tagchecklist.outerHTML = response.data.list_tag;
-        var list = jaxtag.querySelector('.jaxtag__list');
+        const list = jaxtag.querySelector('.jaxtag__list');
         if (list) list.remove();
-      }).catch(function (err) {
-        return console.error('Fetch Error:', err);
-      });
+      }).catch(err => console.error('Fetch Error:', err));
     });
   },
-  init: function init() {
+  init: () => {
     news.categoryAdder();
     news.tagAdder();
-    news.doAction('click', '.row-action-editjs', function (el) {
-      var rowitem = el.closest('tr.row-item');
-      var tablelist = rowitem.closest('table');
-      var colspan = rowitem.querySelectorAll('td').length;
-      var rowid = Number(rowitem.id.replace('row_', ''));
-      var editjs = document.getElementById('editjs');
-      var autoStyle = function autoStyle(tablelist) {
-        var action = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : 'remove';
+
+    // Enter / Escape trong khung sửa nhanh: chỉ đăng ký một lần
+    document.addEventListener('keydown', ev => {
+      const editjs = document.getElementById('editjs');
+      if (!editjs) return;
+      if (ev.key === 'Enter' && ev.target.tagName !== 'TEXTAREA') {
+        ev.preventDefault();
+        editjs.querySelector('.btn-submit')?.click();
+      } else if (ev.key === 'Escape') {
+        editjs.querySelector('.btn-cancel')?.click();
+      }
+    });
+    news.doAction('click', '.row-action-editjs', el => {
+      const rowitem = el.closest('tr.row-item');
+      const tablelist = rowitem.closest('table');
+      const colspan = rowitem.querySelectorAll('td').length;
+      let rowid = Number(rowitem.id.replace('row_', ''));
+      let editjs = document.getElementById('editjs');
+      const autoStyle = (tablelist, action = 'remove') => {
         if (tablelist) {
-          tablelist.querySelectorAll('thead th').forEach(function (th) {
+          tablelist.querySelectorAll('thead th').forEach(th => {
             if (action === 'set') {
-              th.style.width = "".concat(th.offsetWidth, "px");
+              th.style.width = `${th.offsetWidth}px`;
             } else {
               th.removeAttribute('style');
             }
@@ -2740,51 +2575,43 @@ var news = {
           colspan: colspan,
           action: "editjs"
         })
-      }).then(function (res) {
-        return res.json();
-      }).then(function (response) {
+      }).then(res => res.json()).then(response => {
         if (editjs) {
-          document.querySelectorAll('tr.hide').forEach(function (tr) {
-            return tr.classList.remove('hide');
-          });
+          document.querySelectorAll('tr.hide').forEach(tr => tr.classList.remove('hide'));
           editjs.remove();
         }
-        var row = document.getElementById('row_' + rowid);
+        const row = document.getElementById('row_' + rowid);
         row.insertAdjacentHTML('afterend', response.template);
         editjs = document.getElementById('editjs');
-        var firstInput = editjs.querySelector('input');
+        const firstInput = editjs.querySelector('input');
         if (firstInput) firstInput.focus();
-        editjs.querySelectorAll('select').forEach(function (s) {
-          return ws.dropdown(s);
-        });
+        editjs.querySelectorAll('select').forEach(s => ws.dropdown(s));
         row.classList.add('hide');
 
         // Nút cancel
-        var cancelBtn = editjs.querySelector('.btn-cancel');
+        const cancelBtn = editjs.querySelector('.btn-cancel');
         if (cancelBtn) {
-          cancelBtn.addEventListener('click', function (ev) {
+          cancelBtn.addEventListener('click', ev => {
             ev.preventDefault();
             editjs.style.transition = 'opacity 0.2s';
             editjs.style.opacity = '0';
-            setTimeout(function () {
+            setTimeout(() => {
               editjs.remove();
-              var msg = document.getElementById('message');
+              const msg = document.getElementById('message');
               if (msg) msg.remove();
-              document.querySelectorAll('tr.hide').forEach(function (tr) {
-                return tr.classList.remove('hide');
-              });
+              document.querySelectorAll('tr.hide').forEach(tr => tr.classList.remove('hide'));
               autoStyle(tablelist, 'remove');
             }, 200);
           });
         }
 
         // Nút submit
-        var submitBtn = editjs.querySelector('.btn-submit');
+        const submitBtn = editjs.querySelector('.btn-submit');
         if (submitBtn) {
-          submitBtn.addEventListener('click', function (ev) {
+          submitBtn.addEventListener('click', ev => {
             ev.preventDefault();
-            var form = submitBtn.closest('form');
-            var formData = new FormData(form);
+            const form = submitBtn.closest('form');
+            const formData = new FormData(form);
             formData.append('_token', bm_vars.csrf_token);
             fetch(response.action, {
               method: 'POST',
@@ -2793,50 +2620,28 @@ var news = {
                 'X-Requested-With': 'XMLHttpRequest'
               },
               body: formData
-            }).then(function (res) {
-              return res.json();
-            }).then(function () {
-              fetch(window.location.href).then(function (res) {
-                return res.text();
-              }).then(function (doc) {
-                var parser = new DOMParser();
-                var newDoc = parser.parseFromString(doc, 'text/html');
-                var newContent = newDoc.querySelector('.bm-admin-content');
-                var content = document.querySelector('.bm-admin-content');
+            }).then(res => res.json()).then(() => {
+              fetch(window.location.href).then(res => res.text()).then(doc => {
+                const parser = new DOMParser();
+                const newDoc = parser.parseFromString(doc, 'text/html');
+                const newContent = newDoc.querySelector('.bm-admin-content');
+                const content = document.querySelector('.bm-admin-content');
                 if (newContent && content) {
                   content.innerHTML = newContent.innerHTML;
-                  content.querySelectorAll('select').forEach(function (s) {
-                    return ws.dropdown(s);
-                  });
+                  content.querySelectorAll('select').forEach(s => ws.dropdown(s));
                   autoStyle(tablelist, 'remove');
                 }
               });
             });
           });
         }
-
-        // Enter / Escape key
-        document.addEventListener('keydown', function (ev) {
-          var editjs = document.getElementById('editjs');
-          if (editjs) {
-            if (ev.key === "Enter") {
-              var _editjs$querySelector;
-              ev.preventDefault();
-              (_editjs$querySelector = editjs.querySelector('.btn-submit')) === null || _editjs$querySelector === void 0 || _editjs$querySelector.click();
-            }
-            if (ev.key === "Escape") {
-              var _editjs$querySelector2;
-              (_editjs$querySelector2 = editjs.querySelector('.btn-cancel')) === null || _editjs$querySelector2 === void 0 || _editjs$querySelector2.click();
-            }
-          }
-        });
       });
     });
   }
 };
 
 // Khi DOM sẵn sàng
-document.addEventListener('DOMContentLoaded', function () {
+document.addEventListener('DOMContentLoaded', () => {
   if (document.body.classList.contains('module-post') || document.body.classList.contains('module-page')) {
     news.init();
   }
@@ -2846,32 +2651,32 @@ document.addEventListener("DOMContentLoaded", function () {
   UPLOAD.popup('gallery');
 });
 var UPLOAD = {
-  box: function box(name) {
+  box: function (name) {
     return document.querySelector('#gallery-box-' + name);
   },
-  popup: function popup(name) {
+  popup: function (name) {
     var box = UPLOAD.box(name);
     if (!box) return;
     var btn = box.querySelector('.btn-popup');
     if (!btn) return;
     btn.addEventListener('click', function (e) {
       e.preventDefault();
-      var fileManagerUrl = this.getAttribute('href');
-      var iframe = document.getElementById('bm-filemanager-iframe');
+      const fileManagerUrl = this.getAttribute('href');
+      const iframe = document.getElementById('bm-filemanager-iframe');
       if (iframe && window.BMLib) {
         iframe.src = fileManagerUrl;
         BMLib.modal('bm-filemanager-modal', {
           show: true,
           backdrop: true,
           animation: 'fade',
-          onClose: function onClose() {
+          onClose: () => {
             iframe.src = ''; // Reset iframe khi đóng
           }
         });
       }
     });
   },
-  change: function change(name) {
+  change: function (name) {
     var input = document.getElementById(name);
     if (!input) return;
     var str = input.value.trim();
@@ -2884,7 +2689,7 @@ var UPLOAD = {
     UPLOAD.html(name, arr);
     UPLOAD.setVal(name);
   },
-  html: function html(name, arr) {
+  html: function (name, arr) {
     var box = UPLOAD.box(name);
     if (!box) return;
     var galleries = box.querySelector('.galleries');
@@ -2894,7 +2699,7 @@ var UPLOAD = {
       box.prepend(galleries);
     }
     var count = galleries.querySelectorAll('.gallery-item').length;
-    arr.forEach(function (v, i) {
+    arr.forEach((v, i) => {
       i += count;
       var val = v.replace(UPLOAD_URL, '');
       var cls = 'gallery-item gallery-item-' + i;
@@ -2906,10 +2711,9 @@ var UPLOAD = {
       var img = document.createElement('img');
       img.src = v;
       var btn = document.createElement('button');
-      btn.className = 'del button';
-      btn.addEventListener('click', function () {
-        return UPLOAD.del(name, i);
-      });
+      btn.type = 'button';
+      btn.className = 'del button'; // setVal() gắn sự kiện xóa
+
       var inputTitle = document.createElement('input');
       inputTitle.type = 'hidden';
       inputTitle.value = title;
@@ -2926,7 +2730,7 @@ var UPLOAD = {
       galleries.appendChild(item);
     });
   },
-  del: function del(name, id) {
+  del: function (name, id) {
     var box = UPLOAD.box(name);
     if (!box) return;
     if (id !== 'all') {
@@ -2938,7 +2742,7 @@ var UPLOAD = {
     }
     UPLOAD.setVal(name);
   },
-  setVal: function setVal(name) {
+  setVal: function (name) {
     var box = UPLOAD.box(name);
     if (!box) return;
     var items = box.querySelectorAll('.gallery-item');
@@ -2946,7 +2750,7 @@ var UPLOAD = {
     if (!input) return;
     if (items.length) {
       var arr = [];
-      items.forEach(function (e, i) {
+      items.forEach((e, i) => {
         var img = e.querySelector('img');
         img.onclick = function () {
           UPLOAD.editName(name, i);
@@ -2972,7 +2776,7 @@ var UPLOAD = {
     }
     UPLOAD.setBtn(name);
   },
-  setBtn: function setBtn(name) {
+  setBtn: function (name) {
     var box = UPLOAD.box(name);
     if (!box) return;
     var btnSubmit = box.querySelector('.btn-submit');
@@ -2985,9 +2789,7 @@ var UPLOAD = {
         btnDelAll.textContent = 'Xoá tất cả ảnh';
         btnDelAll.href = 'javascript:void(0);';
         btnDelAll.className = 'button btn-del-all';
-        btnDelAll.addEventListener('click', function () {
-          return UPLOAD.del(name, 'all');
-        });
+        btnDelAll.addEventListener('click', () => UPLOAD.del(name, 'all'));
         uploadBtn.appendChild(btnDelAll);
       }
     } else {
@@ -2995,7 +2797,7 @@ var UPLOAD = {
       if (btnDelAll) btnDelAll.remove();
     }
   },
-  setName: function setName(f, name, id) {
+  setName: function (f, name, id) {
     var box = UPLOAD.box(name);
     if (!box) return;
     var item = box.querySelector('.gallery-item-' + id);
@@ -3012,25 +2814,31 @@ var UPLOAD = {
       BMLib.modal('bm-edit-title-modal', 'hide');
     }
   },
-  editName: function editName(name, id) {
+  editName: function (name, id) {
     var box = UPLOAD.box(name);
     if (!box) return;
     var item = box.querySelector('.gallery-item-' + id);
     if (!item) return;
 
     // Tạo hoặc lấy modal dùng chung cho việc sửa tiêu đề
-    var modalEl = document.getElementById('bm-edit-title-modal');
+    let modalEl = document.getElementById('bm-edit-title-modal');
     if (!modalEl) {
       modalEl = document.createElement('div');
       modalEl.className = 'bm-modal fade';
       modalEl.id = 'bm-edit-title-modal';
-      modalEl.innerHTML = "\n\t\t\t\t<div class=\"bm-modal-content\" style=\"max-width: 500px;\">\n\t\t\t\t\t<div class=\"bm-modal-head\">\n\t\t\t\t\t\t<h5 class=\"modal-title\">S\u1EEDa ti\xEAu \u0111\u1EC1 \u1EA3nh</h5>\n\t\t\t\t\t\t<span class=\"bm-close\"><i class=\"bm-close__icon\"></i></span>\n\t\t\t\t\t</div>\n\t\t\t\t\t<div class=\"bm-modal-body\" id=\"bm-edit-title-body\"></div>\n\t\t\t\t</div>\n\t\t\t";
+      modalEl.innerHTML = `
+				<div class="bm-modal-content" style="max-width: 500px;">
+					<div class="bm-modal-head">
+						<h5 class="modal-title">Sửa tiêu đề ảnh</h5>
+						<span class="bm-close"><i class="bm-close__icon"></i></span>
+					</div>
+					<div class="bm-modal-body" id="bm-edit-title-body"></div>
+				</div>
+			`;
       document.body.appendChild(modalEl);
     }
     var clone = item.cloneNode(true);
-    clone.querySelectorAll('.del, .edit-name').forEach(function (el) {
-      return el.remove();
-    });
+    clone.querySelectorAll('.del, .edit-name').forEach(el => el.remove());
     var group = document.createElement('div');
     group.className = 'input-group';
     group.style.marginTop = '15px';
@@ -3047,90 +2855,50 @@ var UPLOAD = {
     group.appendChild(label);
     group.appendChild(input);
     clone.appendChild(group);
-    var modalBody = modalEl.querySelector('#bm-edit-title-body');
+    const modalBody = modalEl.querySelector('#bm-edit-title-body');
     modalBody.innerHTML = '';
     modalBody.appendChild(clone);
     if (window.BMLib) {
       BMLib.modal('bm-edit-title-modal', 'show');
     }
   },
-  init: function init() {
-    document.querySelectorAll('.gallery-box').forEach(function (e) {
+  init: function () {
+    document.querySelectorAll('.gallery-box').forEach(e => {
       var name = e.id.substring(12);
       UPLOAD.setVal(name);
     });
   }
 };
-var handlEmailTest = function handlEmailTest() {
-  var testMailCheckbox = document.getElementById('testmail');
-  var testMailFields = document.querySelectorAll('.testmail');
-  var sendTestMailButton = document.getElementById('send-test-mail');
+const handlEmailTest = () => {
+  const testMailCheckbox = document.getElementById('testmail');
+  const testMailFields = document.querySelectorAll('.testmail');
   if (testMailCheckbox) {
     testMailCheckbox.addEventListener('change', function () {
       if (testMailCheckbox.checked) {
-        console.log('aaaaa');
-        testMailFields.forEach(function (field) {
+        testMailFields.forEach(field => {
           field.classList.remove('hide');
           // Đợi một chút để DOM cập nhật, rồi resize
           setTimeout(function () {
-            var textarea = document.getElementById('smtp_test_mess');
+            const textarea = document.getElementById('smtp_test_mess');
             ws.autoResize(textarea);
           }, 10); // delay nhỏ để browser kịp render
         });
       } else {
-        testMailFields.forEach(function (field) {
-          return field.classList.add('hide');
-        });
+        testMailFields.forEach(field => field.classList.add('hide'));
       }
-    });
-  }
-  if (sendTestMailButton) {
-    sendTestMailButton.addEventListener('click', function () {
-      var to = document.getElementById('smtp_test_to').value;
-      var message = document.getElementById('smtp_test_mess').value;
-      if (!to || !message) {
-        alert('Vui lòng nhập địa chỉ email và nội dung.');
-        return;
-      }
-      console.log(BASE_URL + '/bm-admin/email/send-test');
-
-      // Gửi yêu cầu Ajax
-      fetch(BASE_URL + '/bm-admin/email/send-test', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          to: to,
-          message: message
-        })
-      }).then(function (response) {
-        console.log('Response status:', response.status);
-        return response.text(); // Đọc phản hồi dưới dạng text thay vì JSON
-      }).then(function (text) {
-        console.log('Response text:', text);
-        var data = JSON.parse(text); // Thử parse JSON
-        if (data.success) {
-          alert('Gửi mail test thành công!');
-        } else {
-          alert('Gửi mail test thất bại: ' + data.message);
-        }
-      }).catch(function (error) {
-        alert('Đã xảy ra lỗi: ' + error.message);
-      });
     });
   }
 };
-document.addEventListener('DOMContentLoaded', function () {
+document.addEventListener('DOMContentLoaded', () => {
   handlEmailTest();
 });
-var handlChangeBlogName = function handlChangeBlogName() {
-  var blogname = document.getElementById('blogname');
+const handlChangeBlogName = () => {
+  const blogname = document.getElementById('blogname');
   if (blogname) {
-    blogname.addEventListener('input', function () {
-      var selectors = ['a.site-name .title', '.site-icon-preview-site-title'];
-      selectors.forEach(function (sel) {
-        var element = document.querySelector(sel);
+    blogname.addEventListener('input', () => {
+      const selectors = ['a.site-name .title', '.site-icon-preview-site-title'];
+      selectors.forEach(sel => {
+        const element = document.querySelector(sel);
         // Kiểm tra nếu element khác null thì mới gán giá trị
         if (element) {
           element.textContent = blogname.value;
@@ -3139,7 +2907,7 @@ var handlChangeBlogName = function handlChangeBlogName() {
     });
   }
 };
-document.addEventListener('DOMContentLoaded', function () {
+document.addEventListener('DOMContentLoaded', () => {
   handlChangeBlogName();
 });
 (function () {
@@ -3147,68 +2915,54 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // Màn hình Menu, hoạt động theo nav-menu.js của WordPress:
   // mọi thay đổi chỉ nằm trên trang cho tới khi nhấn "Lưu menu".
-  var INDENT = 30;
-  var MAX_DEPTH = 11;
+  const INDENT = 30;
+  const MAX_DEPTH = 11;
   document.addEventListener('DOMContentLoaded', function () {
-    var frame = document.getElementById('nav-menus-frame');
+    const frame = document.getElementById('nav-menus-frame');
     if (!frame) return;
-    var list = document.getElementById('menu-to-edit');
-    var form = document.getElementById('update-nav-menu');
+    const list = document.getElementById('menu-to-edit');
+    const form = document.getElementById('update-nav-menu');
     initScreenOptions();
     initSources();
     if (!list) return; // Đang ở màn hình tạo menu mới
 
-    var dirty = false;
-    var newId = 0;
+    let dirty = false;
+    let newId = 0;
 
     /* ------------------------------------------------ Cây menu */
 
-    var items = function items() {
-      return Array.from(list.querySelectorAll(':scope > .menu-item'));
-    };
-    var depthOf = function depthOf(li) {
-      return parseInt(li.dataset.depth, 10) || 0;
-    };
-    var field = function field(li, name) {
-      return li.querySelector("[data-field=\"".concat(name, "\"]"));
-    };
-    var titleOf = function titleOf(li) {
-      return field(li, 'title').value.trim() || li.querySelector('.menu-item-original a').textContent || '(không có tiêu đề)';
-    };
+    const items = () => Array.from(list.querySelectorAll(':scope > .menu-item'));
+    const depthOf = li => parseInt(li.dataset.depth, 10) || 0;
+    const field = (li, name) => li.querySelector(`[data-field="${name}"]`);
+    const titleOf = li => field(li, 'title').value.trim() || li.querySelector('.menu-item-original a').textContent || '(không có tiêu đề)';
     function setDepth(li, depth) {
-      li.classList.remove("menu-item-depth-".concat(depthOf(li)));
+      li.classList.remove(`menu-item-depth-${depthOf(li)}`);
       li.dataset.depth = depth;
-      li.classList.add("menu-item-depth-".concat(depth));
+      li.classList.add(`menu-item-depth-${depth}`);
     }
 
     // Mục và toàn bộ mục con cháu của nó
     function branch(li) {
-      var result = [li];
-      for (var next = li.nextElementSibling; next && depthOf(next) > depthOf(li); next = next.nextElementSibling) {
+      const result = [li];
+      for (let next = li.nextElementSibling; next && depthOf(next) > depthOf(li); next = next.nextElementSibling) {
         result.push(next);
       }
       return result;
     }
     function parentOf(li) {
-      for (var prev = li.previousElementSibling; prev; prev = prev.previousElementSibling) {
+      for (let prev = li.previousElementSibling; prev; prev = prev.previousElementSibling) {
         if (depthOf(prev) < depthOf(li)) return prev;
       }
       return null;
     }
-    var siblings = function siblings(li) {
-      return items().filter(function (other) {
-        return depthOf(other) === depthOf(li) && parentOf(other) === parentOf(li);
-      });
-    };
+    const siblings = li => items().filter(other => depthOf(other) === depthOf(li) && parentOf(other) === parentOf(li));
 
     // Chuyển cả nhánh tới trước refNode (null = cuối danh sách) với độ sâu mới
     function moveBranch(li, refNode, depth) {
-      var nodes = branch(li);
-      var diff = depth - depthOf(li);
-      if (nodes.some(function (node) {
-        return depthOf(node) + diff > MAX_DEPTH;
-      })) return;
-      nodes.forEach(function (node) {
+      const nodes = branch(li);
+      const diff = depth - depthOf(li);
+      if (nodes.some(node => depthOf(node) + diff > MAX_DEPTH)) return;
+      nodes.forEach(node => {
         setDepth(node, depthOf(node) + diff);
         list.insertBefore(node, refNode);
       });
@@ -3216,9 +2970,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     function removeItem(li) {
       // Giống WordPress: mục con được đẩy lên một cấp chứ không bị xóa theo
-      branch(li).slice(1).forEach(function (child) {
-        return setDepth(child, depthOf(child) - 1);
-      });
+      branch(li).slice(1).forEach(child => setDepth(child, depthOf(child) - 1));
       li.remove();
       changed();
     }
@@ -3229,9 +2981,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Cập nhật mọi thứ phụ thuộc vào vị trí của các mục
     function refresh() {
-      var all = items();
+      const all = items();
       form.classList.toggle('is-empty', all.length === 0);
-      all.forEach(function (li) {
+      all.forEach(li => {
         li.querySelector('.is-submenu').hidden = depthOf(li) === 0;
         if (li.classList.contains('is-open')) refreshControls(li);
       });
@@ -3240,75 +2992,53 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Ô chọn mục cha, thứ tự và các nút di chuyển (chỉ tính khi mục đang mở)
     function refreshControls(li) {
-      var own = branch(li);
-      var parent = parentOf(li);
-      var group = siblings(li);
-      var index = group.indexOf(li);
-      var parentSelect = li.querySelector('[data-control="parent"]');
+      const own = branch(li);
+      const parent = parentOf(li);
+      const group = siblings(li);
+      const index = group.indexOf(li);
+      const parentSelect = li.querySelector('[data-control="parent"]');
       parentSelect.replaceChildren(new Option('Không có mục cha', '', false, !parent));
-      items().filter(function (other) {
-        return !own.includes(other);
-      }).forEach(function (other) {
+      items().filter(other => !own.includes(other)).forEach(other => {
         parentSelect.add(new Option('— '.repeat(depthOf(other)) + titleOf(other), other.dataset.id, false, other === parent));
       });
-      var orderSelect = li.querySelector('[data-control="order"]');
-      orderSelect.replaceChildren.apply(orderSelect, _toConsumableArray(group.map(function (_, i) {
-        return new Option("".concat(i + 1, " tr\xEAn ").concat(group.length), i, false, i === index);
-      })));
-      var button = function button(name) {
-        return li.querySelector("[data-move=\"".concat(name, "\"]"));
-      };
-      var toggle = function toggle(name, visible, label) {
+      const orderSelect = li.querySelector('[data-control="order"]');
+      orderSelect.replaceChildren(...group.map((_, i) => new Option(`${i + 1} trên ${group.length}`, i, false, i === index)));
+      const button = name => li.querySelector(`[data-move="${name}"]`);
+      const toggle = (name, visible, label) => {
         button(name).hidden = !visible;
         if (visible && label) button(name).textContent = label;
       };
       toggle('up', index > 0);
       toggle('down', index < group.length - 1);
       toggle('top', all0() !== li);
-      toggle('in', index > 0, index > 0 ? "\u0110\u1EB7t d\u01B0\u1EDBi ".concat(titleOf(group[index - 1])) : '');
-      toggle('out', !!parent, parent ? "\u0110\u01B0a ra kh\u1ECFi ".concat(titleOf(parent)) : '');
+      toggle('in', index > 0, index > 0 ? `Đặt dưới ${titleOf(group[index - 1])}` : '');
+      toggle('out', !!parent, parent ? `Đưa ra khỏi ${titleOf(parent)}` : '');
       li.querySelector('.menu-item-move').hidden = items().length < 2;
     }
-    var all0 = function all0() {
-      return list.querySelector(':scope > .menu-item');
-    };
-    var afterBranch = function afterBranch(li) {
-      return branch(li).pop().nextElementSibling;
-    };
-    var moves = {
-      up: function up(li) {
-        return moveBranch(li, siblings(li)[siblings(li).indexOf(li) - 1], depthOf(li));
-      },
-      down: function down(li) {
-        return moveBranch(li, afterBranch(siblings(li)[siblings(li).indexOf(li) + 1]), depthOf(li));
-      },
-      top: function top(li) {
-        return moveBranch(li, all0(), 0);
-      },
-      in: function _in(li) {
-        return moveBranch(li, afterBranch(li), depthOf(li) + 1);
-      },
-      out: function out(li) {
-        return moveBranch(li, afterBranch(parentOf(li)), depthOf(li) - 1);
-      }
+    const all0 = () => list.querySelector(':scope > .menu-item');
+    const afterBranch = li => branch(li).pop().nextElementSibling;
+    const moves = {
+      up: li => moveBranch(li, siblings(li)[siblings(li).indexOf(li) - 1], depthOf(li)),
+      down: li => moveBranch(li, afterBranch(siblings(li)[siblings(li).indexOf(li) + 1]), depthOf(li)),
+      top: li => moveBranch(li, all0(), 0),
+      in: li => moveBranch(li, afterBranch(li), depthOf(li) + 1),
+      out: li => moveBranch(li, afterBranch(parentOf(li)), depthOf(li) - 1)
     };
 
     /* ------------------------------------------------ Mở / sửa / xóa mục */
 
-    var snapshots = new WeakMap();
-    var readFields = function readFields(li) {
-      return {
-        url: field(li, 'url').value.trim(),
-        title: field(li, 'title').value.trim(),
-        target: field(li, 'target').checked ? '_blank' : '',
-        class: field(li, 'class').value.trim(),
-        attr_title: field(li, 'attr_title').value.trim(),
-        rel: field(li, 'rel').value.trim(),
-        description: field(li, 'description').value.trim()
-      };
-    };
+    const snapshots = new WeakMap();
+    const readFields = li => ({
+      url: field(li, 'url').value.trim(),
+      title: field(li, 'title').value.trim(),
+      target: field(li, 'target').checked ? '_blank' : '',
+      class: field(li, 'class').value.trim(),
+      attr_title: field(li, 'attr_title').value.trim(),
+      rel: field(li, 'rel').value.trim(),
+      description: field(li, 'description').value.trim()
+    });
     function toggleItem(li, open) {
-      open = open !== null && open !== void 0 ? open : !li.classList.contains('is-open');
+      open = open ?? !li.classList.contains('is-open');
       li.classList.toggle('is-open', open);
       li.querySelector('.menu-item-toggle').setAttribute('aria-expanded', open);
       if (open) {
@@ -3316,11 +3046,11 @@ document.addEventListener('DOMContentLoaded', function () {
         refreshControls(li);
       }
     }
-    var updateTitle = function updateTitle(li) {
+    const updateTitle = li => {
       li.querySelector('.menu-item-title-text').textContent = titleOf(li);
     };
     list.addEventListener('click', function (e) {
-      var li = e.target.closest('.menu-item');
+      const li = e.target.closest('.menu-item');
       if (!li) return;
       if (e.target.closest('.menu-item-toggle')) {
         toggleItem(li);
@@ -3328,17 +3058,14 @@ document.addEventListener('DOMContentLoaded', function () {
         removeItem(li);
       } else if (e.target.closest('.menu-item-cancel')) {
         // Hủy: trả các ô về giá trị lúc mở rồi đóng lại
-        var old = snapshots.get(li);
-        Object.entries(old).forEach(function (_ref) {
-          var _ref2 = _slicedToArray(_ref, 2),
-            name = _ref2[0],
-            value = _ref2[1];
+        const old = snapshots.get(li);
+        Object.entries(old).forEach(([name, value]) => {
           if (name === 'target') field(li, name).checked = value === '_blank';else field(li, name).value = value;
         });
         updateTitle(li);
         toggleItem(li, false);
       } else if (e.target.closest('[data-move]')) {
-        var button = e.target.closest('[data-move]');
+        const button = e.target.closest('[data-move]');
         moves[button.dataset.move](li);
         if (!button.hidden) button.focus();
         li.scrollIntoView({
@@ -3349,24 +3076,22 @@ document.addEventListener('DOMContentLoaded', function () {
       }
     });
     list.addEventListener('input', function (e) {
-      var li = e.target.closest('.menu-item');
+      const li = e.target.closest('.menu-item');
       if (e.target.dataset.field) dirty = true;
       if (e.target.dataset.field === 'title') updateTitle(li);
     });
     list.addEventListener('change', function (e) {
-      var li = e.target.closest('.menu-item');
+      const li = e.target.closest('.menu-item');
       if (e.target.classList.contains('menu-item-checkbox')) {
         refreshBulk();
       } else if (e.target.dataset.control === 'parent') {
-        var parent = items().find(function (other) {
-          return other.dataset.id === e.target.value;
-        });
+        const parent = items().find(other => other.dataset.id === e.target.value);
         parent ? moveBranch(li, afterBranch(parent), depthOf(parent) + 1) : moveBranch(li, null, 0);
         refreshControls(li);
       } else if (e.target.dataset.control === 'order') {
-        var group = siblings(li);
-        var from = group.indexOf(li);
-        var to = parseInt(e.target.value, 10);
+        const group = siblings(li);
+        const from = group.indexOf(li);
+        const to = parseInt(e.target.value, 10);
         moveBranch(li, to < from ? group[to] : afterBranch(group[to]), depthOf(li));
       }
     });
@@ -3381,56 +3106,48 @@ document.addEventListener('DOMContentLoaded', function () {
 
     /* ------------------------------------------------ Chọn hàng loạt */
 
-    var bulkToggles = form.querySelectorAll('.menu-bulk__toggle');
-    var bulkButtons = form.querySelectorAll('.menu-bulk__remove');
-    var bulkPending = form.querySelector('.menu-bulk__pending');
-    var checkedItems = function checkedItems() {
-      return items().filter(function (li) {
-        return li.querySelector('.menu-item-checkbox').checked;
-      });
-    };
+    const bulkToggles = form.querySelectorAll('.menu-bulk__toggle');
+    const bulkButtons = form.querySelectorAll('.menu-bulk__remove');
+    const bulkPending = form.querySelector('.menu-bulk__pending');
+    const checkedItems = () => items().filter(li => li.querySelector('.menu-item-checkbox').checked);
     function refreshBulk() {
-      var on = form.classList.contains('is-bulk');
-      var chosen = on ? checkedItems() : [];
-      bulkButtons.forEach(function (button) {
+      const on = form.classList.contains('is-bulk');
+      const chosen = on ? checkedItems() : [];
+      bulkButtons.forEach(button => {
         button.disabled = chosen.length === 0;
       });
       bulkPending.hidden = chosen.length === 0;
       bulkPending.querySelector('em').textContent = chosen.map(titleOf).join(', ');
     }
-    bulkToggles.forEach(function (toggle) {
-      return toggle.addEventListener('change', function () {
-        bulkToggles.forEach(function (other) {
-          other.checked = toggle.checked;
-        });
-        form.classList.toggle('is-bulk', toggle.checked);
-        if (!toggle.checked) items().forEach(function (li) {
-          li.querySelector('.menu-item-checkbox').checked = false;
-        });
-        refreshBulk();
+    bulkToggles.forEach(toggle => toggle.addEventListener('change', function () {
+      bulkToggles.forEach(other => {
+        other.checked = toggle.checked;
       });
-    });
-    bulkButtons.forEach(function (button) {
-      return button.addEventListener('click', function () {
-        checkedItems().forEach(removeItem);
+      form.classList.toggle('is-bulk', toggle.checked);
+      if (!toggle.checked) items().forEach(li => {
+        li.querySelector('.menu-item-checkbox').checked = false;
       });
-    });
+      refreshBulk();
+    }));
+    bulkButtons.forEach(button => button.addEventListener('click', function () {
+      checkedItems().forEach(removeItem);
+    }));
 
     /* ------------------------------------------------ Thêm mục */
 
     frame.addEventListener('menu:add', function (e) {
-      var template = document.getElementById('menu-item-template').innerHTML;
-      e.detail.forEach(function (data) {
-        var holder = document.createElement('template');
-        holder.innerHTML = template.replaceAll('__ID__', "new_".concat(++newId)).trim();
-        var li = holder.content.firstElementChild;
+      const template = document.getElementById('menu-item-template').innerHTML;
+      e.detail.forEach(data => {
+        const holder = document.createElement('template');
+        holder.innerHTML = template.replaceAll('__ID__', `new_${++newId}`).trim();
+        const li = holder.content.firstElementChild;
         li.dataset.type = data.type;
         li.dataset.objectId = data.object_id || '';
         li.classList.add('is-pending');
         li.querySelector('.menu-item-type').textContent = data.type_label;
         field(li, 'title').value = data.title;
         field(li, 'url').value = data.url;
-        var original = li.querySelector('.menu-item-original a');
+        const original = li.querySelector('.menu-item-original a');
         original.textContent = data.type === 'custom' ? '' : data.title;
         original.href = data.url;
         updateTitle(li);
@@ -3443,14 +3160,14 @@ document.addEventListener('DOMContentLoaded', function () {
 
     initDrag();
     function initDrag() {
-      var drag = null;
-      var hold = null;
+      let drag = null;
+      let hold = null;
       list.addEventListener('pointerdown', function (e) {
         if (e.button !== 0 || !e.isPrimary || drag) return;
         if (!e.target.closest('.menu-item-bar') || e.target.closest('button, input')) return;
-        var li = e.target.closest('.menu-item');
+        const li = e.target.closest('.menu-item');
         drag = {
-          li: li,
+          li,
           startX: e.clientX,
           startY: e.clientY,
           x: e.clientX,
@@ -3466,23 +3183,19 @@ document.addEventListener('DOMContentLoaded', function () {
         drag.x = e.clientX;
         drag.y = e.clientY;
         if (!drag.active) {
-          var moved = Math.hypot(drag.x - drag.startX, drag.y - drag.startY) > 5;
+          const moved = Math.hypot(drag.x - drag.startX, drag.y - drag.startY) > 5;
           if (!moved) return;
           if (drag.touch) return cancelHold();
           begin();
         }
         update();
       });
-      document.addEventListener('pointerup', function () {
-        return finish(true);
-      });
-      document.addEventListener('pointercancel', function () {
-        return finish(false);
-      });
-      document.addEventListener('keydown', function (e) {
+      document.addEventListener('pointerup', () => finish(true));
+      document.addEventListener('pointercancel', () => finish(false));
+      document.addEventListener('keydown', e => {
         if (e.key === 'Escape') finish(false);
       });
-      list.addEventListener('touchmove', function (e) {
+      list.addEventListener('touchmove', e => {
         if (drag && drag.active) e.preventDefault();
       }, {
         passive: false
@@ -3492,23 +3205,23 @@ document.addEventListener('DOMContentLoaded', function () {
         drag = null;
       }
       function begin() {
-        var nodes = branch(drag.li);
-        var rect = drag.li.getBoundingClientRect();
-        var listRect = list.getBoundingClientRect();
+        const nodes = branch(drag.li);
+        const rect = drag.li.getBoundingClientRect();
+        const listRect = list.getBoundingClientRect();
         drag.active = true;
         drag.nodes = nodes;
         drag.depth = drag.originDepth = depthOf(drag.li);
-        drag.subDepth = Math.max.apply(Math, _toConsumableArray(nodes.map(depthOf))) - drag.originDepth;
+        drag.subDepth = Math.max(...nodes.map(depthOf)) - drag.originDepth;
         drag.origin = nodes[nodes.length - 1].nextElementSibling;
         drag.barHeight = drag.li.querySelector('.menu-item-bar').offsetHeight;
-        var placeholder = document.createElement('li');
+        const placeholder = document.createElement('li');
         placeholder.className = 'menu-item-placeholder';
         placeholder.style.height = nodes[nodes.length - 1].getBoundingClientRect().bottom - rect.top + 'px';
         list.insertBefore(placeholder, drag.li);
-        var ghost = document.createElement('ul');
+        const ghost = document.createElement('ul');
         ghost.className = 'menu-edit-list menu-item-dragging';
-        ghost.style.cssText = "left:".concat(listRect.left, "px;top:").concat(rect.top, "px;width:").concat(listRect.width, "px");
-        ghost.append.apply(ghost, _toConsumableArray(nodes));
+        ghost.style.cssText = `left:${listRect.left}px;top:${rect.top}px;width:${listRect.width}px`;
+        ghost.append(...nodes);
         list.appendChild(ghost);
         drag.placeholder = placeholder;
         drag.ghost = ghost;
@@ -3517,31 +3230,32 @@ document.addEventListener('DOMContentLoaded', function () {
         autoScroll();
       }
       function update() {
-        var _drag = drag,
-          placeholder = _drag.placeholder,
-          ghost = _drag.ghost;
-        var dx = drag.x - drag.startX;
-        ghost.style.transform = "translate(".concat(dx, "px, ").concat(drag.y - drag.startY, "px)");
+        const {
+          placeholder,
+          ghost
+        } = drag;
+        const dx = drag.x - drag.startX;
+        ghost.style.transform = `translate(${dx}px, ${drag.y - drag.startY}px)`;
 
         // Vị trí dọc: so tâm thanh đang kéo với tâm từng mục còn lại
-        var center = drag.li.getBoundingClientRect().top + drag.barHeight / 2;
-        var next = items().find(function (li) {
-          var rect = li.getBoundingClientRect();
+        const center = drag.li.getBoundingClientRect().top + drag.barHeight / 2;
+        const next = items().find(li => {
+          const rect = li.getBoundingClientRect();
           return center < rect.top + rect.height / 2;
         }) || ghost;
         if (placeholder.nextElementSibling !== next) list.insertBefore(placeholder, next);
 
         // Độ sâu: theo khoảng kéo ngang, giới hạn bởi mục ngay trước và ngay sau
-        var prev = placeholder.previousElementSibling;
-        var max = prev ? Math.min(depthOf(prev) + 1, MAX_DEPTH - drag.subDepth) : 0;
-        var min = next !== ghost ? depthOf(next) : 0;
+        const prev = placeholder.previousElementSibling;
+        const max = prev ? Math.min(depthOf(prev) + 1, MAX_DEPTH - drag.subDepth) : 0;
+        const min = next !== ghost ? depthOf(next) : 0;
         drag.depth = Math.max(min, Math.min(max, Math.round((drag.originDepth * INDENT + dx) / INDENT)));
         placeholder.style.marginLeft = drag.depth * INDENT + 'px';
       }
       function autoScroll() {
         if (!drag || !drag.active) return;
-        var edge = 60;
-        var speed = drag.y < edge ? drag.y - edge : Math.max(0, drag.y - (window.innerHeight - edge));
+        const edge = 60;
+        const speed = drag.y < edge ? drag.y - edge : Math.max(0, drag.y - (window.innerHeight - edge));
         if (speed) {
           window.scrollBy(0, speed / 4);
           update();
@@ -3551,26 +3265,23 @@ document.addEventListener('DOMContentLoaded', function () {
       function finish(commit) {
         clearTimeout(hold);
         if (!drag) return;
-        var _drag2 = drag,
-          active = _drag2.active,
-          nodes = _drag2.nodes,
-          placeholder = _drag2.placeholder,
-          ghost = _drag2.ghost,
-          origin = _drag2.origin,
-          originDepth = _drag2.originDepth,
-          depth = _drag2.depth;
+        const {
+          active,
+          nodes,
+          placeholder,
+          ghost,
+          origin,
+          originDepth,
+          depth
+        } = drag;
         drag = null;
         if (!active) return;
-        nodes.forEach(function (node) {
-          return list.insertBefore(node, commit ? placeholder : origin && origin !== ghost ? origin : ghost);
-        });
+        nodes.forEach(node => list.insertBefore(node, commit ? placeholder : origin && origin !== ghost ? origin : ghost));
         placeholder.remove();
         ghost.remove();
         document.body.classList.remove('is-dragging-menu');
         if (commit) {
-          nodes.forEach(function (node) {
-            return setDepth(node, depthOf(node) + depth - originDepth);
-          });
+          nodes.forEach(node => setDepth(node, depthOf(node) + depth - originDepth));
           if (depth !== originDepth || nodes[nodes.length - 1].nextElementSibling !== origin) dirty = true;
         }
         refresh();
@@ -3579,20 +3290,19 @@ document.addEventListener('DOMContentLoaded', function () {
 
     /* ------------------------------------------------ Lưu / xóa menu */
 
-    form.addEventListener('input', function (e) {
+    form.addEventListener('input', e => {
       if (e.target.name) dirty = true;
     });
     form.addEventListener('submit', function (e) {
       // Nút "Xóa menu" thuộc form khác nên không đi qua đây
-      form.elements.menu_data.value = JSON.stringify(items().map(function (li) {
-        return _objectSpread({
-          id: li.dataset.id,
-          type: li.dataset.type,
-          object_id: li.dataset.objectId,
-          depth: depthOf(li),
-          icon: li.querySelector('.menu-field-icon input[type="hidden"]').value
-        }, readFields(li));
-      }));
+      form.elements.menu_data.value = JSON.stringify(items().map(li => ({
+        id: li.dataset.id,
+        type: li.dataset.type,
+        object_id: li.dataset.objectId,
+        depth: depthOf(li),
+        icon: li.querySelector('.menu-field-icon input[type="hidden"]').value,
+        ...readFields(li)
+      })));
       dirty = false;
     });
     document.getElementById('delete-nav-menu').addEventListener('submit', function (e) {
@@ -3613,23 +3323,21 @@ document.addEventListener('DOMContentLoaded', function () {
     /* ================================================ Cột trái */
 
     function initSources() {
-      frame.querySelectorAll('.menu-source').forEach(function (source) {
-        var type = source.dataset.source;
-        var typeLabel = source.dataset.typeLabel;
-        var add = function add(entries) {
-          return frame.dispatchEvent(new CustomEvent('menu:add', {
-            detail: entries
-          }));
-        };
+      frame.querySelectorAll('.menu-source').forEach(source => {
+        const type = source.dataset.source;
+        const typeLabel = source.dataset.typeLabel;
+        const add = entries => frame.dispatchEvent(new CustomEvent('menu:add', {
+          detail: entries
+        }));
         if (type === 'custom') {
-          var url = document.getElementById('custom-menu-url');
-          var title = document.getElementById('custom-menu-title');
-          var submit = function submit() {
+          const url = document.getElementById('custom-menu-url');
+          const title = document.getElementById('custom-menu-title');
+          const submit = function () {
             url.classList.toggle('form-invalid', !url.value.trim());
             title.classList.toggle('form-invalid', !title.value.trim());
             if (!url.value.trim() || !title.value.trim()) return;
             add([{
-              type: type,
+              type,
               type_label: typeLabel,
               title: title.value.trim(),
               url: url.value.trim()
@@ -3637,77 +3345,67 @@ document.addEventListener('DOMContentLoaded', function () {
             url.value = title.value = '';
           };
           source.querySelector('.menu-source__add').addEventListener('click', submit);
-          [url, title].forEach(function (input) {
-            return input.addEventListener('keydown', function (e) {
-              if (e.key === 'Enter') submit();
-            });
-          });
+          [url, title].forEach(input => input.addEventListener('keydown', e => {
+            if (e.key === 'Enter') submit();
+          }));
           return;
         }
-        var panel = function panel(name) {
-          return source.querySelector("[data-source-panel=\"".concat(name, "\"]"));
-        };
-        var activePanel = function activePanel() {
-          return source.querySelector('.menu-source__panel:not([hidden])');
-        };
-        var selectAll = source.querySelector('.menu-source__all');
-        var allLoaded = false;
-        source.querySelectorAll('[data-source-tab]').forEach(function (tab) {
-          return tab.addEventListener('click', function () {
-            source.querySelectorAll('[data-source-tab]').forEach(function (other) {
-              return other.classList.toggle('active', other === tab);
-            });
-            source.querySelectorAll('.menu-source__panel').forEach(function (p) {
-              p.hidden = p.dataset.sourcePanel !== tab.dataset.sourceTab;
-            });
-            selectAll.checked = false;
-            if (tab.dataset.sourceTab === 'all' && !allLoaded) {
-              allLoaded = true;
-              load('all', 1);
-            }
-            if (tab.dataset.sourceTab === 'search') panel('search').querySelector('input[type="search"]').focus();
+        const panel = name => source.querySelector(`[data-source-panel="${name}"]`);
+        const activePanel = () => source.querySelector('.menu-source__panel:not([hidden])');
+        const selectAll = source.querySelector('.menu-source__all');
+        let allLoaded = false;
+        source.querySelectorAll('[data-source-tab]').forEach(tab => tab.addEventListener('click', function () {
+          source.querySelectorAll('[data-source-tab]').forEach(other => other.classList.toggle('active', other === tab));
+          source.querySelectorAll('.menu-source__panel').forEach(p => {
+            p.hidden = p.dataset.sourcePanel !== tab.dataset.sourceTab;
           });
-        });
-        var request = 0;
+          selectAll.checked = false;
+          if (tab.dataset.sourceTab === 'all' && !allLoaded) {
+            allLoaded = true;
+            load('all', 1);
+          }
+          if (tab.dataset.sourceTab === 'search') panel('search').querySelector('input[type="search"]').focus();
+        }));
+        let request = 0;
         function load(tab, page, keyword) {
-          var current = ++request;
-          var ul = panel(tab).querySelector('.menu-source__list');
+          const current = ++request;
+          const ul = panel(tab).querySelector('.menu-source__list');
           ul.replaceChildren(message('Đang tải…'));
-          var query = new URLSearchParams({
-            type: type,
-            tab: tab,
-            page: page,
+          const query = new URLSearchParams({
+            type,
+            tab,
+            page,
             lang: frame.dataset.lang
           });
           if (keyword !== undefined) query.set('s', keyword);
-          fetch("".concat(frame.dataset.itemsUrl, "?").concat(query), {
+          fetch(`${frame.dataset.itemsUrl}?${query}`, {
             headers: {
               Accept: 'application/json'
             },
             credentials: 'same-origin'
-          }).then(function (response) {
+          }).then(response => {
             if (!response.ok) throw new Error(response.status);
             return response.json();
-          }).then(function (data) {
+          }).then(data => {
             if (current !== request) return; // Đã có lượt tìm mới hơn
-            ul.replaceChildren.apply(ul, _toConsumableArray(data.items.length ? data.items.map(row) : [message('Không tìm thấy kết quả nào.')]));
+            ul.replaceChildren(...(data.items.length ? data.items.map(row) : [message('Không tìm thấy kết quả nào.')]));
             if (tab === 'all') pagination(data);
-          }).catch(function () {
+          }).catch(() => {
             if (current !== request) return;
             if (tab === 'all') allLoaded = false;
             ul.replaceChildren(message('Không tải được danh sách. Vui lòng thử lại.'));
           });
         }
         function message(text) {
-          var li = document.createElement('li');
+          const li = document.createElement('li');
           li.className = 'menu-source__empty';
           li.textContent = text;
           return li;
         }
         function row(entry) {
-          var li = document.createElement('li');
-          var label = document.createElement('label');
-          var input = document.createElement('input');
+          const li = document.createElement('li');
+          const label = document.createElement('label');
+          const input = document.createElement('input');
           input.type = 'checkbox';
           input.value = entry.id;
           input.dataset.title = entry.title;
@@ -3718,52 +3416,44 @@ document.addEventListener('DOMContentLoaded', function () {
           return li;
         }
         function pagination(data) {
-          var _panel$querySelector;
-          var buttons = [];
-          var _loop = function _loop(i) {
-            var button = document.createElement('button');
+          const buttons = [];
+          for (let i = 1; data.pages > 1 && i <= data.pages; i++) {
+            const button = document.createElement('button');
             button.type = 'button';
             button.textContent = i;
             button.disabled = i === data.page;
-            button.addEventListener('click', function () {
-              return load('all', i);
-            });
+            button.addEventListener('click', () => load('all', i));
             buttons.push(button);
-          };
-          for (var i = 1; data.pages > 1 && i <= data.pages; i++) {
-            _loop(i);
           }
-          (_panel$querySelector = panel('all').querySelector('.menu-source__pages')).replaceChildren.apply(_panel$querySelector, buttons);
+          panel('all').querySelector('.menu-source__pages').replaceChildren(...buttons);
         }
-        var timer;
-        var search = panel('search').querySelector('input[type="search"]');
+        let timer;
+        const search = panel('search').querySelector('input[type="search"]');
         search.addEventListener('input', function () {
           clearTimeout(timer);
-          timer = setTimeout(function () {
-            var keyword = search.value.trim();
+          timer = setTimeout(() => {
+            const keyword = search.value.trim();
             if (keyword) return load('search', 1, keyword);
             request++;
             panel('search').querySelector('.menu-source__list').replaceChildren();
           }, 300);
         });
         selectAll.addEventListener('change', function () {
-          activePanel().querySelectorAll('.menu-source__list input').forEach(function (input) {
+          activePanel().querySelectorAll('.menu-source__list input').forEach(input => {
             input.checked = selectAll.checked;
           });
         });
         source.querySelector('.menu-source__add').addEventListener('click', function () {
-          var checked = Array.from(activePanel().querySelectorAll('.menu-source__list input:checked'));
+          const checked = Array.from(activePanel().querySelectorAll('.menu-source__list input:checked'));
           if (!checked.length) return;
-          add(checked.map(function (input) {
-            return {
-              type: type,
-              type_label: typeLabel,
-              object_id: input.value,
-              title: input.dataset.title,
-              url: input.dataset.url
-            };
-          }));
-          checked.forEach(function (input) {
+          add(checked.map(input => ({
+            type,
+            type_label: typeLabel,
+            object_id: input.value,
+            title: input.dataset.title,
+            url: input.dataset.url
+          })));
+          checked.forEach(input => {
             input.checked = false;
           });
           selectAll.checked = false;
@@ -3774,10 +3464,10 @@ document.addEventListener('DOMContentLoaded', function () {
     /* ================================================ Tùy chọn hiển thị */
 
     function initScreenOptions() {
-      var STORE = 'bm_menu_screen_options';
-      var button = document.querySelector('.menu-screen-options__toggle');
-      var options = document.getElementById('menu-screen-options');
-      var saved = {};
+      const STORE = 'bm_menu_screen_options';
+      const button = document.querySelector('.menu-screen-options__toggle');
+      const options = document.getElementById('menu-screen-options');
+      let saved = {};
       try {
         saved = JSON.parse(localStorage.getItem(STORE)) || {};
       } catch (e) {/* trình duyệt chặn localStorage */}
@@ -3785,20 +3475,17 @@ document.addEventListener('DOMContentLoaded', function () {
         options.hidden = !options.hidden;
         button.setAttribute('aria-expanded', !options.hidden);
       });
-      var nameOf = function nameOf(input) {
-        return input.dataset.screenBox ? "box-".concat(input.dataset.screenBox) : "column-".concat(input.dataset.screenColumn);
-      };
+      const nameOf = input => input.dataset.screenBox ? `box-${input.dataset.screenBox}` : `column-${input.dataset.screenColumn}`;
       function apply(input) {
         if (input.dataset.screenBox) {
-          frame.querySelector("[data-source=\"".concat(input.dataset.screenBox, "\"]")).hidden = !input.checked;
+          frame.querySelector(`[data-source="${input.dataset.screenBox}"]`).hidden = !input.checked;
         } else {
           // Dùng class trên khung để áp dụng cho cả mục được thêm sau
-          frame.classList.toggle("hide-column-".concat(input.dataset.screenColumn), !input.checked);
+          frame.classList.toggle(`hide-column-${input.dataset.screenColumn}`, !input.checked);
         }
       }
-      options.querySelectorAll('input').forEach(function (input) {
-        var _saved$nameOf;
-        input.checked = (_saved$nameOf = saved[nameOf(input)]) !== null && _saved$nameOf !== void 0 ? _saved$nameOf : input.checked;
+      options.querySelectorAll('input').forEach(input => {
+        input.checked = saved[nameOf(input)] ?? input.checked;
         apply(input);
         input.addEventListener('change', function () {
           apply(input);
@@ -3811,66 +3498,30 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   });
 })();
-
-// const themes = [
-//     {
-//         img: './images/screenshot.png',
-//         title: 'PetStore',
-//         version: '1.0',
-//         author: 'Cầm Bá Mão',
-//         description: [
-//             'Pet Store là giao diện thiết kế tối ưu cho các cửa hàng bán sản phẩm thú cưng.',
-//             'Giao diện hỗ trợ trải nghiệm mượt mà trên mọi thiết bị...',
-//             'Phù hợp cho các shop thú cưng, spa, doanh nghiệp...'
-//         ]
-//     },
-//     {
-//         img: './images/screenshot.png',
-//         title: 'Twenty Twenty-Four',
-//         version: '2.1',
-//         author: 'WordPress Team',
-//         description: [
-//             'Một theme hiện đại, đa mục đích...',
-//             'Thiết kế linh hoạt, tối ưu Gutenberg...',
-//         ]
-//     },
-//     {
-//         img: './images/screenshot.png',
-//         title: 'Twenty Twenty-Three',
-//         version: '2.0',
-//         author: 'WordPress Team',
-//         description: [
-//             'Theme nhẹ, tối ưu tốc độ...',
-//             'Phù hợp blog và các trang đơn giản...',
-//         ]
-//     }
-// ];
-var themes = window.themeData;
 function modalTheme() {
-  var modal = document.querySelector('.bm-single-theme');
-  var themeItems = document.querySelectorAll('.bm-theme-item');
-  var btnClose = document.querySelector('.bm-single-theme__close');
-  var btnPrev = document.querySelector('.bm-single-theme__arrow--prev');
-  var btnNext = document.querySelector('.bm-single-theme__arrow--next');
+  const themes = window.themeData || [];
+  const modal = document.querySelector('.bm-single-theme');
+  const themeItems = document.querySelectorAll('.bm-theme-item');
+  const btnClose = document.querySelector('.bm-single-theme__close');
+  const btnPrev = document.querySelector('.bm-single-theme__arrow--prev');
+  const btnNext = document.querySelector('.bm-single-theme__arrow--next');
 
   // Các element trong modal
-  var imgEl = document.querySelector('.theme-screenshots img');
-  var nameEl = document.querySelector('.theme-name');
-  var versionEl = document.querySelector('.theme-version');
-  var authorEl = document.querySelector('.theme-author a');
-  var descBox = document.querySelector('.theme-description');
-  var currentLabel = document.querySelector('.current-label');
-  var bottomBtn = document.querySelector('.bm-single-theme__bottom .bm-btn');
+  const imgEl = document.querySelector('.theme-screenshots img');
+  const nameEl = document.querySelector('.theme-name');
+  const versionEl = document.querySelector('.theme-version');
+  const authorEl = document.querySelector('.theme-author a');
+  const descBox = document.querySelector('.theme-description');
+  const currentLabel = document.querySelector('.current-label');
+  const bottomBtn = document.querySelector('.bm-single-theme__bottom .bm-btn');
   if (!modal || !themeItems.length || !imgEl || !nameEl || !versionEl || !authorEl || !descBox || !currentLabel || !bottomBtn) {
-    // console.warn('Theme modal elements missing!');
     return;
   }
-  var currentIndex = 0;
+  let currentIndex = 0;
 
   // Hàm render theme vào modal
   function loadTheme(index) {
-    var t = themes[index];
-    console.log(t);
+    const t = themes[index];
     imgEl.src = t.screenshot;
     nameEl.childNodes[0].nodeValue = t.name + " "; // giữ span version
     versionEl.textContent = "Phiên bản: " + t.version;
@@ -3879,8 +3530,8 @@ function modalTheme() {
 
     // render description <p>
     descBox.innerHTML = "";
-    t.description.forEach(function (p) {
-      var el = document.createElement('p');
+    t.description.forEach(p => {
+      const el = document.createElement('p');
       el.textContent = p;
       descBox.appendChild(el);
     });
@@ -3894,8 +3545,7 @@ function modalTheme() {
       bottomBtn.textContent = "Kích hoạt";
       bottomBtn.classList.remove("disabled");
       bottomBtn.onclick = function () {
-        var _document$querySelect3;
-        var form = (_document$querySelect3 = document.querySelector("form input[value=\"".concat(t.slug, "\"]"))) === null || _document$querySelect3 === void 0 ? void 0 : _document$querySelect3.closest("form");
+        const form = document.querySelector(`form input[value="${t.slug}"]`)?.closest("form");
         if (form) form.submit();
       };
     }
@@ -3905,7 +3555,7 @@ function modalTheme() {
   }
 
   // Click từng theme → mở modal
-  themeItems.forEach(function (item) {
+  themeItems.forEach(item => {
     item.addEventListener('click', function (e) {
       // Nếu click vào form hoặc button trong form thì không mở modal
       if (e.target.closest('form')) return;
@@ -3942,70 +3592,53 @@ document.addEventListener('DOMContentLoaded', function () {
     modalTheme();
   }
 });
-document.querySelectorAll('input[name="admin_color"]').forEach(function (radio) {
-  radio.addEventListener('change', function (e) {
-    var selectedTheme = e.target.value;
-    if (selectedTheme === 'default') {
-      // Quay về theme mặc định thì xóa attribute
-      document.documentElement.removeAttribute('data-theme');
-    } else {
-      // Áp dụng theme mới lên thẻ <html>
-      document.documentElement.setAttribute('data-theme', selectedTheme);
-    }
-  });
+
+// Xem trước bảng màu ngay khi chọn (chỉ ở hồ sơ của chính mình)
+document.addEventListener('change', e => {
+  if (e.target.matches('.color-scheme-picker[data-preview] input[name="admin_color"]')) {
+    document.documentElement.dataset.theme = e.target.value;
+  }
 });
 var users = {
-  password: function password(btn, action) {
-    var _document$getElementB, _document$getElementB2, _document$getElementB3;
-    var node = btn.parentNode;
+  password: function (btn, action) {
+    const node = btn.parentNode;
     switch (action) {
       default:
-        // Gửi AJAX POST (dùng fetch)
-        fetch(ajaxUrl, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/x-www-form-urlencoded"
-          },
-          body: new URLSearchParams({
-            _token: bm_vars.csrf_token
-          })
-        }).then(function (response) {
-          return response.text();
-        }).then(function (data) {
-          btn.style.display = "none"; // ẩn nút "Tạo mật khẩu"
+        btn.style.display = "none"; // ẩn nút "Tạo mật khẩu"
 
-          var length = 12;
-          var charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()_+";
-          var password = "";
-          for (var i = 0; i < length; i++) {
-            var randomIndex = Math.floor(Math.random() * charset.length);
-            password += charset[randomIndex];
-          }
-          var container = node.querySelector("#generated-password-field");
-          if (container && !document.getElementById("password")) {
-            container.innerHTML = "\n\t\t\t\t\t\t\t\t<div class=\"password-input-wrapper\">\n\t\t\t\t\t\t\t\t\t<input type=\"text\" name=\"user_pass\" value=\"".concat(password, "\" id=\"password\" minlength=\"8\" required class=\"bm-form-control check-pwd regular-text\">\n\t\t\t\t\t\t\t\t\t<div id=\"pass-strength-result\"></div>\n\t\t\t\t\t\t\t\t</div>\n\t\t\t\t\t\t\t\t<button name=\"hide-pw\" type=\"button\" id=\"hide-pw\" class=\"bm-btn\">\n\t\t\t\t\t\t\t\t\t<i class=\"fa-solid fa-eye-slash\"></i>\u1EA8n \u0111i\n\t\t\t\t\t\t\t\t</button>\n\t\t\t\t\t\t\t\t<button name=\"cancel-pw\" type=\"button\" id=\"cancel-pw\" class=\"bm-btn\">H\u1EE7y</button>\n\t\t\t\t\t\t\t");
-          }
-          var pwdInput = document.getElementById("password");
-          if (pwdInput) {
-            checkPasswordStrength(); // kiểm tra ban đầu
-            pwdInput.focus();
-            pwdInput.addEventListener("input", checkPasswordStrength);
-          }
-        }).catch(function (err) {
-          return console.error("❌ error", err);
-        });
+        const password = generatePassword(12, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()_+");
+        const container = node.querySelector("#generated-password-field");
+        if (container && !document.getElementById("password")) {
+          container.innerHTML = `
+						<div class="password-input-wrapper">
+							<input type="text" name="user_pass" id="password" minlength="8" required class="bm-form-control check-pwd regular-text">
+							<div id="pass-strength-result"></div>
+						</div>
+						<button name="hide-pw" type="button" id="hide-pw" class="bm-btn">
+							<i class="fa-solid fa-eye-slash"></i>Ẩn đi
+						</button>
+						<button name="cancel-pw" type="button" id="cancel-pw" class="bm-btn">Hủy</button>
+					`;
+        }
+        const pwdInput = document.getElementById("password");
+        if (pwdInput) {
+          pwdInput.value = password;
+          checkPasswordStrength(); // kiểm tra ban đầu
+          pwdInput.focus();
+          pwdInput.addEventListener("input", checkPasswordStrength);
+        }
         break;
       case "cancel":
-        (_document$getElementB = document.getElementById("hide-pw")) === null || _document$getElementB === void 0 || _document$getElementB.remove();
-        (_document$getElementB2 = document.getElementById("password")) === null || _document$getElementB2 === void 0 || _document$getElementB2.remove();
-        (_document$getElementB3 = document.getElementById("pass-strength-result")) === null || _document$getElementB3 === void 0 || _document$getElementB3.remove();
+        document.getElementById("hide-pw")?.remove();
+        document.getElementById("password")?.remove();
+        document.getElementById("pass-strength-result")?.remove();
         btn.remove();
-        var generateBtn = document.getElementById("generate-pw");
+        const generateBtn = document.getElementById("generate-pw");
         if (generateBtn) generateBtn.style.display = "inline-block";
         break;
       case "hide":
-        var pw = document.getElementById("password");
-        var icon = btn.querySelector("i");
+        const pw = document.getElementById("password");
+        const icon = btn.querySelector("i");
         if (!pw || !icon) return;
         if (icon.classList.contains("fa-eye")) {
           icon.classList.remove("fa-eye");
@@ -4021,31 +3654,16 @@ var users = {
         break;
     }
   },
-  rowActions: function rowActions(action) {
-    document.addEventListener("click", function (e) {
-      var target = e.target.closest(".row-action-" + action);
-      if (!target) return;
-      var row = target.closest("tr.row-item");
-      if (!row) return;
-      var rowid = Number(row.id.replace("row-", ""));
-      if (action === "delete" && !confirm(jLang.user_delete_mess)) {
-        e.preventDefault();
-        return false;
-      }
-      return rowid;
-    });
-  },
-  bulkActions: function bulkActions(tag) {
-    var action = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : false;
-    var form = tag.form;
-    var name = tag.name;
-    var selected = tag.value;
+  bulkActions: function (tag, action = false) {
+    const form = tag.form;
+    let name = tag.name;
+    const selected = tag.value;
     if (!name.includes("2")) {
       name += "2";
     } else {
       name = name.replace("2", "");
     }
-    var sel = document.getElementById(name);
+    const sel = document.getElementById(name);
     if (sel) {
       // Gán value cho select
       sel.value = selected;
@@ -4057,26 +3675,21 @@ var users = {
       form.querySelector("[name='action']").value = action;
     }
   },
-  init: function init() {
+  init: function () {
     document.addEventListener("click", function (e) {
-      if (e.target.matches("#hide-pw")) {
+      // closest: bấm trúng icon bên trong nút vẫn nhận
+      const pwBtn = e.target.closest("#hide-pw, #cancel-pw, #generate-pw");
+      if (pwBtn) {
         e.preventDefault();
-        users.password(e.target, "hide");
-      }
-      if (e.target.matches("#cancel-pw")) {
-        e.preventDefault();
-        users.password(e.target, "cancel");
-      }
-      if (e.target.matches("#generate-pw")) {
-        e.preventDefault();
-        users.password(e.target, "generate");
+        users.password(pwBtn, pwBtn.id.replace("-pw", ""));
+        return;
       }
       if (e.target.matches(".btn-search")) {
         users.bulkActions(e.target, "search");
       }
       if (e.target.matches(".bulkactions input")) {
-        var node = e.target.parentNode;
-        var select = node.querySelector("select");
+        const node = e.target.parentNode;
+        const select = node.querySelector("select");
         if (select) {
           users.bulkActions(e.target, select.value);
         }

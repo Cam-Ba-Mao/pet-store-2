@@ -5,7 +5,6 @@ if (!defined('LARAVEL_START')) {
 }
 
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Schema;
 use BmAdmin\Client\Controllers\FrontendRouterController;
 use BmAdmin\Client\Controllers\PostPasswordController;
 use BmAdmin\Client\Middleware\FrontendOutputMiddleware;
@@ -26,9 +25,7 @@ Route::middleware(['web'])->group(function () {
 
     $hideDefaultLang = false;
     try {
-        if (Schema::hasTable('bm_options')) {
-            $hideDefaultLang = get_option('hide_default_lang') == 1;
-        }
+        $hideDefaultLang = get_option('hide_default_lang') == 1;
     } catch (\Exception $e) {
         // Phòng ngừa lỗi kết nối chớp nhoáng khi request dồn dập
     }

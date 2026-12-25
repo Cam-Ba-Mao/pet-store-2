@@ -118,7 +118,7 @@ class CronJobsTableHook
                 break;
 
             case 'hook':
-                echo '<code style="color: #2271b1; background: #f0f6fc; padding: 2px 6px; border-radius: 3px;">' . e($cron->hook) . '</code>';
+                echo '<code style="color: var(--bm-admin-theme-color); background: #f0f0f1; padding: 2px 6px; border-radius: 3px;">' . e($cron->hook) . '</code>';
                 break;
 
             case 'plugin':

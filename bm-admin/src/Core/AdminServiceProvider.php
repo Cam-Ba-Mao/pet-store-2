@@ -8,10 +8,8 @@ if (!defined('LARAVEL_START')) {
 
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\Config;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Cache;
 use BmAdmin\Modules\Options\Models\SmtpModel;
-use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 
 class AdminServiceProvider extends ServiceProvider
@@ -26,9 +24,6 @@ class AdminServiceProvider extends ServiceProvider
         // Load Core helpers trước
         $this->loadCoreHelpers();
 
-        // Load Services
-        $this->loadServices();
-
         // Tải ngôn ngữ Admin Core (phân theo locale vi, en)
         $this->loadTranslationsFrom(base_path('bm-admin/src/Core/lang'), 'admin');
 
@@ -39,25 +34,23 @@ class AdminServiceProvider extends ServiceProvider
         $this->app->booted(function () {
             try {
                 // Cấu hình SMTP an toàn với try-catch
-                if (Schema::hasTable('bm_smtp')) {
-                    $smtp = Cache::remember('bm_smtp_config', 86400, function () {
-                        return SmtpModel::first();
-                    });
+                $smtp = Cache::remember('bm_smtp_config', 86400, function () {
+                    return SmtpModel::first();
+                });
 
-                    if ($smtp) {
-                        Config::set('mail.mailers.smtp', [
-                            'transport'  => $smtp->protocol,
-                            'host'       => $smtp->smtp_host,
-                            'port'       => $smtp->smtp_port,
-                            'encryption' => $smtp->encryption,
-                            'username'   => $smtp->smtp_user,
-                            'password'   => $smtp->smtp_pass,
-                        ]);
+                if ($smtp) {
+                    Config::set('mail.mailers.smtp', [
+                        'transport'  => $smtp->protocol,
+                        'host'       => $smtp->smtp_host,
+                        'port'       => $smtp->smtp_port,
+                        'encryption' => $smtp->encryption,
+                        'username'   => $smtp->smtp_user,
+                        'password'   => $smtp->smtp_pass,
+                    ]);
 
-                        Config::set('mail.default', 'smtp');
-                        Config::set('mail.from.address', $smtp->smtp_user);
-                        Config::set('mail.from.name', $smtp->smtp_name);
-                    }
+                    Config::set('mail.default', 'smtp');
+                    Config::set('mail.from.address', $smtp->smtp_user);
+                    Config::set('mail.from.name', $smtp->smtp_name);
                 }
             } catch (\Exception $e) {
                 // Bỏ qua lỗi kết nối chớp nhoáng khi request quá nhanh để không bị crash trang
@@ -162,17 +155,6 @@ class AdminServiceProvider extends ServiceProvider
 
             if (class_exists($provider)) {
                 $this->app->register($provider);
-            }
-        }
-    }
-
-    protected function loadServices()
-    {
-        $servicesPath = base_path('bm-admin/src/Core/Services');
-        foreach (glob($servicesPath.'/*.php') as $file) {
-            $className = 'BmAdmin\\Core\\Services\\'.basename($file, '.php');
-            if (class_exists($className)) {
-                $this->app->singleton($className, fn($app) => new $className());
             }
         }
     }

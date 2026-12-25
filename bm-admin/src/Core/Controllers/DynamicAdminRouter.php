@@ -105,38 +105,15 @@ class DynamicAdminRouter extends LaravelController
         // =========================================
         // 5. Điều hướng Action đặc biệt
         // =========================================
-        switch ($action) {
-            case 'index':
-                $route = sprintf('/%s', $module);
-                break;
-
-            case 'edit':
-            case 'delete':
-            case 'suspend':
-                $route = sprintf('/%s/%s/{id?}', $module, $action);
-                break;
-
-            case 'store':
-                $route = sprintf('/%s/%s', $module, $action);
-                break;
-
-            case 'update':
-                $route = sprintf('/%s/%s/{id?}', $module, $action);
-                break;
-
-            case 'action':
-                $doAction = $request->query('do') ?? $request->segment(4);
-                $id       = $request->query('id') ?? $request->segment(5);
-                $controller = app()->make($controllerClass);
-                return app()->call([$controller, 'action'], [
-                    'action'  => $doAction,
-                    'id'      => $id,
-                    'request' => $request,
-                ]);
-
-            default:
-                $route = sprintf('/%s/%s', $module, $action);
-                break;
+        if ($action === 'action') {
+            $doAction = $request->query('do') ?? $request->segment(4);
+            $id       = $request->query('id') ?? $request->segment(5);
+            $controller = app()->make($controllerClass);
+            return app()->call([$controller, 'action'], [
+                'action'  => $doAction,
+                'id'      => $id,
+                'request' => $request,
+            ]);
         }
 
         // =========================================

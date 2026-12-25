@@ -162,7 +162,7 @@ class CommentTableHook {
                     echo '<p>Trả lời tới <a href="#" target="_blank">' . e($comment->parent->author) . '</a>.</p>';
                 }
 
-                echo e($comment->content);
+                echo e(html_entity_decode(strip_tags($comment->content)));
                 break;
 
             // --- Cột bài viết liên quan ---

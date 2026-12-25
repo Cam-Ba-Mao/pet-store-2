@@ -1,0 +1,25 @@
+/*---------------------------------
+**** Bảng màu admin: NƠI DUY NHẤT khai báo biến màu theme
+**** Thêm bảng màu mới: chép khối "fresh", đổi tên và 5 màu,
+**** rồi khai báo trong admin_color_schemes() (color_scheme_helper.php)
+**** Các màu đậm/nhạt khác được tính ra từ 5 màu này, xem _variables.scss
+-----------------------------------*/
+
+/* Mặc định */
+:root,
+[data-theme="default"] {
+    --bm-admin-theme-color: #3858e9; // Màu chủ đạo: nút, liên kết, menu đang chọn, số đếm
+    --bm-admin-sidebar-bg: #1e1e1e;  // Nền sidebar và thanh trên cùng
+    --bm-admin-submenu-bg: #0c0c0c;  // Nền menu con
+    --bm-admin-text: #fff;           // Chữ và icon trên nền tối
+    --bm-admin-text-hover: #7b90ff;  // Chữ menu con khi rê chuột
+}
+
+/* Fresh (WordPress) */
+[data-theme="fresh"] {
+    --bm-admin-theme-color: #2271b1;
+    --bm-admin-sidebar-bg: #1d2327;
+    --bm-admin-submenu-bg: #2c3338;
+    --bm-admin-text: #f0f0f1;
+    --bm-admin-text-hover: #72aee6;
+}

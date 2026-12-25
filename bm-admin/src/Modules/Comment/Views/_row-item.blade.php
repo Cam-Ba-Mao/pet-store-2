@@ -41,7 +41,7 @@
                 <a href="#" target="_blank">{{ $comment->parent->author }}</a>.
             </p>
         @endif
-        {{ $comment->content }}
+        {{ html_entity_decode(strip_tags($comment->content)) }}
         <div class="row-actions">
             <ul>
                 @switch($comment->status)

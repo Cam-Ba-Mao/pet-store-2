@@ -1,3 +1,4 @@
+@use "../_core/styles/variables" as *;
 /*---------------------------------
 **** Datepicker
 -----------------------------------*/
@@ -173,9 +174,9 @@
     }
 
     &.inRange {
-        background: #E8F0F0 !important; /* Màu xanh nhạt đổ bóng dải ngày */
-        box-shadow: -5px 0 0 #E8F0F0, 5px 0 0 #E8F0F0;
-        border-color: #E8F0F0;
+        background: $theme-color-light !important; /* Màu nhạt của dải ngày */
+        box-shadow: -5px 0 0 $theme-color-light, 5px 0 0 $theme-color-light;
+        border-color: $theme-color-light;
     }
 
     &.today {

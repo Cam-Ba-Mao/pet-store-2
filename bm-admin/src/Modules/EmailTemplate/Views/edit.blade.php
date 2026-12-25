@@ -52,26 +52,9 @@
 </div>
 @push('bm_admin_scripts')
 <script>
-    // -------------------------
-    // 1) HÀM LẤY CONTENT DÙNG CHUNG (HỖ TRỢ CẢ TINYMCE & CKEDITOR)
-    // -------------------------
+    // Nội dung mail, đang dùng TinyMCE hay CKEditor đều lấy được
     function getBodyContent() {
-        // 1. Kiểm tra TinyMCE (Đảm bảo instance tồn tại VÀ đã khởi tạo xong hoàn toàn)
-        if (typeof tinymce !== "undefined") {
-            const editor = tinymce.get("body");
-            if (editor && editor.initialized) {
-                return editor.getContent();
-            }
-        }
-
-        // 2. Kiểm tra CKEditor
-        if (typeof CKEDITOR !== "undefined" && CKEDITOR.instances && CKEDITOR.instances.body) {
-            return CKEDITOR.instances.body.getData();
-        }
-
-        // 3. Fallback về textarea
-        const textarea = document.querySelector('textarea[name="body"]');
-        return textarea ? textarea.value : '';
+        return BMEditor.getContent("body");
     }
 
     function previewEmail() {
@@ -104,75 +87,14 @@
         previewTimer = setTimeout(previewEmail, 400);
     }
 
-    // -------------------------
-    // 2) TỰ ĐỘNG LẮNG NGHE SỰ KIỆN TỪ EDITOR ĐANG DÙNG
-    // -------------------------
+    // Xem trước khi mở trang, rồi cập nhật khi sửa tiêu đề hoặc nội dung
     document.addEventListener("DOMContentLoaded", function() {
-
-        // Lắng nghe thay đổi trên Tiêu đề (Subject)
-        const subjectInput = document.querySelector('input[name="subject"]');
-        if (subjectInput) {
-            subjectInput.addEventListener("input", debouncePreview);
-        }
-
-        let editorBound = false;
-
-        // Bắt sự kiện cho CKEditor (nếu có)
-        if (typeof CKEDITOR !== "undefined") {
-            CKEDITOR.on("instanceReady", function(event) {
-                if (event.editor.name === "body") {
-                    editorBound = true;
-                    previewEmail();
-                    event.editor.on("change", debouncePreview);
-                }
-            });
-        }
-
-        // Bắt sự kiện cho TinyMCE (nếu có) bằng hàm AddOn / Event chuẩn
-        if (typeof tinymce !== "undefined") {
-            // Trường hợp TinyMCE đã được init trước khi script này chạy
-            const existingEditor = tinymce.get("body");
-            if (existingEditor) {
-                if (existingEditor.initialized) {
-                    editorBound = true;
-                    previewEmail();
-                    existingEditor.on("change keyup ExecCommand", debouncePreview);
-                } else {
-                    existingEditor.on("init", function() {
-                        editorBound = true;
-                        previewEmail();
-                        existingEditor.on("change keyup ExecCommand", debouncePreview);
-                    });
-                }
-            } else {
-                // Lắng nghe sự kiện khi editor chuẩn bị khởi tạo
-                tinymce.on("AddEditor", function(e) {
-                    if (e.editor.id === "body") {
-                        e.editor.on("init", function() {
-                            editorBound = true;
-                            previewEmail();
-                            e.editor.on("change keyup ExecCommand", debouncePreview);
-                        });
-                    }
-                });
-            }
-        }
-
-        // Trường hợp không dùng Editor nào (chỉ xài textarea thuần)
-        setTimeout(() => {
-            if (!editorBound) {
-                const textarea = document.querySelector('textarea[name="body"]');
-                if (textarea) {
-                    previewEmail();
-                    textarea.addEventListener("input", debouncePreview);
-                }
-            }
-        }, 1000);
+        document.getElementById("subject").addEventListener("input", debouncePreview);
+        BMEditor.onChange("body", debouncePreview);
+        previewEmail();
     });
 
-    // -------------------------
-    // 3) SEND TEST EMAIL
-    // -------------------------
+    // Gửi email test
     function sendTestEmail(e) {
         const btn = e.target;
 

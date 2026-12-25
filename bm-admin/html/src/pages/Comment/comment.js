@@ -1,15 +1,12 @@
 (function(){
 	var comment = {
-		replyto: function(el) {
-			var rowitem = el.closest("tr.row-item");
-			var rowid = Number(rowitem.id.substring(4));
-			var replyrow = document.getElementById("replyrow");
+		// Gửi thao tác của một dòng bình luận lên máy chủ
+		request: function (el, action) {
+			const rowid = Number(el.closest("tr.row-item").id.substring(4));
 
-			if (replyrow) replyrow.remove();
-
-			fetch(el.href, {
+			return fetch(el.href, {
 				method: "POST",
-				credentials: 'same-origin', 
+				credentials: 'same-origin',
 				headers: {
 					'Content-Type': 'application/json',
 					'X-CSRF-TOKEN': bm_vars.csrf_token,
@@ -18,28 +15,58 @@
 				body: JSON.stringify({
 					_token: bm_vars.csrf_token,
 					id: rowid,
-					action: "replyto"
+					action: action
 				})
-			})
-				.then(res => res.json())
-				.then(response => {
-					document.documentElement.scrollTo({
-						top: document.getElementById("row_" + rowid).offsetTop - 40,
-						behavior: "smooth"
-					});
+			}).then(res => res.json());
+		},
 
-					const row = document.getElementById("row_" + response.id);
-					row.insertAdjacentHTML("afterend", response.html);
+		fadeIn: function (el) {
+			if (!el) return;
+			el.style.opacity = 0;
+			el.style.transition = "opacity 0.3s";
+			setTimeout(() => (el.style.opacity = 1), 10);
+		},
 
-					const reply = document.getElementById("replyrow");
-					if (reply) {
-						reply.style.opacity = 0;
-						reply.style.transition = "opacity 0.3s";
-						setTimeout(() => (reply.style.opacity = 1), 10);
-						// comment.bindReplyRowEvents(reply);
-						comment.loadScripts(reply);
-					}
-				});
+		// Mở khung trả lời / sửa nhanh ngay dưới dòng
+		openRow: function (el, action) {
+			const opened = document.getElementById("replyrow");
+			if (opened) {
+				BMEditor.remove(opened);
+				opened.remove();
+			}
+
+			comment.request(el, action).then(response => {
+				const row = document.getElementById("row_" + response.id);
+				if (!row) return;
+
+				document.documentElement.scrollTo({ top: row.offsetTop - 40, behavior: "smooth" });
+				row.insertAdjacentHTML("afterend", response.html);
+
+				const reply = document.getElementById("replyrow");
+				if (reply) {
+					comment.fadeIn(reply);
+					comment.loadScripts(reply);
+					BMEditor.init(reply);
+				}
+			}).catch(err => console.error(err));
+		},
+
+		// Đổi trạng thái: approved, unapproved, spam, unspam
+		changeStatus: function (el, action) {
+			const form = el.closest("form");
+			const row = el.closest("tr.row-item");
+			const rowId = row.id;
+
+			comment.request(el, action).then(response => {
+				if (response.html) {
+					row.outerHTML = response.html;
+					comment.fadeIn(document.getElementById(rowId));
+				}
+				if (response.subsubsub) {
+					const sub = form.querySelector(".subsubsub");
+					if (sub) sub.outerHTML = response.subsubsub;
+				}
+			}).catch(err => console.error(err));
 		},
 
 		loadScripts: function(container) {
@@ -56,212 +83,6 @@
 			});
 		},
 
-		editjs: function (e) {
-			var rowitem = e.closest("tr.row-item");
-			var rowid = Number(rowitem.id.substring(4));
-			var replyrow = document.getElementById("replyrow");
-			if (replyrow) replyrow.remove();
-
-			core.loader(300);
-
-			fetch(e.href, {
-				method: "POST",
-				credentials: 'same-origin', 
-				headers: {
-					'Content-Type': 'application/json',
-					'X-CSRF-TOKEN': bm_vars.csrf_token,
-					'X-Requested-With': 'XMLHttpRequest',
-				},
-				body: JSON.stringify({
-					_token: bm_vars.csrf_token,
-					id: rowid,
-					action: "editjs"
-				})
-			})
-				.then(res => res.json())
-				.then(response => {
-					document.documentElement.scrollTo({
-						top: document.getElementById("row_" + rowid).offsetTop - 40,
-						behavior: "smooth"
-					});
-					const row = document.getElementById("row_" + response.id);
-					row.insertAdjacentHTML("afterend", response.html);
-					const reply = document.getElementById("replyrow");
-					if (reply) {
-						reply.style.opacity = 0;
-						reply.style.transition = "opacity 0.3s";
-						setTimeout(() => (reply.style.opacity = 1), 10);
-						comment.loadScripts(reply);
-					}
-				});
-		},
-
-		spam: function (e) {
-			var form = e.closest("form");
-			var rowitem = e.closest("tr.row-item");
-			var rowid = Number(rowitem.id.substring(4));
-
-			fetch(e.href, {
-				method: "POST",
-				credentials: 'same-origin', 
-				headers: {
-					'Content-Type': 'application/json',
-					'X-CSRF-TOKEN': bm_vars.csrf_token,
-					'X-Requested-With': 'XMLHttpRequest',
-				},
-				body: JSON.stringify({
-					_token: bm_vars.csrf_token,
-					id: rowid,
-					action: "spam"
-				})
-			})
-				.then(res => res.json())
-				.then(response => {
-					rowitem.outerHTML = response.html;
-					const newRow = document.getElementById("row_" + rowid);
-					newRow.style.opacity = 0;
-					newRow.style.transition = "opacity 0.3s";
-					setTimeout(() => (newRow.style.opacity = 1), 10);
-
-					const sub = form.querySelector(".subsubsub");
-					if (sub) sub.outerHTML = response.subsubsub;
-				});
-		},
-
-		unspam: function (e) {
-			var form = e.closest("form");
-			var rowitem = e.closest("tr.row-item");
-			var rowid = Number(rowitem.id.substring(4));
-
-			fetch(e.href, {
-				method: "POST",
-				credentials: 'same-origin', 
-				headers: {
-					'Content-Type': 'application/json',
-					'X-CSRF-TOKEN': bm_vars.csrf_token,
-					'X-Requested-With': 'XMLHttpRequest',
-				},
-				body: JSON.stringify({
-					_token: bm_vars.csrf_token,
-					id: rowid,
-					action: "unspam"
-				})
-			})
-				.then(res => res.json())
-				.then(response => {
-					rowitem.outerHTML = response.html;
-					const newRow = document.getElementById("row_" + rowid);
-					newRow.style.opacity = 0;
-					newRow.style.transition = "opacity 0.3s";
-					setTimeout(() => (newRow.style.opacity = 1), 10);
-
-					const sub = form.querySelector(".subsubsub");
-					if (sub) sub.outerHTML = response.subsubsub;
-				});
-		},
-
-		approved: function (e) {
-			var form = e.closest("form");
-			var rowitem = e.closest("tr.row-item");
-			var rowid = Number(rowitem.id.substring(4));
-
-			fetch(e.href, {
-				method: "POST",
-				credentials: 'same-origin', 
-				headers: {
-					'Content-Type': 'application/json',
-					'X-CSRF-TOKEN': bm_vars.csrf_token,
-					'X-Requested-With': 'XMLHttpRequest',
-				},
-				body: JSON.stringify({
-					_token: bm_vars.csrf_token,
-					id: rowid,
-					action: "approved"
-				})
-			})
-				.then(res => res.json())
-				.then(response => {
-					if (response.html) {
-						rowitem.outerHTML = response.html;
-						const newRow = document.getElementById("row_" + rowid);
-						newRow.style.opacity = 0;
-						newRow.style.transition = "opacity 0.3s";
-						setTimeout(() => (newRow.style.opacity = 1), 10);
-					}
-					if (response.subsubsub) {
-						const sub = form.querySelector(".subsubsub");
-						if (sub) sub.outerHTML = response.subsubsub;
-					}
-				});
-		},
-
-		unapproved: function (e) {
-			var form = e.closest("form");
-			var rowitem = e.closest("tr.row-item");
-			var rowid = Number(rowitem.id.substring(4));
-
-			fetch(e.href, {
-				method: "POST",
-				credentials: 'same-origin', 
-				headers: {
-					'Content-Type': 'application/json',
-					'X-CSRF-TOKEN': bm_vars.csrf_token,
-					'X-Requested-With': 'XMLHttpRequest',
-				},
-				body: JSON.stringify({
-					_token: bm_vars.csrf_token,
-					id: rowid,
-					action: "unapproved"
-				})
-			})
-				.then(res => res.json())
-				.then(response => {
-					if (response.html) {
-						rowitem.outerHTML = response.html;
-						const newRow = document.getElementById("row_" + rowid);
-						newRow.style.opacity = 0;
-						newRow.style.transition = "opacity 0.3s";
-						setTimeout(() => (newRow.style.opacity = 1), 10);
-					}
-					if (response.subsubsub) {
-						const sub = form.querySelector(".subsubsub");
-						if (sub) sub.outerHTML = response.subsubsub;
-					}
-				});
-		},
-
-		delete: function (e) {
-			var form = e.closest("form");
-			var rowitem = e.closest("tr.row-item");
-			var rowid = Number(rowitem.id.substring(4));
-
-			if (do_delete(rowid)) {
-				fetch(e.href, {
-					method: "POST",
-					credentials: 'same-origin', 
-					headers: {
-						'Content-Type': 'application/json',
-						'X-CSRF-TOKEN': bm_vars.csrf_token,
-						'X-Requested-With': 'XMLHttpRequest',
-					},
-					body: JSON.stringify({
-						_token: bm_vars.csrf_token,
-						id: rowid,
-						action: "delete"
-					})
-				})
-					.then(res => res.json())
-					.then(response => {
-						rowitem.style.transition = "opacity 0.3s";
-						rowitem.style.opacity = 0;
-						setTimeout(() => rowitem.remove(), 300);
-
-						const sub = form.querySelector(".subsubsub");
-						if (sub) sub.outerHTML = response;
-					});
-			}
-		},
-
 		init: function () {
 			const emailField = document.getElementById('is_email');
 			if (emailField) {
@@ -276,62 +97,32 @@
 				});
 			}
 
-			// Gán sự kiện click động
+			// Gán sự kiện click động (nút xóa dùng do_delete() ngay trong HTML)
 			document.addEventListener("click", function (e) {
-				const target = e.target.closest("a");
+				const target = e.target.closest("a.row-action");
 				if (!target) return;
 
 				if (target.classList.contains("row-action-replyto")) {
 					e.preventDefault();
-					const replyrow = document.getElementById("replyrow");
-					if (replyrow) {
-						let notice = "Bạn chắc chắn làm điều này?\nNhững bình luận mà bạn thay đổi sẽ bị mất.";
-						if (!confirm(notice)) return false;
-					}
-					return comment.replyto(target);
+					const notice = "Bạn chắc chắn làm điều này?\nNhững bình luận mà bạn thay đổi sẽ bị mất.";
+					if (document.getElementById("replyrow") && !confirm(notice)) return;
+					comment.openRow(target, "replyto");
+					return;
 				}
 
-				if (target.classList.contains("row-action-editjs")) 
-				{
+				if (target.classList.contains("row-action-editjs")) {
 					e.preventDefault();
-					return comment.editjs(target);
-				}    
-				if (target.classList.contains("row-action-approved")) 
-				{
-					e.preventDefault();
-					return comment.approved(target);
+					core.loader(300);
+					comment.openRow(target, "editjs");
+					return;
 				}
-				if (target.classList.contains("row-action-unapproved"))
-				{
-					e.preventDefault();
-					return comment.unapproved(target);
-				}    
-				if (target.classList.contains("row-action-spam")) 
-				{
-					e.preventDefault();
-					return comment.spam(target);
-				}
-				if (target.classList.contains("row-action-unspam")) 
-				{
-					e.preventDefault();
-					return comment.unspam(target);
-				}
-				if (target.classList.contains("row-action-delete"))
-				{
-					e.preventDefault();
-					return comment.delete(target);
-				}    
-			});
 
-			// Datepicker cơ bản (nếu bạn có lib ngoài thì thay đoạn này)
-			document.querySelectorAll('.field-date > input').forEach(input => {
-				input.addEventListener('change', () => {
-					let d = new Date();
-					let h = String(d.getHours()).padStart(2, '0');
-					let m = String(d.getMinutes()).padStart(2, '0');
-					let s = String(d.getSeconds()).padStart(2, '0');
-					input.value = input.value; // placeholder cho datepicker nếu dùng lib ngoài
-				});
+				const action = ["approved", "unapproved", "spam", "unspam"]
+					.find(name => target.classList.contains("row-action-" + name));
+				if (action) {
+					e.preventDefault();
+					comment.changeStatus(target, action);
+				}
 			});
 
 			// Làm sạch thẻ thead/tfoot

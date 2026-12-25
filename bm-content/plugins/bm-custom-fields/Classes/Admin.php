@@ -12,8 +12,12 @@ use Illuminate\Support\Facades\View;
 class Admin {
     public static function init() {            
         add_filter('admin_menu', [self::class, 'register_admin_menu']);   
-        add_action(SCREEN_ID . '_metabox_left', [self::class, 'addMetaField']);
-        add_action("save_post", [self::class, 'saveData']);
+        // Nhóm trường gắn theo template của trang. Bài viết cũng gọi hai hook này,
+        // nếu không chặn thì bài viết trùng ID với trang sẽ hiện và lưu nhầm trường.
+        if (PAGENOW === 'page') {
+            add_action(SCREEN_ID . '_metabox_left', [self::class, 'addMetaField']);
+            add_action("save_post", [self::class, 'saveData']);
+        }
         add_filter('acf_field_select_options', [self::class, 'filter_options_by_language'], 10, 3);
         add_filter('bm_admin_modules_list', [self::class, 'admin_modules_list']);  
     }

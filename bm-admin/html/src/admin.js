@@ -1,346 +1,53 @@
-(function () {
-   	function initTinyMCE(globalOptions = {}, optionsByClassOrId = {}) {
-        let elems = document.querySelectorAll(".editor-full, .editor-short, .editor-note");
+// zxcvbn nặng hơn 800KB nên chỉ tải khi thật sự cần chấm mật khẩu
+let zxcvbnLoading = null;
 
-        if (elems.length === 0) {
-            return null;
-        }
+function loadZxcvbn() {
+    if (typeof window.zxcvbn === 'function') return Promise.resolve();
 
-        // 1️⃣ Cấu hình Toolbar giả lập chuẩn CKEditor 4
-        
-        // CKEditor Full Toolbar
-        const ckFullToolbar = [
-           	// Dòng 1: Lịch sử, Định dạng văn bản, Màu sắc, Xóa style
-			'undo redo | blocks fontfamily fontsize | bold italic underline strikethrough subscript superscript | forecolor backcolor | removeformat visualblocks',
-			
-			// Dòng 2: Căn chỉnh, Danh sách, Thẻ khối, Hướng chữ, Đường kẻ
-			'alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | blockquote div hr pagebreak | ltr rtl',
-			
-			// Dòng 3: Liên kết, Media, Bảng, Code, Icon, Tìm kiếm & Fullscreen
-			'link unlink anchor | image media table codesample emoticons charmap | searchreplace code preview fullscreen'
-        ].join(' | ');
-
-        // CKEditor Short Toolbar (Giống nhóm toolbarGroups cơ bản)
-        const ckShortToolbar = 'bold italic underline forecolor backcolor | bullist numlist | alignleft aligncenter alignright alignjustify | link unlink | code';
-
-        // CKEditor Note Toolbar (Thu gọn tối đa, không có nút Source)
-        const ckNoteToolbar = 'bold italic underline forecolor backcolor | bullist numlist | alignleft aligncenter alignright | link unlink';
-
-        let baseUrl = (typeof BASE_URL !== 'undefined') ? BASE_URL : '';
-
-        elems.forEach((item, index) => {
-            // Tự tạo ID nếu phần tử chưa có ID (Giống logic CKEditor)
-            if (!item.id) {
-                item.id = 'tinymce_' + Math.random().toString(36).substr(2, 9) + '_' + index;
-            }
-
-            if (typeof tinymce !== 'undefined') {
-                let defaultConfig = {
-                    selector: '#' + item.id,
-                    height: 400,
-                    menubar: 'file edit view insert format tools table help',
-                    resize: true,
-                    language: 'vi',
-					// 💡 BỔ SUNG CÁC CẤU HÌNH ĐƯỜNG DẪN TẠI ĐÂY:
-					relative_urls: false,        // Tắt tự động biến đổi thành đường dẫn tương đối (../../)
-					remove_script_host: true,     // Xóa domain đi để chỉ giữ lại /uploads/ (ví dụ: /uploads/logo.png)
-					document_base_url: baseUrl,   // Cung cấp base URL chuẩn cho editor
-					entity_encoding: "raw",
-
-                    language_url: 'https://cdn.jsdelivr.net/npm/tinymce-i18n@24.7.29/langs5/vi.js',
-                    branding: false,
-                    license_key: 'gpl',
-                    promotion: false,
-                    toolbar_mode: 'wrap',
-                    
-                    // Giữ định dạng dòng chuẩn
-                    forced_root_block: 'p',
-
-                    // CSS tùy chỉnh giao diện người dùng
-                    content_css: [
-                        baseUrl + '/bm-admin/html/dist/editors/tinymce/editor-custom.css'
-                    ],
-
-                    // Cho phép thẻ HTML tự do (Giống allowedContent: true của CKEditor)
-                    extended_valid_elements: 'iframe[src|title|width|height|allow|allowfullscreen|frameborder|style|class],figure[*],figcaption[*],script[src|async|defer|type]',
-                    valid_children: '+body[style],+p[strong|b|em|i|span|a|#text]',
-                    verify_html: false,
-
-                    // Tắt tab Upload mặc định của TinyMCE để dùng Responsive FileManager
-                    image_uploadtab: false,
-
-                    // Danh sách Plugins hỗ trợ
-                    plugins: [
-                        'preview', 'importcss', 'searchreplace', 'autolink', 'autosave', 'save', 
-                        'directionality', 'code', 'visualblocks', 'visualchars', 'fullscreen', 
-                        'image', 'link', 'media', 'codesample', 'table', 'charmap', 'pagebreak', 
-                        'nonbreaking', 'anchor', 'insertdatetime', 'advlist', 'lists', 'wordcount', 
-                        'help', 'quickbars', 'emoticons'
-                    ],
-
-                    quickbars_selection_toolbar: 'bold italic | quicklink h2 h3 blockquote',
-                    quickbars_insert_toolbar: 'image quicktable',
-
-                    toolbar: ckFullToolbar,
-					paste_as_text: false,
-					table_default_attributes: { border: '1' },
-					media_live_embeds: true,
-
-                    // Tích hợp FileManager (Responsive Filemanager)
-                    file_picker_callback: function (callback, value, meta) {
-                        let moduleJs = (typeof MODULEJS !== 'undefined') ? MODULEJS : '';
-                        let baseUrl = (typeof BASE_URL !== 'undefined') ? BASE_URL : '';
-                        let type = (meta.filetype === 'image') ? 1 : 2;
-                        let fieldName = meta.fieldname || 'url_input';
-
-                        let cmsURL = `${baseUrl}/bm-admin/filemanager/dialog.php?type=${type}&editor=tinymce&fldr=${moduleJs}&field_id=${fieldName}`;
-
-                        let instanceApi = tinymce.activeEditor.windowManager.openUrl({
-                            title: 'BM Media Manager',
-                            url: cmsURL,
-                            width: Math.round(window.innerWidth * 0.92),
-                            height: Math.round(window.innerHeight * 0.88),
-                            onMessage: function (api, message) {
-                                if (message.mceAction === 'insert') {
-                                    callback(message.content, { alt: message.alt || '' });
-                                    api.close();
-                                }
-                            }
-                        });
-
-                        window.responsive_filemanager_callback = function (fileUrl) {
-                            if (fileUrl) {
-                                if (!fileUrl.startsWith('http://') && !fileUrl.startsWith('https://') && !fileUrl.startsWith('/')) {
-                                    fileUrl = baseUrl + '/' + fileUrl.replace(/^\.\//, '');
-                                }
-                                callback(fileUrl);
-                            }
-                            instanceApi.close();
-                        };
-                    },
-
-                    setup: function (editor) {
-                        // Đồng bộ dữ liệu ra Textarea realtime
-                        editor.on('keyup change Undo Redo ExecCommand', () => {
-                            item.value = editor.getContent();
-                        });
-
-                        if (typeof globalOptions.setup === 'function') globalOptions.setup(editor);
-                    }
-                };
-
-                // 2️⃣ Ánh xạ cấu hình mặc định theo Class CSS
-                let classOptions = {};
-                if (item.classList.contains('editor-short')) {
-                    classOptions.height = 300;
-                    classOptions.toolbar = ckShortToolbar;
-                }
-                if (item.classList.contains('editor-note')) {
-                    classOptions.height = 200;
-                    classOptions.toolbar = ckNoteToolbar;
-                    classOptions.menubar = false; // Thu gọn hoàn toàn thanh Menu
-                }
-                if (item.classList.contains('editor-full')) {
-                    classOptions.height = 500;
-                    classOptions.toolbar = ckFullToolbar;
-                }
-
-                // 3️⃣ Tìm cấu hình riêng theo Class Name hoặc ID được truyền từ ngoài
-                let customOptions = {};
-                if (item.classList.contains('editor-short') && optionsByClassOrId['editor-short']) {
-                    customOptions = optionsByClassOrId['editor-short'];
-                } else if (item.classList.contains('editor-note') && optionsByClassOrId['editor-note']) {
-                    customOptions = optionsByClassOrId['editor-note'];
-                } else if (item.classList.contains('editor-full') && optionsByClassOrId['editor-full']) {
-                    customOptions = optionsByClassOrId['editor-full'];
-                } else if (optionsByClassOrId[item.id]) {
-                    customOptions = optionsByClassOrId[item.id];
-                }
-
-                let editorOptions = Object.assign({}, defaultConfig, classOptions, globalOptions, customOptions);
-
-                // Hủy instance cũ nếu có trước khi khởi tạo
-                if (tinymce.get(item.id)) {
-                    tinymce.get(item.id).remove();
-                }
-
-                tinymce.init(editorOptions);
-            }
+    if (!zxcvbnLoading) {
+        zxcvbnLoading = new Promise((resolve, reject) => {
+            const script = document.createElement('script');
+            script.src = BASE_URL + '/bm-admin/html/dist/js/zxcvbn.min.js';
+            script.onload = resolve;
+            script.onerror = () => {
+                zxcvbnLoading = null;
+                reject(new Error('Không tải được zxcvbn.min.js'));
+            };
+            document.head.appendChild(script);
         });
     }
 
-	function initCKEditor(selector, options) {
-		const elements = document.querySelectorAll(selector);
-		if (!elements.length) return;
-
-		let baseUrl = (typeof BASE_URL !== 'undefined') ? BASE_URL : '';
-		let moduleJs = (typeof MODULEJS !== 'undefined') ? MODULEJS : '';
-
-		elements.forEach((el, index) => {
-			// 1. Tự tạo ID nếu phần tử chưa có ID
-			if (!el.id) {
-				el.id = 'ckeditor_' + Math.random().toString(36).substr(2, 9) + '_' + index;
-			}
-
-			let defaultConfig = {
-				height: '600',
-				allowedContent: true,
-				extraAllowedContent: 'iframe[*]; img[*]; figure[*]; figcaption[*]; *(*);*{*}',
-				autoParagraph: false,
-				language: 'vi',
-				filebrowserBrowseUrl: baseUrl + '/bm-admin/filemanager/dialog.php?type=all&editor=ckeditor&fldr=' + moduleJs,
-				filebrowserUploadUrl: baseUrl + '/bm-admin/filemanager/dialog.php?type=all&editor=ckeditor&upload=1&fldr=' + moduleJs,
-				filebrowserImageBrowseUrl: baseUrl + '/bm-admin/filemanager/dialog.php?type=image&editor=ckeditor&multiple=0&fldr=' + moduleJs,
-				removePlugins: 'image, exportpdf, easyimage, cloudservices, uploadimage, scayt, wsc',
-				extraPlugins: 'image2, youtube, video, customkeyboardshortcuts',
-				versionCheck: false,
-				image2_captionedClass: 'image-captioned',
-				contentsCss: [
-					(typeof CKEDITOR !== 'undefined' ? CKEDITOR.basePath : '') + 'contents.css',
-					baseUrl + '/bm-admin/html/dist/editors/ckeditor/editor-custom.css'
-				]
-			};
-
-			// Nếu options truyền vào có toolbarGroups, hãy xóa toolbar mặc định
-			if (options && options.toolbarGroups) {
-				delete defaultConfig.toolbar;
-			} else {
-				defaultConfig.toolbar = 'Normal';
-			}
-
-			const config = Object.assign({}, defaultConfig, options || {});
-
-			if (typeof CKEDITOR !== 'undefined') {
-				if (CKEDITOR.instances[el.id]) {
-					CKEDITOR.instances[el.id].destroy(true);
-				}
-
-				const editor = CKEDITOR.replace(el.id, config);
-				editor.on('instanceReady', function() {
-					editor.dataProcessor.dataFilter.addRules({
-						elements: {
-							iframe: function(element) { return element; }
-						}
-					});
-				});
-
-				editor.on('dialogDefinition', function(ev){
-					var dialogName = ev.data.name;
-					var dialogDefinition = ev.data.definition;
-					if(['link', 'image2'].includes(dialogName)) {
-						dialogDefinition.removeContents('upload');
-						dialogDefinition.removeContents('Upload');
-					}
-				});
-			} else {
-				console.error('CKEDITOR chưa được nạp vào trang!');
-			}
-		});
-	}
-   
-    document.addEventListener("DOMContentLoaded", function () {
-		// initCKEditor('.editor-short', {
-		// 	allowedContent: true,
-		// 	autoParagraph: false,
-		// 	height: 300,
-		// 	language: 'vi',
-		// 	toolbarGroups: [{
-		// 		name: 'paragraph',
-		// 		groups: [
-		// 			'basicstyles',
-		// 			'list',
-		// 			'align',
-		// 			'links',
-		// 			'colors'
-		// 		]
-		// 	}, {
-		// 		name: 'document',
-		// 		groups: ['mode'] // Nhóm chứa nút Source
-		// 	}],
-		// 	removeButtons: 'Save,NewPage,Preview,Print,Cut,Copy,Find,Replace,SelectAll,Scayt,Form,Checkbox,Radio,TextField,Textarea,Select,Button,ImageButton,HiddenField,Outdent,Indent,BidiLtr,BidiRtl,Language,Flash,Smiley,SpecialChar,About,Subscript,Superscript,HorizontalRule,PageBreak,Strike,RemoveFormat,Anchor,Paste,PasteFromWord,CreateDiv,ShowBlocks,Youtube,NumberedList',
-		// 	extraPlugins: 'sourcearea' // Quan trọng: đảm bảo plugin chỉnh HTML được bật
-		// });
-
-		// initCKEditor('.editor-note', {
-		// 	allowedContent: true,
-		// 	autoParagraph: false,
-		// 	height: 200,
-		// 	toolbar: 'Normal',
-		// 	language: 'vi',
-		// 	toolbarGroups: [{
-		// 		name: 'paragraph',
-		// 		groups: [
-		// 			'basicstyles',
-		// 			'list',
-		// 			'align',
-		// 			'links',
-		// 			'colors',
-		// 		]
-		// 	}],
-		// 	removeButtons: 'Save,NewPage,Preview,Print,Cut,Copy,Find,Replace,SelectAll,Scayt,Form,Checkbox,Radio,TextField,Textarea,Select,Button,ImageButton,HiddenField,Outdent,Indent,BidiLtr,BidiRtl,Language,Flash,Smiley,SpecialChar,About,Subscript,Superscript,HorizontalRule,PageBreak,Strike,RemoveFormat,Anchor,Paste,PasteFromWord,CreateDiv,ShowBlocks,Youtube,NumberedList'
-	
-		// });
-
-		// initCKEditor('.editor-full', {
-		// 	language : 'vi',
-		// 	removeButtons: 'Scayt'
-		// });
-
-		initTinyMCE(
-			// 1️⃣ Cấu hình chung cho tất cả các editor TinyMCE
-			{
-				language: 'vi',
-				branding: false
-			},
-			// 2️⃣ Cấu hình riêng biệt cho từng loại giống hệt CKEditor trong core.js
-			{
-				// Tương đương với: initCKEditor('.editor-short', { height: 300, ... })
-				'editor-short': {
-					height: 300,
-					toolbar: 'bold italic underline forecolor backcolor | alignleft aligncenter alignright | bullist numlist | link | code'
-				},
-
-				// Tương đương với: initCKEditor('.editor-note', { height: 200, ... })
-				'editor-note': {
-					height: 200,
-					toolbar: 'bold italic underline forecolor backcolor | alignleft aligncenter alignright | bullist numlist | link'
-				},
-
-				// Tương đương với: initCKEditor('.editor-full', { height: 600, ... })
-				'editor-full': {
-					height: 600,
-				}
-			}
-		);
-    });
-})();
+    return zxcvbnLoading;
+}
 
 function checkPasswordStrength() {
-    const input = document.querySelector(".check-pwd");
-    const pwd = input.value.trim();
-    const el = document.getElementById("pass-strength-result");
+    loadZxcvbn().then(() => {
+        const input = document.querySelector(".check-pwd");
+        const el = document.getElementById("pass-strength-result");
+        if (!input || !el) return;
 
-    // Reset class
-    el.className = "";
-    input.classList.remove("short", "bad", "good", "strong");
+        const pwd = input.value.trim();
+        el.className = "";
+        input.classList.remove("short", "bad", "good", "strong");
 
-    // Nếu input rỗng → thêm class "hide" và kết thúc
-    if (pwd === "") {
-        el.classList.add("hide");
-        el.textContent = "";
-        return;
-    }
+        if (pwd === "") {
+            el.classList.add("hide");
+            el.textContent = "";
+            return;
+        }
 
-    // Nếu có dữ liệu → hiện và đánh giá độ mạnh
-    const result = zxcvbn(pwd);
-    const strengthClass = result.score === 4 ? "strong" :
-                          result.score === 3 ? "good" :
-                          result.score === 2 ? "bad" :
-                          result.score === 1 ? "bad" : "short";
+        const score = zxcvbn(pwd).score;
+        const strengthClass = ["short", "bad", "bad", "good", "strong"][score];
 
-    el.classList.add(strengthClass);
-    input.classList.add(strengthClass);
-    el.textContent = ["Rất yếu", "Yếu", "Trung bình", "Tốt", "Mạnh"][result.score];
+        el.classList.add(strengthClass);
+        input.classList.add(strengthClass);
+        el.textContent = ["Rất yếu", "Yếu", "Trung bình", "Tốt", "Mạnh"][score];
+    }).catch(err => console.error(err));
+}
+
+// Tạo mật khẩu bằng bộ sinh số ngẫu nhiên an toàn của trình duyệt
+function generatePassword(length, charset) {
+    return Array.from(crypto.getRandomValues(new Uint32Array(length)), n => charset[n % charset.length]).join('');
 }
 
 var POST = {
@@ -365,7 +72,7 @@ var POST = {
 		document.addEventListener('click', (e) => {
 			const target = e.target;
 			const box = document.querySelector('#edit-slug-box');
-			if (!box) return;
+			if (!box || !box.contains(target)) return;
 
 			// ----- 1️⃣ Bấm "Chỉnh sửa" -----
 			if (target.classList.contains('edit-slug')) {
@@ -527,10 +234,6 @@ var POST = {
 
 				if (box.dataset.edited == '1') return;
 
-				let permalinkText = document.querySelector('#sample-permalink')?.innerText || '';
-				let href = permalinkText + slug + '/';
-				console.log(href);
-
 				if (val) box.style.removeProperty('z-index');
 				else box.style.zIndex = -1;
 
@@ -540,11 +243,12 @@ var POST = {
 				const hidden = box.querySelector('input[name="slug"]');
 				if (hidden) hidden.value = slug;
 
-				const link = box.querySelector('a');
-				if (link) link.setAttribute('href', href);
-
 				const editable = box.querySelector('#editable-post-name');
 				if (editable) editable.textContent = slug;
+
+				// Chữ của liên kết chính là đường dẫn đầy đủ
+				const link = box.querySelector('#sample-permalink a');
+				if (link) link.href = link.textContent.trim();
 			});
 		}
 	},
@@ -650,8 +354,7 @@ window.responsive_filemanager_callback = function(field_id) {
 // number_format
 function number_format( number, decimals, dec_point, thousands_sep ) 
 {    
-	number = number.replaceAll('.', ',');
-	number = number.split(',').join('');
+	number = String(number).replace(/[.,]/g, '');
     var n = number, c = isNaN(decimals = Math.abs(decimals)) ? 0 : decimals;
     var d = dec_point == undefined ? "." : dec_point;
     var t = thousands_sep == undefined ? "," : thousands_sep, s = n < 0 ? "-" : "";
@@ -678,10 +381,9 @@ function do_delete(id)
 }
 
 // is_num
-function is_num(event,f){
-	if (event.srcElement) {kc =  event.keyCode;} else {kc =  event.which;}
-	if ((kc < 47 || kc > 57) && kc != 8 && kc != 0) return false;
-	return true;
+function is_num(event) {
+	// Chỉ cho gõ chữ số; phím điều khiển (Enter, Ctrl+V...) vẫn dùng được
+	return event.ctrlKey || event.metaKey || event.key.length > 1 || /\d/.test(event.key);
 }
 
 // do_submit
@@ -693,8 +395,7 @@ const do_submit = function(action, mess = "") {
 				mess = "Bạn có chắc chắn xóa dữ liệu?";
 				mess += '\n\n"Hủy bỏ" để dừng lại. "OK" để tiếp tục?';
 			}
-			_confirm = confirm(mess);
-			if(!_confirm) return false;
+			if(! confirm(mess)) return false;
 		}
 		document.manage.submit();
 	}
@@ -740,66 +441,32 @@ var selected_item = function() {
     }
 };
 
-// checkAll
+// Chọn dòng trong bảng: nghe trên document nên chạy cả với dòng nạp bằng ajax
 var checkAll = function() {
     document.addEventListener("change", function(e) {
         const target = e.target;
 
         if (target.matches('input[name=checkall]')) {
-            e.preventDefault();
             const table = target.closest('table');
-            const checkboxes = table.querySelectorAll('input.checkbox');
-            const allToggles = table.querySelectorAll('input[name=checkall]');
-            const isChecked = target.checked;
-
-            // Đồng bộ trạng thái của tất cả nút "checkall" trong cùng bảng
-            allToggles.forEach(chk => chk.checked = isChecked);
-
-            // Duyệt qua các checkbox trong bảng
-            checkboxes.forEach(cb => {
-                cb.checked = isChecked;
-                const tr = cb.closest('tr');
-                if (isChecked) {
-                    tr.classList.add('checked');
-                } else {
-                    tr.classList.remove('checked');
-                }
+            table.querySelectorAll('input[name=checkall]').forEach(chk => chk.checked = target.checked);
+            table.querySelectorAll('input.checkbox').forEach(cb => {
+                cb.checked = target.checked;
+                cb.closest('tr').classList.toggle('checked', target.checked);
             });
-
-            return false;
+        } else if (target.matches('input.checkbox')) {
+            target.closest('tr')?.classList.toggle('checked', target.checked);
+            allCheck(target);
         }
     });
 };
 
-// chkClick
-function chkClick() {
-    document.querySelectorAll("input.checkbox").forEach(function(checkbox) {
-        checkbox.addEventListener("click", function() {
-            const tr = this.closest("tr");
-            if (this.checked) {
-                tr.classList.add("checked");
-            } else {
-                tr.classList.remove("checked");
-            }
-            allCheck(this);
-        });
-    });
-}
-
 // allCheck
 function allCheck(obj) {
-    const parents = obj.closest('.bm-table-list');
-    const checkboxes = parents.querySelectorAll('tbody input.checkbox');
-    const checked = parents.querySelectorAll('tbody input.checkbox:checked');
-    const checkAllInputs = parents.querySelectorAll('input[name=checkall]');
-    
-    // console.log(parents, checkboxes.length);
+    const table = obj.closest('.bm-table-list');
+    if (!table) return;
 
-    if (checked.length === checkboxes.length) {
-        checkAllInputs.forEach(input => input.checked = true);
-    } else {
-        checkAllInputs.forEach(input => input.checked = false);
-    }
+    const isAll = !table.querySelector('tbody input.checkbox:not(:checked)');
+    table.querySelectorAll('input[name=checkall]').forEach(input => input.checked = isAll);
 }
 
 //==========
@@ -907,7 +574,6 @@ document.addEventListener('DOMContentLoaded', () => {
 	});
 
 	checkAll();
-	chkClick();
 	
 	//edit slug post
 	POST.init();	
@@ -938,7 +604,6 @@ var ws = {
 			showSearch: optionCount >= 10,
 			floating: true,
             dropdownAutoWidth: true,
-			
 		});
 
 		// đánh dấu đã init
@@ -1084,7 +749,7 @@ document.addEventListener("DOMContentLoaded", ws.init);
 				time_24hr: true,
 				dateFormat: dateFormat,
 				locale: locale_vi,
-				showMonths: mode === "range" ? 1 : 1,
+				showMonths: 1,
 				
 				onReady: function(selectedDates, dateStr, instance) {
 					// Chỉ hiển thị Header tùy chỉnh (Từ ngày - Đến ngày) nếu là chế độ RANGE

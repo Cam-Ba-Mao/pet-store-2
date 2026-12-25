@@ -23,10 +23,10 @@
                         <a href="{{ admin_url() }}">{{ __('admin::global.Bảng tin') }}</a>
                     </li>
                     <li>
-                        <a href="{{ admin_url('theme') }}">{{ __('admin::global.Giao diện') }}</a>
+                        <a href="{{ admin_url('themes') }}">{{ __('admin::global.Giao diện') }}</a>
                     </li>
                     <li>
-                        <a href="{{ admin_url('menu'); }}">Menus</a>
+                        <a href="{{ admin_url('menus'); }}">Menus</a>
                     </li>
                 </ul>
             </li>

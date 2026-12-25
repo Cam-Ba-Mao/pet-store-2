@@ -81,8 +81,8 @@ var UPLOAD = {
 			img.src = v;
 
 			var btn = document.createElement('button');
-			btn.className = 'del button';
-			btn.addEventListener('click', () => UPLOAD.del(name, i));
+			btn.type = 'button';
+			btn.className = 'del button'; // setVal() gắn sự kiện xóa
 
 			var inputTitle = document.createElement('input');
 			inputTitle.type = 'hidden';

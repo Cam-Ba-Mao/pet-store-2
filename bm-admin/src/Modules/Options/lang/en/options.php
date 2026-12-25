@@ -18,6 +18,8 @@ return array (
   'Ai cũng có thể đăng ký' => 'Anyone can register',
   'Vai trò thành viên mới' => 'New User Default Role',
   'Ngôn ngữ của trang' => 'Site Language',
+  'Trình soạn thảo' => 'Editor',
+  'Áp dụng cho tất cả ô soạn thảo trong trang quản trị.' => 'Applies to every editor field in the admin area.',
   'Hiển thị với công cụ tìm kiếm' => 'Search engine visibility',
   'Ngăn chặn các công cụ tìm kiếm đánh chỉ mục website này' => 'Discourage search engines from indexing this site',
   'Việc tuân thủ yêu cầu này hoàn toàn phụ thuộc vào các công cụ tìm kiếm.' => 'It is up to search engines to honor this request.',

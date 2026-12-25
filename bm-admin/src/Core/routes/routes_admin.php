@@ -16,7 +16,6 @@ use BmAdmin\Core\Middleware\{
 use BmAdmin\Modules\Login\Controllers\LoginController;
 use BmAdmin\Modules\LostPassword\Controllers\LostPasswordController;
 use BmAdmin\Core\Controllers\DynamicAdminRouter;
-use BmAdmin\Core\Controllers\SseController;
 
 /*******************************************************
  * Routes bm-ajax and refresh-csrf

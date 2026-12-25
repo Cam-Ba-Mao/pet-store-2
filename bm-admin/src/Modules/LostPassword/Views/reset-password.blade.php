@@ -1,7 +1,6 @@
 @extends('admin::layouts.admin_login_layout')
 @section('title', $status == 'form' ? 'Thiết lập lại mật khẩu' : 'Đổi mật khẩu thành công')
 @section('content')
-<script src="{{ bm_admin_directory_uri('html/dist/js/zxcvbn.min.js') }}"></script>
 <div class="bm-admin-login">
     <div class="bm-admin-login__logo" style="--logoWidth: 238px;">
         <a href="#" title="{{ get_option('blogname') }}">

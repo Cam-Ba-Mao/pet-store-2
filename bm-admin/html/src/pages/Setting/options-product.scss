@@ -46,7 +46,7 @@
 		position: relative;
 		display: inline-flex;
 		vertical-align: middle;
-		background-color: #2271b1 !important;
+		background-color: var(--bm-admin-theme-color) !important;
 
 		[data-role="remove"] {
 			margin-left: 0;
@@ -190,7 +190,7 @@ ul {
 				}
 				&.check-1 {
 					.input-group-addon {
-						border-color: #2271b1;
+						border-color: var(--bm-admin-theme-color);
 					}
 				}
 			}

@@ -124,8 +124,6 @@
 
                 this.loadTime();
 
-                console.log('Đang gửi lại mã...');
-
                 // Gửi AJAX yêu cầu resend OTP
                 fetch(window.otpResendUrl, {
                     method: "POST",

@@ -46,6 +46,7 @@ class OptionsController extends BaseController
             'protect_pass' => 'nullable|string|max:191',
             'maintenance' => 'boolean',
             'maintenance_pass' => 'nullable|string|max:191',
+            'admin_editor' => 'sometimes|in:' . implode(',', array_keys(admin_editors())),
         ]);
 
         if ($request->has('admin_email')) {

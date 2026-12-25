@@ -121,7 +121,7 @@ body.module-comment {
 
         &:focus {
             outline: 1px solid transparent;
-            box-shadow: 0 0 0 1px #4f94d4, 0 0 2px 1px rgb(79 148 212 / 80%);
+            box-shadow: 0 0 0 1px var(--bm-admin-theme-color);
         }
     }
 
@@ -158,10 +158,10 @@ body.module-comment {
         }
 
         &:hover {
-            background: #2271b1;
+            background: var(--bm-admin-theme-color);
             
             &::after {
-                border-top-color: #2271b1;
+                border-top-color: var(--bm-admin-theme-color);
             }
         }
     }

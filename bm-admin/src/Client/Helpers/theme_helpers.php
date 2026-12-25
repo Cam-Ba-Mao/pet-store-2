@@ -27,9 +27,7 @@ if (!function_exists('get_template_directory')) {
     {
         $theme = 'demo';
         try {
-            if (\Illuminate\Support\Facades\Schema::hasTable('bm_options')) {
-                $theme = get_option('active_theme', 'demo');
-            }
+            $theme = get_option('active_theme', 'demo');
         } catch (\Throwable $e) {
             // Bỏ qua lỗi kết nối chớp nhoáng khi request dồn dập
         }
@@ -46,9 +44,7 @@ if (!function_exists('get_template_directory_uri')) {
     {
         $theme = 'demo';
         try {
-            if (\Illuminate\Support\Facades\Schema::hasTable('bm_options')) {
-                $theme = get_option('active_theme', 'demo');
-            }
+            $theme = get_option('active_theme', 'demo');
         } catch (\Throwable $e) {
             // Bỏ qua lỗi kết nối chớp nhoáng khi request dồn dập
         }
@@ -138,6 +134,9 @@ if (!function_exists('bm_head')) {
                     
         do_action('bm_head');
         do_action('head_meta'); // Hook để chèn meta tags
+
+        // Canh trái/phải ảnh trong nội dung soạn bằng CKEditor 5
+        bm_enqueue_style('editor-content', bm_admin_directory_uri('html/dist/css/editor-content.min.css'), true);
         
         // 🟢 In toàn bộ CSS đã enqueue ra <head>
         bm_print_styles();

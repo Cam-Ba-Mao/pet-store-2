@@ -221,6 +221,9 @@ class CommentController extends BaseController
             $comment->comment_pending_count = 0;
         }
 
+        // Hai số này chỉ để hiển thị, không phải cột trong bảng nên đừng để update() ghi xuống DB
+        $comment->syncOriginalAttributes(['comment_count', 'comment_pending_count']);
+
         // Nếu là AJAX thì trả row HTML + filter
         if ($request->ajax()) {
             if ($action === 'replyto') {
@@ -331,8 +334,7 @@ class CommentController extends BaseController
                 // Render row mặc định
                 $rowHtml = view('comment::_row-item', compact('comment'))->render();
             }
-            $commentHook = new \BmAdmin\Modules\Comment\Hook\CommentHook();
-            $views = $commentHook->__views_edit_filter([]);
+            $views = \BmAdmin\Modules\Comment\Classes\CommentTableHook::__views_edit_filter([]);
             $subsubsub = view('comment::_subsubsub', compact('views'))->render();
 
             return response()->json([

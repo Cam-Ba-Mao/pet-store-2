@@ -1,0 +1,23 @@
+/* admin-bar.scss: thanh admin hiện ngoài website (header-admin.php) */
+@use "_core/styles/themes";
+@use "components/Header/header";
+
+body.bm-admin-bar {
+    padding-top: 40px !important;
+}
+
+.bm-adminbar {
+    &, *, *::before, *::after {
+        box-sizing: border-box;
+    }
+
+    ul {
+        padding: 0;
+        margin: 0;
+        list-style: none;
+    }
+
+    a {
+        text-decoration: none;
+    }
+}

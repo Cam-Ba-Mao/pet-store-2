@@ -1,7 +1,6 @@
 @extends('admin::layouts.admin_layout')
 @section('title', __('profile::profile.Hồ sơ'))
 @section('content')
-    <script src="{{ bm_admin_directory_uri('html/dist/js/zxcvbn.min.js') }}"></script>
     <div class="bm-admin-title"> 
         <h1>{{ __('profile::profile.Hồ sơ') }}</h1>
     </div>
@@ -134,49 +133,7 @@
                             <label for="send_user_notification">{{ __('profile::profile.Giao diện quản trị') }}</label>
                         </th>
                         <td>
-                            @php 
-                                // Hàm nguyên bản của WP để lấy metadata của user
-                                $current_color = get_user_meta(session('user_id'), 'admin_color', true);
-
-                                // Đặt giá trị mặc định nếu database trống hoặc chưa có dữ liệu
-                                if (empty($current_color)) {
-                                    $current_color = 'default';
-                                }
-                            @endphp
-                            <div class="color-scheme-picker">                                
-                                <!-- Lựa chọn Mặc định -->
-                                <label class="scheme-option">
-                                    <input type="radio" name="admin_color" value="default" @checked($current_color === 'default')>
-                                    <span>{{ __('profile::profile.Mặc định') }}</span>
-                                    <div class="preview-palette">
-                                    <span style="background: #1e1e1e"></span>
-                                    <span style="background: #3858e9"></span>
-                                    <span style="background: #7b90ff"></span>
-                                    </div>
-                                </label>
-
-                                <!-- Lựa chọn Đại dương -->
-                                <label class="scheme-option">
-                                    <input type="radio" name="admin_color" value="fresh" @checked($current_color === 'fresh')>
-                                    <span>Fresh</span>
-                                    <div class="preview-palette">
-                                    <span style="background: #1d2327"></span>
-                                    <span style="background: #2c3338"></span>
-                                    <span style="background: #2271b1"></span>
-                                    <span style="background: #72aee6"></span>
-                                    </div>
-                                </label>
-
-                                <!-- Lựa chọn Hoàng hôn -->
-                                {{-- <label class="scheme-option">
-                                    <input type="radio" name="admin_theme" value="sunrise">
-                                    <span>Hoàng hôn</span>
-                                    <div class="preview-palette">
-                                    <span style="background: #382c2c"></span>
-                                    <span style="background: #dd3333"></span>
-                                    </div>
-                                </label> --}}
-                            </div>
+                            @include('admin::components.color-scheme-picker', ['current' => admin_color_scheme(), 'preview' => true])
                         </td>
                     </tr>
                     <tr>

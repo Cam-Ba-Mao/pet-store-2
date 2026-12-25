@@ -147,11 +147,11 @@
             @endif
             @if(!empty($linkedUrl))
                 <a href="{{ $linkedUrl }}" title="Chỉnh sửa bản dịch">
-                    <i class="fa-regular fa-pen-to-square fa-lg" style="color:#0073aa;"></i>
+                    <i class="fa-regular fa-pen-to-square fa-lg" style="color: var(--bm-admin-theme-color);"></i>
                 </a>
             @else 
                 <a href="{{ admin_url(TAXONOMY, 'edit', $item->id) }}" title="Thêm bản dịch">
-                    <i class="fa-solid fa-plus fa-lg" style="color: #0073aa;"></i>
+                    <i class="fa-solid fa-plus fa-lg" style="color: var(--bm-admin-theme-color);"></i>
                 </a>
             @endif
         </div>

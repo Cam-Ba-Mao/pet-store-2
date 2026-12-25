@@ -3,12 +3,16 @@
 -----------------------------------*/
 .bm-admin-loader {
     top: 40px;
-    left: 180px;
+    left: 0;
+    right: 0;
+    bottom: 0;
     z-index: 9999;
     position: fixed;
     background: white;
-    width: calc(100% - 180px);
-    height: calc(100% - 40px);
+
+    @media screen and (min-width: 768px) {
+        left: 180px;
+    }
 
     &__wrap {
         top: 50%;
@@ -26,7 +30,7 @@
             height: 50px;
             border-radius: 100%;
             display: inline-block;
-            border: 2px solid #2271b1;
+            border: 2px solid var(--bm-admin-theme-color);
             border-top-color: white;
             animation: spin 1s linear infinite;
         }

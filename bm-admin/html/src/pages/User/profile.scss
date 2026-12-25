@@ -1,3 +1,4 @@
+@use "../../_core/styles/variables" as *;
 /* Container tổng của khu vực chọn màu */
 .color-scheme-picker {
   background: #ffffff;
@@ -41,12 +42,8 @@
 
 /* Đổi màu viền và màu chấm khi dòng đó được chọn */
 .scheme-option:has(input[type="radio"]:checked) {
-  border-color: #2271b1;
-  background-color: #f0f6fa;
-}
-
-.scheme-option input[type="radio"]:checked {
-  border-color: #2271b1;
+  border-color: var(--bm-admin-theme-color);
+  background-color: $theme-color-light;
 }
 
 /* Tên của bảng màu (ví dụ: Mặc định, Đại dương...) */

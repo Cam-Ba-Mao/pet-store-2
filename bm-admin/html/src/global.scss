@@ -26,9 +26,11 @@ body {
             }
         }
 
-        .loader {
-            left: 50px;
-            width: calc(100% - 50px);
+        .bm-admin-loader,
+        .bm-admin-content .btn-publish {
+            @media screen and (min-width: 768px) {
+                left: 50px;
+            }
         }
     }
 }
@@ -48,12 +50,12 @@ body {
 
 /* Handle */
 ::-webkit-scrollbar-thumb {
-    background-color: var(--bm-admin-sidebar-active-bg);
+    background-color: var(--bm-admin-theme-color);
 }
 
 /* Handle on hover */
 ::-webkit-scrollbar-thumb:hover {
-    background: var(--bm-admin-sidebar-active-bg);
+    background: var(--bm-admin-theme-color);
 }
 
 .bm-admin-main {
@@ -270,8 +272,8 @@ input[type="checkbox"] {
     vertical-align: middle;
 
     &:focus {
-        border-color: #007cba;
-        box-shadow: 0 0 0 1px #007cba;
+        border-color: var(--bm-admin-theme-color);
+        box-shadow: 0 0 0 1px var(--bm-admin-theme-color);
     }
 
     &:checked {
@@ -280,9 +282,6 @@ input[type="checkbox"] {
 
         &::before {
             content: "";
-            top: 50%;
-            left: 50%;
-            color: white;
             width: 14px;
             height: 12px;
             background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' height='14' width='12.25' viewBox='0 0 448 512'%3E%3C!--!Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2025 Fonticons, Inc.--%3E%3Cpath fill='%23ffffff' d='M438.6 105.4c12.5 12.5 12.5 32.8 0 45.3l-256 256c-12.5 12.5-32.8 12.5-45.3 0l-128-128c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0L160 338.7 393.4 105.4c12.5-12.5 32.8-12.5 45.3 0z'/%3E%3C/svg%3E")
@@ -518,7 +517,7 @@ input.small-text {
                 width: 40px;
                 height: 40px;
                 cursor: pointer;
-                color: #016087;
+                color: var(--bm-admin-theme-color);
             }
         }
 
@@ -768,8 +767,8 @@ table.bm-table-list {
         padding: 9px 10px;
 
         &:focus {
-            color: #124964;
-            box-shadow: 0 0 0 1px #5b9dd9, 0 0 2px 1px rgba(30, 140, 190, 0.8);
+            color: var(--bm-admin-theme-color);
+            box-shadow: 0 0 0 1px var(--bm-admin-theme-color);
         }
 
         &::after {
@@ -1016,8 +1015,7 @@ table.bm-table-list {
             background: #f6f7f7;
             border-radius: 4px;
             position: relative;
-            border: 1px solid #ddd;
-            border-color: var(--bm-admin-theme-color, #ddd);
+            border: 1px solid var(--bm-admin-theme-color);
             display: flex;
             justify-content: center;
             align-items: center;
@@ -1067,8 +1065,8 @@ table.bm-table-list {
                 font-size: 13px;
 
                 &:focus {
-                    border-color: var(--bm-admin-theme-color, #0073aa);
-                    box-shadow: 0 0 0 1px var(--bm-admin-theme-color, #0073aa);
+                    border-color: var(--bm-admin-theme-color);
+                    box-shadow: 0 0 0 1px var(--bm-admin-theme-color);
                 }
             }
 
@@ -1285,9 +1283,7 @@ table.bm-table-list {
                 border-radius: 3px;
                 background-color: white;
                 border: 1px solid #8c8f94;
-                background-color: white;
                 color: #32373c;
-                outline: 0;
                 transition: border-color ease 0.15s, box-shadow ease 0.15s;
             }
         }
@@ -1499,8 +1495,8 @@ table.bm-table-list {
             margin: 0;
             padding: 0;
             border-radius: 3px;
-            border: 1px solid #4f94d4;
-            box-shadow: 0 1px 2px rgba(79, 148, 212, 0.8);
+            border: 1px solid var(--bm-admin-theme-color);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
             background-color: white;
             overflow: hidden;
 
@@ -1521,7 +1517,7 @@ table.bm-table-list {
                 &:focus,
                 &:hover {
                     color: white;
-                    background: var(--bm-color-primary);
+                    background: var(--bm-admin-theme-color);
                     transform: none;
                     box-shadow: none;
                 }
@@ -1583,7 +1579,7 @@ table.bm-table-list {
                 
                 li {
                     padding: 0;
-                    color: var(--bm-color-primary);
+                    color: var(--bm-admin-theme-color);
                     cursor: pointer;
                     user-select: none;
                     text-decoration: underline;

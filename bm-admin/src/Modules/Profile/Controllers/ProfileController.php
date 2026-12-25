@@ -63,11 +63,7 @@ class ProfileController extends BaseController
             }
         }
 
-        if ($request->has('admin_color')) {
-            // Cập nhật lại lựa chọn mới vào database
-            $selected_theme = $request->input('admin_color');
-            update_user_meta($id, 'admin_color', $selected_theme);
-        }
+        save_admin_color_scheme($id, $request->input('admin_color'));
 
         // 2. Vòng lặp này tự động tương thích:
         // - Khi tắt plugin: $request->input('description') chỉ có 1 phần tử là ['description' => '...']

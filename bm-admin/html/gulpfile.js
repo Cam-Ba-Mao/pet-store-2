@@ -112,7 +112,7 @@ export function html() {
 }
 
 export function css() {
-    return src(SRC + 'admin.scss', { sourcemaps: true })
+    return src([SRC + 'admin.scss', SRC + 'admin-bar.scss', SRC + 'editor-content.scss'], { sourcemaps: true })
         .pipe(sass({ outputStyle: 'expanded' }).on('error', sass.logError))
         .pipe(autoprefixer({ cascade: false }))
         .pipe(dest(DEST + 'css', { sourcemaps: true }))
@@ -135,7 +135,7 @@ export function js() {
         { sourcemaps: false }
     )
         .pipe(concat('scripts.js'))
-        .pipe(babel({ presets: ['@babel/preset-env'] }))
+        .pipe(babel({ presets: [['@babel/preset-env', { targets: 'defaults' }]] }))
         .pipe(dest(DEST + 'js'))
         .pipe(terser())
         .pipe(concat('admin.min.js'))
@@ -183,7 +183,7 @@ function watcher() {
     });
     watch(SRC + '**/*.pug', html);
     watch([SRC + '**/*.scss', '!' + SRC + 'assets/**/*.scss'], css);
-    watch([SRC + 'admin.js', SRC + 'components/**/*.js', SRC + 'pages/**/*.js'], js);
+    watch([SRC + 'admin.js', SRC + 'core.js', SRC + 'components/**/*.js', SRC + 'pages/**/*.js'], js);
     watch(SRC + 'maintenance/*.scss', maintenanceCss);
     watch(SRC + 'maintenance/*.js', maintenanceJs);
 }

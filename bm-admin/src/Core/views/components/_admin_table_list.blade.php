@@ -1,4 +1,6 @@
 @php
+    \BmAdmin\Core\Services\MetaLockService::preload(TAXONOMY, $data);
+
     // Xác định text domain (VD: 'admin', 'post', 'bm-backup'...)
     // Mặc định nếu không truyền thì sẽ lấy tên PAGENOW (module hiện tại) hoặc fallback về 'admin'
     $domain = $options['text_domain'] ?? (defined('PAGENOW') ? PAGENOW : 'admin');

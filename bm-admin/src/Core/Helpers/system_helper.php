@@ -299,6 +299,7 @@ if (!function_exists('is_admin')) {
     }
 }
 
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 if (!function_exists('bm_has_table')) {
@@ -307,7 +308,27 @@ if (!function_exists('bm_has_table')) {
      */
     function bm_has_table(string $table, bool $forget = false): bool
     {
-        static $memoryCache = [];
+        static $memoryCache = null;
+
+        // Lần đầu: lấy tên mọi bảng bằng 1 truy vấn, thay vì hỏi từng bảng
+        if ($memoryCache === null) {
+            $memoryCache = [];
+            try {
+                $prefix = DB::getTablePrefix();
+                $names  = DB::table(DB::raw('information_schema.tables'))
+                    ->whereRaw('table_schema = schema()')
+                    ->selectRaw('table_name as name')
+                    ->pluck('name');
+
+                foreach ($names as $name) {
+                    if ($prefix === '' || str_starts_with($name, $prefix)) {
+                        $memoryCache[substr($name, strlen($prefix))] = true;
+                    }
+                }
+            } catch (\Throwable $e) {
+                // Không lấy được danh sách thì hỏi từng bảng như bên dưới
+            }
+        }
 
         // Nếu gọi lệnh xóa cache
         if ($forget) {

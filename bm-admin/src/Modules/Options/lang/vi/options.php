@@ -18,6 +18,8 @@ return array (
   'Ai cũng có thể đăng ký' => 'Ai cũng có thể đăng ký',
   'Vai trò thành viên mới' => 'Vai trò thành viên mới',
   'Ngôn ngữ của trang' => 'Ngôn ngữ của trang',
+  'Trình soạn thảo' => 'Trình soạn thảo',
+  'Áp dụng cho tất cả ô soạn thảo trong trang quản trị.' => 'Áp dụng cho tất cả ô soạn thảo trong trang quản trị.',
   'Hiển thị với công cụ tìm kiếm' => 'Hiển thị với công cụ tìm kiếm',
   'Ngăn chặn các công cụ tìm kiếm đánh chỉ mục website này' => 'Ngăn chặn các công cụ tìm kiếm đánh chỉ mục website này',
   'Việc tuân thủ yêu cầu này hoàn toàn phụ thuộc vào các công cụ tìm kiếm.' => 'Việc tuân thủ yêu cầu này hoàn toàn phụ thuộc vào các công cụ tìm kiếm.',

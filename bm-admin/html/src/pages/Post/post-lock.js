@@ -170,6 +170,9 @@
 				window.addEventListener('pagehide', sendUnlockRequest);
 
 				document.addEventListener('click', (e) => {
+					// Link đã được xử lý chỗ khác, hoặc mở tab mới
+					if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey) return;
+
 					const link = e.target.closest('a');
 					if (!link) return;
 

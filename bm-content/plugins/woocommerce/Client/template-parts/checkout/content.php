@@ -1,62 +1,41 @@
-<?php 
-    $products = $data['products'];
-    $paymentMethods = $data['payment_methods'];
-    $user = $data['user']; 
+<?php
+$user = $data['user'];
+$required = '<span class="bm-required-label">*</span>';
+$fields = [
+    'customer_name' => ['text', __('woocommerce::global.Họ tên'), $user['display_name'] ?? '', 'name', ''],
+    'customer_phone' => ['tel', __('woocommerce::global.Số điện thoại'), $user['phone'] ?? '', 'tel', ''],
+    'customer_email' => ['email', 'Email', $user['user_email'] ?? '', 'email', ''],
+    'customer_address' => ['text', __('woocommerce::global.Địa chỉ nhận hàng'), $user['shipping_address'] ?? '', 'street-address', __('woocommerce::global.Số nhà, tên đường, phường/xã, tỉnh/thành phố')],
+];
 ?>
 <section class="bm-checkout">
     <div class="container">
-        <h1>Xác nhận đơn hàng</h1>
-        <div class="bm-cart__coupon">
-            <div class="bm-cart__coupon--text">Bạn có phiếu giảm giá không?</div>
-            <div class="bm-cart__coupon--form" style="display:none">
-                <div class="bm-cart-box-coupon">
-                    <div class="bm-cart-box-coupon__inner">
-                        <div class="bm-cart-box-coupon__input">
-                            <input type="text" id="coupon-code" placeholder="Mã ưu đãi">
-                        </div>
-                        <div class="bm-cart-box-coupon__button">
-                            <button type="button" id="apply-coupon-btn">Áp dụng</button>
-                        </div>
+        <div class="bm-page-head"><h1><?= e($data['title']) ?></h1></div>
+        <div class="bm-checkout__row">
+            <div class="bm-checkout__content">
+                <h2><?= __('woocommerce::global.Thông tin giao hàng') ?></h2>
+                <div class="bm-field-container">
+                    <?php foreach ($fields as $id => [$type, $label, $value, $autocomplete, $placeholder]): ?>
+                    <div class="bm-field is-<?= $id ?>">
+                        <label class="bm-field-label" for="<?= $id ?>"><?= $label ?> <?= $required ?></label>
+                        <input class="bm-form-control" type="<?= $type ?>" id="<?= $id ?>" value="<?= e($value) ?>" placeholder="<?= $placeholder ?>" autocomplete="<?= $autocomplete ?>" required>
+                    </div>
+                    <?php endforeach; ?>
+                    <div class="bm-field is-customer_note">
+                        <label class="bm-field-label" for="customer_note"><?= __('woocommerce::global.Ghi chú') ?></label>
+                        <textarea class="bm-form-control" id="customer_note" placeholder="<?= __('woocommerce::global.Ví dụ: giao giờ hành chính') ?>"></textarea>
                     </div>
                 </div>
             </div>
-        </div>
-        <div class="row">
-            <div class="col-lg-6">
-                <div class="bm-checkout__content">
-                    <h2 class="bm-title">Thông tin giao hàng</h2>
-                    <div class="bm-field-container">
-                        <div class="bm-field">
-                            <label class="bm-field-label" for="customer_name">Họ tên <span class="bm-required-label">*</span></label>
-                            <input class="bm-form-control" type="text" id="customer_name" placeholder="Họ tên" value="<?= $user['display_name'] ?? ''; ?>" required>                            
-                        </div>
-                        <div class="bm-field"> 
-                            <label class="bm-field-label" for="customer_phone">Điện thoại <span class="bm-required-label">*</span></label>
-                            <input class="bm-form-control" type="text" id="customer_phone" placeholder="Điện thoại" value="<?= $user['phone'] ?? ''; ?>" required>
-                        </div>
-                        <div class="bm-field"> 
-                            <label class="bm-field-label" for="customer_email">Email <span class="bm-required-label">*</span></label>
-                            <input class="bm-form-control" type="email" id="customer_email" placeholder="Email" value="<?= $user['user_email'] ?? ''; ?>" required>
-                        </div>
-                        <div class="bm-field"> 
-                            <label class="bm-field-label" for="customer_address">Địa chỉ nhận hàng <span class="bm-required-label">*</span></label>
-                            <input class="bm-form-control" type="text" id="customer_address" placeholder="Ví dụ: 52, đường Trần Hương Đạo" value="<?= $user['shipping_address'] ?? ''; ?>" required>
-                        </div>
-                        <div class="bm-field">
-                            <label class="bm-field-label" for="customer_note">Ghi chú</label>
-                            <textarea class="bm-form-control" type="text" id="customer_note" placeholder="Ghi chú về đơn hàng"></textarea>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-lg-6">
+            <aside class="bm-checkout__side">
+                <?php woocommerce_get_template('common/coupon-form'); ?>
                 <div class="bm-checkout-detail">
                     <?php woocommerce_get_template('fragment-refresh/checkout-detail', [
-                        'products' => $products,
-                        'paymentMethods' => $paymentMethods
+                        'products' => $data['products'],
+                        'paymentMethods' => $data['payment_methods'],
                     ]); ?>
                 </div>
-            </div>
+            </aside>
         </div>
     </div>
 </section>

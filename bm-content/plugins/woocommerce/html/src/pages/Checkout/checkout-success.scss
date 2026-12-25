@@ -1,142 +1,77 @@
-@use "../../_core/styles/variables" as *;
-@use "../../_core/styles/mixins" as *;
-
 .bm-checkout-success {
-    padding-top: 7rem;
-    padding-bottom: 8rem;
+    padding: 56px 0 var(--bm-space);
 
-    @include breakpoint-down(md) {
-        padding-top: 3rem;
-        padding-bottom: 4rem;
-    }
+    &__inner { max-width: 760px; margin: 0 auto; text-align: center; }
 
-    &__title {
-        font-size: 32px;
-        color: $black-1;
-        text-align: center;
+    &__icon {
+        display: grid;
+        place-items: center;
+        width: 76px;
+        height: 76px;
+        margin: 0 auto 20px;
+        border-radius: 50%;
+        background: #e8f6ee;
+        color: var(--bm-success);
 
-        @include breakpoint-down(sm) {
-            font-size: 28px;
-        }
-    }
-
-    &__inner {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        align-items: center;
-        flex-direction: column;
-    }
-
-    &__image {
-        margin-bottom: 2.5rem;
-    }
-
-    &__desc {
-        max-width: 540px;
-        text-align: center;
-        margin-bottom: 1.5rem;
-        font-size: 18px;
-
-        @include breakpoint-down(sm) {
-            margin-bottom: 2rem;
-        }
-
-        p {
-            &:last-child {
-                margin-bottom: 0;
-            }
-        }
+        .is-error & { background: var(--bm-primary-soft); color: var(--bm-danger); }
     }
 
     &__cta {
-        .bm-btn {
-            padding-left: 3rem;
-            padding-right: 3rem;
-        }
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+        margin-top: 28px;
     }
-    
 }
 
 .bm-bank-info {
-    background: #f8f9fa;
-    border: 1px solid #ddd;
-    padding: 1.5rem;
-    margin-bottom: 1.5rem;
-    border-radius: 8px;
+    margin-top: 32px;
+    padding: 24px 20px;
+    border-radius: var(--bm-radius);
+    background: var(--bm-tint);
+    text-align: left;
 
-    @media screen and (min-width: 992px){
-        padding: 2rem;
-    }
-
-    &__row {
+    @media (min-width: 640px) {
         display: grid;
-        gap: 2rem;
-        
-        @media screen and (min-width: 576px){
-            grid-template-columns: 1fr 1fr;
-        }
+        grid-template-columns: 1fr 220px;
+        gap: 32px;
+        padding: 32px;
     }
 
-    &__content {
-        h2 {
-            font-size: 20px;
-            margin-bottom: 12px;
-            color: #333;
-        }
+    h2 { margin-bottom: 14px; font-size: 20px; }
 
-        ul {
-            list-style: none;
-            padding: 0;
-            margin: 0;
-        }
+    dt { color: var(--bm-muted); font-size: 14px; }
 
-        li {
-            strong {
-                display: block;
-            }
-
-            // span {
-            //     flex: 1;
-            // }
-            
-            &:not(:last-child) {
-                margin-bottom: 10px;
-            }
-        }
+    dd {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 12px;
+        color: var(--bm-ink);
+        font-weight: 600;
     }
+}
 
-    .copy-btn {
-        background: #007bff;
-        color: #fff;
-        border: none;
-        padding: 4px 8px;
-        font-size: 13px;
-        border-radius: 4px;
-        cursor: pointer;
+.copy-btn {
+    flex: none;
+    min-height: 36px;
+    padding: 4px 16px;
+    border: 1.5px solid var(--bm-line);
+    border-radius: var(--bm-pill);
+    background: var(--bm-surface);
+    color: var(--bm-ink);
+    font-size: 14px;
+    font-weight: 600;
 
-        &:hover {
-            background: #0056b3;
-        }
-    }
+    &:hover { border-color: var(--bm-ink); }
+}
 
-    .bm-bank-qr {
-        text-align: center;
+.bm-bank-qr {
+    text-align: center;
 
-        &__title {
-            font-weight: 500;
-            margin-bottom: 1.5rem;
-        }
+    img { width: 220px; margin: 0 auto 8px; border-radius: var(--bm-radius-sm); }
 
-        &__image {
-            border: 1px solid #212121;
-            display: inline-block;
-
-            img {
-                max-width: 200px;
-            }
-        }
-
-        
-    }
+    p { font-size: 14px; }
 }

@@ -1,0 +1,212 @@
+/*---------------------------------
+**** Tiêu đề của một khối: tên khối bên trái, liên kết xem tất cả bên phải
+-----------------------------------*/
+.bm-section {
+    margin-top: var(--bm-space);
+
+    &:last-child { margin-bottom: var(--bm-space); }
+
+    &__head {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 28px;
+
+        .bm-title { margin: 0; }
+    }
+
+    &__more {
+        flex: none;
+        color: var(--bm-ink);
+        font-weight: 600;
+        text-decoration: underline;
+        text-decoration-color: var(--bm-primary);
+        text-decoration-thickness: 2px;
+        text-underline-offset: 6px;
+    }
+}
+
+/*---------------------------------
+**** Đầu trang của các trang danh sách, trang nội dung
+-----------------------------------*/
+.bm-page-head {
+    padding: 36px 0 28px;
+
+    h1 { margin: 0; }
+
+    &__desc {
+        max-width: 640px;
+        margin-top: 10px;
+        color: var(--bm-muted);
+    }
+}
+
+.bm-breadcrumb {
+    padding-top: 20px;
+    font-size: 14px;
+
+    ul {
+        display: flex;
+        flex-wrap: wrap;
+        padding: 0;
+        list-style: none;
+    }
+
+    li {
+        color: var(--bm-muted);
+
+        &:not(:last-child)::after {
+            content: "/";
+            margin: 0 8px;
+        }
+    }
+
+    a {
+        color: var(--bm-muted);
+
+        &:hover { color: var(--bm-primary); }
+    }
+
+    li:last-child { color: var(--bm-ink); }
+}
+
+/*---------------------------------
+**** Dãy nhãn lọc theo danh mục, cuộn ngang trên điện thoại
+-----------------------------------*/
+.bm-chips {
+    display: flex;
+    gap: 8px;
+    margin: 0 -16px;
+    padding: 2px 16px;
+    overflow-x: auto;
+    list-style: none;
+    scrollbar-width: none;
+
+    @media (min-width: 768px) {
+        flex-wrap: wrap;
+        margin: 0;
+        padding: 0;
+    }
+
+    a {
+        display: block;
+        padding: 9px 18px;
+        border: 1.5px solid var(--bm-line);
+        border-radius: var(--bm-pill);
+        color: var(--bm-ink);
+        font-size: 15px;
+        font-weight: 600;
+        line-height: 1.4;
+        white-space: nowrap;
+        transition: border-color .2s, background-color .2s;
+
+        &:hover { border-color: var(--bm-ink); }
+
+        &.active {
+            border-color: var(--bm-ink);
+            background: var(--bm-ink);
+            color: #fff;
+        }
+    }
+}
+
+/*---------------------------------
+**** Thẻ bài viết
+-----------------------------------*/
+.bm-post-grid {
+    display: grid;
+    gap: 36px 24px;
+
+    @media (min-width: 640px) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @media (min-width: 992px) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.bm-post-card {
+    display: block;
+    color: var(--bm-text);
+
+    &__image {
+        aspect-ratio: 16 / 10;
+        border-radius: var(--bm-radius);
+        background: var(--bm-tint);
+
+        img { transition: transform .5s; }
+    }
+
+    &__date {
+        margin-top: 16px;
+        font-size: 14px;
+        color: var(--bm-muted);
+    }
+
+    &__title {
+        margin: 6px 0 0;
+        font-size: 19px;
+        line-height: 1.35;
+        transition: color .2s;
+    }
+
+    &__desc {
+        display: -webkit-box;
+        margin-top: 8px;
+        overflow: hidden;
+        font-size: 15px;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+    }
+
+    &:hover {
+        color: var(--bm-text);
+
+        img { transform: scale(1.04); }
+
+        .bm-post-card__title { color: var(--bm-primary); }
+    }
+}
+
+.bm-empty {
+    padding: 56px 20px;
+    border-radius: var(--bm-radius);
+    background: var(--bm-tint);
+    text-align: center;
+
+    p { margin-bottom: 18px; }
+
+    p:last-child { margin: 0; }
+}
+
+/*---------------------------------
+**** Phân trang
+-----------------------------------*/
+.bm-pagination {
+    margin: 48px 0 var(--bm-space);
+
+    ul {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 6px;
+        padding: 0;
+        list-style: none;
+    }
+
+    a, span {
+        display: grid;
+        place-items: center;
+        min-width: 44px;
+        height: 44px;
+        padding: 0 10px;
+        border-radius: var(--bm-pill);
+        color: var(--bm-ink);
+        font-weight: 600;
+    }
+
+    a:hover { background: var(--bm-tint); }
+
+    .current { background: var(--bm-primary); color: #fff; }
+
+    .disabled { opacity: .3; }
+
+    .dots { min-width: 24px; padding: 0; }
+}

@@ -20,6 +20,7 @@ class AdminHook {
     public static function init() {            
         // Menu & Tiêu đề
         add_filter('admin_menu', [self::class, 'register_admin_menu'], 99);   
+        add_filter('admin_sub_menu_themes', [self::class, 'register_theme_setting_menu']);
         add_filter('bm_admin_title_tag', [self::class, 'handle_title_tag']);   
         
         // Admin Bar & Thông báo
@@ -193,6 +194,17 @@ class AdminHook {
         }
 
         return $menus;
+    }
+
+    /**
+     * Giao diện → Tùy chỉnh, chỉ hiện khi giao diện đang dùng có theme-options.php
+     */
+    public static function register_theme_setting_menu($children) {
+        if (theme_option_fields() && (session('user_role') === 'administrator' || user_can('themes'))) {
+            $children[] = ['title' => 'Tùy chỉnh', 'title_en' => 'Customize', 'route' => 'themes/setting'];
+        }
+
+        return $children;
     }
 
     public static function handle_admin_bar() {

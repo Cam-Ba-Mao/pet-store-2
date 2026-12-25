@@ -305,6 +305,40 @@ if (!function_exists('option_exists')) {
     }
 }
 
+if (!function_exists('theme_option_fields')) {
+    /**
+     * Các mục tùy chỉnh mà giao diện đang dùng khai báo trong theme-options.php
+     */
+    function theme_option_fields(): array
+    {
+        static $fields = null;
+
+        if ($fields === null) {
+            $file = base_path('bm-content/themes/' . basename((string) get_option('active_theme', 'demo')) . '/theme-options.php');
+            $fields = is_file($file) ? require $file : [];
+        }
+
+        return $fields;
+    }
+}
+
+if (!function_exists('get_theme_option')) {
+    /**
+     * Lấy một tùy chỉnh của giao diện (Admin → Giao diện → Tùy chỉnh).
+     * Chưa lưu lần nào thì dùng $default, không truyền $default thì dùng 'default' trong theme-options.php.
+     */
+    function get_theme_option($key, $default = null)
+    {
+        $saved = get_option('theme_options_' . get_option('active_theme', 'demo'));
+
+        if (is_array($saved) && array_key_exists($key, $saved)) {
+            return $saved[$key];
+        }
+
+        return $default ?? array_merge(...array_values(theme_option_fields()) ?: [[]])[$key]['default'] ?? null;
+    }
+}
+
     use Illuminate\Support\Facades\Session;
     use Illuminate\Support\MessageBag;
 

@@ -82,7 +82,11 @@ class PluginServiceProvider extends ServiceProvider
                 $dist = 'woocommerce/html/dist/';
                 bm_enqueue_style('swiper', plugin_url($dist . 'css/swiper-bundle.min.css'), true, [], 5);
                 bm_enqueue_style('lib', plugin_url($dist . 'css/bm-lib.min.css'), true, [], 5);
-                bm_enqueue_style('woocommerce-main', plugin_url($dist . 'css/main.min.css'), true, [], 5);
+                // Màu, chữ, nút, ô nhập. Theme có sẵn các phần này thì tắt bằng filter woocommerce_load_base
+                if (apply_filters('woocommerce_load_base', true)) {
+                    bm_enqueue_style('woocommerce-main', plugin_url($dist . 'css/main.min.css'), true, [], 5);
+                }
+                bm_enqueue_style('woocommerce-shop', plugin_url($dist . 'css/pages/shop.min.css'), true, [], 7);
                 bm_enqueue_script('swiper', plugin_url($dist . 'js/swiper-bundle.min.js'), true, [], 5);
                 bm_enqueue_script('lib', plugin_url($dist . 'js/bm-lib.min.js'), true, [], 5);
                 bm_enqueue_script('woocommerce-main', plugin_url($dist . 'js/main.min.js'), true, [], 5);

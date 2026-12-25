@@ -1,45 +1,35 @@
 <?php
-/** 
- * Biến bắt buộc: $paginator 
- * @var \Illuminate\Pagination\LengthAwarePaginator $paginator
- */
-// dd(get_class($paginator)); // Kết quả phải là: Illuminate\Pagination\LengthAwarePaginator
+/** @var \Illuminate\Pagination\LengthAwarePaginator $paginator */
+if (!$paginator->hasPages()) {
+    return;
+}
+
+$current = $paginator->currentPage();
+$last = $paginator->lastPage();
+// Trang đầu, trang cuối và các trang quanh trang đang xem
+$pages = array_filter(range(1, $last), fn ($p) => $p === 1 || $p === $last || abs($p - $current) <= 1);
+$previous = 0;
 ?>
-<?php if ($paginator->hasPages()): ?>
-    <ul class="page-numbers">
-        <!-- Previous page -->
+<nav class="bm-pagination" aria-label="<?= __('theme::home.pagination') ?>">
+    <ul>
+        <?php if ($current > 1): ?>
+        <li><a href="<?= $paginator->previousPageUrl() ?>" rel="prev" aria-label="<?= __('theme::home.prev_page') ?>">‹</a></li>
+        <?php endif; ?>
+        <?php foreach ($pages as $page): ?>
+        <?php if ($page - $previous > 1): ?>
+        <li><span class="dots">…</span></li>
+        <?php endif; ?>
         <li>
-            <?php if ($paginator->onFirstPage()): ?>
-                <span class="prev page-numbers disabled">
-                    <svg role="img"><use xlink:href="#icon-arrow-prev"></use></svg>
-                </span>
+            <?php if ($page === $current): ?>
+            <span class="current" aria-current="page"><?= $page ?></span>
             <?php else: ?>
-                <a class="prev page-numbers" href="<?= $paginator->previousPageUrl() ?>">
-                    <svg role="img"><use xlink:href="#icon-arrow-prev"></use></svg>
-                </a>
+            <a href="<?= $paginator->url($page) ?>"><?= $page ?></a>
             <?php endif; ?>
         </li>
-
-        <!-- Page numbers -->
-        <?php for ($page = 1; $page <= $paginator->lastPage(); $page++): ?>
-            <?php if ($page == $paginator->currentPage()): ?>
-                <li><span class="page-numbers current"><?= $page ?></span></li>
-            <?php else: ?>
-                <li><a class="page-numbers" href="<?= $paginator->url($page) ?>"><?= $page ?></a></li>
-            <?php endif; ?>
-        <?php endfor; ?>
-
-        <!-- Next page -->
-        <li>
-            <?php if ($paginator->hasMorePages()): ?>
-                <a class="next page-numbers" href="<?= $paginator->nextPageUrl() ?>">
-                    <svg role="img"><use xlink:href="#icon-arrow-next"></use></svg>
-                </a>
-            <?php else: ?>
-                <span class="next page-numbers disabled">
-                    <svg role="img"><use xlink:href="#icon-arrow-next"></use></svg>
-                </span>
-            <?php endif; ?>
-        </li>
+        <?php $previous = $page; ?>
+        <?php endforeach; ?>
+        <?php if ($paginator->hasMorePages()): ?>
+        <li><a href="<?= $paginator->nextPageUrl() ?>" rel="next" aria-label="<?= __('theme::home.next_page') ?>">›</a></li>
+        <?php endif; ?>
     </ul>
-<?php endif; ?>
+</nav>

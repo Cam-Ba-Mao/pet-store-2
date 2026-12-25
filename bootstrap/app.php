@@ -49,7 +49,10 @@ return Application::configure(basePath: dirname(__DIR__))
                 }
 
                 // 3. Phía Client ngoài web -> Ghi đè bằng giao diện 404 của Theme
-                return response(get_template_part('404'), 404);
+                // Gom HTML lại để trả đúng mã 404 (in thẳng ra thì trình duyệt và Google nhận mã 200)
+                ob_start();
+                get_template_part('404');
+                return response(ob_get_clean(), 404);
             }
 
             return null;

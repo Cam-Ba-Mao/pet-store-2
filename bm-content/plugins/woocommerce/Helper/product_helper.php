@@ -39,7 +39,7 @@ if (!function_exists('get_price_display_array')) {
      */
     function get_price_display_array(array $product): string
     {
-        $money = fn ($value) => number_format($value, 0, ',', '.') . '<span class="bm-currency-symbol">đ</span>';
+        $money = fn ($value) => woocommerce_price($value);
         $final = fn ($item) => !empty($item['sale_price']) && $item['sale_price'] < $item['price']
             ? (int) $item['sale_price']
             : (int) ($item['price'] ?? 0);
@@ -52,7 +52,7 @@ if (!function_exists('get_price_display_array')) {
                 ->filter();
 
             if ($prices->isEmpty()) {
-                return '<span class="price-new">Liên hệ</span>';
+                return '<span class="price-new">' . __('woocommerce::global.Liên hệ') . '</span>';
             }
 
             [$min, $max] = [$prices->min(), $prices->max()];
@@ -62,11 +62,35 @@ if (!function_exists('get_price_display_array')) {
         $price = $final($product);
 
         if ($price <= 0) {
-            return '<span class="price-new">Liên hệ</span>';
+            return '<span class="price-new">' . __('woocommerce::global.Liên hệ') . '</span>';
         }
 
         $old = $price < (int) $product['price'] ? '<del class="price-old">' . $money($product['price']) . '</del> ' : '';
         return $old . '<span class="price-new">' . $money($price) . '</span>';
+    }
+}
+
+if (!function_exists('woocommerce_price')) {
+    /**
+     * Số tiền hiện ở cửa hàng, ví dụ: 25.000đ
+     */
+    function woocommerce_price($amount): string
+    {
+        return number_format((float) $amount, 0, ',', '.') . 'đ';
+    }
+}
+
+if (!function_exists('woocommerce_sale_percent')) {
+    /**
+     * Phần trăm giảm giá. Sản phẩm có phân loại thì lấy mức giảm cao nhất, 0 là không giảm.
+     */
+    function woocommerce_sale_percent(\BmContent\Plugins\Woocommerce\Models\ProductModel $product): int
+    {
+        $items = $product->isVariable() ? $product->variations->reject->isOutOfStock() : collect([$product]);
+
+        return (int) $items->map(fn ($item) => $item->price > 0 && $item->sale_price > 0 && $item->sale_price < $item->price
+            ? round(100 - $item->sale_price / $item->price * 100)
+            : 0)->max();
     }
 }
 

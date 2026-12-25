@@ -26,6 +26,9 @@
                     </div>
 
                     <div class="bm-theme-item__bottom--group">
+                        @if ($t['is_active'] && theme_option_fields())
+                            <a class="bm-theme-item__bottom--btn bm-btn" href="{{ admin_url('themes', 'setting') }}">{{ __('themes::themes.Tùy chỉnh') }}</a>
+                        @endif
                         @if (!$t['is_active'])
                             <form action="{{ admin_url('themes', 'active') }}" method="POST">
                                 @csrf
@@ -40,6 +43,7 @@
             </div>
         @endforeach
     </div>
+    @php $t = $themes[0]; @endphp
     <div class="bm-single-theme">
         <div class="bm-single-theme-content">
             <div class="bm-single-theme__head">
@@ -67,12 +71,12 @@
                 </div>
                 <div class="theme-info">
                     <span class="current-label">{{ __('themes::themes.Giao diện đang kích hoạt') }}</span>
-                    <h2 class="theme-name">Pet Store - Giao diện bán hàng thú cưng hiện đại<span class="theme-version">Phiên bản: 1.0</span></h2>
-                    <div class="theme-author">Bởi&nbsp;<a href="#">Cầm Bá Mão</a></div>
+                    <h2 class="theme-name">{{ $t['name'] }}<span class="theme-version">Phiên bản: {{ $t['version'] }}</span></h2>
+                    <div class="theme-author">Bởi&nbsp;<a href="{{ $t['author_uri'] ?: '#' }}">{{ $t['author'] }}</a></div>
                     <div class="theme-description">
-                        <p>Pet Store là giao diện thiết kế tối ưu cho các cửa hàng bán sản phẩm thú cưng. Với phong cách trẻ trung, bố cục rõ ràng và màu sắc tươi sáng, theme giúp bạn dễ dàng giới thiệu các sản phẩm như đồ ăn, thuốc, phụ kiện cho chó mèo. </p>
-                        <p>Giao diện hỗ trợ trải nghiệm mượt mà trên mọi thiết bị, tối ưu tốc độ tải trang và tích hợp các nút liên hệ nhanh như Zalo và hotline, giúp khách hàng dễ dàng tương tác và mua sắm.</p>
-                        <p>Phù hợp cho các shop thú cưng, spa cho thú cưng, hoặc các doanh nghiệp kinh doanh sản phẩm chăm sóc thú cưng.</p>
+                        @foreach ($t['description'] as $line)
+                        <p>{{ $line }}</p>
+                        @endforeach
                     </div>
                 </div>
             </div>

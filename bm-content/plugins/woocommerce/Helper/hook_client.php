@@ -10,14 +10,13 @@ use BmContent\Plugins\Woocommerce\Services\OrderService;
 use BmContent\Plugins\Woocommerce\Services\VnpayService;
 
 add_action('bm_ajax_wc_fragment_refresh', function () {
-    $summary = bm_cart()->getCartSummary();
-    $fragments = [];
-
-    // SET LOCALE FROM AJAX
-    $lang = request()->input('lang');
-    if ($lang) {
+    // Ngôn ngữ khách đang xem
+    if ($lang = request()->input('lang')) {
         app()->setLocale($lang);
     }
+
+    $summary = bm_cart()->getCartSummary();
+    $fragments = [];
 
     // Badge số lượng sản phẩm
     $fragments['.bm-btn-cart'] = $summary['total_quantity'];
@@ -56,6 +55,11 @@ add_action('bm_ajax_wc_fragment_refresh', function () {
 });
 
 add_action('bm_ajax_add_to_cart', function($request) {
+    // Để link thanh toán (nút Mua ngay) đúng ngôn ngữ khách đang xem
+    if ($lang = $request->input('lang')) {
+        app()->setLocale($lang);
+    }
+
     $result = bm_cart()->add(
         $request->input('product_id'),
         $request->input('quantity', 1),

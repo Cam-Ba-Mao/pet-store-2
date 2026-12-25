@@ -1,397 +1,253 @@
 <?php
+    use BmAdmin\Core\Services\BmAuth;
     use BmAdmin\Modules\User\Models\BmUser;
     use BmContent\Plugins\Woocommerce\Models\OrderModel;
-    use BmAdmin\Core\Services\ZaloService;
-    use BmAdmin\Core\Services\BmAuth;
+    use BmContent\Plugins\Woocommerce\Services\OrderService;
+    use BmContent\Plugins\Woocommerce\Services\VnpayService;
+    use Illuminate\Support\Facades\Hash;
+    use Illuminate\Support\Str;
+
     class PageAccount
     {
-        protected $zalo;
-
         function __construct()
         {
-            $this->index();
-            $enabled = (int) get_option('zalo_login_enabled') === 1;
-
-            if ($enabled) {
-                $this->zalo = new ZaloService();
-            }
+            add_action('page_style_page-templates/my-account', [$this, 'style']);
+            add_action('page_script_page-templates/my-account', [$this, 'script']);
+            add_action('bm_content_page_my_account', [$this, 'content']);
+            add_action('bm_ajax_upload_avatar', [$this, 'uploadAvatar']);
         }
-        
-        function index()
+
+        function style()
         {
-            add_action('page_style_page-templates/my-account', [$this, "pageAccountStyle"]);
-            add_action('page_script_page-templates/my-account', [$this, "pageAccountScript"]);
-            add_action('bm_content_page_my_account', [$this, "contentPageAccount"]);
-            // add_action('bm_ajax_submit-form', [$this, "ajaxSubmitForm"]);
-            // add_action('bm_ajax_submit-form', [$this, "ajaxConfirmEmail"]);
-            // add_action('bm_ajax_submit-form', [$this, "ajaxSubmitForm"]);
-            add_action('bm_ajax_upload_avatar', [$this, "ajaxUploadAvatar"]);
+            bm_enqueue_style('pikaday', petstore_dist('css/pikaday.css'), true);
+            bm_enqueue_style('my-account', petstore_dist('css/pages/account.min.css'), true);
         }
 
-        function ajaxUploadAvatar($request) 
-        { 
-            if (!BmAuth::check()) {
-                return response()->json(['success' => false, 'message' => 'Chưa đăng nhập'], 401);
+        function script()
+        {
+            bm_enqueue_script('pikaday-js', petstore_dist('js/pikaday.js'), true);
+            bm_enqueue_script('my-account-js', petstore_dist('js/pages/account.min.js'), true);
+        }
+
+        function content()
+        {
+            $user = session('user_id') ? BmUser::find(session('user_id')) : null;
+
+            if (!$user) {
+                bm_flash('info', __('theme::my-account.login_required'));
+                bm_redirect(petstore_login_url());
             }
 
-            $request->validate([
-                'avatar' => 'required|image|max:2048',
+            $isPost = request()->isMethod('post');
+            $current = petstore_account_current();
+            $tabs = petstore_account_tabs();
+
+            if (!isset($tabs[$current])) {
+                bm_redirect($tabs['profile'][0]);
+            }
+
+            switch ($current) {
+                case 'orders':
+                    $this->orders($user, $tabs['orders'][0]);
+                    return;
+
+                case 'address':
+                    if ($isPost) {
+                        update_user_meta($user->id, 'shipping_address', trim((string) request()->input('shipping-address')));
+                        $this->done('success', __('theme::my-account.address_saved'), $tabs['address'][0]);
+                    }
+                    break;
+
+                case 'password':
+                    if ($isPost) {
+                        $this->changePassword($user, $tabs['password'][0]);
+                    }
+                    break;
+
+                default:
+                    $this->profileAction($user, $tabs['profile'][0]);
+                    if ($isPost) {
+                        $this->saveProfile($user, $tabs['profile'][0]);
+                    }
+            }
+
+            $this->render($user, $current);
+        }
+
+        private function render($user, $view, $data = [])
+        {
+            get_template_part('template-parts/my-account/content', ['user' => $user, 'view' => $view, 'view_data' => $data]);
+        }
+
+        private function done($type, $message, $url)
+        {
+            bm_flash($type, $message);
+            bm_redirect($url);
+        }
+
+        /* Đơn hàng ------------------------------------------------------ */
+
+        private function orders($user, $url)
+        {
+            $query = OrderModel::with(['items.product', 'paymentMethod'])->where('user_id', $user->id);
+            $orderId = (int) request()->query('order_id');
+
+            if (!$orderId) {
+                $status = (string) request()->query('status');
+                $counts = OrderModel::where('user_id', $user->id)->selectRaw('status, COUNT(*) as total')->groupBy('status')->pluck('total', 'status');
+
+                $this->render($user, 'orders', [
+                    'url' => $url,
+                    'status' => $status,
+                    'counts' => $counts,
+                    'orders' => $query->when($status, fn ($q) => $q->where('status', $status))
+                        ->orderByDesc('id')->paginate(10)->appends(request()->query()),
+                ]);
+                return;
+            }
+
+            $order = $query->find($orderId);
+            if (!$order) {
+                $this->done('error', __('theme::my-account.order_not_found'), $url);
+            }
+
+            if (request()->query('action') === 'pay') {
+                $method = $order->paymentMethod;
+                if (!self::canPayOnline($order)) {
+                    $this->done('error', __('theme::my-account.cannot_pay'), $url . '&order_id=' . $order->id);
+                }
+                bm_redirect(VnpayService::paymentUrl($order, $method, woocommerce_page_url('checkout-success')));
+            }
+
+            $this->render($user, 'order-detail', [
+                'url' => $url,
+                'order' => $order,
+                'bank' => $order->status === 'pending' ? OrderService::bankInfo($order) : null,
+                'canPay' => self::canPayOnline($order),
             ]);
+        }
+
+        /**
+         * Đơn VNPay đang chờ thanh toán thì thanh toán lại được.
+         * Đơn thanh toán lỗi đã trả hàng về kho nên khách cần đặt đơn mới.
+         */
+        static function canPayOnline($order)
+        {
+            $method = $order->paymentMethod;
+            return $order->status === 'pending' && $method && $method->code === 'vnpay' && VnpayService::isConfigured($method);
+        }
+
+        /* Hồ sơ --------------------------------------------------------- */
+
+        private function profileAction($user, $url)
+        {
+            switch (request()->query('action')) {
+                case 'logout':
+                    BmAuth::logout();
+                    if (petstore_has_shop()) {
+                        bm_cart()->resetSyncFlag();
+                    }
+                    bm_redirect(petstore_login_url());
+
+                case 'confirm-email':
+                    $token = (string) request()->query('token');
+                    $saved = (string) $user->getMeta('email_token');
+                    $email = $user->getMeta('pending_email');
+
+                    if (!$saved || !$email || !hash_equals($saved, $token)) {
+                        $this->done('error', __('theme::my-account.link_invalid'), $url);
+                    }
+
+                    $user->user_email = $email;
+                    $user->save();
+                    $user->deleteMeta('pending_email');
+                    $user->deleteMeta('email_token');
+                    $this->done('success', __('theme::my-account.email_changed'), $url);
+
+                case 'cancel-email':
+                    $user->deleteMeta('pending_email');
+                    $user->deleteMeta('email_token');
+                    $this->done('success', __('theme::my-account.email_cancelled'), $url);
+            }
+        }
+
+        private function saveProfile($user, $url)
+        {
+            $email = trim((string) request()->input('email'));
+            $name = trim((string) request()->input('full-name'));
+
+            if ($name === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                $this->done('error', __('theme::my-account.profile_invalid'), $url);
+            }
+            if (BmUser::where('user_email', $email)->where('id', '!=', $user->id)->exists()) {
+                $this->done('error', __('theme::my-account.email_exists'), $url);
+            }
+
+            $user->update(['phone' => request()->input('phone-number'), 'display_name' => $name]);
+            update_user_meta($user->id, 'gender', request()->input('gender'));
+            update_user_meta($user->id, 'birthday', request()->input('birthday'));
+
+            if ($email === $user->user_email) {
+                $this->done('success', __('theme::my-account.profile_saved'), $url);
+            }
+
+            // Email mới chỉ được dùng sau khi khách bấm xác nhận trong thư
+            $token = sha1(Str::random(40));
+            update_user_meta($user->id, 'pending_email', $email);
+            update_user_meta($user->id, 'email_token', $token);
+
+            $body = 'Xin chào ' . e($name) . ',<br>'
+                . 'Bạn đã yêu cầu thay đổi địa chỉ email thành <strong>' . e($email) . '</strong>.<br>'
+                . "Vui lòng xác nhận tại đây: <a href='{$url}?action=confirm-email&token={$token}'>Xác nhận email mới</a><br>"
+                . "Nếu không phải bạn, hãy hủy tại đây: <a href='{$url}?action=cancel-email'>Hủy yêu cầu</a>.";
+
+            $sent = send_email($email, '[' . get_option('blogname') . '] Xác nhận thay đổi email', $body) === true;
+            $this->done($sent ? 'success' : 'error', __('theme::my-account.' . ($sent ? 'email_sent' : 'email_failed')), $url);
+        }
+
+        private function changePassword($user, $url)
+        {
+            $new = (string) request()->input('new-password');
+            $old = (string) request()->input('old-password');
+            $hashed = (string) $user->user_pass;
+
+            if ($new === '' || $new !== (string) request()->input('re-enter-new-password')) {
+                $this->done('error', __('theme::my-account.password_mismatch'), $url);
+            }
+
+            // Tài khoản cũ có thể chưa mã hóa bằng Bcrypt
+            $valid = str_starts_with($hashed, '$2y$') ? Hash::check($old, $hashed) : $old === $hashed;
+            if (!$valid) {
+                $this->done('error', __('theme::my-account.password_wrong'), $url);
+            }
+
+            $user->user_pass = Hash::make($new);
+            $user->save();
+            $this->done('success', __('theme::my-account.password_changed'), $url);
+        }
+
+        function uploadAvatar($request)
+        {
+            if (!BmAuth::check()) {
+                return response()->json(['success' => false, 'message' => __('theme::my-account.login_required')], 401);
+            }
+
+            $request->validate(['avatar' => 'required|image|max:2048']);
 
             $user = BmAuth::user();
             $file = $request->file('avatar');
+            $folder = get_folder_upload('avatar'); // ví dụ: avatar/2025/10
+            $name = 'avatar_' . $user->id . '_' . time() . '.' . $file->getClientOriginalExtension();
 
-            // 🧩 Dùng helper để lấy thư mục upload
-            $folderUpload = get_folder_upload('avatar'); // ví dụ: avatar/2025/10
-
-            // Tạo tên file
-            $filename = 'avatar_' . $user->id . '_' . time() . '.' . $file->getClientOriginalExtension();
-
-            // Lưu file thật vào thư mục public/uploads
-            $path = upload_path($folderUpload);
-            $file->move($path, $filename);
-
-            // Lưu đường dẫn tương đối vào DB
-            $user->avatar = $folderUpload . '/' . $filename;
+            $file->move(upload_path($folder), $name);
+            $user->avatar = $folder . '/' . $name;
             $user->save();
 
             return response()->json([
                 'success' => true,
-                'message' => 'Đã cập nhật avatar thành công',
-                'avatar_url' => upload_url($user->avatar), // Trả link ảnh mới về client
+                'message' => __('theme::my-account.avatar_saved'),
+                'avatar_url' => upload_url($user->avatar),
             ]);
-        }
-
-
-        function pageAccountStyle() {
-            bm_enqueue_style('pikaday', get_template_directory_uri() . '/html/dist/css/pikaday.css', true);
-            bm_enqueue_style('my-account', get_template_directory_uri() . '/html/dist/css/pages/account.min.css', true);
-        }
-
-        function pageAccountScript($id) {
-            bm_enqueue_script('pikaday-js', get_template_directory_uri() . '/html/dist/js/pikaday.js', true);
-            bm_enqueue_script('my-account-js', get_template_directory_uri() . '/html/dist/js/pages/account.min.js', true);
-        }
-
-        function contentPageAccount($id)
-        {
-            $data = \BmAdmin\Modules\Page\Models\PageModel::findOrFail($id)->toArray();
-            if (empty($data)) {
-                $data = [];
-            }
-
-            $userId = session('user_id');
-            $pageID = get_page_id_by_template('page-templates/login');
-            $link = $pageID ? get_page_link($pageID) : '';
-
-            if (!$userId) {
-                bm_flash('info', 'Bạn chưa đăng nhập!');
-                bm_redirect($link);
-            }
-
-            $user = \BmAdmin\Modules\User\Models\BmUser::find($userId);
-            $data['user'] = $user ? $user->toArray() : [];
-            $pageAccountID = get_page_id_by_template('page-templates/my-account');
-            $linkAccount = $pageAccountID ? get_page_link($pageAccountID) : '';
-            
-            if (!request()->filled('page')) {
-                // Nếu có action query (xác nhận/hủy email)
-                $action = request()->query('action');
-                
-                if ($action === 'confirm-email') {
-                    $this->confirmEmail(request());
-                } elseif ($action === 'cancel-email') {
-                    $this->cancelPendingEmail();
-                } elseif ($action === 'logout') {
-                    $this->logout();
-                }
-
-                if (request()->isMethod('post')) {
-                    $pageAccountID = get_page_id_by_template('page-templates/my-account');
-                    $linkAccount = $pageAccountID ? get_page_link($pageAccountID) : '/tai-khoan';
-
-                    request()->validate([
-                        'email'      => 'required|email',
-                        'full-name'  => 'required|string|max:255',
-                    ]);
-
-                    $user = BmUser::findOrFail($userId);
-
-                    $newEmail = request()->input('email');
-                    $currentEmail = $user->user_email;
-
-                    // Nếu email thay đổi -> gửi mail xác nhận
-                    if ($newEmail !== $currentEmail) {
-                        $token = sha1(\Illuminate\Support\Str::random(40));
-
-                        update_user_meta($userId, 'pending_email', $newEmail);
-                        update_user_meta($userId, 'email_token', $token);
-
-                        $confirmUrl = $linkAccount . "/?action=confirm-email&token={$token}";
-                        $cancelUrl  = $linkAccount . "/?action=cancel-email";
-
-                        $emailBody = "
-                            Xin chào {$user->display_name},<br>
-                            Bạn đã yêu cầu thay đổi địa chỉ email thành <strong>{$newEmail}</strong>.<br>
-                            Vui lòng xác nhận tại đây: <a href='{$confirmUrl}'>Xác nhận email mới</a><br>
-                            Nếu không phải bạn, hãy hủy tại đây: <a href='{$cancelUrl}'>Hủy yêu cầu</a>.
-                        ";
-
-                        $result = send_email($newEmail, "[" . get_option('blogname') . "] Xác nhận thay đổi email", $emailBody);
-
-                        if ($result === true) {
-                            bm_flash('success', 'Email xác nhận đã được gửi tới địa chỉ mới. Vui lòng kiểm tra hộp thư.');
-                            bm_redirect($linkAccount);
-                        } else {
-                            bm_flash('success', 'Không thể gửi email xác nhận:' . $result);
-                            bm_redirect($linkAccount);
-                        }
-                    }
-
-                    // Nếu không đổi email -> update trực tiếp
-                    $user->update([
-                        'user_email'   => $newEmail,
-                        'phone'        => request()->input('phone-number'),
-                        'display_name' => request()->input('full-name'),
-                    ]);
-
-                    update_user_meta($userId, 'gender', request()->input('gender'));
-                    update_user_meta($userId, 'birthday', request()->input('birthday'));
-
-                    bm_flash('success', 'Đã cập nhật thông tin thành công');
-                    bm_redirect($linkAccount);
-                }
-                // === Lấy thống kê đơn hàng ===
-                $data['total_orders'] = OrderModel::where('user_id', $userId)->count();
-
-                $data['total_paid'] = OrderModel::where('user_id', $userId)
-                    ->where('status', 'completed')
-                    ->sum('total'); // hoặc 'total' tùy tên cột bạn dùng
-                get_template_part('template-parts/my-account/content', ['data' => $data]);
-            } else {
-                $page = request()->query('page');
-                $paymentMethod = request()->query('payment_method');
-                $orderID = request()->query('order_id');
-                switch ($page) {
-                    case 'my-order':
-                    case 'don-hang-cua-toi':
-                        $orders = \BmContent\Plugins\Woocommerce\Models\OrderModel::with(['items.product', 'paymentMethod'])
-                                    ->where('user_id', $userId)
-                                    ->orderBy('id', 'desc')
-                                    ->get();
-                        // Chia đơn theo trạng thái enum
-                        $data['orders_all'] = $orders;
-                        $data['orders_pending'] = $orders->where('status', 'pending');
-                        $data['orders_processing'] = $orders->where('status', 'processing');
-                        $data['orders_completed'] = $orders->where('status', 'completed');
-                        $data['orders_cancelled'] = $orders->where('status', 'cancelled');
-
-                        // $data['orders'] = $orders;
-                        if ($paymentMethod) {
-                            if (!$orderId) {
-                                bm_flash('error', 'Không tìm thấy đơn hàng cần thanh toán lại.');
-                                bm_redirect('/tai-khoan?page=don-hang-cua-toi');
-                            }
-                            $order = OrderModel::find($orderId);
-                            if (!$order || $order->user_id != session('user_id')) {
-                                bm_flash('error', 'Đơn hàng không hợp lệ.');
-                                bm_redirect('/tai-khoan?page=don-hang-cua-toi');
-                            }
-                            // Chỉ cho phép thanh toán lại nếu đơn vẫn chưa hoàn tất
-                            if (!in_array($order->status, ['pending', 'failed'])) {
-                                bm_flash('error', 'Đơn hàng này không thể thanh toán lại.');
-                                bm_redirect('/tai-khoan?page=don-hang-cua-toi');
-                            }
-
-                            if ($order->payment_method === 'vnpay') {
-                                // chuyển hướng tới cổng VNPay
-                                bm_redirect('/thanh-toan-vnpay?order_id=' . $order->id);
-                            } elseif ($order->payment_method === 'bank_transfer') {
-                                bm_redirect('/thanh-toan-chuyen-khoan?order_id=' . $order->id);
-                            } else {
-                                bm_flash('error', 'Phương thức này không hỗ trợ thanh toán lại.');
-                                bm_redirect('/tai-khoan?page=don-hang-cua-toi');
-                            }
-                        }
-                        get_template_part('template-parts/my-account/my-orders/content', ['data' => $data]);
-                        break;
-                    case 'address':
-                    case 'dia-chi-giao-hang':
-                        if (request()->isMethod('post')) {
-                            $shippingAddress = request()->input('shipping-address');
-                            update_user_meta($userId, 'shipping_address', $shippingAddress);
-                            bm_flash('success', 'Cập nhật địa chỉ giao hàng thành công!');
-                            $linkShippingAddress = $linkAccount . '?page=dia-chi-giao-hang';
-                            bm_redirect($linkShippingAddress);
-                        }
-                        get_template_part('template-parts/my-account/address/content', ['data' => $data]);
-                        break;
-                    case 'change-password':
-                    case 'doi-mat-khau':
-                        if (request()->isMethod('post')) {
-                            $newPassword = request()->input('new-password');
-                            $reNewPassword = request()->input('re-enter-new-password');
-                            $oldPassword = request()->input('old-password');
-                            $linkChangePass = $linkAccount . '?page=doi-mat-khau';
-
-                            // 1. Kiểm tra mật khẩu mới khớp
-                            if ($newPassword !== $reNewPassword) {
-                                bm_flash('error', 'Mật khẩu mới không khớp!');
-                                bm_redirect($linkChangePass);
-                            }
-
-                            $hashed = $user->user_pass;
-
-                            if ($hashed && substr($hashed, 0, 4) === '$2y$') {
-                                // Bcrypt
-                                $checkOld = \Illuminate\Support\Facades\Hash::check($oldPassword, $hashed);
-                            } else {
-                                // Plaintext (hoặc MD5 cũ)
-                                $checkOld = ($oldPassword === $hashed);
-                            }
-
-                            if ($checkOld) {
-                                // update sang Bcrypt
-                                $user->user_pass = \Illuminate\Support\Facades\Hash::make($newPassword);
-                                $user->save();
-
-                                bm_flash('success', 'Đổi mật khẩu thành công!');
-                                bm_redirect($linkChangePass);
-                            } else {
-                                bm_flash('error', 'Mật khẩu cũ không đúng!');
-                                bm_redirect($linkChangePass);
-                            }
-
-                        }
-                        get_template_part('template-parts/my-account/change-password/content', ['data' => $data]);
-                        break;
-                    default:
-                        bm_redirect($linkAccount);
-                        break;
-                }
-            }
-        }
-
-        function ajaxSubmitForm($request) {           
-            $user_id = session('user_id');
-            if (!$user_id) {
-                return response()->json(['success' => false, 'message' => 'Chưa đăng nhập'], 401);
-            }
-
-            $request->validate([
-                'email'      => 'required|email',
-                'full-name'  => 'required|string|max:255',
-            ]);
-
-            $user = BmUser::findOrFail($user_id);
-
-            $newEmail = $request->input('email');
-            $currentEmail = $user->user_email;
-
-            // Nếu email thay đổi -> gửi mail xác nhận
-            if ($newEmail !== $currentEmail) {
-                $token = sha1(\Illuminate\Support\Str::random(40));
-
-                update_user_meta($user_id, 'pending_email', $newEmail);
-                update_user_meta($user_id, 'email_token', $token);
-
-                $pageID = get_page_id_by_template('page-templates/my-account');
-                $link = $pageID ? get_page_link($pageID) : '/tai-khoan';
-
-                $confirmUrl = $link . "/?action=confirm-email&token={$token}";
-                $cancelUrl  = $link . "/?action=cancel-email";
-
-                $emailBody = "
-                    Xin chào {$user->display_name},<br>
-                    Bạn đã yêu cầu thay đổi địa chỉ email thành <strong>{$newEmail}</strong>.<br>
-                    Vui lòng xác nhận tại đây: <a href='{$confirmUrl}'>Xác nhận email mới</a><br>
-                    Nếu không phải bạn, hãy hủy tại đây: <a href='{$cancelUrl}'>Hủy yêu cầu</a>.
-                ";
-
-                $result = send_email($newEmail, "[" . get_option('blogname') . "] Xác nhận thay đổi email", $emailBody);
-
-                if ($result === true) {
-                    return response()->json([
-                        'success' => true,
-                        'message' => 'Email xác nhận đã được gửi tới địa chỉ mới. Vui lòng kiểm tra hộp thư.'
-                    ]);
-                } else {
-                    return response()->json([
-                        'success' => false,
-                        'message' => 'Không thể gửi email xác nhận: ' . $result
-                    ]);
-                }
-            }
-
-            // Nếu không đổi email -> update trực tiếp
-            $user->update([
-                'user_email'   => $newEmail,
-                'phone'        => $request->input('phone-number'),
-                'display_name' => $request->input('full-name'),
-            ]);
-
-            update_user_meta($user_id, 'gender', $request->input('gender'));
-            update_user_meta($user_id, 'birthday', $request->input('birthday'));
-
-            return response()->json([
-                'success' => true,
-                'message' => 'Đã cập nhật thông tin thành công',
-            ]);
-        }
-
-
-        public function confirmEmail($request)
-        {
-            $token = $request->query('token');
-            $id = session('user_id');
-            $user = BmUser::findOrFail($id);
-
-            $savedToken = $user->getMeta('email_token');
-            $newEmail = $user->getMeta('pending_email');
-
-            if (!$savedToken || !$newEmail || $savedToken !== $token) {
-                return redirect()->back()->with('error', 'Liên kết không hợp lệ hoặc đã hết hạn.');
-            }
-
-            $user->user_email = $newEmail;
-            $user->save();
-
-            $user->deleteMeta('pending_email');
-            $user->deleteMeta('email_token');
-
-            $pageID = get_page_id_by_template('page-templates/my-account');
-            $link = $pageID ? get_page_link($pageID) : '/tai-khoan';
-
-            bm_flash('success', 'Địa chỉ email của bạn đã được cập nhật thành công!');
-            bm_redirect($link);
-        }
-
-
-        public function cancelPendingEmail()
-        {
-            $id = session('user_id');
-            $user = BmUser::findOrFail($id);
-
-            $user->deleteMeta('pending_email');
-            $user->deleteMeta('email_token');
-
-            $pageID = get_page_id_by_template('page-templates/my-account');
-            $link = $pageID ? get_page_link($pageID) : '/tai-khoan';
-            $link = strtok($link, '?'); // đảm bảo bỏ query string
-            bm_flash('success', 'Đã hủy yêu cầu thay đổi email.');
-            bm_redirect($link);
-        }
-
-        function logout()
-        {
-            BmAuth::logout();
-            bm_cart()->resetSyncFlag();
-            
-
-            // Chuyển hướng về trang đăng nhập
-            $pageLoginID = get_page_id_by_template('page-templates/login');
-            $linkLogin = $pageLoginID ? get_page_link($pageLoginID) : '/';
-            bm_redirect($linkLogin);
         }
     }
 

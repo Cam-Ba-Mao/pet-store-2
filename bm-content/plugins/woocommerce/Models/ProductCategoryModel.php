@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class ProductCategoryModel extends Model
 {
+    use Concerns\InLang;
+
     protected $table = 'bm_product_categories';
     protected $fillable = ['parent_id', 'title', 'slug', 'thumbnail', 'description'];
 

@@ -1,4 +1,15 @@
 (function () {
+    // Nút xem mật khẩu
+    document.addEventListener('click', e => {
+        const button = e.target.closest('.button-eye');
+        if (!button) return;
+
+        const input = button.parentElement.querySelector('input');
+        const show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        button.classList.toggle('active', show);
+    });
+
     function handleSubmitForm() {
         document.addEventListener("click", function(e) {
             const btn = e.target.closest(".bm-submit");
@@ -8,8 +19,8 @@
             const form = btn.closest("form");
 
             if (validateForm(form)) {
-                console.log("Form hợp lệ, tiến hành submit...");
-                form.submit(); // hoặc AJAX
+                btn.classList.add('is-loading');
+                form.submit();
             } else {
                 // Lấy tất cả group lỗi
                 const errorGroups = form.querySelectorAll(".bm-has-error");
@@ -45,15 +56,6 @@
                 });
             }
         });
-
-        // // Check khi rời khỏi ô
-        // document.addEventListener('blur', function(e) {
-        //     const input = e.target.closest('.bm-form-control');
-        //     if (input) {
-        //         const form = input.closest('form');
-        //         validateForm(form); // chỉ check lỗi, KHÔNG submit
-        //     }
-        // }, true); // cần thêm `true` để bắt blur ở capture phase
     }
 
     document.addEventListener('DOMContentLoaded', () => {

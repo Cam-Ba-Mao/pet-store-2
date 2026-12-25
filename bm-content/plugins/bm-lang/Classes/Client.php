@@ -147,7 +147,9 @@ class Client
     /** Trang chủ theo ngôn ngữ */
     public static function get_front_page_translation($pageId, $lang)
     {
-        $translatedId = Translations::siblings('page', $pageId)[$lang] ?? null;
+        $siblings = Translations::siblings('page', $pageId);
+        // Trang chưa gắn ngôn ngữ nào thì dùng chung cho mọi ngôn ngữ
+        $translatedId = $siblings ? ($siblings[$lang] ?? null) : $pageId;
 
         return $translatedId ? PageModel::find($translatedId) : null;
     }

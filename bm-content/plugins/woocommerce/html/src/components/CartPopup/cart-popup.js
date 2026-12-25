@@ -10,6 +10,9 @@
             const result = await res.json();
 
             if (result.fragments) {
+                // Giữ phương thức thanh toán khách đang chọn
+                const payment = document.querySelector('input[name="payment_method_id"]:checked')?.id;
+
                 for (const selector in result.fragments) {
                     const elements = document.querySelectorAll(selector); // Dùng querySelectorAll để cập nhật tất cả nếu có nhiều nút
                     
@@ -23,11 +26,16 @@
                         }
                     });
                 }
+
+                const radio = payment && document.getElementById(payment);
+                if (radio) radio.checked = true;
             }
         } catch (err) {
             console.error('Lỗi khi cập nhật giỏ hàng:', err);
         }
     }
+
+    window.wcFragmentRefresh = wcFragmentRefresh;
 
     function removeProductInCartPopup() {
         document.addEventListener('click', async function (e) {
@@ -63,11 +71,11 @@
                         // Refresh UI bằng CustomEvent
                         document.body.dispatchEvent(new CustomEvent('wc_fragment_refresh'));
                     } else {
-                        alert(result.message || 'Lỗi xóa sản phẩm');
+                        BMLib.toast({ title: result.message || 'Lỗi xóa sản phẩm', type: 'error' });
                     }
                 } catch (err) {
                     console.error('Lỗi khi xóa sản phẩm:', err);
-                    alert('Đã có lỗi xảy ra, vui lòng thử lại.');
+                    BMLib.toast({ title: 'Đã có lỗi xảy ra, vui lòng thử lại.', type: 'error' });
                 } finally {
                     // Xóa class loading trong khối finally để đảm bảo 
                     // overlay luôn được gỡ bỏ dù thành công hay thất bại
@@ -183,8 +191,8 @@
                     input.value = value;
                     input.dispatchEvent(new Event('change'));
 
-                    addToCartBox?.querySelector('.bm-add-to-cart__cta')
-                        ?.setAttribute('quantity', value);
+                    addToCartBox?.querySelectorAll('.bm-add-to-cart__cta')
+                        .forEach(cta => cta.setAttribute('quantity', value));
 
                     emitQuantityChange(input, value);
                 }
@@ -206,8 +214,8 @@
                     input.value = value;
                     input.dispatchEvent(new Event('change'));
 
-                    addToCartBox?.querySelector('.bm-add-to-cart__cta')
-                        ?.setAttribute('quantity', value);
+                    addToCartBox?.querySelectorAll('.bm-add-to-cart__cta')
+                        .forEach(cta => cta.setAttribute('quantity', value));
 
                     emitQuantityChange(input, value);
                 }
@@ -230,23 +238,10 @@
             input.value = value;
 
             input.closest('.bm-add-to-cart')
-                ?.querySelector('.bm-add-to-cart__cta')
-                ?.setAttribute('quantity', value);
+                ?.querySelectorAll('.bm-add-to-cart__cta')
+                .forEach(cta => cta.setAttribute('quantity', value));
 
             emitQuantityChange(input, value);
-        });
-    }
-
-    function handleScrollBar(selector) {
-        // 1. Tìm tất cả các phần tử khớp với selector truyền vào
-        const elements = document.querySelectorAll(selector);
-        
-        // 2. Lặp qua từng phần tử để khởi tạo SimpleBar
-        elements.forEach(item => {
-            new SimpleBar(item, {
-                autoHide: false,        // Không tự động ẩn
-                forceVisible: 'y',      // Luôn hiện thanh cuộn dọc
-            });
         });
     }
 
@@ -260,49 +255,25 @@
         const cartPopup = document.getElementById('cart-popup');
         const btnCart = document.getElementById('bm-btn-cart');
 
-        // 1. Mở popup khi click vào nút giỏ hàng
-        if (btnCart) {
-            btnCart.addEventListener('click', function (e) {
-                e.preventDefault();
-                if (cartPopup) {
-                    cartPopup.classList.add('is-active');
-                    if (typeof openPopupOverlay === 'function') openPopupOverlay();
-                }
-            });
-        }
+        const close = () => {
+            if (!cartPopup || !cartPopup.classList.contains('is-active')) return;
+            cartPopup.classList.remove('is-active');
+            closePopupOverlay();
+        };
 
-        // 2. Đóng popup (Sử dụng Event Delegation cho các nút đóng)
-        document.addEventListener('click', function (e) {
-            const isCloseBtn = e.target.closest('#cart-popup-close, .bm-btn-cart-popup-back');
-            
-            if (isCloseBtn) {
-                e.preventDefault();
-                if (cartPopup) {
-                    cartPopup.classList.remove('is-active');
-                    if (typeof closePopupOverlay === 'function') closePopupOverlay();
-                }
-            }
+        btnCart?.addEventListener('click', e => {
+            e.preventDefault();
+            if (!cartPopup) return;
+            cartPopup.classList.add('is-active');
+            openPopupOverlay();
         });
 
-        // 3. Click vào lớp overlay để đóng (Click outside)
-        document.addEventListener('click', function (e) {
-            if (e.target.classList.contains('bm-popup-overlay')) {
-                const targets = document.querySelectorAll('.cart-popup-target');
-                
-                // Kiểm tra xem vị trí click có nằm trong popup hoặc các target đặc biệt không
-                const isClickInsidePopup = cartPopup && cartPopup.contains(e.target);
-                const isClickInsideTarget = Array.from(targets).some(target => target.contains(e.target));
-
-                if (!isClickInsidePopup && !isClickInsideTarget) {
-                    if (cartPopup) {
-                        cartPopup.classList.remove('is-active');
-                        if (typeof closePopupOverlay === 'function') closePopupOverlay();
-                    }
-                }
-            }
+        document.addEventListener('click', e => {
+            if (e.target.closest('#cart-popup-close, .bm-popup-overlay')) close();
         });
 
-        // 4. Khởi tạo Scrollbar 
-        // handleScrollBar('.bm-cart-popup__inner'); 
-    })
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') close();
+        });
+    });
 })();

@@ -13,15 +13,34 @@
     box-sizing: border-box;
 }
 
+// Thanh quản trị cố định phía trên khi đang đăng nhập bằng tài khoản quản trị
+:root:has(.bm-adminbar) {
+    --bm-bar: 40px;
+}
+
+html {
+    scroll-padding-top: calc(var(--mh, 76px) + 16px);
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    font-family: $font-family-primary;
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--bm-text);
+    background: var(--bm-surface);
+    -webkit-font-smoothing: antialiased;
+    // Không cho phần tử quá rộng làm trang cuộn ngang
+    overflow-x: clip;
+}
+
 input,
 textarea,
 select,
 button {
-    outline: none;
-}
-
-input {
-    line-height: normal;
+    font: inherit;
+    color: inherit;
 }
 
 label,
@@ -29,13 +48,23 @@ button {
     cursor: pointer;
 }
 
+button {
+    background: none;
+    border: none;
+}
+
+// Đi bằng bàn phím luôn thấy đang đứng ở đâu
+:focus-visible {
+    outline: 2px solid var(--bm-primary);
+    outline-offset: 2px;
+}
+
 a {
-    display: inline-block;
     text-decoration: none;
-    color: #00f;
+    color: var(--bm-primary);
 
     &:hover {
-        color: #00f;
+        color: var(--bm-primary-dark);
     }
 }
 
@@ -47,72 +76,41 @@ img {
 
 ol,
 ul {
-    padding-left: 2rem;
-}
-
-
-body {
-    font-family: $font-family-primary;
-    font-weight: 400;
-    font-size: 16px;
-    line-height: 1.4;
-    color: #777;
+    padding-left: 1.5rem;
 }
 
 /*---------------------------------
 **** Global | Heading
 -----------------------------------*/
-
 h1, h2, h3, h4, h5, h6 {
-    margin-top: 0;
     margin-bottom: .5rem;
-    line-height: 1.2;
-    color: #212121;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--bm-ink);
+    text-wrap: balance;
 }
 
-h1,
-.h1 {
-    font-size: 2rem;
-    font-weight: 700;
-}
+h1, .h1 { font-size: clamp(28px, 4vw, 40px); }
+h2, .h2 { font-size: clamp(24px, 3vw, 32px); }
+h3, .h3 { font-size: 22px; }
+h4, .h4 { font-size: 20px; }
+h5, .h5 { font-size: 18px; }
+h6, .h6 { font-size: 16px; }
 
-h2,
-.h2 {
+.bm-title {
     font-weight: 700;
-    font-size: 26px;
-}
-
-h3,
-.h3 {
-    font-weight: 700;
-    font-size: 24px;
-}
-
-h4,
-.h4 {
-    font-weight: 700;
-    font-size: 22px;
-}
-
-h5,
-.h5 {
-    font-weight: 700;
-    font-size: 20px;
-}
-
-h6,
-.h6 {
-    font-weight: 700;
-    font-size: 18px;
+    font-size: clamp(24px, 3vw, 32px);
+    line-height: 1.25;
+    color: var(--bm-ink);
 }
 
 /*---------------------------------
 **** Style General
 -----------------------------------*/
+.bm-container,
 .bm-wrap {
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
     min-height: 100vh;
     width: 100%;
 }
@@ -122,101 +120,16 @@ h6,
 }
 
 /*---------------------------------
-**** Scrollbar
+**** Text Selection | Placeholder
 -----------------------------------*/
-/* width */
-::-webkit-scrollbar {
-    width: 6px;
-}
-
-/* Track */
-::-webkit-scrollbar-track {
-    background: #f1f1f1;
-}
-
-/* Handle */
-::-webkit-scrollbar-thumb {
-    background: #212121;
-}
-
-/* Handle on hover */
-::-webkit-scrollbar-thumb:hover {
-    background: #212121;
-}
-
-/*---------------------------------
-**** SimpleBar Custom Style
------------------------------------*/
-
-/* 1. Track - Đường ray của thanh cuộn */
-.simplebar-track.simplebar-vertical {
-    background-color: #f1f1f1 !important;
-    width: 6px !important; /* Độ rộng của thanh cuộn dọc tương đương width: 6px cũ */
-}
-
-/* 2. Handle - Cục cuộn (Mặc định SimpleBar dùng pseudo-element ::before để làm cục cuộn) */
-.simplebar-scrollbar::before {
-    background-color: #fca311 !important;
-    border-radius: 0px !important; /* Reset bo góc về vuông giống CSS cũ nếu muốn, hoặc xóa dòng này nếu muốn bo tròn */
-    left: 0 !important;
-    right: 0 !important;
-    opacity: 1 !important; /* Ép luôn hiện rõ màu, không bị mờ mờ theo cơ chế mặc định của thư viện */
-}
-
-/* 3. Handle on hover - Khi di chuột vào cục cuộn */
-.simplebar-scrollbar.simplebar-visible::before {
-    background-color: #fca311 !important;
-    opacity: 1 !important;
-}
-
-/* LƯU Ý CHO TRỤC NGANG (Nếu có cuộn ngang thì chỉnh độ cao ở đây) */
-.simplebar-track.simplebar-horizontal {
-    background-color: #f1f1f1 !important;
-    height: 6px !important; 
-}
-.simplebar-track.simplebar-horizontal .simplebar-scrollbar::before {
-    top: 0 !important;
-    bottom: 0 !important;
-}
-
-/*---------------------------------
-**** Title
------------------------------------*/
-.bm-title {
-    font-family: $font-family-primary;
-    font-weight: 700;
-    font-size: 32px;
-    line-height: 1.4;
-    color: #212121;
-}
-
-/*---------------------------------
-**** Text Selection Color
------------------------------------*/
-::-moz-selection { /* Code for Firefox */
-    color: #FFFFFF;
-    background: #fca311;
-}
-  
 ::selection {
-    color: #FFFFFF;
-    background: #fca311;
+    color: #fff;
+    background: var(--bm-primary);
 }
 
-/*---------------------------------
-**** Placeholder
------------------------------------*/
-::placeholder { /* Chrome, Firefox, Opera, Safari 10.1+ */
-    color: #212121;
-    opacity: 1; /* Firefox */
-}
-
-:-ms-input-placeholder { /* Internet Explorer 10-11 */
-    color: #212121;
-}
-
-::-ms-input-placeholder { /* Microsoft Edge */
-    color: #212121;
+::placeholder {
+    color: var(--bm-muted);
+    opacity: 1;
 }
 
 /*---------------------------------
@@ -224,28 +137,13 @@ h6,
 -----------------------------------*/
 .container {
     width: 100%;
-    padding: 0 12px;
+    max-width: 1312px;
+    padding: 0 16px;
     margin-left: auto;
     margin-right: auto;
 
-    @media screen and (min-width: 576px) {
-        max-width: 540px;
-    }
-
-    @media screen and (min-width: 768px) {
-        max-width: 720px;
-    }
-
-    @media screen and (min-width: 992px) {
-        max-width: 960px;
-    }
-
-    @media screen and (min-width: 1200px) {
-        max-width: 1140px;
-    }
-
-    @media screen and (min-width: 1400px) {
-        max-width: 1320px;
+    @media (min-width: 768px) {
+        padding: 0 24px;
     }
 }
 
@@ -612,6 +510,15 @@ h6,
     }
 }
 
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
 .d-none {
     display: none !important;
 }
@@ -635,11 +542,6 @@ h6,
 /*---------------------------------
 **** Global | Media
 -----------------------------------*/
-img {
-    max-width: 100%;
-    height: auto;
-}
-
 .bm-img-drop,
 .bm-img-drop-contain {
     display: block;
@@ -647,79 +549,33 @@ img {
     overflow: hidden;
 
     img {
-        display: block;
         width: 100%;
         height: 100%;
-		object-position: 50% 50%;
-        position: absolute;
-        left: 0;
-        top: 0;
-    }
-}
-
-.bm-img-drop {
-    img {
         object-fit: cover;
+        position: absolute;
+        inset: 0;
     }
 }
 
-.bm-img-drop-contain {
-    img {
-        object-fit: contain;
-    }
-}
-
-.custom-object-fit {
-    background-repeat: no-repeat;
-    background-size: cover;
-    background-position: 50% 50%;
-
-    > img {
-        display: none !important;
-    }
+.bm-img-drop-contain img {
+    object-fit: contain;
 }
 
 .bm-popup-overlay {
-    display: none;
     position: fixed;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    left: 0;
+    inset: 0;
     background-color: #000;
     opacity: .5;
-    z-index: 50
-}
-
-.anim-img {
-    overflow: hidden;
-
-    img {
-        transition: .4s ease;
-        transform: scale(1);
-
-        &:hover {
-            transform: scale(1.06);
-        }
-    }
+    z-index: 1040;
 }
 
 .bm-table-responsive {
     max-width: 100%;
     overflow-x: auto;
-    margin-bottom: 2rem;
-
-    &::-webkit-scrollbar {
-        height: 4px;
-    }
-
-    table {
-        margin-bottom: .5rem;
-    }
 }
 
 .bm-load-more {
-    margin-top: 3rem;
+    margin-top: 40px;
     text-align: center;
 }
 
@@ -729,57 +585,108 @@ input::-webkit-inner-spin-button {
     margin: 0;
 }
 
-/* Firefox */
 input[type=number] {
-  -moz-appearance: textfield;
+    appearance: textfield;
 }
 
-// Thông báo
+/*---------------------------------
+**** Khối nội dung soạn trong trình soạn thảo
+-----------------------------------*/
+.bm-prose {
+    font-size: 17px;
+    line-height: 1.75;
+    overflow-wrap: anywhere;
+
+    > * + * { margin-top: 1.1em; }
+
+    h2, h3, h4 {
+        margin-top: 1.8em;
+        margin-bottom: 0;
+    }
+
+    img, video, iframe {
+        max-width: 100%;
+        border-radius: var(--bm-radius);
+    }
+
+    // Trình soạn thảo ghi sẵn chiều cao cho ảnh
+    img { height: auto !important; }
+
+    figcaption {
+        margin-top: 8px;
+        font-size: 14px;
+        color: var(--bm-muted);
+        text-align: center;
+    }
+
+    a {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+    blockquote {
+        padding: 16px 24px;
+        border-radius: var(--bm-radius-sm);
+        background: var(--bm-tint);
+        color: var(--bm-ink);
+    }
+
+    table {
+        display: block;
+        max-width: 100%;
+        overflow-x: auto;
+        border-collapse: collapse;
+    }
+
+    th, td {
+        padding: 10px 14px;
+        border: 1px solid var(--bm-line);
+        text-align: left;
+    }
+}
+
+/*---------------------------------
+**** Thông báo
+-----------------------------------*/
 .bm-admin-notice {
-    border-left: 4px solid #72aee6;
-    background: #ffffff;
-    margin: 0 0 20px;
-    box-shadow: 0 1px 1px 0 rgba(0, 0, 0, 0.1);
-    padding: 12px;
-    width: 100%;
     position: relative;
+    margin-bottom: 20px;
+    padding: 14px 44px 14px 18px;
+    border-radius: var(--bm-radius-sm);
+    background: var(--bm-tint);
+    color: var(--bm-ink);
+    font-size: 15px;
 
     &.notice-error {
-        border-left-color: #d63638;
+        background: #fdecec;
+        color: #8f1d1d;
     }
 
     &.notice-success {
-        border-left-color: #00a32a;
-    }
-
-    &__content {
-        font-weight: 400;
-        font-size: 16px;
+        background: #e8f6ee;
+        color: #14613a;
     }
 
     .notice-dismiss {
         position: absolute;
         top: 50%;
+        right: 8px;
+        width: 32px;
+        height: 32px;
         transform: translateY(-50%);
-        right: 1px;
-        border: none;
-        margin: 0;
-        padding: 10px;
-        background: 0 0;
-        color: #b4b9be;
-        cursor: pointer;
 
         &::before {
-            content: "";
-            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' height='20' width='20' viewBox='0 0 512 512'%3E%3C!--!Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2025 Fonticons, Inc.--%3E%3Cpath fill='%23b4b9be' d='M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM175 175c9.4-9.4 24.6-9.4 33.9 0l47 47 47-47c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9l-47 47 47 47c9.4 9.4 9.4 24.6 0 33.9s-24.6 9.4-33.9 0l-47-47-47 47c-9.4 9.4-24.6 9.4-33.9 0s-9.4-24.6 0-33.9l47-47-47-47c-9.4-9.4-9.4-24.6 0-33.9z'/%3E%3C/svg%3E")
-                no-repeat center center/contain;
-            color: #b4b9be;
-            display: block;
-            text-align: center;
-            height: 20px;
-            width: 20px;
-            -webkit-font-smoothing: antialiased;
-            -moz-osx-font-smoothing: grayscale;
+            content: "×";
+            font-size: 22px;
+            line-height: 32px;
         }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+        scroll-behavior: auto !important;
     }
 }

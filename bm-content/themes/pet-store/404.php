@@ -1,27 +1,25 @@
 <?php
-    add_action('defalut404_styles', page404Style());
-    // add_action('defalut404_scripts', page404Script());
-
-    function page404Style() {
-        bm_enqueue_style('404', get_template_directory_uri() . '/html/dist/css/pages/404.min.css', true);
+    // Trang 404 không đi qua Controller nên tự in các thẻ mà Controller vẫn in
+    if (!has_action('bm_head', 'page404Head')) {
+        function page404Head() {
+            echo '<title>' . e(__('theme::error.title') . ' - ' . get_option('blogname')) . "</title>\n";
+            echo '<meta charset="UTF-8">' . "\n";
+            echo '<meta name="viewport" content="width=device-width, initial-scale=1">' . "\n";
+            echo '<meta name="robots" content="noindex">' . "\n";
+            Page404::style();
+        }
+        add_action('bm_head', 'page404Head', 1);
     }
 
-    function page404Script() {
-        bm_enqueue_script('404', get_template_directory_uri() . '/html/dist/js/pages/404.min.js', true);
-    }
+    get_header();
 ?>
-<?php get_header(); ?>
-    <section class="bm-404">    
-        <div class="container">
-            <div class="bm-404__inner">
-                <h1 class="bm-title">404 Not Found</h1>
-                <div class="bm-404__desc"> 
-                    <p>Trang bạn tìm kiếm không tồn tại</p>
-                </div>
-                <div class="bm-404__cta">
-                    <a class="bm-btn bm-btn-primary" href="<?= home_url(); ?>">Quay lại trang chủ</a>
-                </div>
-            </div>
-        </div>
-    </section>
-<?php get_footer(); ?>
+<section class="bm-404">
+    <div class="container">
+        <img src="<?= petstore_dist('images/home/shiba.png') ?>" alt="" width="260" height="260">
+        <h1><?= __('theme::error.title') ?></h1>
+        <p><?= __('theme::error.desc') ?></p>
+        <a class="bm-btn bm-btn-primary" href="<?= home_url() ?>"><?= __('theme::error.back') ?></a>
+    </div>
+</section>
+<?php
+    get_footer();

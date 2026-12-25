@@ -1,73 +1,78 @@
-<footer class="bm-shop-footer">
-    <div class="bm-shop-footer__info">
-        <div class="container">
-            <div class="bm-shop-footer__inner">
-                <div class="bm-shop-footer__border">
-                    <div class="row bm-shop-footer__rowtop">
-                        <div class="col-md-6 col-xl-5">
-                            <div class="bm-shop-footer__logo-bm-shop">
-                                <a href="<?= home_url() ?>" aria-label="logo-footer"> 
-                                    <?= responsiveImage(get_template_directory_uri().'/html/dist/images/logo-white.png', [
-                                        'alt' => 'logo-footer',
-                                        'sizes' => [238, 480],
-                                        'sizes_attr' => '(max-width: 480px) 50vw, 238px',
-                                        'quality' => 75,
-                                        'webp' => true,
-                                        'loading' => 'lazy',
-                                        'fetchpriority' => 'auto',
-                                        'placeholder' => get_template_directory_uri() . '/html/dist/images/no-thumbnail.png',
-                                    ]) ?>
-                                </a>
-                            </div>
-                        </div>
-                        <div class="col-md-6 col-xl-4"></div>
-                        <div class="col-md-6 col-xl-3">
-                            <div class="bm-shop-footer__social">
-                                <a href="<?= home_url() ?>" aria-label="social-facebook"> 
-                                    <img src="<?= get_template_directory_uri().'/html/dist/images/social/logo-facebook.svg' ?>" alt="social-facebook" width="24" height="24" loading="lazy">
-                                </a>
-                                <a href="<?= home_url() ?>" aria-label="social-instagram"> 
-                                    <img src="<?= get_template_directory_uri().'/html/dist/images/social/logo-instagram.svg' ?>" alt="social-instagram" width="24" height="24" loading="lazy">
-                                </a>
-                                <a href="<?= home_url() ?>" aria-label="social-youtube"> 
-                                    <img src="<?= get_template_directory_uri().'/html/dist/images/social/logo-youtube.svg' ?>" alt="social-youtube" width="24" height="24" loading="lazy">
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="row bm-shop-footer__row">
-                    <div class="col-lg-6 col-xl-5 bm-shop-footer__item">
-                        <div class="bm-shop-footer__title">Pet Store</div>
-                        <ul>
-                            <li class="bm-shop-footer__contact--phone"> 
-                                <span>Hotline: </span><a href="tel:0773 525 232">0773 525 232</a><a href="tel:0333 14 1992">0333 14 1992</a>
-                            </li>
-                            <li><span><?= __('theme::footer.address' ); ?> </span><?= __('theme::footer.address_value' ); ?></li>
-                            <li> <span>Email: </span><a href="mailto:petstore@gmail.com">petstore@gmail.com</a></li>
-                        </ul>
-                    </div>
-                    <div class="col-lg-6 col-xl-4 bm-shop-footer__item">
-                        <div class="bm-shop-footer__desc">
-                            <?= bm_nav_menu([
-                                'theme_location' => 'menu-footer-1'
-                            ]); ?>
-                        </div>
-                    </div>
-                    <div class="col-lg-6 col-xl-3 bm-shop-footer__item">
-                        <div class="bm-shop-footer__follow">
-                            <?= bm_nav_menu([
-                                'theme_location' => 'menu-footer-2'
-                            ]); ?>
-                        </div>
-                    </div>
-                </div>
+<?php
+    $logo = get_theme_option('logo_white') ? upload_url(get_theme_option('logo_white')) : petstore_dist('images/logo-white.png');
+    $siteName = e(get_option('blogname'));
+    $about = get_theme_option('footer_about');
+    $phones = petstore_phones();
+    $email = get_theme_option('email');
+    $address = get_theme_option('address');
+    $mapUrl = get_theme_option('map_url');
+    $hours = get_theme_option('hours');
+    $menus = array_filter([
+        [__('theme::footer.shop'), bm_nav_menu(['theme_location' => 'menu-footer-1'])],
+        [__('theme::footer.support'), bm_nav_menu(['theme_location' => 'menu-footer-2'])],
+    ], fn ($menu) => str_contains((string) $menu[1], '<li'));
+?>
+<footer class="bm-footer">
+    <div class="container bm-footer__grid">
+        <div>
+            <a class="bm-footer__logo" href="<?= home_url() ?>">
+                <img src="<?= $logo ?>" alt="<?= $siteName ?>" width="215" height="56" loading="lazy">
+            </a>
+            <?php if ($about): ?>
+            <p class="bm-footer__about"><?= nl2br(e($about)) ?></p>
+            <?php endif; ?>
+            <?php if ($socials = petstore_socials()): ?>
+            <div class="bm-footer__social">
+                <?php foreach ($socials as $social): ?>
+                <a href="<?= e($social['url']) ?>" target="_blank" rel="noopener" aria-label="<?= $social['label'] ?>"><?= petstore_icon($social['icon']) ?></a>
+                <?php endforeach; ?>
             </div>
+            <?php endif; ?>
         </div>
-        <div class="bm-shop-footer__bottom">
-            <div class="container">
-                <div class="bm-shop-footer__bottom--copyright"><?php printf('Copyright © %s Pet Store', date('Y')); ?></div>
-            </div>
+        <div>
+            <h2 class="bm-footer__title"><?= __('theme::footer.contact') ?></h2>
+            <ul class="bm-footer__contact">
+                <?php if ($phones): ?>
+                <li><?= petstore_icon('phone') ?><div>
+                    <?php foreach ($phones as $phone): ?>
+                    <a href="<?= petstore_tel($phone) ?>"><?= e($phone) ?></a>
+                    <?php endforeach; ?>
+                </div></li>
+                <?php endif; ?>
+                <?php if ($email): ?>
+                <li><?= petstore_icon('mail') ?><a href="mailto:<?= e($email) ?>"><?= e($email) ?></a></li>
+                <?php endif; ?>
+                <?php if ($address): ?>
+                <li><?= petstore_icon('pin') ?>
+                    <?php if ($mapUrl): ?>
+                    <a href="<?= e($mapUrl) ?>" target="_blank" rel="noopener"><?= nl2br(e($address)) ?></a>
+                    <?php else: ?>
+                    <span><?= nl2br(e($address)) ?></span>
+                    <?php endif; ?>
+                </li>
+                <?php endif; ?>
+                <?php if ($hours): ?>
+                <li><?= petstore_icon('clock') ?><span><?= e($hours) ?></span></li>
+                <?php endif; ?>
+            </ul>
         </div>
+        <?php foreach ($menus as [$title, $menu]): ?>
+        <div>
+            <h2 class="bm-footer__title"><?= $title ?></h2>
+            <?= $menu ?>
+        </div>
+        <?php endforeach; ?>
+    </div>
+    <div class="bm-footer__bottom">
+        <div class="container">© <?= date('Y') ?> <?= $siteName ?></div>
     </div>
 </footer>
+
+<div class="bm-quick">
+    <button class="bm-scroll-to-top" type="button" aria-label="<?= __('theme::footer.to_top') ?>"><?= petstore_icon('up') ?></button>
+    <?php foreach (['messenger' => 'Messenger', 'zalo' => 'Zalo'] as $key => $label): ?>
+    <?php if ($url = get_theme_option($key)): ?>
+    <a href="<?= e($url) ?>" target="_blank" rel="noopener" aria-label="<?= $label ?>"><img src="<?= petstore_dist("images/icon-$key.svg") ?>" alt="" width="24" height="24" loading="lazy"></a>
+    <?php endif; ?>
+    <?php endforeach; ?>
+</div>

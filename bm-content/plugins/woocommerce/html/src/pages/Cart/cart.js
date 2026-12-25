@@ -1,25 +1,6 @@
 (function () {
 
-    // 1. Xử lý ẩn/hiện form nhập mã coupon
-    function handleDisplayCouponForm() {
-        document.addEventListener('click', function (event) {
-            const toggleBtn = event.target.closest('.bm-cart__coupon--text');
-            if (!toggleBtn) return;
-
-            const couponForm = document.querySelector('.bm-cart__coupon--form');
-            if (!couponForm) return;
-
-            // Thay thế cho .toggle(500) của jQuery
-            // Để mượt mà hơn, bạn nên dùng CSS transition (max-height)
-            if (window.getComputedStyle(couponForm).display === 'none') {
-                couponForm.style.display = 'block';
-            } else {
-                couponForm.style.display = 'none';
-            }
-        });
-    }
-
-    // 2. Xử lý áp dụng mã giảm giá (Hàm này của bạn vốn đã khá sát JS thuần)
+    // Xử lý áp dụng mã giảm giá
     function applyCoupon() {
         document.addEventListener('click', async function (event) {
             const applyButton = event.target.closest("#apply-coupon-btn");
@@ -68,7 +49,7 @@
         });
     }
 
-    // 3. Xử lý gỡ mã giảm giá
+    // Xử lý gỡ mã giảm giá
     function removeCoupon() {
         document.addEventListener('click', async function (event) {
             const removeBtn = event.target.closest('.code-coupon-remove');
@@ -123,7 +104,6 @@
     }
 
     function init() {
-        handleDisplayCouponForm();
         applyCoupon();
         removeCoupon();
     }

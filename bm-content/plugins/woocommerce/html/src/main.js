@@ -1,6 +1,28 @@
-/* ==========================================================================
-## Function Helper
-========================================================================== */
+/**
+ * Lớp mờ phía sau popup giỏ hàng
+ */
+function openPopupOverlay(speed = 300) {
+    if (document.querySelector('.bm-popup-overlay')) return;
+
+    const overlay = document.createElement('div');
+    overlay.className = 'bm-popup-overlay';
+    overlay.style.opacity = '0';
+    overlay.style.transition = `opacity ${speed}ms ease`;
+    document.body.appendChild(overlay);
+    BMLib.lockBody();
+    setTimeout(() => overlay.style.opacity = '0.5', 10);
+}
+
+function closePopupOverlay(speed = 300) {
+    const overlay = document.querySelector('.bm-popup-overlay');
+    if (!overlay) return;
+
+    overlay.style.opacity = '0';
+    setTimeout(() => {
+        overlay.remove();
+        BMLib.unlockBody();
+    }, speed);
+}
 
 /**
  * Kiểm tra hợp lệ cho một input hoặc select
@@ -13,7 +35,7 @@ function validateInput(el, countError = 0) {
     if (!group) return countError;
 
     const value = el.value.trim();
-    const lang = document.documentElement.lang || 'en';
+    const lang = (document.documentElement.lang || 'vi').slice(0, 2);
     const type = el.type || el.tagName.toLowerCase();
     const dataType = el.dataset.type || type;
 
@@ -223,32 +245,5 @@ var BMCore = {
         }
 
         return res;
-    },
-    showCuteAlert: function() {
-        alert("🛑 Xin lỗi! Nội dung được bảo vệ bản quyền bởi PetStore. Vui lòng liên hệ bộ phận Marketing (096.181.4411) để được hỗ trợ. Cảm ơn bạn! 💖");
-    },
-    protect: function() {
-        // Vô hiệu hóa chuột phải
-        document.addEventListener('contextmenu', function(e) {
-            e.preventDefault();
-            BMCore.showCuteAlert();
-        });
-
-        // Vô hiệu hóa tổ hợp phím Ctrl + C, Ctrl + X, Ctrl + U, Ctrl + S, Ctrl + A
-        document.addEventListener('keydown', function(e) {
-            if (e.ctrlKey && ['u'].indexOf(e.key.toLowerCase()) !== -1) {
-                e.preventDefault();
-                BMCore.showCuteAlert();
-            }
-            // Vô hiệu hóa phím F12 (DevTools)
-            if (e.key === 'F12') {
-                e.preventDefault();
-                BMCore.showCuteAlert();
-            }
-        });
     }
 };
-
-document.addEventListener('DOMContentLoaded', () => {
-
-});

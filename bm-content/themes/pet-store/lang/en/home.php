@@ -1,17 +1,25 @@
 <?php
 
-/**
-*  @Name: lang Slidebar
-*  @Version : 1.0
-*  @Date upgrade : 26/07/2025 by Bá Mão
-**/
-
-return array (
-    'most_favorite_products_label' => 'Most favorite products',
-    'add_to_cart' => 'Add to cart',
-    'see_details' => 'See details',
-    'out_of_stock' => 'Out of stock',
-    'see_more' => 'See more',
-    'other_articles' => 'Other articles',
-    'buy_now' => 'Buy now',
-);
+return [
+    'most_favorite_products_label' => 'New arrivals',
+    'see_more' => 'Load more',
+    'other_articles' => 'More articles',
+    'latest_articles' => 'Latest articles',
+    'categories' => 'Shop by category',
+    'view_products' => 'View products',
+    'view_all' => 'View all',
+    'products' => 'Products',
+    'policy1_title' => 'Home delivery',
+    'policy1_desc' => 'Delivered to your door nationwide',
+    'policy2_title' => 'Customer support',
+    'policy2_desc' => 'Advice by phone and Zalo',
+    'policy3_title' => 'Careful packing',
+    'policy3_desc' => 'Every item is checked before shipping',
+    'policy4_title' => 'Order tracking',
+    'policy4_desc' => 'Check order status in your account',
+    'search_for' => 'Results for',
+    'search_empty' => 'Nothing found. Try a shorter keyword.',
+    'pagination' => 'Pagination',
+    'prev_page' => 'Previous page',
+    'next_page' => 'Next page',
+];

@@ -1,7 +1,6 @@
 (function () {
     let bankList = []; 
 
-    // Demo
     function copyText() {
         // Copy text
         document.addEventListener('click', function (e) {
@@ -12,13 +11,9 @@
                 const text = document.getElementById(targetId).textContent;
 
                 navigator.clipboard.writeText(text).then(() => {
-                    btn.textContent = 'Đã copy!';
-                    btn.style.background = '#28a745';
-
-                    setTimeout(() => {
-                        btn.textContent = 'Copy';
-                        btn.style.background = '#007bff';
-                    }, 1500);
+                    const label = btn.textContent;
+                    btn.textContent = btn.dataset.done;
+                    setTimeout(() => btn.textContent = label, 1500);
                 });
             }
         });
@@ -83,7 +78,7 @@
                 if(document.getElementById('account_number')) document.getElementById('account_number').textContent = bankInfo.account_number || '';
                 if(document.getElementById('note')) document.getElementById('note').textContent = bankInfo.note || '';
 
-                bankInfoSection.style.display = 'block';
+                bankInfoSection.style.display = '';
 
                 if (bankInfo.account_number && bankInfo.bank_name) {
                     const amount = bankInfo.amount || 0;

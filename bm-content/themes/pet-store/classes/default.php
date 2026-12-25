@@ -3,27 +3,18 @@
     {
         function __construct()
         {
-            $this->index();
+            add_action('page_style_default', [$this, 'style']);
+            add_action('bm_content_page_default', [$this, 'content']);
         }
-        
-        function index()
+
+        function style()
         {
-            add_action('page_style_default', [$this, "pageDefaultStyle"]);
-            add_action('bm_content_page_default', [$this, "contentPageDefault"]);
+            bm_enqueue_style('default', petstore_dist('css/pages/general.min.css'), true);
         }
 
-        function pageDefaultStyle() {
-            bm_enqueue_style('default', get_template_directory_uri() . '/html/dist/css/pages/general.min.css', true);
-
-        }
-
-        function contentPageDefault($id)
+        function content($id)
         {
-            $data = \BmAdmin\Modules\Page\Models\PageModel::findOrFail($id);
-            if (empty($data)) {
-                $data = [];
-            }
-            get_template_part('template-parts/default/content', ['page' => $data]);
+            get_template_part('template-parts/default/content', ['page' => petstore_page_data($id)]);
         }
     }
 

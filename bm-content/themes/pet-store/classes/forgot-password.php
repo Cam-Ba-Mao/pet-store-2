@@ -20,12 +20,12 @@ class PageForgotPassword
 
     function pageForgotPasswordStyle()
     {
-        bm_enqueue_style('forgot', get_template_directory_uri() . '/html/dist/css/pages/login-form.min.css', true);
+        bm_enqueue_style('forgot', petstore_dist('css/pages/login-form.min.css'), true);
     }
 
     function pageForgotPasswordScript()
     {
-        bm_enqueue_script('forgot', get_template_directory_uri() . '/html/dist/js/pages/register-form.min.js', true);
+        bm_enqueue_script('forgot', petstore_dist('js/pages/register-form.min.js'), true);
     }
 
     function contentPageForgotPassword($id)
@@ -53,7 +53,7 @@ class PageForgotPassword
         $email = trim(request()->input('email'));
 
         // ✅ Kiểm tra captcha
-        if (!google_recaptcha_verify()) {
+        if (function_exists('google_recaptcha_verify') && !google_recaptcha_verify()) {
             bm_flash('error', 'Vui lòng xác minh bạn không phải là robot!');
             bm_redirect(request()->url());
         }
@@ -86,7 +86,7 @@ class PageForgotPassword
      */
     private function showResetForm()
     {
-        $token = request()->query('token');
+        $token = (string) request()->query('token');
         if (request()->isMethod('post')) {
             $this->handleResetPassword($token);
             return;
@@ -108,29 +108,7 @@ class PageForgotPassword
             bm_redirect(request()->url());
         }
 
-        // Hiển thị form
-        echo '
-        <section class="bm-guest-login">
-            <div class="container">
-                <div class="bm-guest-login__title">Đặt lại mật khẩu</div>
-                <form class="bm-frontend-form" action="?action=reset&token=' . $token . '" method="POST">
-                    <input type="hidden" name="_token" value="' . csrf_token() . '">
-                    <div class="bm-field-container">
-                        <div class="bm-field">
-                            <label class="bm-field-label" for="password">Mật khẩu mới<span class="bm-required-label">*</span></label>
-                            <input class="bm-form-control" type="password" name="password" required>
-                        </div>
-                        <div class="bm-field">
-                            <label class="bm-field-label" for="password_confirmation">Xác nhận mật khẩu<span class="bm-required-label">*</span></label>
-                            <input class="bm-form-control" type="password" name="password_confirmation" required>
-                        </div>
-                    </div>
-                    <div class="bm-submit-container">
-                        <button class="bm-submit" type="submit">Đặt lại mật khẩu</button>
-                    </div>
-                </form>
-            </div>
-        </section>';
+        get_template_part('template-parts/my-account/forgot-password/content', ['token' => $token]);
     }
 
     /**
@@ -178,7 +156,7 @@ class PageForgotPassword
             ->delete();
 
         bm_flash('success', 'Mật khẩu của bạn đã được cập nhật! Vui lòng đăng nhập.');
-        bm_redirect(url('/dang-nhap'));
+        bm_redirect(petstore_login_url());
     }
 }
 

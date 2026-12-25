@@ -1,17 +1,25 @@
 <?php
 
-/**
-*  @Name: lang Slidebar
-*  @Version : 1.0
-*  @Date upgrade : 26/07/2025 by Bá Mão
-**/
-
-return array (
-    'most_favorite_products_label' => 'Sản phẩm được yêu thích nhất',
-    'add_to_cart' => 'Thêm vào giỏ hàng',
-    'see_details' => 'Xem chi tiết',
-    'out_of_stock' => 'Hết hàng',
+return [
+    'most_favorite_products_label' => 'Sản phẩm mới',
     'see_more' => 'Xem thêm',
     'other_articles' => 'Bài viết khác',
-    'buy_now' => 'Mua ngay',
-);
+    'latest_articles' => 'Bài viết mới',
+    'categories' => 'Mua theo danh mục',
+    'view_products' => 'Xem sản phẩm',
+    'view_all' => 'Xem tất cả',
+    'products' => 'Sản phẩm',
+    'policy1_title' => 'Giao hàng tận nơi',
+    'policy1_desc' => 'Nhận hàng tại nhà trên toàn quốc',
+    'policy2_title' => 'Hỗ trợ khách hàng',
+    'policy2_desc' => 'Tư vấn qua điện thoại và Zalo',
+    'policy3_title' => 'Đóng gói cẩn thận',
+    'policy3_desc' => 'Kiểm tra hàng trước khi gửi',
+    'policy4_title' => 'Theo dõi đơn hàng',
+    'policy4_desc' => 'Xem tình trạng đơn trong tài khoản',
+    'search_for' => 'Kết quả cho',
+    'search_empty' => 'Không tìm thấy kết quả nào. Bạn thử từ khóa ngắn hơn nhé.',
+    'pagination' => 'Phân trang',
+    'prev_page' => 'Trang trước',
+    'next_page' => 'Trang sau',
+];

@@ -1,270 +1,105 @@
-@use "../../_core/styles/variables" as *;
-@use "../../_core/styles/mixins" as *;
-
 .bm-blog-single {
+    padding-top: 28px;
 
-    .bm-title {
-        font-size: 20px;
-        color: $black-1;
-        margin-bottom: .5rem;
+    &__layout {
+        display: grid;
+        gap: 40px;
 
-        @media screen and (min-width: 992px){        
-            font-size: 28px;
+        > * { min-width: 0; }
+
+        @media (min-width: 992px) {
+            grid-template-columns: minmax(0, 1fr) 320px;
+            gap: 72px;
         }
     }
 
-    &__date {
-        position: relative;
+    &__meta {
         display: flex;
-        align-items: center;
-
-        @media screen and (min-width: 380px) {
-            &::after {
-                content: '|';
-                position: absolute;
-                top: 50%;
-                transform: translateY(-50%);
-                right: -0.5rem;
-            }
-        }
-    
-        svg {
-            margin-right: 8px;
-            width: 20px;
-        }
-    }
-
-    &__box-author {
-        font-size: 14px;
-        margin-bottom: 1rem;
-        
-        @media screen and (min-width: 380px){
-            gap: 1rem;
-            align-items: center;
-            display: flex;
-        }
-
-        @media screen and (min-width: 992px){
-            margin-bottom: 2rem;
-        }
-    }
-
-    &__row {
-        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 4px 20px;
+        margin-top: 12px;
+        color: var(--bm-muted);
+        font-size: 15px;
     }
 
     &__banner {
-        margin-bottom: 1rem;
-
-        @include breakpoint-up(lg) {
-            margin-bottom: 2rem;
-        }
+        margin: 28px 0;
 
         img {
-            border-radius: 8px;
             width: 100%;
+            border-radius: var(--bm-radius);
         }
     }
 
-    &__inner {
-        position: unset;
-        top: unset;
-
-        @include breakpoint-up(lg) {
+    &__side {
+        @media (min-width: 992px) {
             position: sticky;
-            top: calc(var(--mh));
-            margin-left: auto;
-            max-width: 360px;
-        }
-
-        @include breakpoint-down(md) {
-            padding-top: 24px;
+            top: calc(var(--mh, 84px) + 24px);
+            align-self: start;
+            max-height: calc(100vh - var(--mh, 84px) - 48px);
+            overflow-y: auto;
         }
     }
 
-    &__social-media {
-        padding-bottom: 2rem;
-        
-        &-title {
-            font-weight: 600;
-            font-size: 16px;
-            line-height: 24px;
-            color: #202121;
-            margin-left: 16px;
-        }
-      
-        .bm-social-media-title {
-            font-weight: 700;
-            font-size: 18px;
-            line-height: 28px;
-            margin-bottom: 1rem;
-            letter-spacing: 0.08em;
-        }
+    &__follow {
+        h2 { font-size: 17px; margin-bottom: 14px; }
+
+        div { display: flex; gap: 10px; }
 
         a {
-            display: flex;
-            align-items: center;
-            font-size: 16px;
-            line-height: 24px;
-            color: $black;
-            background: #F6F6F6;
-            border-radius: 40px;
-            padding: 4px 4px;
-            margin-bottom: 8px;
-        }
-    }   
-    
-    &__content {
-        padding: 0;
-        @include breakpoint-up(lg) {
-            padding-bottom: 3rem;
-        }
+            display: grid;
+            place-items: center;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: var(--bm-tint);
+            color: var(--bm-ink);
 
-        & > * {
-            margin-left: auto;
-            margin-right: auto;
-            max-width: 100%;
+            &:hover { background: var(--bm-primary); color: #fff; }
 
-            @include breakpoint-up(lg) {
-                max-width: 856px;
-            }
-
-            & + .wp-block-image {
-                margin-bottom: 1.5rem;
-
-                @include breakpoint-up(lg) {
-                    margin-bottom: 2.5rem;
-                }
-            }
-        }
-
-        h2 {
-            font-weight: 600;
-            font-size: 24px;
-            margin-bottom: 1rem;
-        }
-
-        h3 {
-            font-weight: 600;
-            font-size: 22px;
-            margin-bottom: 1rem;
-        }
-
-        h4 {
-            font-weight: 600;
-            font-size: 20px;
-            margin-bottom: 1rem;
-        }
-
-        h5 {
-            font-weight: 600;
-            font-size: 18px;
-            margin-bottom: 1rem;
-        }
-
-        * + h2,
-        * + h3 {
-            margin-top: 2rem;
-            margin-bottom: 1rem;
-        }
-
-        p {
-            line-height: 1.7;
-            margin-bottom: 14px; // khoảng cách đoạn văn cơ bản
-
-            &:last-child {
-                margin-bottom: 0;
-            }
-
-            // đoạn có hình -> cho thở hơn
-            &:has(img) {
-                margin: 16px 0;
-            }
-
-            // nếu p chỉ là "tiêu đề section"
-            > strong {
-                display: inline-block;
-                font-weight: 700;
-                margin: 24px 0 10px;
-            }
-        }
-
-        // nếu trước ul là p thì bớt dính
-        p + ul,
-        p + ol {
-            margin-top: 10px;
-        }
-
-        ol {
-            padding-left: 1.6em;
-            list-style-position: outside;
-
-            li {
-                margin-bottom: 22px;
-            }
-        }
-
-        ul {
-            @include reset-list;
-
-            li {
-                position: relative;
-                padding-left: 16px;
-                margin-bottom: 1rem;
-
-                &::before {
-                    content: "";
-                    display: block;
-                    width: 4px;
-                    height: 4px;
-                    border-radius: 50%;
-                    background-color: currentColor;
-                    position: absolute;
-                    top: 8px;
-                    left: 0;
-                }
-            }
-        }
-
-        img, video {
-            height: auto;
-            width: 100%;
-        }
-
-        figure {
-            figcaption {
-                font-size: 14px;
-                font-style: italic;
-                text-align: center;
-            }
-        }
-
-        .wp-embed-aspect-16-9 {
-            position: relative;
-            display: block;
-            width: 100%;
-            padding: 0;
-            overflow: hidden;
-
-            .wp-block-embed__wrapper {
-                padding-top: calc(9 / 16) * 100%;
-            }
-            
-            
-            iframe {
-                position: absolute;
-                top: 0;
-                bottom: 0;
-                left: 0;
-                width: 100%;
-                height: 100%;
-                border: 0;
-            }
-        }
-
-        iframe {
-            width: 100%;
-            height: 500px;
+            svg { width: 20px; height: 20px; }
         }
     }
+}
+
+.bm-toc {
+    margin-bottom: 28px;
+    padding: 20px 22px;
+    border-radius: var(--bm-radius);
+    background: var(--bm-tint);
+
+    .toc-title {
+        margin-bottom: 10px;
+        color: var(--bm-ink);
+        font-size: 17px;
+        font-weight: 700;
+    }
+
+    ul, ol { padding: 0; list-style: none; }
+
+    a {
+        display: block;
+        padding: 6px 0;
+        color: var(--bm-text);
+        font-size: 15px;
+        line-height: 1.45;
+
+        &:hover { color: var(--bm-primary); }
+    }
+
+    .subheading a { padding-left: 16px; }
+
+    .toc-active > a { color: var(--bm-primary); font-weight: 600; }
+}
+
+.bm-comment {
+    margin-top: 56px;
+
+    .bm-btn-submit {
+        border-color: var(--bm-primary);
+        border-radius: var(--bm-pill);
+        background: var(--bm-primary);
+    }
+
+    .comment-form-control { border-radius: var(--bm-radius-sm); }
 }

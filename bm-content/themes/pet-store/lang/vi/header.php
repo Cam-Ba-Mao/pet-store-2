@@ -1,17 +1,15 @@
 <?php
 
-/**
-*  @Name: lang Footer
-*  @Version : 1.0
-*  @Date upgrade : 26/07/2025 by Bá Mão
-**/
-
-return array (
+return [
     'home' => 'Trang chủ',
-    'category' => 'Danh mục',
+    'shop' => 'Cửa hàng',
     'cart' => 'Giỏ hàng',
-    'notification' => 'Thông báo',
-    'account' => 'Cá nhân',
-    'login' => 'Đăng nhập',
-    'register' => 'Đăng ký'
-);
+    'blog' => 'Tin tức',
+    'account' => 'Tài khoản',
+    'search' => 'Tìm kiếm',
+    'search_placeholder' => 'Tìm sản phẩm...',
+    'voice' => 'Tìm bằng giọng nói',
+    'recording' => 'Đang nghe...',
+    'close' => 'Đóng',
+    'language' => 'Ngôn ngữ',
+];

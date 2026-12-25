@@ -157,3 +157,27 @@ if (!function_exists('woocommerce_finish_json')) {
         ]);
     }
 }
+
+if (!function_exists('woocommerce_category_url')) {
+    /**
+     * Đường dẫn danh mục sản phẩm theo ngôn ngữ đang xem
+     *
+     * @param array|object $category có slug
+     */
+    function woocommerce_category_url($category): string
+    {
+        $path = (get_option('product_category_base') ?: 'product-category') . '/' . data_get($category, 'slug');
+        return url(bm_apply_lang_prefix($path, frontend_locale())) . '/';
+    }
+}
+
+if (!function_exists('woocommerce_placeholder')) {
+    /**
+     * Ảnh thay thế khi sản phẩm chưa có ảnh, đặt trong Sản phẩm → Cài đặt
+     */
+    function woocommerce_placeholder(): string
+    {
+        $image = get_option('product_pic_nophoto');
+        return $image ? upload_url($image) : plugin_url('woocommerce/html/dist/images/no-thumbnail.png');
+    }
+}

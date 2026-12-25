@@ -11,4 +11,8 @@ return array (
   'Kích hoạt' => 'Kích hoạt',
   'Giao diện đang kích hoạt' => 'Giao diện đang kích hoạt',
   'Giao diện mới đã được kích hoạt' => 'Giao diện mới đã được kích hoạt',
+  'Tùy chỉnh' => 'Tùy chỉnh',
+  'Tùy chỉnh giao diện' => 'Tùy chỉnh giao diện',
+  'Lưu thay đổi' => 'Lưu thay đổi',
+  'Đã lưu tùy chỉnh' => 'Đã lưu tùy chỉnh',
 );

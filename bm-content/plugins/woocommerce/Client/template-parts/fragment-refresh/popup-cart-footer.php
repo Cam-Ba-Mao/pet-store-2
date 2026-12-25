@@ -1,18 +1,12 @@
-<?php
-    $check = \BmAdmin\Core\Services\BmAuth::check();
-?>
-<?php if (!empty($cart['items']) && count($cart['items'])): ?>
+<?php if (!empty($cart['items'])): ?>
 <div class="bm-cart-box-total">
-    <div class="bm-cart-box-total__inner">
-        <div class="bm-cart-box-total__title"><?= __('theme::cart-mini.total' ); ?> (<?= $cart['total_quantity'] ?> <?= __('theme::cart-mini.items' ); ?>)</div>
-        <div class="bm-cart-box-total__content"><?= number_format($cart['total_price']) ?>đ</div>
-        <div class="bm-cart-box-total__desc"><?= __('theme::cart-mini.shipping_and_discounts' ); ?></div>
-    </div>
+    <span><?= __('woocommerce::global.Tạm tính') ?> <small>(<?= $cart['total_quantity'] ?> <?= __('woocommerce::global.món') ?>)</small></span>
+    <strong><?= woocommerce_price($cart['total_price']) ?></strong>
 </div>
-<?php if($check): ?>
-<a class="bm-btn bm-btn-primary" href="<?= woocommerce_page_url('checkout'); ?>"><?= __('theme::cart-mini.checkout' ); ?></a>
+<?php if (\BmAdmin\Core\Services\BmAuth::check()): ?>
+<a class="bm-btn bm-btn-primary" href="<?= woocommerce_page_url('checkout') ?>"><?= __('woocommerce::global.Thanh toán') ?></a>
 <?php else: ?>
-    <a class="bm-btn bm-btn-primary" href="<?= woocommerce_page_url('login'); ?>"><?= __('theme::cart-mini.login_to_checkout' ); ?></a>
+<a class="bm-btn bm-btn-primary" href="<?= woocommerce_page_url('login') ?>"><?= __('woocommerce::global.Đăng nhập để thanh toán') ?></a>
 <?php endif; ?>
-<a class="bm-btn bm-btn-outline-primary" href="<?= woocommerce_page_url('cart'); ?>"><?= __('theme::cart-mini.view_cart' ); ?></a>
+<a class="bm-btn bm-btn-outline-primary" href="<?= woocommerce_page_url('cart') ?>"><?= __('woocommerce::global.Xem giỏ hàng') ?></a>
 <?php endif; ?>

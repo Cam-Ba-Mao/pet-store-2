@@ -5,9 +5,32 @@ function _regenerator() { /*! regenerator-runtime -- Copyright (c) 2014-present,
 function _regeneratorDefine2(e, r, n, t) { var i = Object.defineProperty; try { i({}, "", {}); } catch (e) { i = 0; } _regeneratorDefine2 = function _regeneratorDefine(e, r, n, t) { function o(r, n) { _regeneratorDefine2(e, r, function (e) { return this._invoke(r, n, e); }); } r ? i ? i(e, r, { value: n, enumerable: !t, configurable: !t, writable: !t }) : e[r] = n : (o("next", 0), o("throw", 1), o("return", 2)); }, _regeneratorDefine2(e, r, n, t); }
 function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
 function _asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
-/* ==========================================================================
-## Function Helper
-========================================================================== */
+/**
+ * Lớp mờ phía sau popup giỏ hàng
+ */
+function openPopupOverlay() {
+  var speed = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : 300;
+  if (document.querySelector('.bm-popup-overlay')) return;
+  var overlay = document.createElement('div');
+  overlay.className = 'bm-popup-overlay';
+  overlay.style.opacity = '0';
+  overlay.style.transition = "opacity ".concat(speed, "ms ease");
+  document.body.appendChild(overlay);
+  BMLib.lockBody();
+  setTimeout(function () {
+    return overlay.style.opacity = '0.5';
+  }, 10);
+}
+function closePopupOverlay() {
+  var speed = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : 300;
+  var overlay = document.querySelector('.bm-popup-overlay');
+  if (!overlay) return;
+  overlay.style.opacity = '0';
+  setTimeout(function () {
+    overlay.remove();
+    BMLib.unlockBody();
+  }, speed);
+}
 
 /**
  * Kiểm tra hợp lệ cho một input hoặc select
@@ -20,7 +43,7 @@ function validateInput(el) {
   var group = el.closest('.bm-field');
   if (!group) return countError;
   var value = el.value.trim();
-  var lang = document.documentElement.lang || 'en';
+  var lang = (document.documentElement.lang || 'vi').slice(0, 2);
   var type = el.type || el.tagName.toLowerCase();
   var dataType = el.dataset.type || type;
   var labelEl = group.querySelector('.bm-field-label:not(.bm-field-label-inline)');
@@ -256,62 +279,124 @@ var BMCore = {
       return _ajax.apply(this, arguments);
     }
     return ajax;
-  }(),
-  showCuteAlert: function showCuteAlert() {
-    alert("🛑 Xin lỗi! Nội dung được bảo vệ bản quyền bởi PetStore. Vui lòng liên hệ bộ phận Marketing (096.181.4411) để được hỗ trợ. Cảm ơn bạn! 💖");
-  },
-  protect: function protect() {
-    // Vô hiệu hóa chuột phải
-    document.addEventListener('contextmenu', function (e) {
-      e.preventDefault();
-      BMCore.showCuteAlert();
-    });
-
-    // Vô hiệu hóa tổ hợp phím Ctrl + C, Ctrl + X, Ctrl + U, Ctrl + S, Ctrl + A
-    document.addEventListener('keydown', function (e) {
-      if (e.ctrlKey && ['u'].indexOf(e.key.toLowerCase()) !== -1) {
-        e.preventDefault();
-        BMCore.showCuteAlert();
-      }
-      // Vô hiệu hóa phím F12 (DevTools)
-      if (e.key === 'F12') {
-        e.preventDefault();
-        BMCore.showCuteAlert();
-      }
-    });
-  }
+  }()
 };
-document.addEventListener('DOMContentLoaded', function () {});
+(function () {
+  var isAdding = false;
+  function addToCart(_x3) {
+    return _addToCart.apply(this, arguments);
+  }
+  function _addToCart() {
+    _addToCart = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee3(btn) {
+      var data, showError, res, result, popup, _t2;
+      return _regenerator().w(function (_context3) {
+        while (1) switch (_context3.p = _context3.n) {
+          case 0:
+            data = new FormData();
+            data.append('action', 'add_to_cart');
+            data.append('quantity', btn.getAttribute('quantity') || 1);
+            data.append('product_id', btn.getAttribute('product_id'));
+            data.append('variation_id', btn.dataset.variationId || 0);
+            data.append('lang', bm_vars.current_lang);
+            showError = function showError(message) {
+              return BMLib.toast({
+                title: message,
+                type: 'error',
+                duration: 3000,
+                position: 'top-right'
+              });
+            };
+            isAdding = true;
+            btn.classList.add('is-loading');
+            _context3.p = 1;
+            _context3.n = 2;
+            return BMCore.ajax(bm_vars.ajax_url, data);
+          case 2:
+            res = _context3.v;
+            _context3.n = 3;
+            return res.json();
+          case 3:
+            result = _context3.v;
+            if (result.success) {
+              _context3.n = 4;
+              break;
+            }
+            showError(result.message || 'Không thêm được vào giỏ hàng.');
+            return _context3.a(2);
+          case 4:
+            if (!btn.dataset.checkout) {
+              _context3.n = 5;
+              break;
+            }
+            window.location.href = result.link_checkout;
+            return _context3.a(2);
+          case 5:
+            _context3.n = 6;
+            return window.wcFragmentRefresh();
+          case 6:
+            popup = document.getElementById('cart-popup');
+            if (popup) {
+              popup.classList.add('is-active');
+              openPopupOverlay();
+            }
+            _context3.n = 8;
+            break;
+          case 7:
+            _context3.p = 7;
+            _t2 = _context3.v;
+            console.error('Lỗi thêm giỏ hàng:', _t2);
+            showError('Không thêm được vào giỏ hàng, vui lòng thử lại.');
+          case 8:
+            _context3.p = 8;
+            btn.classList.remove('is-loading');
+            isAdding = false;
+            return _context3.f(8);
+          case 9:
+            return _context3.a(2);
+        }
+      }, _callee3, null, [[1, 7, 8, 9]]);
+    }));
+    return _addToCart.apply(this, arguments);
+  }
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('.bm-add-to-cart__cta');
+    if (!btn || btn.disabled) return;
+    e.preventDefault();
+    if (!isAdding) addToCart(btn);
+  });
+})();
 (function () {
   function wcFragmentRefresh() {
     return _wcFragmentRefresh.apply(this, arguments);
   }
   function _wcFragmentRefresh() {
-    _wcFragmentRefresh = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee4() {
-      var data, res, result, _loop, selector, _t3, _t4, _t5;
-      return _regenerator().w(function (_context5) {
-        while (1) switch (_context5.p = _context5.n) {
+    _wcFragmentRefresh = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee5() {
+      var data, res, result, _document$querySelect2, payment, _loop, selector, radio, _t4, _t5, _t6;
+      return _regenerator().w(function (_context6) {
+        while (1) switch (_context6.p = _context6.n) {
           case 0:
             data = new FormData();
             data.append('action', 'wc_fragment_refresh');
             data.append('lang', bm_vars.current_lang);
-            _context5.p = 1;
-            _context5.n = 2;
+            _context6.p = 1;
+            _context6.n = 2;
             return BMCore.ajax(bm_vars.ajax_url, data);
           case 2:
-            res = _context5.v;
-            _context5.n = 3;
+            res = _context6.v;
+            _context6.n = 3;
             return res.json();
           case 3:
-            result = _context5.v;
+            result = _context6.v;
             if (!result.fragments) {
-              _context5.n = 6;
+              _context6.n = 7;
               break;
             }
+            // Giữ phương thức thanh toán khách đang chọn
+            payment = (_document$querySelect2 = document.querySelector('input[name="payment_method_id"]:checked')) === null || _document$querySelect2 === void 0 ? void 0 : _document$querySelect2.id;
             _loop = /*#__PURE__*/_regenerator().m(function _loop(selector) {
               var elements;
-              return _regenerator().w(function (_context4) {
-                while (1) switch (_context4.n) {
+              return _regenerator().w(function (_context5) {
+                while (1) switch (_context5.n) {
                   case 0:
                     elements = document.querySelectorAll(selector); // Dùng querySelectorAll để cập nhật tất cả nếu có nhiều nút
                     elements.forEach(function (el) {
@@ -324,46 +409,50 @@ document.addEventListener('DOMContentLoaded', function () {});
                       }
                     });
                   case 1:
-                    return _context4.a(2);
+                    return _context5.a(2);
                 }
               }, _loop);
             });
-            _t3 = _regeneratorKeys(result.fragments);
+            _t4 = _regeneratorKeys(result.fragments);
           case 4:
-            if ((_t4 = _t3()).done) {
-              _context5.n = 6;
+            if ((_t5 = _t4()).done) {
+              _context6.n = 6;
               break;
             }
-            selector = _t4.value;
-            return _context5.d(_regeneratorValues(_loop(selector)), 5);
+            selector = _t5.value;
+            return _context6.d(_regeneratorValues(_loop(selector)), 5);
           case 5:
-            _context5.n = 4;
+            _context6.n = 4;
             break;
           case 6:
-            _context5.n = 8;
-            break;
+            radio = payment && document.getElementById(payment);
+            if (radio) radio.checked = true;
           case 7:
-            _context5.p = 7;
-            _t5 = _context5.v;
-            console.error('Lỗi khi cập nhật giỏ hàng:', _t5);
+            _context6.n = 9;
+            break;
           case 8:
-            return _context5.a(2);
+            _context6.p = 8;
+            _t6 = _context6.v;
+            console.error('Lỗi khi cập nhật giỏ hàng:', _t6);
+          case 9:
+            return _context6.a(2);
         }
-      }, _callee4, null, [[1, 7]]);
+      }, _callee5, null, [[1, 8]]);
     }));
     return _wcFragmentRefresh.apply(this, arguments);
   }
+  window.wcFragmentRefresh = wcFragmentRefresh;
   function removeProductInCartPopup() {
     document.addEventListener('click', /*#__PURE__*/function () {
-      var _ref = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee3(e) {
-        var btn, productId, variationId, data, cartPopupOuter, cartBody, res, result, _t2;
-        return _regenerator().w(function (_context3) {
-          while (1) switch (_context3.p = _context3.n) {
+      var _ref = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee4(e) {
+        var btn, productId, variationId, data, cartPopupOuter, cartBody, res, result, _t3;
+        return _regenerator().w(function (_context4) {
+          while (1) switch (_context4.p = _context4.n) {
             case 0:
               // Tìm nút xóa gần nhất với phần tử được click
               btn = e.target.closest('.bm-cart-box-products__remove');
               if (!btn) {
-                _context3.n = 6;
+                _context4.n = 6;
                 break;
               }
               e.preventDefault();
@@ -379,41 +468,47 @@ document.addEventListener('DOMContentLoaded', function () {});
               cartBody = document.querySelector('.bm-cart .bm-cart__body'); // Thêm class loading
               if (cartPopupOuter) cartPopupOuter.classList.add('is-loading-overlay');
               if (cartBody) cartBody.classList.add('is-loading-overlay');
-              _context3.p = 1;
-              _context3.n = 2;
+              _context4.p = 1;
+              _context4.n = 2;
               return BMCore.ajax(bm_vars.ajax_url, data);
             case 2:
-              res = _context3.v;
-              _context3.n = 3;
+              res = _context4.v;
+              _context4.n = 3;
               return res.json();
             case 3:
-              result = _context3.v;
+              result = _context4.v;
               if (result.success) {
                 // Refresh UI bằng CustomEvent
                 document.body.dispatchEvent(new CustomEvent('wc_fragment_refresh'));
               } else {
-                alert(result.message || 'Lỗi xóa sản phẩm');
+                BMLib.toast({
+                  title: result.message || 'Lỗi xóa sản phẩm',
+                  type: 'error'
+                });
               }
-              _context3.n = 5;
+              _context4.n = 5;
               break;
             case 4:
-              _context3.p = 4;
-              _t2 = _context3.v;
-              console.error('Lỗi khi xóa sản phẩm:', _t2);
-              alert('Đã có lỗi xảy ra, vui lòng thử lại.');
+              _context4.p = 4;
+              _t3 = _context4.v;
+              console.error('Lỗi khi xóa sản phẩm:', _t3);
+              BMLib.toast({
+                title: 'Đã có lỗi xảy ra, vui lòng thử lại.',
+                type: 'error'
+              });
             case 5:
-              _context3.p = 5;
+              _context4.p = 5;
               // Xóa class loading trong khối finally để đảm bảo 
               // overlay luôn được gỡ bỏ dù thành công hay thất bại
               if (cartPopupOuter) cartPopupOuter.classList.remove('is-loading-overlay');
               if (cartBody) cartBody.classList.remove('is-loading-overlay');
-              return _context3.f(5);
+              return _context4.f(5);
             case 6:
-              return _context3.a(2);
+              return _context4.a(2);
           }
-        }, _callee3, null, [[1, 4, 5, 6]]);
+        }, _callee4, null, [[1, 4, 5, 6]]);
       }));
-      return function (_x3) {
+      return function (_x4) {
         return _ref.apply(this, arguments);
       };
     }());
@@ -435,20 +530,20 @@ document.addEventListener('DOMContentLoaded', function () {});
     });
   }
   var isRun = false;
-  function update_item_cart(_x4, _x5) {
+  function update_item_cart(_x5, _x6) {
     return _update_item_cart.apply(this, arguments);
   }
   function _update_item_cart() {
-    _update_item_cart = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee5(key, qty) {
-      var popupOuter, bodyCart, formData, res, data, _t6;
-      return _regenerator().w(function (_context6) {
-        while (1) switch (_context6.p = _context6.n) {
+    _update_item_cart = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee6(key, qty) {
+      var popupOuter, bodyCart, formData, res, data, _t7;
+      return _regenerator().w(function (_context7) {
+        while (1) switch (_context7.p = _context7.n) {
           case 0:
             if (!isRun) {
-              _context6.n = 1;
+              _context7.n = 1;
               break;
             }
-            return _context6.a(2);
+            return _context7.a(2);
           case 1:
             isRun = true;
             popupOuter = document.querySelector('#cart-popup .bm-cart-popup__outer');
@@ -456,20 +551,20 @@ document.addEventListener('DOMContentLoaded', function () {});
             [popupOuter, bodyCart].forEach(function (el) {
               return el === null || el === void 0 ? void 0 : el.classList.add('is-loading-overlay');
             });
-            _context6.p = 2;
+            _context7.p = 2;
             // Sử dụng FormData thay vì URLSearchParams → tương thích tốt hơn
             formData = new FormData();
             formData.append('action', 'update_cart');
             formData.append('key', key);
             formData.append('qty', qty);
-            _context6.n = 3;
+            _context7.n = 3;
             return BMCore.ajax(bm_vars.ajax_url, formData);
           case 3:
-            res = _context6.v;
-            _context6.n = 4;
+            res = _context7.v;
+            _context7.n = 4;
             return res.json();
           case 4:
-            data = _context6.v;
+            data = _context7.v;
             // Gỡ loading
             [popupOuter, bodyCart].forEach(function (el) {
               return el === null || el === void 0 ? void 0 : el.classList.remove('is-loading-overlay');
@@ -488,12 +583,12 @@ document.addEventListener('DOMContentLoaded', function () {});
               // Trả ô số lượng về giá trị đang lưu
               document.body.dispatchEvent(new CustomEvent('wc_fragment_refresh'));
             }
-            _context6.n = 6;
+            _context7.n = 6;
             break;
           case 5:
-            _context6.p = 5;
-            _t6 = _context6.v;
-            console.error('Lỗi update cart:', _t6);
+            _context7.p = 5;
+            _t7 = _context7.v;
+            console.error('Lỗi update cart:', _t7);
             isRun = false;
             [popupOuter, bodyCart].forEach(function (el) {
               return el === null || el === void 0 ? void 0 : el.classList.remove('is-loading-overlay');
@@ -505,9 +600,9 @@ document.addEventListener('DOMContentLoaded', function () {});
               position: "top-right"
             });
           case 6:
-            return _context6.a(2);
+            return _context7.a(2);
         }
-      }, _callee5, null, [[2, 5]]);
+      }, _callee6, null, [[2, 5]]);
     }));
     return _update_item_cart.apply(this, arguments);
   }
@@ -532,11 +627,12 @@ document.addEventListener('DOMContentLoaded', function () {});
         var value = parseInt(input.value) || 0;
         var max = input.max ? parseInt(input.max) : Infinity;
         if (value < max) {
-          var _addToCartBox$querySe;
           value++;
           input.value = value;
           input.dispatchEvent(new Event('change'));
-          addToCartBox === null || addToCartBox === void 0 || (_addToCartBox$querySe = addToCartBox.querySelector('.bm-add-to-cart__cta')) === null || _addToCartBox$querySe === void 0 || _addToCartBox$querySe.setAttribute('quantity', value);
+          addToCartBox === null || addToCartBox === void 0 || addToCartBox.querySelectorAll('.bm-add-to-cart__cta').forEach(function (cta) {
+            return cta.setAttribute('quantity', value);
+          });
           emitQuantityChange(input, value);
         }
         return;
@@ -551,11 +647,12 @@ document.addEventListener('DOMContentLoaded', function () {});
         var _value = parseInt(_input.value) || 0;
         var min = _input.min ? parseInt(_input.min) : 0;
         if (_value > min) {
-          var _addToCartBox$querySe2;
           _value--;
           _input.value = _value;
           _input.dispatchEvent(new Event('change'));
-          _addToCartBox === null || _addToCartBox === void 0 || (_addToCartBox$querySe2 = _addToCartBox.querySelector('.bm-add-to-cart__cta')) === null || _addToCartBox$querySe2 === void 0 || _addToCartBox$querySe2.setAttribute('quantity', _value);
+          _addToCartBox === null || _addToCartBox === void 0 || _addToCartBox.querySelectorAll('.bm-add-to-cart__cta').forEach(function (cta) {
+            return cta.setAttribute('quantity', _value);
+          });
           emitQuantityChange(_input, _value);
         }
       }
@@ -572,21 +669,10 @@ document.addEventListener('DOMContentLoaded', function () {});
       if (value < min) value = min;
       if (value > max) value = max;
       input.value = value;
-      (_input$closest = input.closest('.bm-add-to-cart')) === null || _input$closest === void 0 || (_input$closest = _input$closest.querySelector('.bm-add-to-cart__cta')) === null || _input$closest === void 0 || _input$closest.setAttribute('quantity', value);
-      emitQuantityChange(input, value);
-    });
-  }
-  function handleScrollBar(selector) {
-    // 1. Tìm tất cả các phần tử khớp với selector truyền vào
-    var elements = document.querySelectorAll(selector);
-
-    // 2. Lặp qua từng phần tử để khởi tạo SimpleBar
-    elements.forEach(function (item) {
-      new SimpleBar(item, {
-        autoHide: false,
-        // Không tự động ẩn
-        forceVisible: 'y' // Luôn hiện thanh cuộn dọc
+      (_input$closest = input.closest('.bm-add-to-cart')) === null || _input$closest === void 0 || _input$closest.querySelectorAll('.bm-add-to-cart__cta').forEach(function (cta) {
+        return cta.setAttribute('quantity', value);
       });
+      emitQuantityChange(input, value);
     });
   }
   document.addEventListener('DOMContentLoaded', function () {
@@ -597,53 +683,22 @@ document.addEventListener('DOMContentLoaded', function () {});
     removeProductInCartPopup();
     var cartPopup = document.getElementById('cart-popup');
     var btnCart = document.getElementById('bm-btn-cart');
-
-    // 1. Mở popup khi click vào nút giỏ hàng
-    if (btnCart) {
-      btnCart.addEventListener('click', function (e) {
-        e.preventDefault();
-        if (cartPopup) {
-          cartPopup.classList.add('is-active');
-          if (typeof openPopupOverlay === 'function') openPopupOverlay();
-        }
-      });
-    }
-
-    // 2. Đóng popup (Sử dụng Event Delegation cho các nút đóng)
-    document.addEventListener('click', function (e) {
-      var isCloseBtn = e.target.closest('#cart-popup-close, .bm-btn-cart-popup-back');
-      if (isCloseBtn) {
-        e.preventDefault();
-        if (cartPopup) {
-          cartPopup.classList.remove('is-active');
-          if (typeof closePopupOverlay === 'function') closePopupOverlay();
-        }
-      }
+    var close = function close() {
+      if (!cartPopup || !cartPopup.classList.contains('is-active')) return;
+      cartPopup.classList.remove('is-active');
+      closePopupOverlay();
+    };
+    btnCart === null || btnCart === void 0 || btnCart.addEventListener('click', function (e) {
+      e.preventDefault();
+      if (!cartPopup) return;
+      cartPopup.classList.add('is-active');
+      openPopupOverlay();
     });
-
-    // 3. Click vào lớp overlay để đóng (Click outside)
     document.addEventListener('click', function (e) {
-      if (e.target.classList.contains('bm-popup-overlay')) {
-        var targets = document.querySelectorAll('.cart-popup-target');
-
-        // Kiểm tra xem vị trí click có nằm trong popup hoặc các target đặc biệt không
-        var isClickInsidePopup = cartPopup && cartPopup.contains(e.target);
-        var isClickInsideTarget = Array.from(targets).some(function (target) {
-          return target.contains(e.target);
-        });
-        if (!isClickInsidePopup && !isClickInsideTarget) {
-          if (cartPopup) {
-            cartPopup.classList.remove('is-active');
-            if (typeof closePopupOverlay === 'function') closePopupOverlay();
-          }
-        }
-      }
+      if (e.target.closest('#cart-popup-close, .bm-popup-overlay')) close();
     });
-
-    // 4. Khởi tạo Scrollbar 
-    // handleScrollBar('.bm-cart-popup__inner'); 
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') close();
+    });
   });
-})();
-(function () {
-  document.addEventListener('DOMContentLoaded', function () {});
 })();

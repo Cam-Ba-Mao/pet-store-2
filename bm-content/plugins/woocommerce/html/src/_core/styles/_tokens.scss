@@ -1,0 +1,32 @@
+// Bộ màu, bo góc, đổ bóng dùng chung. Đổi một biến ở đây là đổi toàn bộ giao diện.
+// Màu chủ đạo còn đổi được trong Admin → Giao diện → Tùy chỉnh.
+:root {
+    // Màu chủ đạo
+    --bm-primary: #d62f2e;
+    --bm-primary-dark: #ad2322;
+    --bm-primary-soft: #fdeeed;
+    --bm-accent: #ffc53d;
+
+    // Chữ và nền
+    --bm-ink: #1d1d1f;
+    --bm-text: #4a4845;
+    --bm-muted: #6b6763;
+    --bm-line: #e7e5e2;
+    --bm-surface: #ffffff;
+    --bm-tint: #f5f5f3;
+
+    // Trạng thái
+    --bm-success: #1b7f45;
+    --bm-danger: #c62828;
+
+    // Hình khối
+    --bm-radius: 16px;
+    --bm-radius-sm: 10px;
+    --bm-pill: 999px;
+    --bm-shadow: 0 10px 30px rgba(29, 29, 31, .1);
+    --bm-space: 56px;
+
+    @media (min-width: 992px) {
+        --bm-space: 88px;
+    }
+}

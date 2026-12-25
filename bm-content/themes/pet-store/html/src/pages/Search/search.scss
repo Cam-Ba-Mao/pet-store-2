@@ -1,40 +1,11 @@
-@use "../../_core/styles/variables" as *;
-@use "../../_core/styles/mixins" as *;
-
-body {
-    &.page-template-search {
-        
-        .bm-search-product {
-            padding-bottom: 3rem;
-        }
-
-        .bm-search-blog {
-            padding-bottom: 3rem;
-        }
-    }
-    
-}
-
 .bm-search {
-    position: relative;
-    margin-top: 3rem;
-    margin-bottom: 3rem;
-    
-    .bm-title {
-        font-weight: 700;
-        font-size: 20px;
-        line-height: 1.5;
-        margin-bottom: 1rem;
-    }
+    padding-bottom: var(--bm-space);
 
-    &__head {
-        margin-bottom: 3rem;
-    }
+    &__form { max-width: 640px; }
 
-    &__form {
-        position: relative;
-        width: 100%;
-        margin-left: auto;
-        margin-right: auto;
-    }
+    &__title { margin: 44px 0 20px; }
+
+    .bm-empty { margin-top: 40px; }
+
+    .bm-pagination { margin-bottom: 0; }
 }

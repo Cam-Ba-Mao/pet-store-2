@@ -90,7 +90,7 @@ abstract class BaseController extends Controller
         echo bm_meta_tag(['charset' => 'UTF-8']);
         echo bm_meta_tag(['http-equiv' => 'X-UA-Compatible', 'content' => 'IE=edge']);
         echo bm_meta_tag(['name' => 'viewport', 'content' => 'width=device-width, initial-scale=1, shrink-to-fit=no']);
-        echo bm_meta_tag(['name' => 'theme-color', 'content' => '#b35a00']);
+        echo bm_meta_tag(['name' => 'theme-color', 'content' => apply_filters('bm_theme_color', '#b35a00')]);
         echo bm_meta_tag(['name' => 'format-detection', 'content' => 'telephone=no']);
 
         // 2. Điểm neo giao việc cho Plugin SEO xử lý (Chỉ bắn Context $this qua)

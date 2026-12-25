@@ -8,6 +8,7 @@ if (!defined('LARAVEL_START')) {
 
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\Route;
+use BmContent\Plugins\Woocommerce\Middleware\CheckPermission;
 use BmAdmin\Core\Middleware\{
     AuthMiddleware,
     SetAdminLocaleMiddleware,
@@ -20,7 +21,7 @@ class PluginServiceProvider extends ServiceProvider
         $pluginName = strtolower(basename(__DIR__));
 
         // Load route file
-        Route::middleware(['web', AuthMiddleware::class, SetAdminLocaleMiddleware::class])
+        Route::middleware(['web', AuthMiddleware::class, CheckPermission::class, SetAdminLocaleMiddleware::class])
             ->prefix('bm-admin')
             ->group(__DIR__ . '/routes/web.php');
 
@@ -39,6 +40,27 @@ class PluginServiceProvider extends ServiceProvider
 
             // 🎯 Đăng ký hook Sitemap của WooCommerce
             \BmContent\Plugins\Woocommerce\Classes\SitemapHook::init();
+
+            // Cho phép thêm sản phẩm, danh mục sản phẩm vào menu (Giao diện → Menus)
+            add_filter('menu_item_types', function ($types) {
+                return $types + [
+                    'product' => [
+                        'label' => 'Sản phẩm', 'plural' => 'Sản phẩm',
+                        'model' => \BmContent\Plugins\Woocommerce\Models\ProductModel::class,
+                        'status' => true, 'hierarchical' => false, 'translate' => 'product',
+                        'link' => fn ($item, $lang) => get_permalink($item, 'product'),
+                    ],
+                    'product_category' => [
+                        'label' => 'Danh mục sản phẩm', 'plural' => 'Danh mục sản phẩm',
+                        'model' => \BmContent\Plugins\Woocommerce\Models\ProductCategoryModel::class,
+                        'status' => false, 'hierarchical' => true, 'translate' => 'product_category',
+                        'link' => fn ($item, $lang) => url(bm_apply_lang_prefix(
+                            (get_option('product_category_base') ?: 'product-category') . '/' . $item->slug,
+                            $lang
+                        )) . '/',
+                    ],
+                ];
+            });
 
             if(!is_admin()) {
                 bm_enqueue_style('swiper',  plugin_url('woocommerce/html/dist/css/swiper-bundle.min.css'), true);

@@ -37,6 +37,7 @@
                         <p class="bm-description">Chuỗi cho đường dẫn tĩnh là phiên bản của tên hợp chuẩn với Đường dẫn (URL). Chuỗi này bao gồm chữ cái thường, số và dấu gạch ngang (-).</p>
                     </td>
                 </tr>
+                {{ do_action(TAXONOMY . '_edit_form_fields', $attribute) }}
                 <tr>
                     <th scope="row" colspan="2">
                         <button class="bm-btn-submit" name="submitted" type="submit">Cập nhật</button>

@@ -19,33 +19,35 @@ class ProductCategoryController extends BaseController
         $folderUpload = get_folder_upload(PAGENOW);
         $query = ProductCategoryModel::withCount('products')->withCount('children');
         $categoryCount = ProductCategoryModel::count();
-        $category = $query->get();
-
-        // Tìm kiếm
-        if ($request->has('search') && $request->filled('keyword')) {
-            $keyword = trim($request->input('keyword'));
-            $query->where('title', 'like', '%' . $keyword . '%');
-        }
+        $keyword = trim((string) $request->input('keyword'));
 
         if ($redirect = $this->bulkAction($request)) {
             return $redirect;
         }
 
-        // Xây flat list có indent level
-        $flatPages = $this->buildFlatList($category);
+        // Đưa từ khóa lên đường dẫn để chuyển trang không bị mất
+        if ($redirect = $this->redirectPostToGet($request, ['keyword'])) {
+            return $redirect;
+        }
+
+        // Tìm kiếm thì liệt kê thẳng (danh mục cha có thể không khớp từ khóa), còn lại xếp theo cây cha con
+        $flatPages = $keyword !== ''
+            ? $query->where('title', 'like', '%' . $keyword . '%')->orderByDesc('created_at')->get()->all()
+            : $this->buildFlatList($query->get());
 
         // Phân trang
         $currentPage = LengthAwarePaginator::resolveCurrentPage();
         $perPage = 10;
         $currentItems = array_slice($flatPages, ($currentPage - 1) * $perPage, $perPage);
         $paginatedItems = new LengthAwarePaginator($currentItems, count($flatPages), $perPage);
-        $paginatedItems->withPath(url()->current());
+        $paginatedItems->withPath(url()->current())->appends($request->only('keyword'));
 
         \BmContent\Plugins\Woocommerce\Classes\ProductCategoryTableHook::init();
 
         return view('woocommerce::category.index', [
             'data' => $paginatedItems,
             'categoryCount' => $categoryCount,
+            'categories' => ProductCategoryModel::orderBy('title')->get(['id', 'title']),
             'folderUpload' => $folderUpload,
         ]);
     }
@@ -57,8 +59,6 @@ class ProductCategoryController extends BaseController
             'slug' => 'nullable|unique:bm_product_categories,slug',
             'description'   => 'nullable|string',
             'thumbnail'   => 'nullable|string',
-            'lang' => 'required|string|max:5',
-            'translation_group' => 'nullable|integer',
             'parent_id' => 'nullable|exists:bm_product_categories,id',
         ]);
 
@@ -72,9 +72,9 @@ class ProductCategoryController extends BaseController
         $category = ProductCategoryModel::create([
             'title' => $validated['title'],
             'slug' => $slug,
-            'thumbnail' => $validated['thumbnail'],
-            'parent_id' => $validated['parent_id'],
-            'description' => $validated['description'],
+            'thumbnail' => $validated['thumbnail'] ?? null,
+            'parent_id' => $validated['parent_id'] ?? null,
+            'description' => $validated['description'] ?? null,
         ]);
 
         // ==============================
@@ -102,8 +102,6 @@ class ProductCategoryController extends BaseController
             'slug' => 'nullable|unique:bm_product_categories,slug,' . $id, // bỏ qua slug hiện tại
             'description'   => 'nullable|string',
             'thumbnail'   => 'nullable|string',
-            'lang' => 'required|string|max:5',
-            'translation_group' => 'nullable|integer',
             'parent_id' => 'nullable|exists:bm_product_categories,id',
         ]);
 
@@ -125,9 +123,9 @@ class ProductCategoryController extends BaseController
         $category->update([
             'title' => $validated['title'],
             'slug' => $slug,
-            'thumbnail' => $validated['thumbnail'],
-            'parent_id' => $validated['parent_id'] ?: null,
-            'description' => $validated['description'],
+            'thumbnail' => $validated['thumbnail'] ?? null,
+            'parent_id' => $validated['parent_id'] ?? null,
+            'description' => $validated['description'] ?? null,
         ]);
 
         return redirect(admin_url(TAXONOMY))->with('success', 'Chuyên mục đã được cập nhật.');

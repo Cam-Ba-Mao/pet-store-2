@@ -41,8 +41,8 @@
                 <td>
                     <select class="bm-form-control flag_list" name="icon" id="flag_list">
                         <option value="" disabled selected>-- Chọn cờ --</option>
-                        @foreach(getFlagList() as $language)
-                        <option value="{{ $language->icon }}" data-lang-img="{{ plugin_url('bm-lang/assets/images/flags/').$language->icon }}" @selected($language->icon == $lang->icon)>{{ $language->name }}</option>
+                        @foreach(getFlagList() as $icon => $name)
+                        <option value="{{ $icon }}" data-lang-img="{{ plugin_url('bm-lang/assets/images/flags/' . $icon) }}" @selected($icon === $lang->icon)>{{ $name }}</option>
                         @endforeach
                     </select>
                 </td>

@@ -62,31 +62,26 @@ class LangTableHook
                 break;
                 
             case 'code':
-                echo $lang->code ?? '-';
+                echo e($lang->code);
                 break;
 
             case 'locale':
-                echo $lang->locale ?? '-';
+                echo e($lang->locale);
                 break;
 
             case 'icon':
-                echo '<img src="'.plugin_url('bm-lang/assets/images/flags/').$lang->icon.'" width="16" height="11" alt="'.$lang->code.'">';
+                echo '<img src="' . e(pll_flag_url($lang)) . '" width="16" height="11" alt="' . e($lang->code) . '">';
                 break;
             
             case 'default':
-                if ($lang->is_default == 1) {
-                    echo 'Mặc định';
-                } else {
-                    echo '-';
-                }
+                echo $lang->is_default ? 'Mặc định' : '-';
                 break;
             
             case 'status':
-                if ($lang->status == 1) {
-                    echo '<span style="background: #e2f6ed; color: #15803d; padding: 3px 8px; border-radius: 12px; font-size: 12px; font-weight: bold;">Hoạt động</span>';
-                } else {
-                    echo '<span style="background: #fde8e8; color: #9b1c1c; padding: 3px 8px; border-radius: 12px; font-size: 12px; font-weight: bold;">Tạm ngưng</span>';
-                }
+                [$style, $label] = $lang->status
+                    ? ['background: #e2f6ed; color: #15803d;', 'Hoạt động']
+                    : ['background: #fde8e8; color: #9b1c1c;', 'Tạm ngưng'];
+                echo '<span style="' . $style . ' padding: 3px 8px; border-radius: 12px; font-size: 12px; font-weight: bold;">' . $label . '</span>';
                 break;
             
             case 'date':

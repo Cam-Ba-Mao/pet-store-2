@@ -138,6 +138,8 @@ class AdminHook {
         $map = [
             'post/category'  => ['post_category', 'index'],
             'post/tag'       => ['post_tag', 'index'],
+            'product/category'   => ['product_category', 'index'],
+            'product/attributes' => ['product_attributes', 'index'],
             'email-template' => ['email_template', 'index'],
             'payment-method' => ['payment-method', 'index'],
         ];

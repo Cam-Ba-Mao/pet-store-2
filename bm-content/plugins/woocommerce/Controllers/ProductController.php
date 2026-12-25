@@ -172,7 +172,7 @@ class ProductController extends BaseController
                     foreach ($variationData['attributes'] as $attributeId => $attributeValueId) {
                         $value = ProductAttributeValueModel::find($attributeValueId);
                         if ($value) {
-                            $attributeNames[] = Str::upper(Str::slug($value->name, '-'));
+                            $attributeNames[] = Str::upper(Str::slug($value->value, '-'));
                         }
                     }
 
@@ -397,7 +397,7 @@ class ProductController extends BaseController
                     foreach ($variationData['attributes'] as $attributeId => $attributeValueId) {
                         $value = ProductAttributeValueModel::find($attributeValueId);
                         if ($value) {
-                            $attributeNames[] = Str::upper(Str::slug($value->name, '-')); // VD: RED, S
+                            $attributeNames[] = Str::upper(Str::slug($value->value, '-')); // VD: RED, S
                         }
                     }
                     $variationData['sku'] = $product->sku . '-' . implode('-', $attributeNames);

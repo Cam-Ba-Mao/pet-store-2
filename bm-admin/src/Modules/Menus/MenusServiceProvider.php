@@ -29,13 +29,7 @@ class MenusServiceProvider extends ServiceProvider
         // Load migrations
         $this->loadMigrationsFrom(__DIR__ . '/Database/Migrations');
 
-        app()->booted(function () use ($moduleName) {
-            if (is_admin()) {
-                // 🔹 Only load hook when needed (performance)
-                if(PAGENOW === $moduleName) {
-                    
-                }
-            }
-        });
+        // Tùy chọn "Tự động thêm trang mới" của từng menu
+        add_action('save_post', [\BmAdmin\Modules\Menus\Classes\NavMenu::class, 'autoAddPage'], 10, 3);
     }
 }

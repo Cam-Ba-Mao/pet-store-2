@@ -6,7 +6,7 @@
 </div>
 <div class="bm-admin-content">
     {!! bm_admin_notice() !!}
-    <form action="{{ admin_url(TAXONOMY, 'update', ['attributeId' => $attribute->id, 'valueId' => $value->id], TYPENOW) }}" method="post">
+    <form action="{{ admin_url('product/attributes/value', 'update', ['attributeId' => $attribute->id, 'valueId' => $value->id], TYPENOW) }}" method="post">
         @csrf
         @method('PUT')
         <table class="bm-form-table">

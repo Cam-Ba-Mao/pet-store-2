@@ -16,7 +16,6 @@
                     <span class="slider round"></span>
                 </label>
             </div>
-            <!-- End div.bm-form-field-->
         </div>
         <div class="bm-submit-container">
             <button class="bm-btn-submit" name="submitted" type="submit">Lưu thay đổi</button>

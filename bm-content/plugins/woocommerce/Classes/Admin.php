@@ -12,9 +12,16 @@ use Illuminate\Support\Facades\Schema;
 class Admin {
     public static function init() {            
         add_filter('admin_menu', [self::class, 'register_admin_menu']);               
+        add_filter('bm_admin_modules_default_actions', [self::class, 'modules_default_actions']);
         add_filter('dashboard_stat_counters', [self::class, 'dashboard_stat_counters']);               
         add_filter('bm_admin_notice_stream_hooks', [self::class, 'bm_admin_notice_stream_hooks'], 10, 2);   
                  
+    }
+
+    /** Thêm quyền vào trang Cài đặt sản phẩm */
+    public static function modules_default_actions($actions) {
+        $actions['product'][] = 'setting';
+        return $actions;
     }
 
     public static function bm_admin_notice_stream_hooks($hooks, $userId) {

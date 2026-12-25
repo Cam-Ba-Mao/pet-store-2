@@ -30,10 +30,10 @@
                 </tr>
                 <tr>
                     <th scope="row">
-                        <label for="parentid">Danh mục cha</label>
+                        <label for="parent_id">Danh mục cha</label>
                     </th>
                     <td>
-                        <select class="bm-form-control" name="parentid" id="parentid">
+                        <select class="bm-form-control" name="parent_id" id="parent_id">
                             <option value="" selected="selected">(Không có cha mẹ)</option>
                             @foreach($categories as $cat)
                                 @if ($cat->id != $category->id)

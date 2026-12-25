@@ -64,7 +64,7 @@ class PaymentMethodController extends BaseController
 
         if ($request->filled('keyword')) {
             $keyword = trim($request->input('keyword'));
-            $query->where('title', 'like', '%' . $keyword . '%');
+            $query->where('name', 'like', '%' . $keyword . '%');
         }
 
         $data = $query->paginate(20);

@@ -6,6 +6,7 @@ if (!defined('LARAVEL_START')) {
     exit('403 Forbidden');
 }
 
+use BmAdmin\Modules\Menus\Classes\NavMenu;
 use Illuminate\Database\Eloquent\Model;
 
 class MenuModel extends Model
@@ -13,7 +14,8 @@ class MenuModel extends Model
     protected $table = 'bm_menus';
     protected $fillable = [
         'title', 'icon', 'class', 'target', 'slug', 'parent_id', 'menu_order', 
-        'active', 'location', 'lang', 'type', 'object_id'
+        'active', 'location', 'lang', 'type', 'object_id',
+        'attr_title', 'rel', 'description'
     ];
 
     public function children()
@@ -34,33 +36,18 @@ class MenuModel extends Model
         $originalSlug = $this->slug ?? '#';
         $hasTrailingSlash = str_ends_with($originalSlug, '/'); // Kiểm tra trong DB có kết thúc bằng / hay không
 
-        $finalUrl = '#';
-
-        switch ($this->type) {
-            case 'page':
-                $page = \BmAdmin\Modules\Page\Models\PageModel::find($this->object_id);
-                $finalUrl = $page ? get_permalink($page, 'page') : '#';
-                break;
-                
-            case 'post':
-                $post = \BmAdmin\Modules\Post\Models\PostModel::find($this->object_id);
-                $finalUrl = $post ? get_permalink($post, 'post') : '#';
-                break;
-
-            case 'category':
-                $category = \BmAdmin\Modules\Post\Models\PostCategoryModel::find($this->object_id);
-                $finalUrl = $category ? get_category_link($category, $useLang) : '#';
-                break;
-                
-            case 'custom':
-            default:
-                if ($originalSlug !== '#' && !str_contains($originalSlug, '://') && function_exists('bm_apply_lang_prefix')) {
-                    $finalUrl = url(bm_apply_lang_prefix($originalSlug, $useLang));
-                } else {
-                    $finalUrl = $originalSlug;
-                }
-                break;
+        if ($this->type !== 'custom') {
+            return NavMenu::objectUrl($this->type, $this->object_id, $useLang);
         }
+
+        // Neo (#abc), tel:, mailto:, //cdn... giữ nguyên, không thêm tên miền hay tiền tố ngôn ngữ
+        if (preg_match('~^(#|//|[a-z][a-z0-9+.-]*:)~i', $originalSlug)) {
+            return $originalSlug;
+        }
+
+        $finalUrl = function_exists('bm_apply_lang_prefix')
+            ? url(bm_apply_lang_prefix($originalSlug, $useLang))
+            : $originalSlug;
 
         // Nếu trong DB có slash cuối và URL sinh ra không phải '#' thì đảm bảo giữ lại dấu slash '/'
         if ($hasTrailingSlash && $finalUrl !== '#' && !str_ends_with($finalUrl, '/')) {

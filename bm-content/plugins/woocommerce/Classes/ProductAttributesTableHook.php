@@ -107,7 +107,7 @@ class ProductAttributesTableHook {
 
     public static function manage_row_actions_column($column)
     {
-        $column = 'name';
+        $column = 'title';
         return $column;
     }
 }

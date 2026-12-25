@@ -1,4 +1,3 @@
-<!-- resources/views/admin/language/edit.blade.php -->
 @extends('admin::layouts.admin_layout')
 @section('title', 'Chỉnh sửa / Dịch')
 @section('content')
@@ -31,7 +30,6 @@
                     @endforeach
                 </select>
             </div>
-            <!-- End div.bm-form-field-->
             <div class="bm-form-field">
                 <label class="bm-field-label" for="file">File</label>
                 <select name="file" id="file" class="bm-form-control" onchange="document.getElementById('filter-lang-file-form').submit();">
@@ -42,14 +40,13 @@
                     @endforeach
                 </select>
             </div>
-            <!-- End div.bm-form-field-->
         </div>
     </form>
     <form method="POST" action="{{ admin_url('bm-lang/translate', 'save') }}">
         @csrf
         
         @if(!empty($headerComment))
-            <textarea name="header_comment" readonly class="bm-form-control" rows="4" style="font-family: monospace; margin-bottom: 15px; background: #f8f9fa;">{{ $headerComment }}</textarea>
+            <textarea readonly class="bm-form-control" rows="4" style="font-family: monospace; margin-bottom: 15px; background: #f8f9fa;">{{ $headerComment }}</textarea>
         @endif
 
         <input type="hidden" name="lang" value="{{ $lang }}">

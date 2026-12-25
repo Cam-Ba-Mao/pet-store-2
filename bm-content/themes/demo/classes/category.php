@@ -8,14 +8,13 @@ class PageCategory
 
     public static function pageBlogContent($id = null)
     {
-        $pageData = [];
-        $pageACF = [];
+        $data = [];
+        $dataACF = [];
 
         if ($id) {
             $pageModel = get_page($id);
             $data = $pageModel ? $pageModel->toArray() : [];
 
-            $dataACF = [];
             if (function_exists('get_fields')) {
                 $fields = get_fields($id);
                 if (is_array($fields)) {

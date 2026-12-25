@@ -10,6 +10,9 @@ DirectoryIndex index.php index.html
     
     # Chặn folder config
     RewriteRule ^config/ - [F,L]
+
+    # Chặn folder cache (thumbnail chỉ được trả qua thumb.php)
+    RewriteRule ^cache/ - [F,L]
     
     # Chặn các file nhạy cảm dạng .env, .git, .log
     RewriteRule ^(\.git|\.env|\.htaccess|.*\.log) - [F,L]

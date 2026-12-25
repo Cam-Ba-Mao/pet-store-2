@@ -20,27 +20,30 @@ class PostCategoryController extends BaseController
         $query = PostCategoryModel::withCount('posts')->withCount('children');
         $query = apply_filters('admin_' . TAXONOMY . '_query', $query, $request);
         $categoryCount = PostCategoryModel::count();
-        $category = $query->get();
-
-        // Tìm kiếm
-        if ($request->has('search') && $request->filled('keyword')) {
-            $keyword = trim($request->input('keyword'));
-            $query->where('title', 'like', '%' . $keyword . '%');
-        }
+        $keyword = trim((string) $request->input('keyword'));
 
         if ($redirect = $this->bulkAction($request)) {
             return $redirect;
         }
 
-        // Xây flat list có indent level
-        $flatPages = $this->buildFlatList($category);
+        // Đưa từ khóa lên đường dẫn để chuyển trang không bị mất
+        if ($redirect = $this->redirectPostToGet($request, ['keyword'])) {
+            return $redirect;
+        }
+
+        $categories = $query->get();
+
+        // Tìm kiếm thì liệt kê thẳng (danh mục cha có thể không khớp từ khóa), còn lại xếp theo cây cha con
+        $flatPages = $keyword !== ''
+            ? $query->where('title', 'like', '%' . $keyword . '%')->orderByDesc('created_at')->get()->all()
+            : $this->buildFlatList($categories);
 
         // Phân trang
         $currentPage = LengthAwarePaginator::resolveCurrentPage();
         $perPage = 20;
         $currentItems = array_slice($flatPages, ($currentPage - 1) * $perPage, $perPage);
         $paginatedItems = new LengthAwarePaginator($currentItems, count($flatPages), $perPage);
-        $paginatedItems->withPath(url()->current());
+        $paginatedItems->withPath(url()->current())->appends($request->only('keyword'));
         $folderUpload = get_folder_upload();
 
         \BmAdmin\Modules\Post\Classes\PostCategoryTableHook::init();
@@ -48,6 +51,7 @@ class PostCategoryController extends BaseController
         return view('post::category.index', [
             'data' => $paginatedItems,
             'categoryCount' => $categoryCount,
+            'categories' => $categories->sortBy('title'),
             'folderUpload' => $folderUpload,
         ]);
     }

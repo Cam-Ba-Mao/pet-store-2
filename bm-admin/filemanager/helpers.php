@@ -149,25 +149,30 @@ function format_bytes($bytes, $precision = 2) {
  */
 function check_base_url_validity() {
     // Chỉ kiểm tra khi đang bật chế độ DEBUG
-    if (!defined('DEBUG') || DEBUG !== true) return true;
+    if (!defined('DEBUG') || DEBUG !== true) return ['valid' => true];
 
+    $docRoot   = realpath($_SERVER['DOCUMENT_ROOT'] ?? '');
+    $uploadDir = realpath(UPLOAD_DIR);
+    if (!$docRoot || !$uploadDir) return ['valid' => true];
+
+    $docRoot   = rtrim(str_replace('\\', '/', $docRoot), '/');
+    $uploadDir = str_replace('\\', '/', $uploadDir);
+
+    // uploads nằm ngoài gốc web (Alias, symlink...) -> không suy ra được URL nên bỏ qua
+    if (stripos($uploadDir . '/', $docRoot . '/') !== 0) return ['valid' => true];
+
+    // URL đúng = domain + vị trí thật của UPLOAD_DIR tính từ gốc web
     $protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? "https://" : "http://";
     $host     = $_SERVER['HTTP_HOST'] ?? 'localhost';
-    
-    // Lấy thư mục gốc hiện tại mà script đang chạy (Ví dụ: /Note-Code/Media)
-    $scriptDir = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME']));
-    
-    // Kiểm tra xem BASE_URL có chứa đúng host và path tương đối hay không
-    // Ví dụ: BASE_URL đúng phải bắt đầu bằng http://localhost/Note-Code/Media/...
-    $expectedBasePath = $protocol . $host . $scriptDir;
-    
-    if (strpos(BASE_URL, $expectedBasePath) === false) {
+    $expected = $protocol . $host . substr($uploadDir, strlen($docRoot));
+
+    if (rtrim(BASE_URL, '/') !== $expected) {
         return [
             'valid' => false,
-            'message' => "Lỗi cấu hình BASE_URL: Đang đặt là \"" . BASE_URL . "\" nhưng thực tế phải bắt đầu bằng \"" . $expectedBasePath . "/uploads\"."
+            'message' => "Lỗi cấu hình BASE_URL: Đang đặt là \"" . BASE_URL . "\" nhưng thực tế phải là \"" . $expected . "\"."
         ];
     }
-    
+
     return ['valid' => true];
 }
 
@@ -203,15 +208,6 @@ function scan_directory($subpath = '') {
             $fileType = 'audio';
         }
 
-        // Tính kích thước hình ảnh (width x height)
-        $dim = '-';
-        if ($fileType === 'image' && $ext !== 'svg' && file_exists($fullPath)) {
-            $imgInfo = @getimagesize($fullPath);
-            if ($imgInfo && isset($imgInfo[0], $imgInfo[1])) {
-                $dim = $imgInfo[0] . 'x' . $imgInfo[1];
-            }
-        }
-
         // Tạo URL tuyệt đối không bị dính chữ /root/
         $relUrlPath = ($cleanPath ? $cleanPath . '/' : '') . $file;
         $fileUrl = $isDir ? '' : BASE_URL . '/' . ltrim($relUrlPath, '/');
@@ -222,12 +218,143 @@ function scan_directory($subpath = '') {
             'name'     => $file,
             'ext'      => $ext,
             'size'     => $isDir ? '-' : format_bytes(filesize($fullPath)),
-            'dim'      => $dim, 
+            'dim'      => '-', // Được điền sau khi phân trang (add_image_details)
             'date'     => date('y-m-d', filemtime($fullPath)),
-            'url'      => $fileUrl
+            'url'      => $fileUrl,
+            'ver'      => $isDir ? '' : thumb_version($fullPath) // Dùng để hiển thị đúng bản mới nhất
         ];
     }
     return $items;
+}
+
+/**
+ * Bổ sung kích thước và URL thumbnail cho các ảnh của TRANG HIỆN TẠI.
+ * Gọi sau khi phân trang để không phải mở toàn bộ ảnh trong thư mục.
+ */
+function add_image_details($items, $subpath = '') {
+    $cleanPath = sanitize_path($subpath);
+    $dir = get_real_path($cleanPath);
+
+    foreach ($items as &$item) {
+        if ($item['fileType'] !== 'image' || $item['ext'] === 'svg') continue;
+
+        $fullPath = $dir . DIRECTORY_SEPARATOR . $item['name'];
+        $info = @getimagesize($fullPath);
+        if (!$info) continue;
+
+        $item['dim'] = $info[0] . 'x' . $info[1];
+
+        $relPath = ($cleanPath ? $cleanPath . '/' : '') . $item['name'];
+        if (needs_thumbnail($fullPath, $info) && get_real_path($relPath) === realpath($fullPath)) {
+            $item['thumb'] = 'thumb.php?' . http_build_query([
+                'f' => $relPath,
+                'v' => thumb_version($fullPath)
+            ]);
+        }
+    }
+    unset($item);
+
+    return $items;
+}
+
+// Ảnh có cần (và có thể) tạo thumbnail không? Nếu không, giao diện dùng ảnh gốc
+function needs_thumbnail($fullPath, $info) {
+    // GIF giữ ảnh gốc để không mất ảnh động
+    $loaders = [
+        IMAGETYPE_JPEG => 'imagecreatefromjpeg',
+        IMAGETYPE_PNG  => 'imagecreatefrompng',
+        IMAGETYPE_WEBP => 'imagecreatefromwebp'
+    ];
+    if (!function_exists('imagewebp') || !isset($loaders[$info[2]]) || !function_exists($loaders[$info[2]])) {
+        return false;
+    }
+
+    // Ảnh vốn đã nhỏ
+    if (max($info[0], $info[1]) <= THUMB_SIZE && filesize($fullPath) <= 30 * 1024) {
+        return false;
+    }
+
+    // Ảnh quá lớn so với bộ nhớ PHP (GD cần khoảng 5 byte mỗi pixel, x2 khi xoay theo EXIF)
+    $limit = ini_parse_quantity(ini_get('memory_limit'));
+    return $limit <= 0 || $info[0] * $info[1] * 10 < $limit - memory_get_usage() - 16 * 1024 * 1024;
+}
+
+// Đổi mỗi khi file gốc thay đổi -> URL thumbnail đổi theo, trình duyệt không dùng ảnh cũ
+function thumb_version($fullPath) {
+    return filemtime($fullPath) . '-' . filesize($fullPath);
+}
+
+// Tiền tố file cache của một ảnh: <THUMB_DIR>/ab/<sha1>
+function thumb_prefix($fullPath) {
+    $rel = substr(str_replace('\\', '/', $fullPath), strlen(str_replace('\\', '/', realpath(UPLOAD_DIR))) + 1);
+    $hash = sha1($rel);
+    return THUMB_DIR . '/' . substr($hash, 0, 2) . '/' . $hash;
+}
+
+/**
+ * Trả về đường dẫn thumbnail WebP (tạo mới nếu chưa có), false nếu không tạo được
+ */
+function get_thumbnail($fullPath) {
+    $prefix = thumb_prefix($fullPath);
+    $dest = $prefix . '-' . thumb_version($fullPath) . '-' . THUMB_SIZE . '.webp';
+    if (is_file($dest)) return $dest;
+
+    $info = @getimagesize($fullPath);
+    if (!$info || !needs_thumbnail($fullPath, $info)) return false;
+
+    $src = @imagecreatefromstring(file_get_contents($fullPath));
+    if (!$src) return false;
+
+    [$w, $h] = $info;
+    $scale = min(1, THUMB_SIZE / max($w, $h));
+    $tw = max(1, (int)round($w * $scale));
+    $th = max(1, (int)round($h * $scale));
+
+    $thumb = imagecreatetruecolor($tw, $th);
+    imagealphablending($thumb, false);
+    imagesavealpha($thumb, true);
+    imagecopyresampled($thumb, $src, 0, 0, 0, 0, $tw, $th, $w, $h);
+    unset($src);
+
+    // Trình duyệt tự xoay ảnh gốc theo EXIF, thumbnail phải xoay sẵn
+    if ($info[2] === IMAGETYPE_JPEG && function_exists('exif_read_data')) {
+        $exif = @exif_read_data($fullPath);
+        $orientation = (int)($exif['Orientation'] ?? 1);
+        if (in_array($orientation, [2, 5, 7], true)) imageflip($thumb, IMG_FLIP_HORIZONTAL);
+        if ($orientation === 4) imageflip($thumb, IMG_FLIP_VERTICAL);
+        $angle = [3 => 180, 5 => 90, 6 => 270, 7 => 270, 8 => 90][$orientation] ?? 0;
+        if ($angle) $thumb = imagerotate($thumb, $angle, 0);
+    }
+
+    if (!is_dir(dirname($dest)) && !@mkdir(dirname($dest), DIR_PERMISSION, true) && !is_dir(dirname($dest))) {
+        return false;
+    }
+
+    // Ghi ra file tạm rồi đổi tên để request khác không đọc phải file dở dang
+    $tmp = $dest . '.' . bin2hex(random_bytes(4)) . '.tmp';
+    if (!@imagewebp($thumb, $tmp, 75)) {
+        @unlink($tmp);
+        return false;
+    }
+    foreach (glob($prefix . '-*.webp') ?: [] as $old) {
+        if ($old !== $dest) @unlink($old);
+    }
+    if (!@rename($tmp, $dest)) @unlink($tmp);
+
+    return is_file($dest) ? $dest : false;
+}
+
+// Xóa thumbnail của một ảnh, hoặc của mọi ảnh trong thư mục (khi xóa / đổi tên / di chuyển)
+function purge_thumbnails($target) {
+    if (is_dir($target)) {
+        foreach (array_diff(scandir($target), ['.', '..']) as $file) {
+            purge_thumbnails($target . '/' . $file);
+        }
+    } elseif (is_file($target)) {
+        foreach (glob(thumb_prefix(realpath($target)) . '-*.webp') ?: [] as $thumb) {
+            @unlink($thumb);
+        }
+    }
 }
 
 // Xóa đệ quy File / Thư mục

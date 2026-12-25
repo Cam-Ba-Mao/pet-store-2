@@ -12,7 +12,7 @@ if (!defined('BM_MEDIA_ACCESS')) {
 # ==================================================
 date_default_timezone_set('Asia/Ho_Chi_Minh');
 
-define('DEBUG', false); 
+define('DEBUG', true); 
 if (DEBUG) {
     error_reporting(E_ALL);
     ini_set('display_errors', 1);
@@ -29,6 +29,8 @@ $host     = $_SERVER['HTTP_HOST'] ?? 'localhost';
 
 define('BASE_URL', $protocol . $host . '/uploads');
 define('UPLOAD_DIR', dirname(__DIR__, 3) . '/uploads');
+define('THUMB_DIR', dirname(__DIR__, 3) . '/cache/thumbs'); // Thumbnail tự tạo, xóa lúc nào cũng được
+define('THUMB_SIZE', 300); // Cạnh dài nhất của thumbnail (px)
 
 # ==================================================
 # BẢO MẬT & PHÂN QUYỀN (Upload & Security Settings)

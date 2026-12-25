@@ -71,7 +71,7 @@ class ProductAttributeValueController extends BaseController
         $id = $request->query('attributeId');
         $value = ProductAttributeValueModel::where('attribute_id', $id)->findOrFail($valueId);
         $value->update($request->only(['value', 'sort_order']));
-        return redirect(admin_url(TAXONOMY, $id, '', TYPENOW))->with('success', 'Đã cập nhật giá trị');
+        return redirect(admin_url('product/attributes', 'value', $id))->with('success', 'Đã cập nhật giá trị');
     }
 
     public function delete(Request $request)

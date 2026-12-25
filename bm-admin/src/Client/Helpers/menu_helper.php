@@ -4,11 +4,19 @@ if (!defined('LARAVEL_START')) {
     exit('403 Forbidden');
 }
 
+use BmAdmin\Modules\Menus\Classes\NavMenu;
 use BmAdmin\Modules\Menus\Models\MenuModel; // 🟢 Thêm khai báo Model ở đầu file helper nếu chưa có
 
 if (!function_exists('normalizeUrl')) {
     function normalizeUrl($url) {
         if (empty($url)) return null;
+
+        // Neo (#), tel:, mailto: và liên kết sang trang khác không bao giờ là trang đang xem
+        if (str_starts_with($url, '#')) return null;
+        if (preg_match('~^([a-z][a-z0-9+.-]*:|//)~i', $url)) {
+            $host = parse_url($url, PHP_URL_HOST);
+            if (!$host || strcasecmp($host, (string) parse_url(url('/'), PHP_URL_HOST)) !== 0) return null;
+        }
 
         // Nếu là URL tuyệt đối đầy đủ (có http/https)
         if (filter_var($url, FILTER_VALIDATE_URL)) {
@@ -18,7 +26,8 @@ if (!function_exists('normalizeUrl')) {
             $path = parse_url(url($url), PHP_URL_PATH);
         }
 
-        if ($path === null) return null;
+        if ($path === false) return null;
+        $path ??= '/'; // Trang chủ không có dấu / cuối
 
         $path = '/' . trim($path, '/');
         return $path === '/' ? '/' : rtrim($path, '/');
@@ -77,10 +86,18 @@ if (!function_exists('renderMenu')) {
             $targetAttr = '';
             if (!empty($item->target)) {
                 $targetAttr = ' target="' . htmlspecialchars($item->target) . '"';
-                // Nếu target là _blank thì bổ sung rel bảo mật (tùy chọn nhưng khuyến khích)
-                if ($item->target === '_blank') {
-                    $targetAttr .= ' rel="noopener noreferrer"';
-                }
+            }
+
+            // rel: giá trị nhập trong quản trị, thêm noopener noreferrer khi mở thẻ mới
+            $rel = preg_split('/\s+/', trim((string) $item->rel), -1, PREG_SPLIT_NO_EMPTY);
+            if ($item->target === '_blank') {
+                $rel = array_unique(array_merge($rel, ['noopener', 'noreferrer']));
+            }
+            if ($rel) {
+                $targetAttr .= ' rel="' . htmlspecialchars(implode(' ', $rel)) . '"';
+            }
+            if (!empty($item->attr_title)) {
+                $targetAttr .= ' title="' . htmlspecialchars($item->attr_title) . '"';
             }
 
             // 3. XỬ LÝ ICON (Hỗ trợ cả dạng Class font như FontAwesome hoặc Ảnh upload)
@@ -97,7 +114,7 @@ if (!function_exists('renderMenu')) {
 
             echo '<li' . $liClassAttr . '>';
             // Render thẻ <a> gồm: URL, Target, Icon đứng trước, và Tiêu đề
-            echo '<a href="' . $menuUrl . '"' . $targetAttr . '>' . $iconHtml . htmlspecialchars($item->title) . '</a>';
+            echo '<a href="' . htmlspecialchars($menuUrl, ENT_QUOTES, 'UTF-8', false) . '"' . $targetAttr . '>' . $iconHtml . htmlspecialchars($item->title) . '</a>';
 
             if ($hasChildren) {
                 renderMenu($item->children, $currentUrl);
@@ -158,7 +175,7 @@ if (!function_exists('bm_nav_menu')) {
 
         // 🔴 ĐÃ SỬA: Chuyển đổi từ DB::table sang Eloquent MenuModel để sử dụng được hàm getUrlAttribute()
         $menus = MenuModel::where('active', 1)
-            ->where('location', $themeLocation)
+            ->where('location', NavMenu::forLocation($themeLocation, $lang))
             ->where('lang', $lang)
             ->orderBy('menu_order')
             ->get(); // Không dùng ->toArray() nữa, giữ nguyên Collection chứa các Instance Object của Model

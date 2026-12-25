@@ -23,7 +23,6 @@ Route::get('bm-lang/check-duplicates', [LangController::class, 'checkDuplicates'
 Route::post('bm-lang/fix-duplicates', [LangController::class, 'fixDuplicates']);
 
 // Translate
-Route::get('bm-lang/translate', [TranslateController::class, 'index']);
 Route::get('bm-lang/translate/edit', [TranslateController::class, 'edit']);
 Route::post('bm-lang/translate/save', [TranslateController::class, 'save']);
 Route::post('bm-lang/translate/sync', [TranslateController::class, 'sync']);

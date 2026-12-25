@@ -25,10 +25,10 @@
                     </div>
                     <!-- End div.bm-form-field-->
                     <div class="bm-form-field">
-                        <label class="bm-field-label" for="parentid">{{ __('admin::global.Cha mẹ') }}</label>
-                        <select class="bm-form-control" name="parentid" id="parentid">
+                        <label class="bm-field-label" for="parent_id">{{ __('admin::global.Cha mẹ') }}</label>
+                        <select class="bm-form-control" name="parent_id" id="parent_id">
                             <option value="" selected="selected">(Không có cha mẹ)</option>
-                            @foreach($data as $cat)
+                            @foreach($categories as $cat)
                                 <option value="{{ $cat->id }}">{{ $cat->title}}</option>
                             @endforeach
                         </select>
@@ -56,7 +56,7 @@
                 <input type="hidden" name="action" value="">
                 <div class="posts-filter">
                     <div class="search-box">
-                        <input class="bm-form-control" type="text" name="keyword" value="">
+                        <input class="bm-form-control" type="text" name="keyword" value="{{ request('keyword') }}">
                         <input class="bm-btn" type="submit" name="search" value="{{ __('post::category.Tìm chuyên mục') }}">
                     </div>
                 </div>

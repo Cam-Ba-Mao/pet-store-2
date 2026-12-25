@@ -8,7 +8,6 @@ if (!defined('LARAVEL_START')) {
 
 use Closure;
 use Illuminate\Support\Facades\App;
-use Illuminate\Support\Facades\DB; // 🔥 Thêm Facade DB để truy vấn bảng dịch thuật
 use Carbon\Carbon;
 
 class SetFrontendLocaleMiddleware
@@ -16,34 +15,18 @@ class SetFrontendLocaleMiddleware
     public function handle($request, Closure $next)
     {
         $path = $request->path();
-        $extension = strtolower(pathinfo($path, PATHINFO_EXTENSION));
 
-        // 🔥 BỔ SUNG: Chặn luôn thư mục uploads và đuôi file bị gõ sai kiểu .png2
-        $isUploadFolder = str_starts_with($path, 'uploads/');
-        $hasInvalidImageExt = preg_match('/\.(png|jpe?g|gif|webp|svg|ico)[a-z0-9]+$/i', $path);
-
+        // File tĩnh không tồn tại (kể cả đuôi ảnh gõ sai kiểu .png2) thì trả 404 ngay, không đi vào router
         if (
-            (!empty($extension) && in_array($extension, ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'ico', 'css', 'js', 'pdf', 'zip'])) 
-            || $isUploadFolder 
-            || $hasInvalidImageExt
+            str_starts_with($path, 'uploads/')
+            || preg_match('/\.(?:css|js|pdf|zip|(?:png|jpe?g|gif|webp|svg|ico)[a-z0-9]*)$/i', $path)
         ) {
             abort(404);
         }
 
-        $firstSegment = $request->segment(1);
-
-        // Lấy dữ liệu tổng hợp từ 1 key cache duy nhất
-        $pllData = pll_get_languages_data();
-
-        $defaultLang = $pllData['default_code'];
-        $otherLangCodes = $pllData['other_codes'];
-
-        // Nếu segment đầu tiên nằm trong danh sách ngôn ngữ phụ
-        if (in_array($firstSegment, $otherLangCodes)) {
-            $lang = $firstSegment;
-        } else {
-            $lang = $defaultLang;
-        }
+        $languages = pll_get_languages_data();
+        $segment   = $request->segment(1);
+        $lang      = in_array($segment, $languages['other_codes'], true) ? $segment : $languages['default_code'];
 
         App::setLocale($lang);
         session(['frontend_locale' => $lang]);

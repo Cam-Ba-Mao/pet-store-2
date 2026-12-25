@@ -1,5 +1,20 @@
 "use strict";
 
+function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
+function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
+function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
+function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
+function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
+function _slicedToArray(r, e) { return _arrayWithHoles(r) || _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest(); }
+function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (null != t) { var e, n, i, u, a = [], f = !0, o = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; f = !1; } else for (; !(f = (e = i.call(t)).done) && (a.push(e.value), a.length !== l); f = !0); } catch (r) { o = !0, n = r; } finally { try { if (!f && null != t.return && (u = t.return(), Object(u) !== u)) return; } finally { if (o) throw n; } } return a; } }
+function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
+function _toConsumableArray(r) { return _arrayWithoutHoles(r) || _iterableToArray(r) || _unsupportedIterableToArray(r) || _nonIterableSpread(); }
+function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
+function _iterableToArray(r) { if ("undefined" != typeof Symbol && null != r[Symbol.iterator] || null != r["@@iterator"]) return Array.from(r); }
+function _arrayWithoutHoles(r) { if (Array.isArray(r)) return _arrayLikeToArray(r); }
+function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
 function _readOnlyError(r) { throw new TypeError('"' + r + '" is read-only'); }
 function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
 (function () {
@@ -3130,424 +3145,673 @@ document.addEventListener('DOMContentLoaded', function () {
 (function () {
   "use strict";
 
-  // 1. Tính năng tìm kiếm trực tiếp (Live Search) ở cột trái
-  function handleLiveSearch() {
-    var searchInputs = document.querySelectorAll('.search-source-input');
-    searchInputs.forEach(function (input) {
-      ['input', 'search'].forEach(function (eventType) {
-        input.addEventListener(eventType, function () {
-          var keyword = this.value.toLowerCase().trim();
-          var targetId = this.getAttribute('data-target');
-          var container = document.getElementById(targetId);
-          if (!container) return;
-          var labels = container.querySelectorAll('label');
-          labels.forEach(function (label) {
-            var title = label.getAttribute('data-title') || '';
-            label.style.display = title.includes(keyword) ? 'block' : 'none';
-          });
-        });
-      });
-    });
-  }
+  // Màn hình Menu, hoạt động theo nav-menu.js của WordPress:
+  // mọi thay đổi chỉ nằm trên trang cho tới khi nhấn "Lưu menu".
+  var INDENT = 30;
+  var MAX_DEPTH = 11;
+  document.addEventListener('DOMContentLoaded', function () {
+    var frame = document.getElementById('nav-menus-frame');
+    if (!frame) return;
+    var list = document.getElementById('menu-to-edit');
+    var form = document.getElementById('update-nav-menu');
+    initScreenOptions();
+    initSources();
+    if (!list) return; // Đang ở màn hình tạo menu mới
 
-  // 2. Thêm vào menu (Trang, Bài viết, Danh mục, Tag)
-  window.addToMenu = function (type) {
-    var checkboxes = document.querySelectorAll("input[name=\"menu_items[]\"][data-type=\"".concat(type, "\"]:checked"));
-    if (checkboxes.length === 0) {
-      alert('Vui lòng chọn ít nhất một mục để thêm!');
-      return;
+    var dirty = false;
+    var newId = 0;
+
+    /* ------------------------------------------------ Cây menu */
+
+    var items = function items() {
+      return Array.from(list.querySelectorAll(':scope > .menu-item'));
+    };
+    var depthOf = function depthOf(li) {
+      return parseInt(li.dataset.depth, 10) || 0;
+    };
+    var field = function field(li, name) {
+      return li.querySelector("[data-field=\"".concat(name, "\"]"));
+    };
+    var titleOf = function titleOf(li) {
+      return field(li, 'title').value.trim() || li.querySelector('.menu-item-original a').textContent || '(không có tiêu đề)';
+    };
+    function setDepth(li, depth) {
+      li.classList.remove("menu-item-depth-".concat(depthOf(li)));
+      li.dataset.depth = depth;
+      li.classList.add("menu-item-depth-".concat(depth));
     }
-    var urlParams = new URLSearchParams(window.location.search);
-    var location = urlParams.get('location') || 'header';
-    var lang = urlParams.get('lang') || 'vi';
-    checkboxes.forEach(function (checkbox) {
-      saveMenuItem({
-        title: checkbox.getAttribute('data-title'),
-        type: type,
-        object_id: checkbox.value,
-        location: location,
-        lang: lang,
-        slug: '#'
-      });
-    });
-  };
 
-  // 3. Thêm Custom Link
-  window.addCustomLinkToMenu = function () {
-    var url = document.getElementById('custom-menu-url').value;
-    var title = document.getElementById('custom-menu-title').value;
-    if (!title || !url) {
-      alert('Vui lòng nhập đầy đủ Tiêu đề và URL!');
-      return;
+    // Mục và toàn bộ mục con cháu của nó
+    function branch(li) {
+      var result = [li];
+      for (var next = li.nextElementSibling; next && depthOf(next) > depthOf(li); next = next.nextElementSibling) {
+        result.push(next);
+      }
+      return result;
     }
-    var urlParams = new URLSearchParams(window.location.search);
-    var location = urlParams.get('location') || 'header';
-    var lang = urlParams.get('lang') || 'vi';
-    saveMenuItem({
-      title: title,
-      type: 'custom',
-      slug: url,
-      location: location,
-      lang: lang
-    });
-  };
+    function parentOf(li) {
+      for (var prev = li.previousElementSibling; prev; prev = prev.previousElementSibling) {
+        if (depthOf(prev) < depthOf(li)) return prev;
+      }
+      return null;
+    }
+    var siblings = function siblings(li) {
+      return items().filter(function (other) {
+        return depthOf(other) === depthOf(li) && parentOf(other) === parentOf(li);
+      });
+    };
 
-  // 4. Gọi Fetch API lưu menu
-  function saveMenuItem(data) {
-    fetch(window.menuStoreUrl, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-CSRF-TOKEN': window.bm_vars ? window.bm_vars.csrf_token : ''
+    // Chuyển cả nhánh tới trước refNode (null = cuối danh sách) với độ sâu mới
+    function moveBranch(li, refNode, depth) {
+      var nodes = branch(li);
+      var diff = depth - depthOf(li);
+      if (nodes.some(function (node) {
+        return depthOf(node) + diff > MAX_DEPTH;
+      })) return;
+      nodes.forEach(function (node) {
+        setDepth(node, depthOf(node) + diff);
+        list.insertBefore(node, refNode);
+      });
+      changed();
+    }
+    function removeItem(li) {
+      // Giống WordPress: mục con được đẩy lên một cấp chứ không bị xóa theo
+      branch(li).slice(1).forEach(function (child) {
+        return setDepth(child, depthOf(child) - 1);
+      });
+      li.remove();
+      changed();
+    }
+    function changed() {
+      dirty = true;
+      refresh();
+    }
+
+    // Cập nhật mọi thứ phụ thuộc vào vị trí của các mục
+    function refresh() {
+      var all = items();
+      form.classList.toggle('is-empty', all.length === 0);
+      all.forEach(function (li) {
+        li.querySelector('.is-submenu').hidden = depthOf(li) === 0;
+        if (li.classList.contains('is-open')) refreshControls(li);
+      });
+      refreshBulk();
+    }
+
+    // Ô chọn mục cha, thứ tự và các nút di chuyển (chỉ tính khi mục đang mở)
+    function refreshControls(li) {
+      var own = branch(li);
+      var parent = parentOf(li);
+      var group = siblings(li);
+      var index = group.indexOf(li);
+      var parentSelect = li.querySelector('[data-control="parent"]');
+      parentSelect.replaceChildren(new Option('Không có mục cha', '', false, !parent));
+      items().filter(function (other) {
+        return !own.includes(other);
+      }).forEach(function (other) {
+        parentSelect.add(new Option('— '.repeat(depthOf(other)) + titleOf(other), other.dataset.id, false, other === parent));
+      });
+      var orderSelect = li.querySelector('[data-control="order"]');
+      orderSelect.replaceChildren.apply(orderSelect, _toConsumableArray(group.map(function (_, i) {
+        return new Option("".concat(i + 1, " tr\xEAn ").concat(group.length), i, false, i === index);
+      })));
+      var button = function button(name) {
+        return li.querySelector("[data-move=\"".concat(name, "\"]"));
+      };
+      var toggle = function toggle(name, visible, label) {
+        button(name).hidden = !visible;
+        if (visible && label) button(name).textContent = label;
+      };
+      toggle('up', index > 0);
+      toggle('down', index < group.length - 1);
+      toggle('top', all0() !== li);
+      toggle('in', index > 0, index > 0 ? "\u0110\u1EB7t d\u01B0\u1EDBi ".concat(titleOf(group[index - 1])) : '');
+      toggle('out', !!parent, parent ? "\u0110\u01B0a ra kh\u1ECFi ".concat(titleOf(parent)) : '');
+      li.querySelector('.menu-item-move').hidden = items().length < 2;
+    }
+    var all0 = function all0() {
+      return list.querySelector(':scope > .menu-item');
+    };
+    var afterBranch = function afterBranch(li) {
+      return branch(li).pop().nextElementSibling;
+    };
+    var moves = {
+      up: function up(li) {
+        return moveBranch(li, siblings(li)[siblings(li).indexOf(li) - 1], depthOf(li));
       },
-      body: JSON.stringify(data)
-    }).then(function (response) {
-      if (response.ok) {
-        window.location.reload();
-      } else {
-        alert('Có lỗi xảy ra khi thêm menu!');
+      down: function down(li) {
+        return moveBranch(li, afterBranch(siblings(li)[siblings(li).indexOf(li) + 1]), depthOf(li));
+      },
+      top: function top(li) {
+        return moveBranch(li, all0(), 0);
+      },
+      in: function _in(li) {
+        return moveBranch(li, afterBranch(li), depthOf(li) + 1);
+      },
+      out: function out(li) {
+        return moveBranch(li, afterBranch(parentOf(li)), depthOf(li) - 1);
       }
-    }).catch(function (error) {
-      console.error('Error:', error);
-    });
-  }
+    };
 
-  // 5. Bật/Tắt Accordion mục menu
-  window.toggleMenuAccordion = function (event, iconEl) {
-    event.stopPropagation();
-    var barEl = iconEl.closest('.menu-item-handle-box');
-    var settingsBox = barEl.querySelector('.menu-item-settings');
-    if (settingsBox.style.display === 'none' || !settingsBox.style.display) {
-      settingsBox.style.display = 'block';
-      iconEl.style.transform = 'rotate(180deg)';
-    } else {
-      settingsBox.style.display = 'none';
-      iconEl.style.transform = 'rotate(0deg)';
-    }
-  };
+    /* ------------------------------------------------ Mở / sửa / xóa mục */
 
-  // 6. Xóa item menu
-  window.deleteMenuItem = function (id) {
-    if (confirm('Bạn có chắc chắn muốn xóa mục menu này không?')) {
-      var form = document.getElementById('delete-form-' + id);
-      if (form) form.submit();
-    }
-  };
-
-  // Helper: Lấy cấp độ level hiện tại dựa vào class menu-item-depth-*
-  function getItemLevel(itemLi) {
-    if (!itemLi) return 0;
-    for (var i = 0; i <= 11; i++) {
-      if (itemLi.classList.contains("menu-item-depth-".concat(i))) {
-        return i;
+    var snapshots = new WeakMap();
+    var readFields = function readFields(li) {
+      return {
+        url: field(li, 'url').value.trim(),
+        title: field(li, 'title').value.trim(),
+        target: field(li, 'target').checked ? '_blank' : '',
+        class: field(li, 'class').value.trim(),
+        attr_title: field(li, 'attr_title').value.trim(),
+        rel: field(li, 'rel').value.trim(),
+        description: field(li, 'description').value.trim()
+      };
+    };
+    function toggleItem(li, open) {
+      open = open !== null && open !== void 0 ? open : !li.classList.contains('is-open');
+      li.classList.toggle('is-open', open);
+      li.querySelector('.menu-item-toggle').setAttribute('aria-expanded', open);
+      if (open) {
+        snapshots.set(li, readFields(li));
+        refreshControls(li);
       }
     }
-    return 0;
-  }
-
-  // Helper: Gán cấp độ mới bằng class cho item
-  function setItemLevel(itemLi, level) {
-    for (var i = 0; i <= 11; i++) {
-      itemLi.classList.remove("menu-item-depth-".concat(i));
-    }
-    itemLi.classList.add("menu-item-depth-".concat(level));
-  }
-
-  // 7. Nút Thụt vào (▶)
-  window.indentMenuItem = function (btn) {
-    var itemBox = btn.closest('li.menu-item');
-    var list = document.getElementById("menu-sortable-list");
-    var items = Array.from(list.querySelectorAll('li.menu-item'));
-    var currentIndex = items.indexOf(itemBox);
-    if (currentIndex === 0) return;
-    var prevItemBox = items[currentIndex - 1];
-    var prevLevel = getItemLevel(prevItemBox);
-    var currentLevel = getItemLevel(itemBox);
-    if (currentLevel < prevLevel + 1 && currentLevel < 2) {
-      currentLevel++;
-      setItemLevel(itemBox, currentLevel);
-      validateAndSanitizeIndents();
-      updateOrdersAndParents();
-    }
-  };
-
-  // 8. Nút Thụt ra (◀)
-  window.outdentMenuItem = function (btn) {
-    var itemBox = btn.closest('li.menu-item');
-    var currentLevel = getItemLevel(itemBox);
-    if (currentLevel > 0) {
-      currentLevel--;
-      setItemLevel(itemBox, currentLevel);
-      validateAndSanitizeIndents();
-      updateOrdersAndParents();
-    }
-  };
-
-  // Chuyển vị trí DOM khi chọn lại thứ tự
-  function moveItemToSiblingIndex(targetItem, targetIndex) {
-    var list = document.getElementById("menu-sortable-list");
-    var items = Array.from(list.querySelectorAll('li.menu-item'));
-    var parentSelect = targetItem.querySelector('select[name*="[parent_id]"]');
-    var currentParentId = parentSelect ? parentSelect.value : "";
-    var siblings = items.filter(function (item) {
-      var pSelect = item.querySelector('select[name*="[parent_id]"]');
-      return (pSelect ? pSelect.value : "") === currentParentId;
-    });
-    if (siblings.includes(targetItem)) {
-      siblings.splice(siblings.indexOf(targetItem), 1);
-    }
-    siblings.splice(targetIndex, 0, targetItem);
-    if (targetIndex < siblings.length - 1) {
-      var refItem = siblings[targetIndex + 1];
-      if (refItem && refItem !== targetItem) {
-        list.insertBefore(targetItem, refItem);
-      }
-    } else {
-      var prevItem = siblings[targetIndex - 1];
-      if (prevItem && prevItem !== targetItem) {
-        list.insertBefore(targetItem, prevItem.nextSibling);
-      }
-    }
-  }
-
-  // Chuẩn hóa thụt lề
-  function validateAndSanitizeIndents() {
-    var list = document.getElementById("menu-sortable-list");
-    if (!list) return;
-    var items = Array.from(list.querySelectorAll('li.menu-item'));
-    items.forEach(function (item, index) {
-      var currentLevel = getItemLevel(item);
-      if (index === 0) {
-        setItemLevel(item, 0); // Mục đầu tiên luôn là cấp 0
-      } else {
-        var prevItem = items[index - 1];
-        var prevLevel = getItemLevel(prevItem);
-        if (currentLevel > prevLevel + 1) {
-          currentLevel = prevLevel + 1;
-          setItemLevel(item, currentLevel);
-        }
-      }
-    });
-  }
-
-  // Cập nhật cấu trúc menu, tính toán thứ tự và danh sách select
-  function updateOrdersAndParents() {
-    var list = document.getElementById("menu-sortable-list");
-    if (!list) return;
-    var items = Array.from(list.querySelectorAll('li.menu-item'));
-    var parentStack = [];
-    items.forEach(function (item) {
-      var currentLevel = getItemLevel(item);
-      var itemId = item.getAttribute('data-id');
-      var parentSelect = item.querySelector('select[name*="[parent_id]"]');
-      var titleSpan = item.querySelector('.menu-item-title');
-      parentStack[currentLevel] = itemId;
-      var targetParentId = "";
-      if (currentLevel > 0) {
-        targetParentId = parentStack[currentLevel - 1] || "";
-      }
-      if (parentSelect && parentSelect.value !== targetParentId) {
-        parentSelect.value = targetParentId;
-        parentSelect.dispatchEvent(new Event('change', {
-          bubbles: true
-        }));
-      }
-      if (titleSpan) {
-        titleSpan.querySelectorAll('.sub-indicator').forEach(function (el) {
-          return el.remove();
+    var updateTitle = function updateTitle(li) {
+      li.querySelector('.menu-item-title-text').textContent = titleOf(li);
+    };
+    list.addEventListener('click', function (e) {
+      var li = e.target.closest('.menu-item');
+      if (!li) return;
+      if (e.target.closest('.menu-item-toggle')) {
+        toggleItem(li);
+      } else if (e.target.closest('.menu-item-delete')) {
+        removeItem(li);
+      } else if (e.target.closest('.menu-item-cancel')) {
+        // Hủy: trả các ô về giá trị lúc mở rồi đóng lại
+        var old = snapshots.get(li);
+        Object.entries(old).forEach(function (_ref) {
+          var _ref2 = _slicedToArray(_ref, 2),
+            name = _ref2[0],
+            value = _ref2[1];
+          if (name === 'target') field(li, name).checked = value === '_blank';else field(li, name).value = value;
         });
-        if (currentLevel > 0) {
-          var subLabel = document.createElement('span');
-          subLabel.className = 'sub-indicator';
-          subLabel.textContent = "mục phụ";
-          titleSpan.appendChild(subLabel);
-        }
+        updateTitle(li);
+        toggleItem(li, false);
+      } else if (e.target.closest('[data-move]')) {
+        var button = e.target.closest('[data-move]');
+        moves[button.dataset.move](li);
+        if (!button.hidden) button.focus();
+        li.scrollIntoView({
+          block: 'nearest'
+        });
+      } else if (e.target.closest('.remove-thumbnail')) {
+        dirty = true;
       }
     });
-    items.forEach(function (item) {
-      var parentSelect = item.querySelector('select[name*="[parent_id]"]');
-      var currentParentId = parentSelect ? parentSelect.value : "";
-      var siblings = items.filter(function (el) {
-        var pSel = el.querySelector('select[name*="[parent_id]"]');
-        return (pSel ? pSel.value : "") === currentParentId;
-      });
-      var totalSiblings = siblings.length;
-      var siblingIndex = siblings.indexOf(item);
-      var orderSelect = item.querySelector('select[name*="[menu_order]"]');
-      var orderText = item.querySelector('.item-order-text');
-      if (orderSelect) {
-        orderSelect.innerHTML = '';
-        for (var i = 0; i < totalSiblings; i++) {
-          var opt = document.createElement('option');
-          opt.value = i;
-          opt.textContent = i + 1 + " trên " + totalSiblings;
-          if (i === siblingIndex) {
-            opt.selected = true;
-          }
-          orderSelect.appendChild(opt);
-        }
-        if (typeof orderSelect.bmSelectUpdate === 'function') {
-          orderSelect.bmSelectUpdate();
-        }
-      }
-      if (orderText) {
-        orderText.textContent = 'Thứ tự: ' + (siblingIndex + 1);
-      }
-    });
-  }
-
-  // Khởi tạo các sự kiện khi load trang
-  document.addEventListener("DOMContentLoaded", function () {
-    handleLiveSearch();
-    var list = document.getElementById("menu-sortable-list");
-    if (!list) return;
-    updateOrdersAndParents();
-
-    // Hàm hỗ trợ lấy toàn bộ các mục con cháu thực sự bên dưới một item cha
-    function getSubMenuItems(itemLi) {
-      var items = Array.from(list.querySelectorAll('li.menu-item'));
-      var startIndex = items.indexOf(itemLi);
-      if (startIndex === -1) return [];
-      var parentLevel = getItemLevel(itemLi);
-      var subItems = [];
-      for (var i = startIndex + 1; i < items.length; i++) {
-        var currentLevel = getItemLevel(items[i]);
-        // Chỉ lấy các mục có cấp độ sâu hơn mục cha hiện tại
-        if (currentLevel > parentLevel) {
-          subItems.push(items[i]);
-        } else {
-          // Gặp mục có cấp độ ngang hàng hoặc cấp cha cao hơn thì dừng lại ngay
-          break;
-        }
-      }
-      return subItems;
-    }
-    if (typeof Sortable !== 'undefined') {
-      var transportUl = null;
-      var draggedSubItems = [];
-      var draggedParentLevel = 0;
-      Sortable.create(list, {
-        animation: 200,
-        handle: ".menu-item-bar",
-        ghostClass: "sortable-ghost",
-        // swap: true,
-        // swapClass: "highlight",
-
-        onStart: function onStart(evt) {
-          // console.log(evt);
-          var item = evt.item;
-
-          // Lưu level ban đầu của menu cha
-          draggedParentLevel = getItemLevel(item);
-
-          // Lấy toàn bộ menu con và cháu
-          draggedSubItems = getSubMenuItems(item);
-
-          // Lấy vùng chứa tạm
-          transportUl = item.querySelector('.menu-item-transport');
-
-          // Đưa toàn bộ menu con vào vùng chứa tạm
-          draggedSubItems.forEach(function (subItem) {
-            transportUl.appendChild(subItem);
-          });
-        },
-        onEnd: function onEnd(evt) {
-          var item = evt.item;
-
-          // 1. Đưa các menu con về ngay sau menu cha
-          var refNode = item;
-          draggedSubItems.forEach(function (subItem) {
-            list.insertBefore(subItem, refNode.nextSibling);
-            refNode = subItem;
-          });
-
-          // 2. Xóa vùng chứa tạm
-          if (transportUl) {
-            transportUl.innerHTML = '';
-          }
-          var listRect = list.getBoundingClientRect();
-          var clientX = evt.originalEvent ? evt.originalEvent.clientX : listRect.left;
-
-          // 3. Tính level mới
-          var relativeX = clientX - listRect.left;
-          var targetLevel = Math.floor((relativeX - 15) / 30);
-          if (targetLevel < 0) targetLevel = 0;
-          if (targetLevel > 2) targetLevel = 2;
-
-          // 4. Kiểm tra menu phía trước
-          var items = Array.from(list.querySelectorAll('li.menu-item'));
-          var currentIndex = items.indexOf(item);
-          if (currentIndex > 0) {
-            var prevItem = items[currentIndex - 1];
-            var prevLevel = getItemLevel(prevItem);
-            if (targetLevel > prevLevel + 1) {
-              targetLevel = prevLevel + 1;
-            }
-          } else {
-            targetLevel = 0;
-          }
-
-          // 5. Tính độ chênh lệch level
-          var levelDiff = targetLevel - draggedParentLevel;
-
-          // 6. Cập nhật level cho menu cha
-          setItemLevel(item, targetLevel);
-
-          // 7. Cập nhật level cho toàn bộ menu con và cháu
-          draggedSubItems.forEach(function (subItem) {
-            var oldLevel = getItemLevel(subItem);
-            var newLevel = Math.max(0, oldLevel + levelDiff);
-            setItemLevel(subItem, newLevel);
-          });
-
-          // 8. Chuẩn hóa cấu trúc menu
-          validateAndSanitizeIndents();
-
-          // 9. Cập nhật parent_id và menu_order
-          updateOrdersAndParents();
-        }
-      });
-    }
     list.addEventListener('input', function (e) {
-      if (e.target.name && e.target.name.includes('[title]')) {
-        var itemBox = e.target.closest('li.menu-item');
-        var titleSpan = itemBox.querySelector('.menu-item-title');
-        if (titleSpan) {
-          var subIndicator = titleSpan.querySelector('.sub-indicator');
-          titleSpan.textContent = e.target.value || '';
-          if (subIndicator) {
-            titleSpan.appendChild(subIndicator);
-          }
-        }
-      }
+      var li = e.target.closest('.menu-item');
+      if (e.target.dataset.field) dirty = true;
+      if (e.target.dataset.field === 'title') updateTitle(li);
     });
     list.addEventListener('change', function (e) {
-      if (e.target.name && e.target.name.includes('[parent_id]')) {
-        var itemBox = e.target.closest('li.menu-item');
-        var newParentId = e.target.value;
-        if (newParentId) {
-          var parentItemBox = list.querySelector("li.menu-item[data-id=\"".concat(newParentId, "\"]"));
-          if (parentItemBox) {
-            var parentLevel = getItemLevel(parentItemBox);
-            setItemLevel(itemBox, parentLevel + 1);
-          }
-        } else {
-          // 🌟 Sửa lại dùng setItemLevel thay vì style.marginLeft
-          setItemLevel(itemBox, 0);
-        }
-        validateAndSanitizeIndents();
-        updateOrdersAndParents();
-      }
-      if (e.target.name && e.target.name.includes('[menu_order]')) {
-        var _itemBox = e.target.closest('li.menu-item');
-        var selectedIndex = parseInt(e.target.value);
-        moveItemToSiblingIndex(_itemBox, selectedIndex);
-        validateAndSanitizeIndents();
-        updateOrdersAndParents();
+      var li = e.target.closest('.menu-item');
+      if (e.target.classList.contains('menu-item-checkbox')) {
+        refreshBulk();
+      } else if (e.target.dataset.control === 'parent') {
+        var parent = items().find(function (other) {
+          return other.dataset.id === e.target.value;
+        });
+        parent ? moveBranch(li, afterBranch(parent), depthOf(parent) + 1) : moveBranch(li, null, 0);
+        refreshControls(li);
+      } else if (e.target.dataset.control === 'order') {
+        var group = siblings(li);
+        var from = group.indexOf(li);
+        var to = parseInt(e.target.value, 10);
+        moveBranch(li, to < from ? group[to] : afterBranch(group[to]), depthOf(li));
       }
     });
+
+    // Enter trong một mục không được gửi cả form khi đang sửa dở
+    list.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && e.target.matches('input[data-field]')) {
+        e.preventDefault();
+        toggleItem(e.target.closest('.menu-item'), false);
+      }
+    });
+
+    /* ------------------------------------------------ Chọn hàng loạt */
+
+    var bulkToggles = form.querySelectorAll('.menu-bulk__toggle');
+    var bulkButtons = form.querySelectorAll('.menu-bulk__remove');
+    var bulkPending = form.querySelector('.menu-bulk__pending');
+    var checkedItems = function checkedItems() {
+      return items().filter(function (li) {
+        return li.querySelector('.menu-item-checkbox').checked;
+      });
+    };
+    function refreshBulk() {
+      var on = form.classList.contains('is-bulk');
+      var chosen = on ? checkedItems() : [];
+      bulkButtons.forEach(function (button) {
+        button.disabled = chosen.length === 0;
+      });
+      bulkPending.hidden = chosen.length === 0;
+      bulkPending.querySelector('em').textContent = chosen.map(titleOf).join(', ');
+    }
+    bulkToggles.forEach(function (toggle) {
+      return toggle.addEventListener('change', function () {
+        bulkToggles.forEach(function (other) {
+          other.checked = toggle.checked;
+        });
+        form.classList.toggle('is-bulk', toggle.checked);
+        if (!toggle.checked) items().forEach(function (li) {
+          li.querySelector('.menu-item-checkbox').checked = false;
+        });
+        refreshBulk();
+      });
+    });
+    bulkButtons.forEach(function (button) {
+      return button.addEventListener('click', function () {
+        checkedItems().forEach(removeItem);
+      });
+    });
+
+    /* ------------------------------------------------ Thêm mục */
+
+    frame.addEventListener('menu:add', function (e) {
+      var template = document.getElementById('menu-item-template').innerHTML;
+      e.detail.forEach(function (data) {
+        var holder = document.createElement('template');
+        holder.innerHTML = template.replaceAll('__ID__', "new_".concat(++newId)).trim();
+        var li = holder.content.firstElementChild;
+        li.dataset.type = data.type;
+        li.dataset.objectId = data.object_id || '';
+        li.classList.add('is-pending');
+        li.querySelector('.menu-item-type').textContent = data.type_label;
+        field(li, 'title').value = data.title;
+        field(li, 'url').value = data.url;
+        var original = li.querySelector('.menu-item-original a');
+        original.textContent = data.type === 'custom' ? '' : data.title;
+        original.href = data.url;
+        updateTitle(li);
+        list.appendChild(li);
+      });
+      changed();
+    });
+
+    /* ------------------------------------------------ Kéo thả */
+
+    initDrag();
+    function initDrag() {
+      var drag = null;
+      var hold = null;
+      list.addEventListener('pointerdown', function (e) {
+        if (e.button !== 0 || !e.isPrimary || drag) return;
+        if (!e.target.closest('.menu-item-bar') || e.target.closest('button, input')) return;
+        var li = e.target.closest('.menu-item');
+        drag = {
+          li: li,
+          startX: e.clientX,
+          startY: e.clientY,
+          x: e.clientX,
+          y: e.clientY,
+          active: false,
+          touch: e.pointerType === 'touch'
+        };
+        // Màn hình cảm ứng: giữ một chút mới kéo, để vẫn cuộn trang được
+        if (drag.touch) hold = setTimeout(begin, 250);
+      });
+      document.addEventListener('pointermove', function (e) {
+        if (!drag || !e.isPrimary) return;
+        drag.x = e.clientX;
+        drag.y = e.clientY;
+        if (!drag.active) {
+          var moved = Math.hypot(drag.x - drag.startX, drag.y - drag.startY) > 5;
+          if (!moved) return;
+          if (drag.touch) return cancelHold();
+          begin();
+        }
+        update();
+      });
+      document.addEventListener('pointerup', function () {
+        return finish(true);
+      });
+      document.addEventListener('pointercancel', function () {
+        return finish(false);
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') finish(false);
+      });
+      list.addEventListener('touchmove', function (e) {
+        if (drag && drag.active) e.preventDefault();
+      }, {
+        passive: false
+      });
+      function cancelHold() {
+        clearTimeout(hold);
+        drag = null;
+      }
+      function begin() {
+        var nodes = branch(drag.li);
+        var rect = drag.li.getBoundingClientRect();
+        var listRect = list.getBoundingClientRect();
+        drag.active = true;
+        drag.nodes = nodes;
+        drag.depth = drag.originDepth = depthOf(drag.li);
+        drag.subDepth = Math.max.apply(Math, _toConsumableArray(nodes.map(depthOf))) - drag.originDepth;
+        drag.origin = nodes[nodes.length - 1].nextElementSibling;
+        drag.barHeight = drag.li.querySelector('.menu-item-bar').offsetHeight;
+        var placeholder = document.createElement('li');
+        placeholder.className = 'menu-item-placeholder';
+        placeholder.style.height = nodes[nodes.length - 1].getBoundingClientRect().bottom - rect.top + 'px';
+        list.insertBefore(placeholder, drag.li);
+        var ghost = document.createElement('ul');
+        ghost.className = 'menu-edit-list menu-item-dragging';
+        ghost.style.cssText = "left:".concat(listRect.left, "px;top:").concat(rect.top, "px;width:").concat(listRect.width, "px");
+        ghost.append.apply(ghost, _toConsumableArray(nodes));
+        list.appendChild(ghost);
+        drag.placeholder = placeholder;
+        drag.ghost = ghost;
+        document.body.classList.add('is-dragging-menu');
+        update();
+        autoScroll();
+      }
+      function update() {
+        var _drag = drag,
+          placeholder = _drag.placeholder,
+          ghost = _drag.ghost;
+        var dx = drag.x - drag.startX;
+        ghost.style.transform = "translate(".concat(dx, "px, ").concat(drag.y - drag.startY, "px)");
+
+        // Vị trí dọc: so tâm thanh đang kéo với tâm từng mục còn lại
+        var center = drag.li.getBoundingClientRect().top + drag.barHeight / 2;
+        var next = items().find(function (li) {
+          var rect = li.getBoundingClientRect();
+          return center < rect.top + rect.height / 2;
+        }) || ghost;
+        if (placeholder.nextElementSibling !== next) list.insertBefore(placeholder, next);
+
+        // Độ sâu: theo khoảng kéo ngang, giới hạn bởi mục ngay trước và ngay sau
+        var prev = placeholder.previousElementSibling;
+        var max = prev ? Math.min(depthOf(prev) + 1, MAX_DEPTH - drag.subDepth) : 0;
+        var min = next !== ghost ? depthOf(next) : 0;
+        drag.depth = Math.max(min, Math.min(max, Math.round((drag.originDepth * INDENT + dx) / INDENT)));
+        placeholder.style.marginLeft = drag.depth * INDENT + 'px';
+      }
+      function autoScroll() {
+        if (!drag || !drag.active) return;
+        var edge = 60;
+        var speed = drag.y < edge ? drag.y - edge : Math.max(0, drag.y - (window.innerHeight - edge));
+        if (speed) {
+          window.scrollBy(0, speed / 4);
+          update();
+        }
+        requestAnimationFrame(autoScroll);
+      }
+      function finish(commit) {
+        clearTimeout(hold);
+        if (!drag) return;
+        var _drag2 = drag,
+          active = _drag2.active,
+          nodes = _drag2.nodes,
+          placeholder = _drag2.placeholder,
+          ghost = _drag2.ghost,
+          origin = _drag2.origin,
+          originDepth = _drag2.originDepth,
+          depth = _drag2.depth;
+        drag = null;
+        if (!active) return;
+        nodes.forEach(function (node) {
+          return list.insertBefore(node, commit ? placeholder : origin && origin !== ghost ? origin : ghost);
+        });
+        placeholder.remove();
+        ghost.remove();
+        document.body.classList.remove('is-dragging-menu');
+        if (commit) {
+          nodes.forEach(function (node) {
+            return setDepth(node, depthOf(node) + depth - originDepth);
+          });
+          if (depth !== originDepth || nodes[nodes.length - 1].nextElementSibling !== origin) dirty = true;
+        }
+        refresh();
+      }
+    }
+
+    /* ------------------------------------------------ Lưu / xóa menu */
+
+    form.addEventListener('input', function (e) {
+      if (e.target.name) dirty = true;
+    });
+    form.addEventListener('submit', function (e) {
+      // Nút "Xóa menu" thuộc form khác nên không đi qua đây
+      form.elements.menu_data.value = JSON.stringify(items().map(function (li) {
+        return _objectSpread({
+          id: li.dataset.id,
+          type: li.dataset.type,
+          object_id: li.dataset.objectId,
+          depth: depthOf(li),
+          icon: li.querySelector('.menu-field-icon input[type="hidden"]').value
+        }, readFields(li));
+      }));
+      dirty = false;
+    });
+    document.getElementById('delete-nav-menu').addEventListener('submit', function (e) {
+      if (!confirm('Bạn sắp xóa vĩnh viễn menu này.\n“Hủy” để dừng, “OK” để xóa.')) {
+        e.preventDefault();
+        return;
+      }
+      dirty = false;
+    });
+    window.addEventListener('beforeunload', function (e) {
+      if (dirty) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
+    refresh();
+
+    /* ================================================ Cột trái */
+
+    function initSources() {
+      frame.querySelectorAll('.menu-source').forEach(function (source) {
+        var type = source.dataset.source;
+        var typeLabel = source.dataset.typeLabel;
+        var add = function add(entries) {
+          return frame.dispatchEvent(new CustomEvent('menu:add', {
+            detail: entries
+          }));
+        };
+        if (type === 'custom') {
+          var url = document.getElementById('custom-menu-url');
+          var title = document.getElementById('custom-menu-title');
+          var submit = function submit() {
+            url.classList.toggle('form-invalid', !url.value.trim());
+            title.classList.toggle('form-invalid', !title.value.trim());
+            if (!url.value.trim() || !title.value.trim()) return;
+            add([{
+              type: type,
+              type_label: typeLabel,
+              title: title.value.trim(),
+              url: url.value.trim()
+            }]);
+            url.value = title.value = '';
+          };
+          source.querySelector('.menu-source__add').addEventListener('click', submit);
+          [url, title].forEach(function (input) {
+            return input.addEventListener('keydown', function (e) {
+              if (e.key === 'Enter') submit();
+            });
+          });
+          return;
+        }
+        var panel = function panel(name) {
+          return source.querySelector("[data-source-panel=\"".concat(name, "\"]"));
+        };
+        var activePanel = function activePanel() {
+          return source.querySelector('.menu-source__panel:not([hidden])');
+        };
+        var selectAll = source.querySelector('.menu-source__all');
+        var allLoaded = false;
+        source.querySelectorAll('[data-source-tab]').forEach(function (tab) {
+          return tab.addEventListener('click', function () {
+            source.querySelectorAll('[data-source-tab]').forEach(function (other) {
+              return other.classList.toggle('active', other === tab);
+            });
+            source.querySelectorAll('.menu-source__panel').forEach(function (p) {
+              p.hidden = p.dataset.sourcePanel !== tab.dataset.sourceTab;
+            });
+            selectAll.checked = false;
+            if (tab.dataset.sourceTab === 'all' && !allLoaded) {
+              allLoaded = true;
+              load('all', 1);
+            }
+            if (tab.dataset.sourceTab === 'search') panel('search').querySelector('input[type="search"]').focus();
+          });
+        });
+        var request = 0;
+        function load(tab, page, keyword) {
+          var current = ++request;
+          var ul = panel(tab).querySelector('.menu-source__list');
+          ul.replaceChildren(message('Đang tải…'));
+          var query = new URLSearchParams({
+            type: type,
+            tab: tab,
+            page: page,
+            lang: frame.dataset.lang
+          });
+          if (keyword !== undefined) query.set('s', keyword);
+          fetch("".concat(frame.dataset.itemsUrl, "?").concat(query), {
+            headers: {
+              Accept: 'application/json'
+            },
+            credentials: 'same-origin'
+          }).then(function (response) {
+            if (!response.ok) throw new Error(response.status);
+            return response.json();
+          }).then(function (data) {
+            if (current !== request) return; // Đã có lượt tìm mới hơn
+            ul.replaceChildren.apply(ul, _toConsumableArray(data.items.length ? data.items.map(row) : [message('Không tìm thấy kết quả nào.')]));
+            if (tab === 'all') pagination(data);
+          }).catch(function () {
+            if (current !== request) return;
+            if (tab === 'all') allLoaded = false;
+            ul.replaceChildren(message('Không tải được danh sách. Vui lòng thử lại.'));
+          });
+        }
+        function message(text) {
+          var li = document.createElement('li');
+          li.className = 'menu-source__empty';
+          li.textContent = text;
+          return li;
+        }
+        function row(entry) {
+          var li = document.createElement('li');
+          var label = document.createElement('label');
+          var input = document.createElement('input');
+          input.type = 'checkbox';
+          input.value = entry.id;
+          input.dataset.title = entry.title;
+          input.dataset.url = entry.url;
+          label.append(input, ' ' + entry.title + (entry.front ? ' — Trang chủ' : ''));
+          li.style.paddingLeft = entry.depth * 18 + 'px';
+          li.append(label);
+          return li;
+        }
+        function pagination(data) {
+          var _panel$querySelector;
+          var buttons = [];
+          var _loop = function _loop(i) {
+            var button = document.createElement('button');
+            button.type = 'button';
+            button.textContent = i;
+            button.disabled = i === data.page;
+            button.addEventListener('click', function () {
+              return load('all', i);
+            });
+            buttons.push(button);
+          };
+          for (var i = 1; data.pages > 1 && i <= data.pages; i++) {
+            _loop(i);
+          }
+          (_panel$querySelector = panel('all').querySelector('.menu-source__pages')).replaceChildren.apply(_panel$querySelector, buttons);
+        }
+        var timer;
+        var search = panel('search').querySelector('input[type="search"]');
+        search.addEventListener('input', function () {
+          clearTimeout(timer);
+          timer = setTimeout(function () {
+            var keyword = search.value.trim();
+            if (keyword) return load('search', 1, keyword);
+            request++;
+            panel('search').querySelector('.menu-source__list').replaceChildren();
+          }, 300);
+        });
+        selectAll.addEventListener('change', function () {
+          activePanel().querySelectorAll('.menu-source__list input').forEach(function (input) {
+            input.checked = selectAll.checked;
+          });
+        });
+        source.querySelector('.menu-source__add').addEventListener('click', function () {
+          var checked = Array.from(activePanel().querySelectorAll('.menu-source__list input:checked'));
+          if (!checked.length) return;
+          add(checked.map(function (input) {
+            return {
+              type: type,
+              type_label: typeLabel,
+              object_id: input.value,
+              title: input.dataset.title,
+              url: input.dataset.url
+            };
+          }));
+          checked.forEach(function (input) {
+            input.checked = false;
+          });
+          selectAll.checked = false;
+        });
+      });
+    }
+
+    /* ================================================ Tùy chọn hiển thị */
+
+    function initScreenOptions() {
+      var STORE = 'bm_menu_screen_options';
+      var button = document.querySelector('.menu-screen-options__toggle');
+      var options = document.getElementById('menu-screen-options');
+      var saved = {};
+      try {
+        saved = JSON.parse(localStorage.getItem(STORE)) || {};
+      } catch (e) {/* trình duyệt chặn localStorage */}
+      button.addEventListener('click', function () {
+        options.hidden = !options.hidden;
+        button.setAttribute('aria-expanded', !options.hidden);
+      });
+      var nameOf = function nameOf(input) {
+        return input.dataset.screenBox ? "box-".concat(input.dataset.screenBox) : "column-".concat(input.dataset.screenColumn);
+      };
+      function apply(input) {
+        if (input.dataset.screenBox) {
+          frame.querySelector("[data-source=\"".concat(input.dataset.screenBox, "\"]")).hidden = !input.checked;
+        } else {
+          // Dùng class trên khung để áp dụng cho cả mục được thêm sau
+          frame.classList.toggle("hide-column-".concat(input.dataset.screenColumn), !input.checked);
+        }
+      }
+      options.querySelectorAll('input').forEach(function (input) {
+        var _saved$nameOf;
+        input.checked = (_saved$nameOf = saved[nameOf(input)]) !== null && _saved$nameOf !== void 0 ? _saved$nameOf : input.checked;
+        apply(input);
+        input.addEventListener('change', function () {
+          apply(input);
+          saved[nameOf(input)] = input.checked;
+          try {
+            localStorage.setItem(STORE, JSON.stringify(saved));
+          } catch (e) {/* bỏ qua */}
+        });
+      });
+    }
   });
 })();
+
 // const themes = [
 //     {
 //         img: './images/screenshot.png',

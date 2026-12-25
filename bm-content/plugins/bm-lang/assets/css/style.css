@@ -46,9 +46,6 @@
 .lang-column > * {
   flex-shrink: 0;
 }
-.lang-column a {
-  flex-shrink: 0;
-}
 .lang-column .translation-actions {
   display: flex;
   align-items: center;
@@ -74,6 +71,63 @@ th.column-lang {
 }
 .bm-adminbar .filtered-languages > a {
   color: #fff; /* Đổi màu chữ/icon nếu cần */
+}
+
+/* Trang Cài đặt, danh sách chưa có ngôn ngữ, kiểm tra trùng */
+.pll-wizard-content {
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.13);
+  margin: 0 0 20px;
+  overflow: hidden;
+  padding: 2em;
+  text-align: left;
+}
+.pll-wizard-content h4 {
+  color: #666;
+  font-weight: 500;
+  font-size: 16px;
+  margin: 0 0 20px;
+  padding: 0;
+}
+.pll-wizard-content p {
+  color: #666;
+  font-size: 1em;
+  line-height: 1.75em;
+  margin: 20px 0;
+}
+.pll-wizard-content form {
+  margin: 20px 0;
+}
+
+.pll-success {
+  background: #e6ffed;
+  border: 1px solid #b7f5c7;
+  color: #2d662d;
+  font-weight: 500;
+  padding: 10px;
+}
+
+.pll-breakdown-box {
+  margin-top: 30px;
+  background: #fff;
+  padding: 20px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+.pll-breakdown-box table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.pll-breakdown-box table th,
+.pll-breakdown-box table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid #eee;
+}
+.pll-breakdown-box table th {
+  background: #fafafa;
+  font-weight: 600;
+}
+.pll-breakdown-box.is-centered td, .pll-breakdown-box.is-centered th {
+  text-align: center;
 }
 
 /*# sourceMappingURL=style.css.map */

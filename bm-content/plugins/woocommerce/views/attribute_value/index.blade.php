@@ -9,7 +9,7 @@
     <div class="bm-row"> 
         <div class="bm-column">
             <h3 style="font-weight: 500; font-size: 16px; margin-bottom: 1rem;">Thêm giá trị thuộc tính mới</h3>
-            <form method="POST" action="{{ admin_url(TAXONOMY, 'store', ['attributeId' => $attribute->id]) }}" id="add-taxonomy">
+            <form method="POST" action="{{ admin_url('product/attributes/value', 'store', ['attributeId' => $attribute->id]) }}" id="add-taxonomy">
                 @csrf
                 <div class="bm-field-container">
                     <div class="bm-form-field">
@@ -29,7 +29,7 @@
             </form>
         </div>
         <div class="bm-column">
-            <form action="{{ admin_url(TAXONOMY, 'index', $attribute->id) }}" name="manage" method="post">
+            <form action="{{ admin_url('product/attributes/value', 'index', $attribute->id) }}" name="manage" method="post">
                 @csrf
                 <input type="hidden" name="action" value="">
                 <input type="hidden" name="attributeId" value="{{ $attribute->id }}">
@@ -37,7 +37,7 @@
             </form>
             @foreach($values as $val)
             <form id="delete-form-{{ $val->id }}" 
-                action="{{ admin_url(TAXONOMY, 'delete', ['attributeId' => $attribute->id, 'valueId' => $val->id]) }}" 
+                action="{{ admin_url('product/attributes/value', 'delete', ['attributeId' => $attribute->id, 'valueId' => $val->id]) }}" 
                 method="POST" style="display: none;">
                 @csrf
                 @method('DELETE')

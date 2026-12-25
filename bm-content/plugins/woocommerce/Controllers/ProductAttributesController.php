@@ -22,7 +22,7 @@ class ProductAttributesController extends BaseController
         // Tìm kiếm
         if ($request->has('search') && $request->filled('keyword')) {
             $keyword = trim($request->input('keyword'));
-            $query->where('name', 'like', '%' . $keyword . '%');
+            $query->where('title', 'like', '%' . $keyword . '%');
         }
 
         if ($redirect = $this->bulkAction($request)) {
@@ -64,19 +64,17 @@ class ProductAttributesController extends BaseController
 
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'name' => 'required|alpha_dash|unique:bm_product_attributes,name',
+        $validated = $request->validate(apply_filters(TAXONOMY . '_validation_rules', [
+            'name' => 'required|alpha_dash|max:100|unique:bm_product_attributes,title',
             'label' => 'required|string',
             'slug' => 'nullable|unique:bm_product_attributes,slug',
-            'lang' => 'required|string|max:5',
-            'translation_group' => 'nullable|integer',
-        ]);
+        ]));
 
         $slugInput = $validated['slug'] ?: $validated['name'];
         $slug = generateUniqueSlug($slugInput, ProductAttributeModel::class);
         
         $attribute = ProductAttributeModel::create([
-            'name' => $validated['name'],
+            'title' => $validated['name'],
             'label' => $validated['label'],
             'slug' => $slug,
         ]);
@@ -100,13 +98,11 @@ class ProductAttributesController extends BaseController
     {
         $attribute = ProductAttributeModel::findOrFail($id);
 
-        $validated = $request->validate([
-            'name' => 'required|alpha_dash|unique:bm_product_attributes,name,' . $id,
+        $validated = $request->validate(apply_filters(TAXONOMY . '_validation_rules', [
+            'name' => 'required|alpha_dash|max:100|unique:bm_product_attributes,title,' . $id,
             'label' => 'required|string',
             'slug' => 'required|alpha_dash|unique:bm_product_attributes,slug,' . $id,
-            'lang' => 'required|string|max:5',
-            'translation_group' => 'nullable|integer',
-        ]);
+        ]));
         
         // ==============================
         // 🔁 Xử lý liên kết bản dịch
@@ -120,7 +116,7 @@ class ProductAttributesController extends BaseController
         $slug = generateUniqueSlug($slugInput, ProductAttributeModel::class, $attribute->id);
 
         $attribute->update([
-            'name' => $validated['name'],
+            'title' => $validated['name'],
             'label' => $validated['label'],
             'slug' => $slug,
         ]);

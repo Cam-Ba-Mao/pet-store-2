@@ -197,6 +197,21 @@ class AdminServiceProvider extends ServiceProvider
         }
     }
 
+    /**
+     * Trang con do plugin cung cấp, vd: product/category => plugins/woocommerce/Controllers/ProductCategoryController.php
+     * Tìm theo file vì lúc này plugin chưa được nạp.
+     */
+    protected function isPluginSubModule(string $module, string $subModule): bool
+    {
+        if (!preg_match('/^[\w-]+$/', $module . $subModule)) {
+            return false;
+        }
+
+        $controller = \Illuminate\Support\Str::studly($module) . \Illuminate\Support\Str::studly($subModule) . 'Controller.php';
+
+        return (bool) glob(base_path('bm-content/plugins/*/Controllers/' . $controller));
+    }
+
     protected function definePageConstants()
     {
         if (request()->is('bm-login') || request()->is('bm-login/*')) {
@@ -246,7 +261,7 @@ class AdminServiceProvider extends ServiceProvider
                     $possibleSubController = "BmAdmin\\Modules\\" . \Illuminate\Support\Str::studly($parentModule) 
                         . "\\Controllers\\" . \Illuminate\Support\Str::studly($parentModule) . \Illuminate\Support\Str::studly($segment3) . 'Controller';
 
-                    if (class_exists($possibleSubController)) {
+                    if (class_exists($possibleSubController) || $this->isPluginSubModule($parentModule, $segment3)) {
                         // $segment3 chính là SubModule (ví dụ: category, tag)
                         $subModule = $segment3;
 

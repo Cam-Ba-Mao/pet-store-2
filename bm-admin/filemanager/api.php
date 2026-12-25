@@ -68,7 +68,7 @@ switch ($action) {
 
         // Cắt mảng lấy danh sách items theo trang
         $offset = ($page - 1) * $limit;
-        $pagedItems = array_slice($allItems, $offset, $limit);
+        $pagedItems = add_image_details(array_slice($allItems, $offset, $limit), $path);
 
         echo json_encode([
             'status'     => 'success', 
@@ -351,6 +351,7 @@ switch ($action) {
 
         if ($type === 'cut') {
             // Di chuyển file/folder
+            purge_thumbnails($srcPath);
             if (rename($srcPath, $destPath)) {
                 echo json_encode(['status' => 'success']);
             } else {
@@ -401,6 +402,8 @@ switch ($action) {
             }
         }
 
+        if ($oldName && $newName) purge_thumbnails($oldFilePath);
+
         if ($oldName && $newName && rename($oldFilePath, $base . '/' . $newName)) {
             echo json_encode(['status' => 'success']);
         } else {
@@ -413,6 +416,8 @@ switch ($action) {
         $name = sanitize_path($_POST['name'] ?? '');
         $target = get_real_path($path) . '/' . $name;
         
+        if ($name) purge_thumbnails($target);
+
         if ($name && delete_recursive($target)) {
             echo json_encode(['status' => 'success']);
         } else {

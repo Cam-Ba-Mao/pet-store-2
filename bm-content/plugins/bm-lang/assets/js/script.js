@@ -1,28 +1,15 @@
 (function () {
+    // Trang sửa: đổi ngôn ngữ của nội dung thì hỏi lại rồi lưu luôn
     function handleLangChange() {
         const langSelect = document.querySelector('#lang');
-        if (!langSelect) return;
+        const form = langSelect?.closest('form');
 
-        // 🔹 KIỂM TRA ĐIỀU KIỆN MÀN HÌNH CHỈNH SỬA (_edit)
-        // Kiểm tra xem biến cấu hình hệ thống bm_vars có tồn tại không
-        if (typeof bm_vars === 'undefined' || !bm_vars.screen_id || !bm_vars.screen_id.endsWith('_edit')) {
-            // Nếu không phải màn hình edit, vô hiệu hóa (disable) hoặc chặn không cho đổi ngôn ngữ tự động submit
-            // langSelect.addEventListener('change', function() {
-            //     alert('Vui lòng lưu bài viết trước khi thay đổi ngôn ngữ hoặc liên kết bản dịch.');
-            //     this.value = this.dataset.current; // Revert lại ngôn ngữ cũ
-            // });
-            return;
-        }
-
-        const form = langSelect.closest('form');
-        if (!form) return;
-
-        let currentLang = langSelect.dataset.current;
+        if (!form || !window.bm_vars?.screen_id?.endsWith('_edit')) return;
 
         langSelect.addEventListener('change', function () {
-            const newLang = this.value;
+            const currentLang = this.dataset.current;
 
-            if (newLang === currentLang) return;
+            if (this.value === currentLang) return;
 
             const confirmed = confirm(
                 'Bạn có chắc chắn muốn thay đổi ngôn ngữ của nội dung hiện tại không?\n\n' +
@@ -30,52 +17,52 @@
             );
 
             if (!confirmed) {
-                // Revert lại ngôn ngữ cũ
                 this.value = currentLang;
                 return;
             }
 
-            // Người dùng đồng ý
-            currentLang = newLang;
-            this.dataset.current = newLang;
-
-            // Reset bản dịch liên kết (giống Polylang)
-            const translationSelect = document.querySelector('#translation_group');
-            if (translationSelect) {
-                translationSelect.value = '';
-            }
-
-            // 👉 Chỉ submit form an toàn vì đã chắc chắn nằm ở trang _edit
+            this.dataset.current = this.value;
             form.submit();
         });
     }
 
-    function initSelect() {
-        // Chạy khởi tạo riêng cho select cờ bằng hàm BMSelect đã được nâng cấp hàm renderOption
-        const flagSelect = document.querySelectorAll('.flag_list');
-        // console.log(flagSelect);
-        flagSelect.forEach(sel => {
-            // Đánh dấu đã init để hàm ws.dropdown có vô tình quét trúng cũng không chạy lại
-            sel.dataset.bmSelectInit = '1'; 
-            sel.classList.remove('bm-form-control');
+    // Form thêm danh mục: ẩn dòng bản dịch trùng với ngôn ngữ đang chọn
+    function handleTranslationRows() {
+        const mainSelect = document.querySelector('#main_lang_select');
+        if (!mainSelect) return;
 
-            BMSelect(sel, {
-                showSearch: sel.options.length >= 10,
+        const toggleRows = () => {
+            document.querySelectorAll('.translation-row').forEach(row => {
+                const isMain = row.dataset.lang === mainSelect.value;
+                row.style.display = isMain ? 'none' : 'block';
+                if (isMain) row.querySelector('select').value = '';
+            });
+        };
+
+        mainSelect.addEventListener('change', toggleRows);
+        toggleRows();
+    }
+
+    // Select có hình cờ
+    function initFlagSelects() {
+        document.querySelectorAll('.flag_list').forEach(select => {
+            select.dataset.bmSelectInit = '1'; // Để ws.dropdown không khởi tạo lại
+            select.classList.remove('bm-form-control');
+
+            BMSelect(select, {
+                showSearch: select.options.length >= 10,
                 class: 'select-flag',
-                classOption : 'select-flag-content',
-                renderOption: function(option) {
-                    const imgUrl = option.dataset.langImg; 
-                    if (imgUrl) {
-                        return `<img src="${imgUrl}" style="width:20px; height:auto; margin-right:8px; vertical-align:middle; border-radius:2px;"><span>${option.textContent}</span>`;
-                    }
-                    return option.textContent; 
-                }
+                classOption: 'select-flag-content',
+                renderOption: option => option.dataset.langImg
+                    ? `<img src="${option.dataset.langImg}" style="width:20px; height:auto; margin-right:8px; vertical-align:middle; border-radius:2px;"><span>${option.textContent}</span>`
+                    : option.textContent,
             });
         });
     }
-    
-    document.addEventListener('DOMContentLoaded',function(e) {
+
+    document.addEventListener('DOMContentLoaded', function () {
         handleLangChange();
-        initSelect();
+        handleTranslationRows();
+        initFlagSelects();
     });
 })();

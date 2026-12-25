@@ -8,9 +8,9 @@ if (!defined('LARAVEL_START')) {
 
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
+use BmContent\Plugins\BmLang\Classes\Admin;
+use BmContent\Plugins\BmLang\Classes\Client;
 use BmAdmin\Core\Middleware\{
     AuthMiddleware,
     SetAdminLocaleMiddleware,
@@ -20,18 +20,17 @@ class PluginServiceProvider extends ServiceProvider
 {
     public function boot()
     {
-        $this->createTranslationsTable();
-        $pluginName = strtolower(basename(__DIR__));
+        $this->createTables();
         
         Route::middleware(['web', AuthMiddleware::class, SetAdminLocaleMiddleware::class])
             ->prefix('bm-admin')
             ->group(__DIR__ . '/routes/web.php');
             
-        $this->loadTranslationsFrom(__DIR__ . '/lang', $pluginName);
-        $this->loadViewsFrom(__DIR__ . '/views', $pluginName);
+        $this->loadTranslationsFrom(__DIR__ . '/lang', 'bm-lang');
+        $this->loadViewsFrom(__DIR__ . '/views', 'bm-lang');
 
-        app()->booted(function () use ($pluginName) {
-            \BmContent\Plugins\BmLang\Classes\Client::init();
+        app()->booted(function () {
+            Client::init();
 
             if (is_admin()) {
                 add_action('admin_head', function() {
@@ -42,8 +41,7 @@ class PluginServiceProvider extends ServiceProvider
                     bm_enqueue_script('pll', plugin_url('bm-lang/assets/js/script.js'), true);
                 }); 
 
-                // 🔹 Init admin
-                \BmContent\Plugins\BmLang\Classes\Admin::init();
+                Admin::init();
             } 
         });
     }
@@ -59,10 +57,10 @@ class PluginServiceProvider extends ServiceProvider
         require_once __DIR__.'/Helper/helpers.php';          
     }
 
-    protected function createTranslationsTable()
+    protected function createTables()
     {
         // Kiểm tra bảng đã tồn tại chưa
-        if (!Schema::hasTable('bm_languages')) {
+        if (!bm_has_table('bm_languages')) {
 
             $sql = <<<SQL
                 CREATE TABLE `bm_languages` (
@@ -79,6 +77,7 @@ class PluginServiceProvider extends ServiceProvider
                 SQL;
 
             DB::statement($sql);
+            bm_has_table('bm_languages', true);
 
             // Thêm dữ liệu mẫu bằng Query Builder
             DB::table('bm_languages')->insert([
@@ -105,7 +104,7 @@ class PluginServiceProvider extends ServiceProvider
             ]);
         }
         
-        if (!Schema::hasTable('bm_translations')) {
+        if (!bm_has_table('bm_translations')) {
 
             $sql = <<<SQL
                 CREATE TABLE `bm_translations` (
@@ -126,6 +125,7 @@ class PluginServiceProvider extends ServiceProvider
                 SQL;
 
             DB::statement($sql);
+            bm_has_table('bm_translations', true);
         }
     }
 }

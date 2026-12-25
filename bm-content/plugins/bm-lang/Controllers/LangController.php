@@ -7,320 +7,204 @@ if (!defined('LARAVEL_START')) {
 }
 
 use BmAdmin\Core\Controllers\BaseController;
-use Illuminate\Support\Facades\DB;
+use BmContent\Plugins\BmLang\Classes\LangTableHook;
+use BmContent\Plugins\BmLang\Classes\Translations;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\DB;
 
 class LangController extends BaseController
 {
     public function index()
     {
-        $languages = DB::table('bm_languages')
-            ->orderBy('is_default', 'desc') // Đưa ngôn ngữ mặc định lên đầu danh sách
-            ->paginate(20);
-        
-        \BmContent\Plugins\BmLang\Classes\LangTableHook::init();
+        LangTableHook::init();
 
         return view('bm-lang::index', [
-            'languages' => $languages
+            'languages' => DB::table('bm_languages')->orderByDesc('is_default')->paginate(20),
         ]);
     }
 
     public function store(Request $request)
     {
-        $isDefault = request()->has('is_default') ? 1 : 0;
-        
-        // Kiểm tra xem trong DB đã có ngôn ngữ nào chưa
-        $totalLangs = DB::table('bm_languages')->count();
-        if ($totalLangs == 0) {
-            $isDefault = 1; // Nếu là ngôn ngữ đầu tiên, bắt buộc làm mặc định
-        }
+        // Ngôn ngữ đầu tiên bắt buộc là mặc định
+        $isDefault = $request->has('is_default') || !DB::table('bm_languages')->exists();
 
-        // Nếu ngôn ngữ này được đặt làm mặc định, reset các ngôn ngữ khác về 0
-        if ($isDefault == 1) {
-            DB::table('bm_languages')->update(['is_default' => 0]);
-        }
-
-        // 2. Insert vào bảng bm_languages
-        DB::table('bm_languages')->insert([
-            'code'       => strtolower(request()->input('code')),
-            'locale'     => request()->input('locale'),
-            'name'       => request()->input('name'),
-            'icon'       => request()->input('icon'),
-            'is_default' => $isDefault,
-            'status'     => (int) $request->input('status', 1),
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
-
-        // 🔹 Xóa cache để cập nhật danh sách ngôn ngữ mới
-        pll_clear_languages_cache();
-
-        return redirect(admin_url(TAXONOMY))->with('success', 'Thêm Ngôn ngữ thành công!');
+        return $this->saveLanguage($request, $isDefault, null, 'Thêm Ngôn ngữ thành công!');
     }
 
     public function edit($id)
     {
-        // Tìm bản ghi trong database
-        $lang = DB::table('bm_languages')->where('id', $id)->first();
+        $lang = DB::table('bm_languages')->find($id);
 
-        // Nếu không tìm thấy bản ghi
-        if (!$lang) {
-            return redirect(admin_url(TAXONOMY))->with('error', 'Không tìm thấy ngôn ngữ!');
-        }
-
-        return view('bm-lang::edit', compact('lang'));
+        return $lang
+            ? view('bm-lang::edit', compact('lang'))
+            : redirect(admin_url(TAXONOMY))->with('error', 'Không tìm thấy ngôn ngữ!');
     }
 
     public function update(Request $request, $id)
     {
-        $isDefault = request()->has('is_default') ? 1 : 0;
+        return $this->saveLanguage($request, $request->has('is_default'), $id, 'Cập nhật Ngôn ngữ thành công!');
+    }
 
-        // Nếu ngôn ngữ này được đặt làm mặc định, reset các ngôn ngữ khác về 0
-        if ($isDefault == 1) {
-            DB::table('bm_languages')->update(['is_default' => 0]);
-        }
+    private function saveLanguage(Request $request, bool $isDefault, $id, string $message)
+    {
+        $data = [
+            'code'       => strtolower((string) $request->input('code')),
+            'locale'     => $request->input('locale'),
+            'name'       => $request->input('name'),
+            'icon'       => $request->input('icon'),
+            'is_default' => (int) $isDefault,
+            'status'     => (int) $request->has('status'),
+            'updated_at' => now(),
+        ];
 
-        DB::table('bm_languages')
-            ->where('id', $id)
-            ->update([
-                'code'       => $request->input('code'),
-                'locale'     => $request->input('locale'),
-                'name'       => $request->input('name'),
-                'icon'       => $request->input('icon'),
-                'is_default' => $isDefault,
-                'status'     => (int) request()->has('status') ? 1 : 0,
-                'updated_at' => now()
-            ]);
-        
-        // 🔹 Xóa cache để cập nhật các thay đổi (đổi tên, trạng thái, hoặc ngôn ngữ mặc định)
+        DB::transaction(function () use ($data, $isDefault, $id) {
+            if ($isDefault) {
+                DB::table('bm_languages')->update(['is_default' => 0]);
+            }
+
+            $id
+                ? DB::table('bm_languages')->where('id', $id)->update($data)
+                : DB::table('bm_languages')->insert($data + ['created_at' => now()]);
+        });
+
         pll_clear_languages_cache();
 
-        return redirect(admin_url(TAXONOMY))->with('success', 'Cập nhật Ngôn ngữ thành công!');
+        return redirect(admin_url(TAXONOMY))->with('success', $message);
     }
 
     public function delete($id)
     {
         DB::table('bm_languages')->where('id', $id)->delete();
-
-        // 🔹 Xóa cache để loại bỏ ngôn ngữ vừa xóa khỏi hệ thống segment định tuyến
         pll_clear_languages_cache();
 
         return redirect(admin_url(TAXONOMY))->with('success', 'Ngôn ngữ đã được xóa.');
     }
 
-    public function setting(Request $request) 
-    {        
+    public function setting(Request $request)
+    {
         if ($request->isMethod('post')) {
-            $settings = $request->input();
-            $settings = array_diff_key($settings, array('_token' => true, 'submitted' => true));
-
-            if(!$request->has('hide_default_lang')) {
-                $settings['hide_default_lang'] = 0;
-            }
-
-            // Cập nhật các option
-            foreach ($settings as $key => $value) {            
-                update_option($key, $value);
-            }
-
-            // 🟢 BỔ SUNG: Clear cache ngôn ngữ & route cache ngay lập tức
-            if (function_exists('pll_clear_languages_cache')) {
-                pll_clear_languages_cache();
-            }
+            update_option('hide_default_lang', (int) $request->has('hide_default_lang'));
 
             return redirect()->back()->with('success', 'Cập nhật thành công!');
         }
 
         return view('bm-lang::setting');
     }
-    
-    public function install()
-    {
-        if (request()->isMethod('post')) {
-            $lang = request()->input('lang_list', 'vi');
 
-            $this->assignLanguage($lang);
+    /* ---------------------------------------------------------------------
+     *  Nội dung chưa có ngôn ngữ
+     * ------------------------------------------------------------------ */
+
+    public function install(Request $request)
+    {
+        if ($request->isMethod('post')) {
+            $request->validate(['lang_list' => 'required|exists:bm_languages,code']);
+            $this->assignLanguage($request->input('lang_list'));
 
             bm_admin_notice('Đã gán ngôn ngữ thành công!', 'success');
             return redirect()->back();
         }
 
-        $count = $this->countItemsWithoutLang();
-
-        // 🔹 Lấy danh sách ngôn ngữ đang kích hoạt từ DB
-        $languages = DB::table('bm_languages')
-            ->where('status', 1)
-            ->orderBy('is_default', 'desc') // Đưa ngôn ngữ mặc định lên đầu danh sách
-            ->get();
+        $breakdown = array_map(fn ($type) => $this->withoutLang($type)?->count() ?? 0, array_combine(
+            array_keys(Translations::TABLES),
+            array_keys(Translations::TABLES)
+        ));
 
         return view('bm-lang::install', [
-            'total'     => $count['total'],
-            'breakdown' => $count['breakdown'],
-            'languages' => $languages
-        ]);;
-    }
-
-    protected function assignLanguage($lang)
-    {
-        $map = pp_get_taxonomy_map();
-        
-        // Lấy ID lớn nhất hiện tại làm mốc bắt đầu cho group_id mới
-        $maxGroupId = DB::table('bm_translations')->max('translation_group') ?? 0;
-
-        foreach ($map as $type => $table) {
-            
-            // 🔹 KIỂM TRA 1: Nếu bảng không tồn tại, bỏ qua không chạy chunk() đỡ lỗi SQL
-            if (!bm_has_table($table)) {
-                continue;
-            }
-
-            // Lấy danh sách object chưa hề có bản dịch
-            DB::table($table)->orderBy('id')->chunk(500, function($items) use ($type, $lang, &$maxGroupId) {
-                
-                // Chuẩn bị mảng để insert bulk (nhiều dòng 1 lúc) cho tối ưu hiệu năng thay vì loop từng cái insert lẻ
-                $inserts = [];
-
-                foreach ($items as $item) {
-                    $exists = DB::table('bm_translations')
-                        ->where('object_type', $type)
-                        ->where('object_id', $item->id)
-                        ->exists();
-
-                    if ($exists) continue;
-
-                    $maxGroupId++; 
-
-                    $inserts[] = [
-                        'object_id'         => $item->id,
-                        'object_type'       => $type,
-                        'lang'              => $lang,
-                        'translation_group' => $maxGroupId,
-                        'is_default'        => 1,
-                        'created_at'        => now(),
-                        'updated_at'        => now(),
-                    ];
-                }
-
-                // Insert theo block 500 cái một để giảm tải DB query lẻ
-                if (!empty($inserts)) {
-                    DB::table('bm_translations')->insert($inserts);
-                }
-            });
-        }
-    }
-
-    /**
-     * Đếm tổng số item (trong các bảng chính) mà chưa có dòng tương ứng trong bm_translations
-     */
-    protected function countItemsWithoutLang()
-    {
-        $map = pp_get_taxonomy_map();
-        $breakdown = [];
-        $totalMissing = 0;
-
-        foreach ($map as $type => $table) {
-            // KIỂM TRA: Nếu bảng không tồn tại trong DB, bỏ qua và gán missing = 0
-            if (!bm_has_table($table)) {
-                $breakdown[$type] = 0;
-                continue;
-            }
-
-            // Bảng tồn tại thì mới chạy query bên dưới
-            $rows = DB::table($table)->count();
-
-            // Đếm số object đã có bản dịch
-            $linked = DB::table('bm_translations')
-                ->where('object_type', $type)
-                ->distinct()
-                ->count('object_id');
-
-            $missing = max(0, $rows - $linked);
-
-            // Lưu theo từng loại
-            $breakdown[$type] = $missing;
-
-            // Cộng vào tổng
-            $totalMissing += $missing;
-        }
-
-        return [
-            'total'     => $totalMissing,
+            'total'     => array_sum($breakdown),
             'breakdown' => $breakdown,
-        ];
+            'languages' => pll_get_languages_data()['collection'],
+        ]);
     }
 
     public function unassigned($type)
     {
-        $table = get_table_by_taxonomy($type);
-        
-        // 🔹 KIỂM TRA 3: Nếu không tìm thấy map hoặc bảng KHÔNG tồn tại thực tế trong DB
-        if (!$table || !bm_has_table($table)) {
-            abort(404, 'Bảng dữ liệu không tồn tại hoặc plugin chưa được cài đặt.');
-        }
-
-        // Lấy danh sách item chưa có ngôn ngữ (An toàn vì bảng chắc chắn tồn tại ở đây)
-        $items = DB::table($table)
-            ->leftJoin('bm_translations', function($q) use ($type, $table) {
-                $q->on('bm_translations.object_id', '=', "$table.id")
-                ->where('bm_translations.object_type', '=', $type);
-            })
-            ->whereNull('bm_translations.id')
-            ->select("$table.*")
-            ->get();
+        $items = $this->withoutLang($type)?->get()
+            ?? abort(404, 'Bảng dữ liệu không tồn tại hoặc plugin chưa được cài đặt.');
 
         return view('bm-lang::unassigned', compact('items', 'type'));
     }
 
-    public function checkDuplicates()
+    /** Truy vấn nội dung chưa có dòng nào trong bm_translations, null nếu loại này không có bảng */
+    private function withoutLang(string $type)
     {
-        // Quét tìm các nhóm bị dính 2 bài cùng 1 ngôn ngữ
-        $conflicts = DB::table('bm_translations')
-            ->select('object_type', 'translation_group', 'lang', DB::raw('COUNT(*) as total_duplicate'), DB::raw('GROUP_CONCAT(object_id SEPARATOR ", ") as post_ids'))
-            ->groupBy('object_type', 'translation_group', 'lang')
-            ->havingRaw('COUNT(*) > 1')
-            ->get();
+        $table = Translations::TABLES[$type] ?? null;
 
-        return view('bm-lang::check-duplicates', compact('conflicts'));
+        if (!$table || !bm_has_table($table)) {
+            return null;
+        }
+
+        return DB::table($table)->whereNotIn('id', Translations::query($type)->select('object_id'));
     }
 
-    public function fixDuplicates(Request $request)
+    /** Mỗi nội dung chưa có ngôn ngữ thành 1 nhóm dịch riêng */
+    private function assignLanguage(string $lang): void
     {
-        // 1. Quét tìm danh sách các nhóm và ngôn ngữ dính lỗi trùng
-        $conflicts = DB::table('bm_translations')
+        DB::transaction(function () use ($lang) {
+            $group = Translations::nextGroup();
+
+            foreach (array_keys(Translations::TABLES) as $type) {
+                $ids = $this->withoutLang($type)?->orderBy('id')->pluck('id') ?? collect();
+
+                foreach ($ids->chunk(500) as $chunk) {
+                    DB::table('bm_translations')->insert($chunk->map(function ($id) use ($type, $lang, &$group) {
+                        return [
+                            'object_id'         => $id,
+                            'object_type'       => $type,
+                            'lang'              => $lang,
+                            'translation_group' => $group++,
+                            'is_default'        => 1,
+                            'created_at'        => now(),
+                            'updated_at'        => now(),
+                        ];
+                    })->values()->all());
+                }
+            }
+        });
+    }
+
+    /* ---------------------------------------------------------------------
+     *  Nhóm dịch có nhiều nội dung cùng 1 ngôn ngữ
+     * ------------------------------------------------------------------ */
+
+    private function duplicates()
+    {
+        return DB::table('bm_translations')
             ->select('object_type', 'translation_group', 'lang')
+            ->selectRaw('COUNT(*) as total_duplicate, GROUP_CONCAT(object_id SEPARATOR ", ") as post_ids')
             ->groupBy('object_type', 'translation_group', 'lang')
             ->havingRaw('COUNT(*) > 1')
             ->get();
+    }
+
+    public function checkDuplicates()
+    {
+        return view('bm-lang::check-duplicates', ['conflicts' => $this->duplicates()]);
+    }
+
+    /** Giữ nội dung đầu tiên, tách các nội dung trùng còn lại ra nhóm riêng */
+    public function fixDuplicates()
+    {
+        $conflicts = $this->duplicates();
 
         if ($conflicts->isEmpty()) {
             return redirect()->back()->with('success', 'Không phát hiện lỗi trùng lặp nào!');
         }
 
         DB::transaction(function () use ($conflicts) {
-            // Lấy ID nhóm lớn nhất hiện tại để tạo nhóm mới không bị đụng hàng
-            $maxGroup = (int) DB::table('bm_translations')->max('translation_group');
+            $group = Translations::nextGroup();
 
             foreach ($conflicts as $conflict) {
-                // Lấy danh sách các dòng dính lỗi trùng (sắp xếp theo id tăng dần)
-                $rows = DB::table('bm_translations')
-                    ->where('object_type', $conflict->object_type)
+                $ids = Translations::query($conflict->object_type)
                     ->where('translation_group', $conflict->translation_group)
                     ->where('lang', $conflict->lang)
-                    ->orderBy('id', 'asc')
-                    ->get();
+                    ->orderBy('id')
+                    ->pluck('id')
+                    ->skip(1);
 
-                // Giữ lại bản ghi đầu tiên (chỉ số 0), duyệt các bản ghi trùng lặp từ index 1 trở đi
-                for ($i = 1; $i < count($rows); $i++) {
-                    $maxGroup++; // Tăng ID nhóm mới lên 1
-
-                    DB::table('bm_translations')
-                        ->where('id', $rows[$i]->id)
-                        ->update([
-                            'translation_group' => $maxGroup, // Tách sang group ID mới tinh
-                            'is_default'        => 0,
-                            'updated_at'        => now(),
-                        ]);
+                foreach ($ids as $id) {
+                    DB::table('bm_translations')->where('id', $id)
+                        ->update(['translation_group' => $group++, 'is_default' => 0, 'updated_at' => now()]);
                 }
             }
         });

@@ -21,6 +21,36 @@
             </tr>
             <tr>
                 <th scope="row">
+                    <label for="shipping_fee">Phí giao hàng (đ)</label>
+                </th>
+                <td>
+                    <input class="bm-form-control regular-text" type="text" name="shipping_fee" value="{{ number_format($shippingFee) }}" id="shipping_fee" onkeypress="return is_num(event)" onkeyup="this.value = number_format(this.value)">
+                    <p class="bm-description">Cộng vào mỗi đơn hàng. Nhập 0 để miễn phí giao hàng.</p>
+                </td>
+            </tr>
+            <tr>
+                <th scope="row">
+                    <label for="order_notify_email">Email nhận đơn hàng mới</label>
+                </th>
+                <td>
+                    <input class="bm-form-control regular-text" type="text" name="order_notify_email" value="{{ old('order_notify_email', get_option('order_notify_email')) }}" id="order_notify_email" placeholder="{{ get_option('admin_email') }}">
+                    <p class="bm-description">Nhiều email thì cách nhau bằng dấu phẩy. Để trống sẽ gửi đến email quản trị.</p>
+                </td>
+            </tr>
+            <tr>
+                <th scope="row">
+                    <label for="order_email_customer">Gửi email xác nhận cho khách</label>
+                </th>
+                <td>
+                    <select name="order_email_customer" id="order_email_customer" class="form-control">
+                        <option value="1" @selected(get_option('order_email_customer', '1') == '1')>Có</option>
+                        <option value="0" @selected(get_option('order_email_customer', '1') == '0')>Không</option>
+                    </select>
+                    <p class="bm-description">Nội dung sửa trong Email Template: <code>order-to-customer</code> và <code>order-to-admin</code>. Đơn VNPay chỉ gửi khi khách đã thanh toán.</p>
+                </td>
+            </tr>
+            <tr>
+                <th scope="row">
                     <label for="n_related">Số sản phẩm liên quan</label>
                 </th>
                 <td>
@@ -34,10 +64,10 @@
                 </th>
 				<td>
                     <select name="product_folder_upload" id="product_folder_upload" class="form-control">
-                        <option value="none" {{ $productfUpload == 'none' ? 'selected' : '' }}>Không tạo thư mục</option>
-                        <option value="m-Y" {{ $productfUpload == 'm-Y' ? 'selected' : '' }}>Theo tháng (m-Y)</option>
-                        <option value="d-m-Y" {{ $productfUpload == 'd-m-Y' ? 'selected' : '' }}>Theo ngày (d-m-Y)</option>
-                        <option value="m-Y/d" {{ $productfUpload == 'm-Y/d' ? 'selected' : '' }}>Theo ngày trong tháng (m-Y/d)</option>
+                        <option value="none" {{ $productFolderUpload == 'none' ? 'selected' : '' }}>Không tạo thư mục</option>
+                        <option value="m-Y" {{ $productFolderUpload == 'm-Y' ? 'selected' : '' }}>Theo tháng (m-Y)</option>
+                        <option value="d-m-Y" {{ $productFolderUpload == 'd-m-Y' ? 'selected' : '' }}>Theo ngày (d-m-Y)</option>
+                        <option value="m-Y/d" {{ $productFolderUpload == 'm-Y/d' ? 'selected' : '' }}>Theo ngày trong tháng (m-Y/d)</option>
                     </select>
 					<p class="bm-description">Nơi lưu trữ dữ liệu media (hình ảnh, video, ...) của sản phẩm.</p>
 				</td>
@@ -89,11 +119,4 @@
     </form>
 </div>
 
-@push('scripts')
-<script>
-$(document).ready(function() {
-    
-});
-</script>
-@endpush
 @endsection

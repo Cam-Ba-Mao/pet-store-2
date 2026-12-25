@@ -23,15 +23,10 @@ class ProductVariationModel extends Model
         'thumbnail',
     ];
 
-    public function parentProduct()
-    {
-        return $this->belongsTo(ProductModel::class, 'parent_product_id');
-    }
-
     public function variationValues()
     {
         return $this->hasMany(ProductVariationValueModel::class, 'variation_id')
-                    ->with(['attribute', 'attributeValue']); // <-- THÊM attributeValue ở đây
+                    ->with(['attribute', 'attributeValue']);
     }
 
     public function attributeValues()
@@ -57,5 +52,4 @@ class ProductVariationModel extends Model
 
         return $this->stock_status === 'instock';
     }
-
 }

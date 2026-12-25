@@ -12,6 +12,9 @@
                 </a>
                 <div class="bm-cart-box-products__description">
                     <p><?= $product['attribute_summary'] ?></p>
+                    <?php if (!empty($product['error'])): ?>
+                    <p style="color: #d63638"><?= e($product['error']) ?></p>
+                    <?php endif; ?>
                 </div>
             </div>
             <div class="bm-cart-box-products__price">
@@ -40,7 +43,7 @@
                     <input
                             type="number" name="quantity"
                             min="1"
-                            max="10"
+                            max="<?= $product['max_quantity'] ?? 999 ?>"
                             value="<?= $product['quantity'] ?>"
                             cart-item-key="<?= $product['id'] . '_' . ($product['variation_id'] ?? 0) ?>">
                     <button class="bm-quantity__plus" type="button" aria-label="button plus">+</button>

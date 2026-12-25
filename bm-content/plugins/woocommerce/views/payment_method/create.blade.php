@@ -5,6 +5,7 @@
     <h1>Thêm Phương thức thanh toán</h1>
 </div>
 <div class="bm-admin-content">
+    {!! bm_admin_notice() !!}
     <form method="POST" action="{{ admin_url(TAXONOMY, 'store') }}">
         @csrf
         <table class="bm-form-table">
@@ -38,7 +39,7 @@
                         <label for="description">Mô tả</label>
                     </th>
                     <td>
-                        <textarea class="bm-form-control regular-text" name="description" cols="40" rows="4" id="description"></textarea>
+                        <textarea class="bm-form-control regular-text" name="description" cols="40" rows="4" id="description">{{ old('description') }}</textarea>
                     </td>
                 </tr>
                 <tr>
@@ -47,7 +48,7 @@
                     </th>
                     <td>
                         <label class="switch">
-                            <input id="enabled" type="checkbox" name="enabled" value="1">
+                            <input id="enabled" type="checkbox" name="enabled" value="1" {{ old('enabled', '1') ? 'checked' : '' }}>
                             <span class="slider round"></span>
                         </label>
                     </td>
@@ -57,7 +58,7 @@
                         <label>Icon</label>
                     </th>
                     <td>
-                        {{ form_field_upload('icon', '', $folderUpload); }}
+                        {{ form_field_upload('icon', old('icon', ''), $folderUpload); }}
                     </td>
                 </tr>
                 <tr>
@@ -65,7 +66,7 @@
                         <label for="settings">Cài đặt</label>
                     </th>
                     <td>
-                        <textarea class="bm-form-control regular-text" name="settings" cols="40" rows="4" id="settings"></textarea>
+                        <textarea class="bm-form-control regular-text" name="settings" cols="40" rows="4" id="settings">{{ old('settings') }}</textarea>
                     </td>
                 </tr>
                 <tr>

@@ -15,7 +15,7 @@
                 </th>
                 <td>
                     <input id="post_max_links" class="bm-form-control small-text" type="text" name="post_max_links" value="{{ $data->post_max_links ?? 1 }}">
-                    <p class="bm-description">Số lượng liên kết nội bộ tối đa được phép đặt trong 1 URL.</p>
+                    <p class="bm-description">Số lượng liên kết nội bộ tối đa được phép đặt trong 1 URL. Nhập 0 để không giới hạn.</p>
                 </td>
             </tr>
 
@@ -45,7 +45,7 @@
                 </th>
                 <td>
                     <textarea id="posttypes" class="bm-form-control large-text" rows="3" name="posttypes">{{ $data->posttypes ?? '' }}</textarea>
-                    <p class="bm-description">Cung cấp các loại bài đăng mà các liên kết nên được đặt. Một loại bài đăng trên mỗi dòng. Không bắt buộc.</p>
+                    <p class="bm-description">Cung cấp các loại bài đăng mà các liên kết nên được đặt. Một loại bài đăng trên mỗi dòng: post (bài viết), page (trang). Không bắt buộc.</p>
                 </td>
             </tr>
 
@@ -55,7 +55,7 @@
                 </th>
                 <td>
                     <textarea id="exclude_tags" class="bm-form-control large-text" rows="3" name="exclude_tags">{{ $data->exclude_tags ?? '' }}</textarea>
-                    <p class="bm-description">Cung cấp các bộ chọn html mà không có liên kết nào nên được đặt. Một bộ chọn trên mỗi dòng. Không bắt buộc.</p>
+                    <p class="bm-description">Cung cấp các bộ chọn html mà không có liên kết nào nên được đặt. Một bộ chọn trên mỗi dòng, ví dụ: blockquote, .ten-class, #ten-id. Tiêu đề h1–h6, nút và link có sẵn luôn được bỏ qua. Không bắt buộc.</p>
                 </td>
             </tr>
             

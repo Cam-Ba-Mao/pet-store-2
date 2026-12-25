@@ -3,5 +3,8 @@
         "psr-4": {
             "BmContent\\Plugins\\Woocommerce\\": ""
         }
+    },
+    "config": {
+        "autoloader-suffix": "Woocommerce"
     }
 }

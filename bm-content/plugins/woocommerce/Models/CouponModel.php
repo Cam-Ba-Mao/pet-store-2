@@ -29,22 +29,38 @@ class CouponModel extends Model
         'end_at' => 'date',
     ];
 
-    public function isValid($totalOrder)
+    /**
+     * Lý do mã không dùng được cho đơn có giá trị $totalOrder, null nếu dùng được.
+     * Để trống ngày bắt đầu / kết thúc nghĩa là không giới hạn.
+     */
+    public function error($totalOrder): ?string
     {
-        $today = now()->toDateString(); // Lấy ngày hôm nay
-
-        return $this->start_at->toDateString() <= $today &&
-               $this->end_at->toDateString() >= $today &&
-               $totalOrder >= $this->min_order_amount &&
-               $this->max_usage > 0;
-    }
-
-    public function calculateDiscount($total)
-    {
-        if ($this->discount_type === 'percent') {
-            return ($total * $this->discount_amount) / 100;
+        if ($this->start_at && $this->start_at->startOfDay()->isFuture()) {
+            return 'Mã giảm giá chưa bắt đầu.';
         }
 
-        return min($this->discount_amount, $total);
+        // Mã còn dùng được đến hết ngày kết thúc
+        if ($this->end_at && $this->end_at->endOfDay()->isPast()) {
+            return 'Mã giảm giá đã hết hạn.';
+        }
+
+        if ($totalOrder < $this->min_order_amount) {
+            return 'Đơn hàng của bạn chưa đủ ' . number_format($this->min_order_amount) . 'đ để sử dụng mã này.';
+        }
+
+        if ($this->max_usage <= 0) {
+            return 'Mã giảm giá này đã được sử dụng hết.';
+        }
+
+        return null;
+    }
+
+    public function calculateDiscount($total): int
+    {
+        $discount = $this->discount_type === 'percent'
+            ? round($total * $this->discount_amount / 100)
+            : $this->discount_amount;
+
+        return (int) max(0, min($discount, $total));
     }
 }

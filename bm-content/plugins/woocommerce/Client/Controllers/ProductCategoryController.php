@@ -7,7 +7,6 @@ if (!defined('LARAVEL_START')) {
 }
 
 use BmAdmin\Client\Controllers\BaseController;
-use Illuminate\Http\Request;
 use BmContent\Plugins\Woocommerce\Models\ProductCategoryModel;
 
 class ProductCategoryController extends BaseController

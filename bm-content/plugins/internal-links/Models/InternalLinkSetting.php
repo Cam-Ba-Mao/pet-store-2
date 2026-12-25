@@ -47,8 +47,8 @@ class InternalLinkSetting extends Model
                 $user = bm_get_current_user();
                 $model->user_id = $user->id ?? 0;
             }
-            $model->created_at = time();
-            $model->updated_at = time();
+            $model->created_at = now();
+            $model->updated_at = now();
         });
 
         static::updating(function ($model) {
@@ -57,7 +57,7 @@ class InternalLinkSetting extends Model
                 $model->user_id = $user->id;
             }
 
-            $model->updated_at = time();
+            $model->updated_at = now();
         });
     }
 
@@ -98,6 +98,7 @@ class InternalLinkSetting extends Model
                 $table->unsignedBigInteger('user_id')->nullable();
                 $table->index('user_id');
             });
+            bm_forget_table_cache($instance->table);
         }
     }
 }

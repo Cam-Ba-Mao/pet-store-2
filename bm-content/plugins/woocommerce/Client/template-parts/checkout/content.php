@@ -2,7 +2,6 @@
     $products = $data['products'];
     $paymentMethods = $data['payment_methods'];
     $user = $data['user']; 
-    // dd($user);
 ?>
 <section class="bm-checkout">
     <div class="container">

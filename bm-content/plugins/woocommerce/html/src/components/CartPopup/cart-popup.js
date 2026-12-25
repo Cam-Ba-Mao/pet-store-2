@@ -134,6 +134,8 @@
                     duration: 3000,
                     position: "top-right",
                 });
+                // Trả ô số lượng về giá trị đang lưu
+                document.body.dispatchEvent(new CustomEvent('wc_fragment_refresh'));
             }
         } catch (err) {
             console.error('Lỗi update cart:', err);
@@ -169,7 +171,6 @@
             // PLUS
             const plus = e.target.closest('.bm-quantity__plus');
             if (plus) {
-                console.log('object');
                 const quantity = plus.closest('.bm-quantity');
                 const input = quantity.querySelector('input[type="number"]');
                 const addToCartBox = plus.closest('.bm-add-to-cart');

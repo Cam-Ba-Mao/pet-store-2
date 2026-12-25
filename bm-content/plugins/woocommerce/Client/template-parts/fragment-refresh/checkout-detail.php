@@ -15,7 +15,7 @@
             </div>
             <div class="bm-cart-box-summary__item">
                 <div class="bm-cart-box-summary__title">Giao hàng</div>
-                <div class="bm-cart-box-summary__content">25.000đ</div>
+                <div class="bm-cart-box-summary__content"><?= $products['shipping_fee'] > 0 ? number_format($products['shipping_fee']) . 'đ' : 'Miễn phí'; ?></div>
             </div>
             <?php if($products['discount'] > 0): ?>
             <div class="bm-cart-box-summary__item">
@@ -75,6 +75,6 @@
             </li>
             <?php endforeach; ?>
         </ul>
-        <button class="bm-btn bm-btn-primary" id="place_order_btn">Đặt hàng (<?= number_format($products['final_total']); ?>)</button>
+        <button class="bm-btn bm-btn-primary" id="place_order_btn">Đặt hàng (<?= number_format($products['final_total']); ?>đ)</button>
     </div>
 </div>

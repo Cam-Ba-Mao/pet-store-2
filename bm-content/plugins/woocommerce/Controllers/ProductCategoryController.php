@@ -9,9 +9,7 @@ if (!defined('LARAVEL_START')) {
 use BmAdmin\Core\Controllers\BaseController;
 use BmContent\Plugins\Woocommerce\Models\ProductCategoryModel;
 use Illuminate\Http\Request;
-use Carbon\Carbon;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\DB;
 class ProductCategoryController extends BaseController
 {
     public function index(Request $request)

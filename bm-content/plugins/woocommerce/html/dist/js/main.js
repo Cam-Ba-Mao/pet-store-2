@@ -485,6 +485,8 @@ document.addEventListener('DOMContentLoaded', function () {});
                 duration: 3000,
                 position: "top-right"
               });
+              // Trả ô số lượng về giá trị đang lưu
+              document.body.dispatchEvent(new CustomEvent('wc_fragment_refresh'));
             }
             _context6.n = 6;
             break;
@@ -524,7 +526,6 @@ document.addEventListener('DOMContentLoaded', function () {});
       // PLUS
       var plus = e.target.closest('.bm-quantity__plus');
       if (plus) {
-        console.log('object');
         var quantity = plus.closest('.bm-quantity');
         var input = quantity.querySelector('input[type="number"]');
         var addToCartBox = plus.closest('.bm-add-to-cart');

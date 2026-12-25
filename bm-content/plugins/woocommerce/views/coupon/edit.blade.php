@@ -14,7 +14,7 @@
                     <label for="title">Chương trình</label>
                 </th>
                 <td>
-                    <input class="bm-form-control large-text" type="text" name="title" value="{{ $coupon->title ?? ''}}" id="title" autofocus="1" required="1">
+                    <input class="bm-form-control large-text" type="text" name="title" value="{{ old('title', $coupon->title) }}" id="title" autofocus="1" required="1">
                 </td>
             </tr>
             <tr>
@@ -22,7 +22,7 @@
                     <label for="code">Mã Coupon</label>
                 </th>
                 <td>
-                    <input class="bm-form-control large-text" type="text" name="code" value="{{ $coupon->code ?? ''}}" id="code" autofocus="1" required="1">
+                    <input class="bm-form-control large-text" type="text" name="code" value="{{ old('code', $coupon->code) }}" id="code" autofocus="1" required="1">
                 </td>
             </tr>
             <tr>
@@ -41,7 +41,7 @@
                     <label for="discount_amount">Giá trị giảm</label>
                 </th>
                 <td>
-                    <input class="bm-form-control large-text" type="text" name="discount_amount" value="{{ $coupon->discount_amount ?? ''}}" id="discount_amount" onkeypress="return is_num(event)" autofocus="1" required="1">
+                    <input class="bm-form-control large-text" type="text" name="discount_amount" value="{{ old('discount_amount', $coupon->discount_amount) }}" id="discount_amount" onkeypress="return is_num(event)" autofocus="1" required="1">
                 </td>
             </tr>
             <tr>
@@ -49,7 +49,7 @@
                     <label for="min_order_amount">Đơn hàng tối thiểu</label>
                 </th>
                 <td>
-                    <input class="bm-form-control large-text" type="text" name="min_order_amount" value="{{ $coupon->min_order_amount ?? ''}}" id="min_order_amount" autofocus="1" required="1">
+                    <input class="bm-form-control large-text" type="text" name="min_order_amount" value="{{ old('min_order_amount', $coupon->min_order_amount) }}" id="min_order_amount" autofocus="1" required="1">
                 </td>
             </tr>
             <tr>
@@ -57,7 +57,7 @@
                     <label for="max_usage">Số lần sử dụng tối đa</label>
                 </th>
                 <td>
-                    <input class="bm-form-control large-text" type="number" name="max_usage" value="{{ $coupon->max_usage ?? ''}}" id="max_usage" onkeypress="return is_num(event)" autofocus="1" required="1">
+                    <input class="bm-form-control large-text" type="number" name="max_usage" value="{{ old('max_usage', $coupon->max_usage) }}" id="max_usage" onkeypress="return is_num(event)" autofocus="1" required="1">
                 </td>
             </tr>
             <tr>
@@ -66,7 +66,7 @@
                 </th>
                 <td>
                     <input class="bm-form-control large-text initDatepicker" type="text" name="start_at"
-                        value="{{ $coupon->start_at?->format('d/m/Y') ?? '' }}" id="start_at" required="1">
+                        value="{{ $coupon->start_at?->format('d/m/Y') ?? '' }}" id="start_at">
                 </td>
             </tr>
             <tr>
@@ -75,7 +75,8 @@
                 </th>
                 <td>
                     <input class="bm-form-control large-text initDatepicker" type="text" name="end_at"
-                        value="{{ $coupon->end_at?->format('d/m/Y') ?? '' }}" id="end_at" required="1">
+                        value="{{ $coupon->end_at?->format('d/m/Y') ?? '' }}" id="end_at">
+                    <p class="bm-description">Để trống nếu không giới hạn thời gian.</p>
                 </td>
             </tr>
             <tr>
@@ -86,7 +87,4 @@
         </table>
     </form>
 </div>
-@push('scripts')
-
-@endpush
 @endsection

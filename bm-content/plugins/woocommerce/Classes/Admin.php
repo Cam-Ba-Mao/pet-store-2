@@ -7,7 +7,6 @@ if (!defined('LARAVEL_START')) {
 }
 
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 
 class Admin {
     public static function init() {            

@@ -3,5 +3,8 @@
         "psr-4": {
             "BmContent\\Plugins\\BmCustomFields\\": ""
         }
+    },
+    "config": {
+        "autoloader-suffix": "BmCustomFields"
     }
 }

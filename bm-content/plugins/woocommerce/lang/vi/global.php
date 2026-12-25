@@ -13,6 +13,7 @@ return [
     'Áp dụng' => 'Áp dụng',
     'Sản phẩm' => 'Sản phẩm',
     'Tạm tính' => 'Tạm tính',
+    'Giao hàng' => 'Giao hàng',
     'Giảm giá' => 'Giảm giá',
     'Tổng cộng' => 'Tổng cộng',
     'món' => 'món',

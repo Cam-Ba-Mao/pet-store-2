@@ -37,7 +37,7 @@ class TrackVisitorMiddleware
     {
         return $request->isMethod('GET')
             && !$request->ajax()
-            && !$request->is('bm-admin', 'bm-admin/*', 'bm-login', 'bm-login/*', 'bm-logout', 'bm-ajax', 'refresh-csrf')
+            && !$request->is('bm-admin', 'bm-admin/*', 'bm-login', 'bm-login/*', 'bm-logout', 'bm-ajax', 'refresh-csrf', 'vnpay-ipn')
             && !preg_match('#\.(css|js|map|json|txt|xml|woff2?|ttf|eot|ico|png|jpe?g|gif|webp|avif|svg|mp4|pdf)$#i', $request->path());
     }
 

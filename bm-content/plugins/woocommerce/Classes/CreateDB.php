@@ -7,10 +7,14 @@ if (!defined('LARAVEL_START')) {
 }
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class CreateDB
 {   
     public static function init() {
+        // Dữ liệu mẫu chỉ chèn một lần, lúc cài plugin
+        $isNewInstall = !bm_has_table('bm_products');
+
         // 1. Bảng bm_products
         if (!bm_has_table('bm_products')) {
             $sql = <<<SQL
@@ -316,6 +320,7 @@ class CreateDB
                   `discount_amount` int(11) DEFAULT 0,
                   `payment_method_id` int(10) UNSIGNED DEFAULT NULL,
                   `user_id` bigint(20) UNSIGNED DEFAULT NULL,
+                  `stock_held` tinyint(1) NOT NULL DEFAULT 0,
                   `created_at` datetime DEFAULT current_timestamp(),
                   `updated_at` datetime DEFAULT current_timestamp() ON UPDATE current_timestamp(),
                   PRIMARY KEY (`id`),
@@ -351,8 +356,69 @@ class CreateDB
             bm_forget_table_cache('bm_order_items');
         }
 
-        // Seed Seed Data
-        self::seedData();
+        self::upgrade();
+
+        if ($isNewInstall) {
+            self::seedData();
+        }
+    }
+
+    /**
+     * Cập nhật cho site cài plugin từ trước. Mỗi bước chỉ chạy một lần, lỗi thì lần sau thử lại.
+     */
+    private static function upgrade()
+    {
+        $version = (int) get_option('woocommerce_db_version', 0);
+
+        if ($version >= 2) {
+            return;
+        }
+
+        try {
+            // 1: cột cho biết đơn đang giữ hàng trong kho (xem OrderService)
+            if ($version < 1 && !Schema::hasColumn('bm_orders', 'stock_held')) {
+                DB::statement('ALTER TABLE `bm_orders` ADD COLUMN `stock_held` tinyint(1) NOT NULL DEFAULT 0 AFTER `user_id`');
+            }
+
+            // 2: mẫu email báo đơn hàng
+            self::seedEmailTemplates();
+        } catch (\Throwable $e) {
+            report($e);
+            return;
+        }
+
+        update_option('woocommerce_db_version', 2);
+    }
+
+    private static function seedEmailTemplates()
+    {
+        $info = '<p>Mã đơn hàng: <strong>[order_code]</strong><br />Thời gian: [order_date]<br />Thanh toán: [payment_method]</p>';
+        $customer = '<p><strong>Thông tin nhận hàng</strong><br />[customer_name] - [customer_phone]<br />[customer_address]<br />Ghi chú: [customer_note]</p>';
+
+        // insertOrIgnore: mẫu trùng tên thì giữ nguyên bản đang có
+        DB::table('bm_email_templates')->insertOrIgnore([
+            [
+                'title'      => 'Đơn hàng mới gửi đến khách hàng',
+                'name'       => 'order-to-customer',
+                'subject'    => '[web_name] - Đã nhận đơn hàng [order_code]',
+                'body'       => '<p>Xin chào <strong>[customer_name]</strong>,</p><p>Cảm ơn bạn đã đặt hàng tại [web_name]. Chúng tôi đã nhận được đơn hàng và sẽ liên hệ với bạn sớm nhất.</p>'
+                    . $info . '<div>[order_items]</div><div>[payment_info]</div>' . $customer
+                    . '<p>Nếu cần hỗ trợ, bạn vui lòng liên hệ <a href="mailto:[email_admin]">[email_admin]</a>.</p><p>Trân trọng,<br />[web_name]</p>',
+                'layout'     => 'default',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'title'      => 'Đơn hàng mới gửi đến BQT',
+                'name'       => 'order-to-admin',
+                'subject'    => '[web_name] - Đơn hàng mới [order_code] ([order_total])',
+                'body'       => '<p>Website vừa có đơn hàng mới.</p>' . $info . '<div>[order_items]</div>' . $customer
+                    . '<p>Email khách: [customer_email]</p><p><a href="[order_url]"><strong>Xem đơn hàng trong trang quản trị</strong></a></p>',
+                'layout'     => 'default',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+        ]);
     }
 
     public static function seedData() {
@@ -532,7 +598,7 @@ class CreateDB
                     'excerpt' => null,
                     'thumbnail' => '',
                     'status' => 'publish',
-                    'template' => 'page-templates/default',
+                    'template' => 'page-templates/shop',
                     'parent_id' => null,
                     'created_at' => $now,
                     'updated_at' => $now,

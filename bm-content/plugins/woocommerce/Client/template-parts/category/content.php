@@ -1,7 +1,7 @@
 <?php
     $productCategoryBase = get_option('product_category_base') ?: 'product-category';
     $shopPageId = get_page_id_by_template('page-templates/shop');
-    $shopUrl = $shopPageId ? get_page_link($shopPageId) : url('/shop');
+    $shopUrl = woocommerce_page_url('shop');
     $isAllActive = empty($activeCategory);
 ?>
 <section class="bm-category-product">

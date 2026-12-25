@@ -6,7 +6,6 @@ if (!defined('LARAVEL_START')) {
     exit('403 Forbidden');
 }
     
-use BmContent\Plugins\Woocommerce\Models\ProductModel;
     
 class ProductAttributesTableHook {
     public static function init() {

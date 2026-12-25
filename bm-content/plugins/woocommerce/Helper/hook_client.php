@@ -2,7 +2,12 @@
 if (!defined('LARAVEL_START')) {
     http_response_code(403);
     exit('403 Forbidden');
-} 
+}
+
+use BmContent\Plugins\Woocommerce\Models\PaymentMethodModel;
+use BmContent\Plugins\Woocommerce\Services\OrderMailService;
+use BmContent\Plugins\Woocommerce\Services\OrderService;
+use BmContent\Plugins\Woocommerce\Services\VnpayService;
 
 add_action('bm_ajax_wc_fragment_refresh', function () {
     $summary = bm_cart()->getCartSummary();
@@ -33,7 +38,7 @@ add_action('bm_ajax_wc_fragment_refresh', function () {
     
     // CHECKOUT PAGE (trang thanh toán)
     ob_start();
-    $paymentMethods = \BmContent\Plugins\Woocommerce\Models\PaymentMethodModel::query()
+    $paymentMethods = PaymentMethodModel::query()
         ->where('enabled', 1)
         ->orderBy('sort_order')
         ->get()
@@ -51,21 +56,19 @@ add_action('bm_ajax_wc_fragment_refresh', function () {
 });
 
 add_action('bm_ajax_add_to_cart', function($request) {
-    $productId = (int) $request->input('product_id');
-    $quantity = (int) $request->input('quantity', 1);
-    $variationId = (int) $request->input('variation_id', 0);
+    $result = bm_cart()->add(
+        $request->input('product_id'),
+        $request->input('quantity', 1),
+        $request->input('variation_id', 0)
+    );
 
-    if (!$productId || !$quantity) {
-        return response()->json(['message' => 'Sản phẩm hoặc số lượng không hợp lệ'], 400);
+    if (!$result['success']) {
+        return response()->json($result);
     }
 
-    bm_cart()->add($productId, $quantity, $variationId);
-
-    return response()->json([
-        'success' => true,
-        'message' => 'Đã thêm vào giỏ hàng',
+    return response()->json($result + [
         'cart' => bm_cart()->get(),
-        'link_checkout' => url('/checkout'),
+        'link_checkout' => woocommerce_page_url('checkout'),
     ]);
 });
 
@@ -88,74 +91,13 @@ add_action('bm_ajax_remove_from_cart', function($request) {
 });
 
 add_action('bm_ajax_update_cart', function($request) {
+    $result = bm_cart()->update((string) $request->input('key'), $request->input('qty', 0));
 
-    $key = $request->input('key');
-    $qty = (int) $request->input('qty', 0);
-
-    if (empty($key) || $qty < 1) {
-        return response()->json(['error' => true, 'message' => 'Cập nhật thất bại']);
-    }
-
-    $items = bm_cart()->get();
-
-    if (!isset($items[$key])) {
-        return response()->json(['error' => true, 'message' => 'Không tìm thấy sản phẩm trong giỏ']);
-    }
-
-    // kiểm tra tồn kho:
-    $product = \BmContent\Plugins\Woocommerce\Models\ProductModel::find($items[$key]['product_id']);
-    if (!$product || $product->status !== 'publish') {
-        return response()->json(['error' => true, 'message' => 'Sản phẩm không còn tồn tại']);
-    }
-
-    // Nếu là sản phẩm biến thể
-    if ($items[$key]['variation_id']) {
-        $variation = \BmContent\Plugins\Woocommerce\Models\ProductVariationModel::find($items[$key]['variation_id']);
-        if ($variation && $variation->manage_stock && $variation->stock_quantity < $qty) {
-            return response()->json(['error' => true, 'message' => 'Số lượng vượt quá tồn kho biến thể']);
-        }
-    } else {
-        // Sản phẩm đơn giản
-        if ($product->manage_stock && $product->stock_quantity < $qty) {
-            return response()->json(['error' => true, 'message' => 'Số lượng vượt quá tồn kho sản phẩm']);
-        }
-    }
-
-    // Cập nhật giỏ hàng
-    // Nếu user login -> update DB
-    if (\BmAdmin\Core\Services\BmAuth::check()) {
-        \Illuminate\Support\Facades\DB::table('bm_cart_items')
-            ->where('user_id', session()->get('user_id'))
-            ->where('product_id', $items[$key]['product_id'])
-            ->where(function ($q) use ($items, $key) {
-                if (empty($items[$key]['variation_id'])) {
-                    $q->whereNull('variation_id');
-                } else {
-                    $q->where('variation_id', $items[$key]['variation_id']);
-                }
-            })
-            ->update([
-                'quantity'   => $qty,
-                'updated_at' => now()
-            ]);
-    } else {
-        // Guest -> update session
-        $items[$key]['quantity'] = $qty;
-        session()->put('cart_items', $items);
-    }
-
-    return response()->json(['error' => false, 'message' => 'Cập nhật thành công']);
-    
+    return response()->json(['error' => !$result['success'], 'message' => $result['message']]);
 });
 
 add_action('bm_ajax_apply-coupon', function($request) {
-    $code = $request->input('coupon_code');
-    $result = bm_cart()->applyCoupon($code); // trả về mảng
-
-    return response()->json([
-        'success' => $result['success'],
-        'message' => $result['message'],
-    ]);
+    return response()->json(bm_cart()->applyCoupon($request->input('coupon_code')));
 });
 
 add_action('bm_ajax_remove-coupon', function($request) {
@@ -178,157 +120,67 @@ add_action('bm_ajax_remove-coupon', function($request) {
 });
 
 add_action('bm_ajax_place-order', function($request) {
-            
-    $pageID = get_page_id_by_template('page-templates/checkout-success');
-    $link   = $pageID ? get_page_link($pageID) : url('/checkout');
+    $fail = fn ($message, $status = 422) => response()->json(['success' => false, 'message' => $message], $status);
 
-    $summary = bm_cart()->getCartSummary();
-
-    if (empty($summary['items'])) {
-        return response()->json(['success' => false, 'message' => 'Giỏ hàng trống.'], 400);
+    if (!\BmAdmin\Core\Services\BmAuth::check()) {
+        return $fail('Vui lòng đăng nhập để đặt hàng.', 401);
     }
-    
-    $validMethods = \BmContent\Plugins\Woocommerce\Models\PaymentMethodModel::where('enabled', 1)->pluck('id')->toArray();
 
-    if (!in_array($request->payment_method_id, $validMethods)) {
-        return response()->json([
-            'success' => false,
-            'message' => 'Phương thức thanh toán không hợp lệ.'
-        ], 400);
+    // Đường dẫn trang đặt hàng thành công theo ngôn ngữ khách đang xem
+    if ($lang = $request->input('lang')) {
+        app()->setLocale($lang);
+    }
+
+    $customer = $request->only(['customer_name', 'customer_phone', 'customer_email', 'customer_address', 'customer_note']);
+    if ($error = OrderService::customerError($customer)) {
+        return $fail($error);
+    }
+
+    $method = PaymentMethodModel::where('enabled', 1)->find($request->input('payment_method_id'));
+    if (!$method) {
+        return $fail('Phương thức thanh toán không hợp lệ.');
+    }
+    if ($method->code === 'vnpay' && !VnpayService::isConfigured($method)) {
+        return $fail('Thanh toán VNPay chưa sẵn sàng, vui lòng chọn phương thức khác.');
     }
 
     try {
-        \Illuminate\Support\Facades\DB::beginTransaction();
+        $order = OrderService::place($customer, $method);
+    } catch (\DomainException $e) {
+        return $fail($e->getMessage());
+    } catch (\Throwable $e) {
+        report($e);
+        return $fail('Có lỗi khi xử lý đơn hàng, vui lòng thử lại.', 500);
+    }
 
-        $order = \BmContent\Plugins\Woocommerce\Models\OrderModel::create([
-            'order_code'       => strtoupper(Str::random(10)),
-            'customer_name'    => $request->customer_name,
-            'customer_phone'   => $request->customer_phone,
-            'customer_email'   => $request->customer_email,
-            'customer_address' => $request->customer_address,
-            'customer_note'    => $request->customer_note,
-            'status'           => 'pending',
-            'subtotal'         => $summary['total_price'],
-            'shipping_fee'     => 0,
-            'tax'              => 0,
-            'total'            => $summary['final_total'],
-            'coupon_code'      => $summary['coupon_code'],
-            'discount_amount'  => $summary['discount'],
-            'payment_method_id'   => $request->payment_method_id,
-            'user_id'          => session('user_id') ?? null,
-        ]);
+    $successUrl = woocommerce_page_url('checkout-success');
 
-        foreach ($summary['items'] as $item) {
-            \BmContent\Plugins\Woocommerce\Models\OrderItemModel::create([
-                'order_id'      => $order->id,
-                'product_id'    => $item['id'],
-                'variation_id'  => $item['variation_id'] ?? null,
-                'product_title' => $item['title'],
-                'quantity'      => $item['quantity'],
-                'price'         => $item['price'],
-                'total'         => $item['total'],
-            ]);
-        }
-
-        bm_cart()->clear();
-        bm_cart()->removeCoupon();
-
-        \Illuminate\Support\Facades\DB::commit();
-
-        $paymentMethod = \BmContent\Plugins\Woocommerce\Models\PaymentMethodModel::find($request->payment_method_id);
-        $bankInfo = [];
-
-        if ($paymentMethod && $paymentMethod->code === 'bank_transfer') {
-            $settings = $paymentMethod->settings;
-
-            $bankInfo = [
-                'bank_name'     => $settings['bank_name'] ?? '',
-                'account_name'  => $settings['account_name'] ?? '',
-                'account_number'=> $settings['account_number'] ?? '',
-                'note'          => str_replace('{order_code}', $order->order_code, $settings['note_format'] ?? $order->order_code),
-                'amount'        => $summary['final_total']
-            ];
-
-            return response()->json([
-                'success' => true,
-                'message' => 'Đặt hàng thành công!',
-                'link_checkout_success' => $link ?? url('/checkout'),
-                'order_code' => $order->order_code,
-                'bank_info' => $bankInfo,
-            ]);
-        }
-
-        if ($paymentMethod && $paymentMethod->code === 'vnpay') {
-            $settings = $paymentMethod->settings;
-
-            $vnp_Url = "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html";
-            $vnp_Returnurl = $link;
-            $vnp_TmnCode = "FM8LZBZH";
-            $vnp_HashSecret = "XP4RCMEY48XD61Y8OQ2JT0L41DXGR6PP";
-
-            $orderCode     = $order->order_code;
-            $vnp_TxnRef    = $orderCode;
-            $vnp_OrderInfo = "Thanh toan don hang $orderCode";
-            $vnp_OrderType = "billpayment";
-            $vnp_Amount    = ($summary['final_total']) * 100;
-            $vnp_Locale    = "vn";
-            $vnp_IpAddr    = $_SERVER['REMOTE_ADDR'];
-
-            $inputData = [
-                "vnp_Version"   => "2.1.0",
-                "vnp_TmnCode"   => $vnp_TmnCode,
-                "vnp_Amount"    => $vnp_Amount,
-                "vnp_Command"   => "pay",
-                "vnp_CreateDate"=> date('YmdHis'),
-                "vnp_CurrCode"  => "VND",
-                "vnp_IpAddr"    => $vnp_IpAddr,
-                "vnp_Locale"    => $vnp_Locale,
-                "vnp_OrderInfo" => $vnp_OrderInfo,
-                "vnp_OrderType" => $vnp_OrderType,
-                "vnp_ReturnUrl" => $vnp_Returnurl,
-                "vnp_TxnRef"    => $vnp_TxnRef,
-            ];
-
-            ksort($inputData);
-
-            $hashDataArr = [];
-            $queryArr = [];
-
-            foreach ($inputData as $key => $value) {
-                $hashDataArr[] = urlencode($key) . "=" . urlencode($value);
-                $queryArr[] = urlencode($key) . "=" . urlencode($value);
-            }
-
-            $hashData = implode('&', $hashDataArr);
-            $queryString = implode('&', $queryArr);
-
-            $vnp_SecureHash = hash_hmac('sha512', $hashData, $vnp_HashSecret);
-
-            $vnp_Url = $vnp_Url . "?" . $queryString . "&vnp_SecureHash=" . $vnp_SecureHash;
-
-            return response()->json([
-                'success' => true,
-                'redirect_url' => $vnp_Url
-            ]);
-        }
+    // Đơn VNPay chỉ gửi email khi đã thanh toán, xem VnpayService
+    if ($method->code === 'vnpay') {
+        // Để trả hàng lại giỏ nếu khách quay về mà chưa thanh toán
+        session(['vnpay_order' => $order->order_code]);
 
         return response()->json([
             'success' => true,
-            'message' => 'Đặt hàng thành công!',
-            'link_checkout_success' => $link ?? url('/checkout'),
-            'order_code' => $order->order_code,
+            'redirect_url' => VnpayService::paymentUrl($order, $method, $successUrl),
         ]);
-
-    } catch (\Exception $e) {
-        \Illuminate\Support\Facades\DB::rollBack();
-        return response()->json([
-            'success' => false,
-            'message' => 'Lỗi xử lý đơn hàng: ' . $e->getMessage(),
-        ], 500);
     }
-});
 
-// Đặt đoạn này trong boot() của PluginServiceProvider
+    $result = [
+        'success' => true,
+        'message' => 'Đặt hàng thành công!',
+        'link_checkout_success' => $successUrl,
+        'order_code' => $order->order_code,
+    ];
+
+    if ($bankInfo = OrderService::bankInfo($order)) {
+        $result['bank_info'] = $bankInfo;
+    }
+
+    OrderMailService::newOrder($order);
+
+    return woocommerce_finish_json($result);
+});
 
 // 1. Xử lý khi Polylang BẬT và khớp custom type của Woocommerce
 add_filter('frontend_router_pll_resolve', function($response, $slug, $lang) {

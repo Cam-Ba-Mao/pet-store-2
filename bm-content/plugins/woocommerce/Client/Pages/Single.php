@@ -33,7 +33,7 @@ class Single
             'categories',
             'images',
             'attributeValues.attribute',
-            'variations.variationValues.attribute' // <- thêm dòng này
+            'variations.variationValues.attribute'
         ])->where('id', $id)->first();
 
         if (!$product) {
@@ -41,8 +41,9 @@ class Single
             return;
         }
 
+        $productInStock = !$product->isOutOfStock();
         $product = $product->toArray();
-        // dd($product);
+        $product['in_stock'] = $productInStock;
 
         // Đưa thumbnail vào đầu mảng images (nếu chưa có trong gallery)
         $hasThumbnailInImages = collect($product['images'])->contains(function ($img) use ($product) {
@@ -74,7 +75,6 @@ class Single
                 }
 
                 // Kiểm tra tồn kho theo logic đúng
-                $inStock = false;
                 if (!empty($variation['manage_stock'])) {
                     // Quản lý tồn kho → theo số lượng
                     $inStock = isset($variation['stock_quantity']) && $variation['stock_quantity'] > 0;
@@ -114,7 +114,6 @@ class Single
             }
         }
         $product['grouped_variations'] = $groupedVariationOptions;
-        //  dd($groupedVariationOptions);
 
         // Group thuộc tính
         $groupedAttributes = [];

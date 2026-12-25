@@ -3,5 +3,8 @@
         "psr-4": {
             "BmContent\\Plugins\\BmSEO\\": ""
         }
+    },
+    "config": {
+        "autoloader-suffix": "BmSEO"
     }
 }

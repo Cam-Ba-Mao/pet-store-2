@@ -1,12 +1,14 @@
 <div class="bm-checkout-success">
     <div class="container">
         <div class="bm-checkout-success__inner">
+            <?php if ($page['success']): ?>
             <div class="bm-checkout-success__image">
                 <img src='<?= plugin_url('woocommerce/html/dist/images/checkout/checkout-success.svg'); ?>' alt="checkout-success">
             </div>
-            <h1 class="bm-checkout-success__title">Đặt hàng thành công!</h1>
+            <?php endif; ?>
+            <h1 class="bm-checkout-success__title"><?= e($page['title']); ?></h1>
             <div class="bm-checkout-success__desc"> 
-                <p>Chúng tôi sẽ liên hệ với bạn sớm nhất</p>
+                <p><?= e($page['message']); ?></p>
             </div>
             <div class="bm-bank-info" id="bank_transfer_info" style="display:none;">
                 <div class="bm-bank-info__row">
@@ -40,12 +42,15 @@
                     <div class="bm-bank-qr" id="vietqr_section">
                         <div class="bm-bank-qr__title">Hoặc quét mã QR để chuyển khoản:</div>
                         <div class="bm-bank-qr__image">
-                            <img id="vietqr_image" src="QR chuyển khoản">
+                            <img id="vietqr_image" src="" alt="QR chuyển khoản">
                         </div>
                     </div>
                 </div>
             </div>
             <div class="bm-checkout-success__cta">
+                <?php if (!empty($page['cartUrl'])): ?>
+                <a class="bm-btn bm-btn-primary" href="<?= $page['cartUrl'] ?>">Quay lại giỏ hàng</a>
+                <?php endif; ?>
                 <a class="bm-btn bm-btn-primary" href="<?= $page['shopUrl'] ?>">Tiếp tục mua hàng</a>
             </div>
         </div>

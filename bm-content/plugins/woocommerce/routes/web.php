@@ -97,9 +97,6 @@ Route::prefix('coupon')->group(function () {
     
     // Xóa
     Route::match(['POST', 'DELETE'], '/delete/{id}', [CouponController::class, 'delete']);
-    
-    // Các action đặc thù của Product (Ví dụ: tạo biến thể sản phẩm)
-    Route::post('/generateVariations/{id}/', [CouponController::class, 'generateVariations']);
 });
 
 Route::prefix('payment-method')->group(function () {
@@ -116,18 +113,11 @@ Route::prefix('payment-method')->group(function () {
     
     // Xóa
     Route::match(['POST', 'DELETE'], '/delete/{id}', [PaymentMethodController::class, 'delete']);
-    
-    // Các action đặc thù của Product (Ví dụ: tạo biến thể sản phẩm)
-    Route::post('/generateVariations/{id}/', [PaymentMethodController::class, 'generateVariations']);
 });
 
 Route::prefix('order')->group(function () {
     // Danh sách sản phẩm
     Route::match(['GET', 'POST'], '/', [OrderController::class, 'index']);
-    
-    // Tạo sản phẩm
-    Route::get('/create', [OrderController::class, 'create']);
-    Route::post('/store', [OrderController::class, 'store']);
     
     // Sửa / Cập nhật
     Route::get('/edit/{id}', [OrderController::class, 'edit']);
@@ -135,7 +125,4 @@ Route::prefix('order')->group(function () {
     
     // Xóa
     Route::match(['POST', 'DELETE'], '/delete/{id}', [OrderController::class, 'delete']);
-    
-    // Các action đặc thù của Product (Ví dụ: tạo biến thể sản phẩm)
-    Route::post('/generateVariations/{id}/', [OrderController::class, 'generateVariations']);
 });

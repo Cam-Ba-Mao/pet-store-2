@@ -7,7 +7,6 @@ if (!defined('LARAVEL_START')) {
 }
 
 use BmAdmin\Client\Controllers\BaseController;
-use Illuminate\Http\Request;
 use BmContent\Plugins\Woocommerce\Models\ProductModel;
 
 class ProductController extends BaseController
@@ -37,7 +36,6 @@ class ProductController extends BaseController
 
         // 🔥 THAY ĐỔI TẠI ĐÂY: Dùng hàm định vị template (Theme override -> Fallback Plugin)
         $templatePath = woocommerce_locate_template('single-product');
-        // dd($templatePath);
 
         if (!$templatePath || !file_exists($templatePath)) {
             abort(500, 'Missing single product template');

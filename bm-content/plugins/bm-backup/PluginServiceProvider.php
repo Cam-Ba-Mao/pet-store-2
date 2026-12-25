@@ -31,18 +31,21 @@ class PluginServiceProvider extends ServiceProvider
         $this->loadViewsFrom(__DIR__ . '/views', $pluginName);
 
         // Kiểm tra nếu chưa có bảng 'jobs' thì tự động gọi Artisan Migrate ngầm
-        if (!Schema::hasTable('jobs')) {
+        if (!bm_has_table('jobs')) {
             try {
                 // 1. Xóa dòng ghi nhận migration cũ trong DB (nếu có) để ép Laravel chạy lại file này
-                DB::table('migrations')
-                    ->where('migration', 'like', '%create_jobs_table%')
-                    ->delete();
+                if (Schema::hasTable('migrations')) {
+                    DB::table('migrations')
+                        ->where('migration', 'like', '%create_jobs_table%')
+                        ->delete();
+                }
 
                 // 2. Ép chạy lại duy nhất file migration tạo jobs
                 Artisan::call('migrate', [
                     '--path' => 'database/migrations/0001_01_01_000002_create_jobs_table.php',
                     '--force' => true,
                 ]);
+                bm_forget_table_cache('jobs');
             } catch (\Exception $e) {
                 \Log::error('Lỗi khởi tạo bảng jobs: ' . $e->getMessage());
             }

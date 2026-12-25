@@ -10,7 +10,6 @@ use BmAdmin\Core\Controllers\BaseController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Arr;
 use Carbon\Carbon;
 use BmContent\Plugins\Woocommerce\Models\ProductModel;
 use BmContent\Plugins\Woocommerce\Models\ProductImageModel;
@@ -29,7 +28,7 @@ class ProductController extends BaseController
             return $redirect;
         }
 
-        $postQuery = ProductModel::with('categories');
+        $postQuery = ProductModel::with(['categories', 'author', 'variations']);
         $categories = ProductCategoryModel::all();
 
         // Mặc định ẩn sản phẩm có trạng thái 'trash' nếu không có filter
@@ -60,6 +59,10 @@ class ProductController extends BaseController
             $postQuery->whereHas('categories', function ($q) use ($request) {
                 $q->where('id', $request->cat_id);
             });
+        }
+
+        if ($request->filled('author')) {
+            $postQuery->where('user_id', $request->author);
         }
 
         if ($request->filled('orderby') && $request->filled('order')) {
@@ -119,93 +122,176 @@ class ProductController extends BaseController
         $categories = ProductCategoryModel::all();
         $folderUpload = get_folder_upload(PAGENOW);
         $attributes = ProductAttributeModel::with('values')->get(); // Lấy thuộc tính + các giá trị thuộc tính
-        $allProducts = ProductModel::orderBy('title')->get();
+        $allProducts = ProductModel::orderBy('title')->get(['id', 'title']);
         $users = BmUser::all();
-        return view('woocommerce::create', compact('categories', 'folderUpload', 'attributes', 'allProducts', 'users'));
+        $product = new ProductModel();
+        $gallery = '';
+        return view('woocommerce::create', compact('product', 'gallery', 'categories', 'folderUpload', 'attributes', 'allProducts', 'users'));
     }
 
     public function store(Request $request)
     {
-        $data = $request->all();
-        $slugInput = $request->slug ?: $request->title;
-        $data['slug'] = generateUniqueSlug($slugInput, \BmContent\Plugins\Woocommerce\Models\ProductModel::class);
-        $data['price'] = format_price($request->price);
-        $data['sale_price'] = format_price($request->sale_price);
-        $data['manage_stock'] = $request->has('manage_stock');
-        $data['stock_quantity'] = $request->has('manage_stock') ? $request->input('stock_quantity', 0) : 0;
-        $product = ProductModel::create($data);
-
-        // Nếu không nhập SKU, tạo tự động theo định dạng SKU-dd/mm/yyyy-id
-        if (empty($request->sku)) {
-            $sku = 'SKU' . now()->format('dmY') . $product->id;
-            $product->update(['sku' => $sku]);
+        if ($error = $this->skuError($request)) {
+            return back()->withInput()->with('error', $error);
         }
 
-        do_action('store_' . TAXONOMY . '_language', $product, $request);
-
-        // Gán chuyên mục nếu có, sync() sẽ tự động thêm hoặc xóa trong bảng trung gian product_categories.
-        $product->categories()->sync($request->input('cat_list', []));
-
-        // Gán giá trị thuộc tính
-        if ($request->filled('attributes')) {
-            foreach ($request->input('attributes') as $attributeId => $valueIds) {
-                if (is_array($valueIds)) {
-                    foreach ($valueIds as $valueId) {
-                        if (!empty($valueId)) {
-                            $product->attributeValues()->attach($valueId, ['attribute_id' => $attributeId]);
-                        }
-                    }
-                }
-            }
-        }
-
-        // Nếu là sản phẩm biến thể thì xử lý variations
-        if ($request->input('type') === 'variable' && $request->has('variations')) {
-            foreach ($request->input('variations') as $variationData) {
-                $variationData['manage_stock'] = isset($variationData['manage_stock']) ? 1 : 0;
-                $variationData['stock_quantity'] = $variationData['manage_stock'] ? ($variationData['stock_quantity'] ?? 0) : 0;
-
-                // Tạo SKU tự động nếu không có
-                if (empty($variationData['sku']) && isset($variationData['attributes']) && is_array($variationData['attributes'])) {
-                    $attributeNames = [];
-
-                    foreach ($variationData['attributes'] as $attributeId => $attributeValueId) {
-                        $value = ProductAttributeValueModel::find($attributeValueId);
-                        if ($value) {
-                            $attributeNames[] = Str::upper(Str::slug($value->value, '-'));
-                        }
-                    }
-
-                    $variationData['sku'] = $product->sku . '-' . implode('-', $attributeNames);
-                }
-
-                // Kiểm tra SKU trùng
-                if (!empty($variationData['sku'])) {
-                    $exists = ProductVariationModel::where('sku', $variationData['sku'])->exists();
-                    if ($exists) {
-                        return back()->with('error', 'SKU đã tồn tại: ' . $variationData['sku']);
-                    }
-                }
-
-                // Tạo biến thể
-                $variation = ProductVariationModel::create(array_merge($variationData, [
-                    'parent_product_id' => $product->id,
-                ]));
-
-                // Gắn attribute values
-                if ($variation && isset($variationData['attributes'])) {
-                    foreach ($variationData['attributes'] as $attributeId => $attributeValueId) {
-                        ProductVariationValueModel::create([
-                            'variation_id' => $variation->id,
-                            'attribute_id' => $attributeId,
-                            'attribute_value_id' => $attributeValueId,
-                        ]);
-                    }
-                }
-            }
-        }
+        $product = DB::transaction(fn () => $this->save(new ProductModel(), $request));
 
         return redirect(admin_url(TAXONOMY, 'edit', $product->id))->with('success', 'Đã tạo sản phẩm thành công.');
+    }
+
+    /**
+     * Ghi sản phẩm và mọi dữ liệu đi kèm, dùng chung cho tạo mới và cập nhật
+     */
+    private function save(ProductModel $product, Request $request): ProductModel
+    {
+        $isNew       = !$product->exists;
+        $type        = $request->input('type') === 'variable' ? 'variable' : 'simple';
+        $manageStock = $request->has('manage_stock');
+
+        $data = $request->only(['title', 'content', 'excerpt', 'thumbnail', 'status', 'stock_status']);
+        $data['slug']           = generateUniqueSlug($request->slug ?: $request->title, ProductModel::class, $product->id);
+        $data['type']           = $type;
+        $data['price']          = format_price($request->price);
+        $data['sale_price']     = format_price($request->sale_price);
+        $data['manage_stock']   = $manageStock;
+        $data['stock_quantity'] = $manageStock ? (int) $request->input('stock_quantity', 0) : 0;
+        $data['user_id']        = $request->input('user_id') ?: ($product->user_id ?: session('user_id'));
+
+        if ($request->filled('sku')) {
+            $data['sku'] = trim($request->sku);
+        }
+
+        $product->fill($data)->save();
+
+        // Không nhập SKU thì tạo tự động: SKU + ngày + id
+        if (!$product->sku) {
+            $product->update(['sku' => 'SKU' . now()->format('dmY') . $product->id]);
+        }
+
+        $this->saveVariations($product, $request);
+
+        // Thuộc tính chung
+        $product->attributeValues()->detach();
+        foreach ((array) $request->input('attributes', []) as $attributeId => $valueIds) {
+            foreach (array_filter((array) $valueIds) as $valueId) {
+                $product->attributeValues()->attach($valueId, ['attribute_id' => $attributeId]);
+            }
+        }
+
+        // Liên kết bản dịch
+        do_action(($isNew ? 'store_' : 'update_') . TAXONOMY . '_language', $product, $request);
+
+        $product->categories()->sync($request->input('cat_list', []));
+
+        // Hình phụ
+        if ($request->has('gallerys')) {
+            ProductImageModel::where('product_id', $product->id)->delete();
+
+            foreach (array_values((array) $request->input('gallery', [])) as $index => $img) {
+                if (empty($img['value'])) continue;
+                ProductImageModel::create([
+                    'product_id' => $product->id,
+                    'image_url'  => $img['value'],
+                    'title'      => $img['title'] ?? '',
+                    'sort_order' => $index,
+                ]);
+            }
+        }
+
+        update_product_meta($product->id, 'noindex', $request->has('noindex') ? '1' : '0');
+
+        return $product;
+    }
+
+    /**
+     * Thêm, sửa, xóa biến thể theo form
+     */
+    private function saveVariations(ProductModel $product, Request $request): void
+    {
+        $existing = $product->variations()->get()->keyBy('id');
+
+        // Bỏ biến thể bị xóa trên form, hoặc tất cả khi chuyển sang sản phẩm đơn giản
+        $deleted = $product->isVariable() ? $existing->only((array) $request->input('deleted_variations', [])) : $existing;
+        foreach ($deleted as $variation) {
+            $variation->variationValues()->delete();
+            $variation->delete();
+        }
+
+        if (!$product->isVariable()) {
+            return;
+        }
+
+        foreach ((array) $request->input('variations', []) as $input) {
+            $manageStock = isset($input['manage_stock']);
+            $attributes  = array_filter((array) ($input['attributes'] ?? []));
+
+            $variation = $existing->get($input['id'] ?? 0) ?? new ProductVariationModel(['parent_product_id' => $product->id]);
+            $variation->fill([
+                'sku'            => trim($input['sku'] ?? '') ?: ($variation->sku ?: $this->variationSku($product, $attributes)),
+                'price'          => format_price($input['price'] ?? 0),
+                'sale_price'     => format_price($input['sale_price'] ?? 0),
+                'manage_stock'   => $manageStock,
+                'stock_quantity' => $manageStock ? (int) ($input['stock_quantity'] ?? 0) : 0,
+                'stock_status'   => $input['stock_status'] ?? 'instock',
+                'thumbnail'      => $input['thumbnail'] ?? null,
+            ])->save();
+
+            $variation->variationValues()->delete();
+            foreach ($attributes as $attributeId => $valueId) {
+                ProductVariationValueModel::create([
+                    'variation_id'       => $variation->id,
+                    'attribute_id'       => $attributeId,
+                    'attribute_value_id' => $valueId,
+                ]);
+            }
+        }
+    }
+
+    /**
+     * SKU tự động của biến thể, ví dụ: SKU150720251-DO-S
+     */
+    private function variationSku(ProductModel $product, array $valueIds): string
+    {
+        $values = ProductAttributeValueModel::findMany($valueIds)->keyBy('id');
+        $names  = array_map(fn ($id) => Str::upper(Str::slug($values->get($id)->value ?? '')), $valueIds);
+        $sku    = implode('-', array_filter([$product->sku ?: 'SKU' . $product->id, ...array_values($names)]));
+
+        return ProductVariationModel::where('sku', $sku)->exists() ? $sku . '-' . uniqid() : $sku;
+    }
+
+    /**
+     * Lỗi SKU trùng trên form, kiểm tra trước khi ghi bất cứ thứ gì
+     */
+    private function skuError(Request $request, ?ProductModel $product = null): ?string
+    {
+        $sku = trim((string) $request->input('sku'));
+
+        if ($sku !== '' && ProductModel::where('sku', $sku)->where('id', '!=', $product->id ?? 0)->exists()) {
+            return 'SKU đã tồn tại: ' . $sku;
+        }
+
+        if ($request->input('type') !== 'variable') {
+            return null;
+        }
+
+        $seen = [];
+        foreach ((array) $request->input('variations', []) as $input) {
+            $sku = trim($input['sku'] ?? '');
+            if ($sku === '') continue;
+
+            $exists = ProductVariationModel::where('sku', $sku)
+                ->where('id', '!=', (int) ($input['id'] ?? 0))
+                ->whereNotIn('id', (array) $request->input('deleted_variations', []))
+                ->exists();
+
+            if ($exists || isset($seen[Str::lower($sku)])) {
+                return 'SKU đã tồn tại: ' . $sku;
+            }
+            $seen[Str::lower($sku)] = true;
+        }
+
+        return null;
     }
 
     private function generateCombinations($arrays)
@@ -254,29 +340,10 @@ class ProductController extends BaseController
             });
 
             if (!$exists) {
-                // ✅ Lấy tên các attribute_value (VD: RED, S)
-                $attributeNames = [];
-                foreach ($combination as $attributeId => $valueId) {
-                    $value = ProductAttributeValueModel::find($valueId);
-                    if ($value) {
-                        $attributeNames[] = Str::upper(str_slug($value->value)); // VD: RED, S
-                    }
-                }
-
-                // ✅ Tạo SKU
-                $baseSku = $product->sku ?: 'SKU' . date('dmY') . $product->id;
-                $autoSku = $baseSku . '-' . implode('-', $attributeNames);
-
-                // Kiểm tra trùng SKU
-                $skuExists = ProductVariationModel::where('sku', $autoSku)->exists();
-                if ($skuExists) {
-                    $autoSku .= '-' . uniqid(); // nếu trùng, thêm mã ngẫu nhiên
-                }
-
                 // ✅ Tạo biến thể
                 $variation = ProductVariationModel::create([
                     'parent_product_id' => $product->id,
-                    'sku' => $autoSku,
+                    'sku' => $this->variationSku($product, $combination),
                     'price' => 0,
                     'sale_price' => 0,
                     'manage_stock' => 0,
@@ -304,7 +371,6 @@ class ProductController extends BaseController
         $product = ProductModel::with(['attributeValues', 'variations.variationValues'])->findOrFail($id);
         $categories = ProductCategoryModel::all();
         $images = ProductImageModel::where('product_id', $id)->orderBy('sort_order')->get();
-        // $attribute = ProductModel::with('attributes')->where('product_id', $id)->get();
         $attributes = ProductAttributeModel::with('values')->get();
         // Chuyển hình ảnh sang định dạng phù hợp với helper
         $gallery = $images->map(function ($img) {
@@ -338,151 +404,13 @@ class ProductController extends BaseController
 
     public function update(Request $request, $id)
     {
-        $product = ProductModel::with('variations.variationValues')->findOrFail($id);
+        $product = ProductModel::findOrFail($id);
 
-        $oldType = $product->type;
-        $newType = $request->input('type', 'simple'); // fallback nếu không có input
-
-        // Nếu chuyển từ variable sang simple thì xóa toàn bộ biến thể
-        if ($oldType === 'variable' && $newType === 'simple') {
-            foreach ($product->variations as $variation) {
-                $variation->variationValues()->delete(); // Xóa bảng trung gian bm_product_variation_values
-                $variation->delete(); // Xóa dòng trong bm_product_variations
-            }
+        if ($error = $this->skuError($request, $product)) {
+            return back()->withInput()->with('error', $error);
         }
 
-        // Xóa biến thể bị đánh dấu
-        if ($request->has('deleted_variations')) {
-            foreach ($request->input('deleted_variations') as $variationId) {
-                $variation = ProductVariationModel::find($variationId);
-                if ($variation && $variation->parent_product_id == $product->id) {
-                    $variation->variationValues()->delete(); // Xóa bảng trung gian
-                    $variation->delete(); // Xóa chính biến thể
-                }
-            }
-        }
-
-        // Cập nhật sản phẩm chính
-        $data = $request->all();
-        $slugInput = $request->slug ?: $request->title;
-        $data['slug'] = generateUniqueSlug($slugInput, \BmContent\Plugins\Woocommerce\Models\ProductModel::class, $product->id);
-        $data['price'] = format_price($request->price);
-        $data['sale_price'] = format_price($request->sale_price);
-        $data['manage_stock'] = $request->has('manage_stock');
-        $data['stock_quantity'] = $request->has('manage_stock') ? $request->input('stock_quantity', 0) : 0;
-        $data['type'] = $newType;
-
-        if (!empty($data['sku'])) {
-            $exists = ProductModel::where('sku', $data['sku'])
-                ->where('id', '!=', $product->id)
-                ->exists();
-
-            if ($exists) {
-                return back()->with('error', 'SKU đã tồn tại.');
-            }
-        }
-
-        $product->update($data);
-
-        // Nếu là sản phẩm biến thể thì xử lý variations
-        if ($newType === 'variable' && $request->has('variations')) {
-            foreach ($request->input('variations') as $variationData) {
-                $variationData['manage_stock'] = isset($variationData['manage_stock']) ? 1 : 0;
-                $variationData['stock_quantity'] = $variationData['manage_stock'] ? ($variationData['stock_quantity'] ?? 0) : 0;
-
-                // Tạo SKU tự động nếu không có
-                if (empty($variationData['sku']) && isset($variationData['attributes']) && is_array($variationData['attributes'])) {
-                    $attributeNames = [];
-
-                    foreach ($variationData['attributes'] as $attributeId => $attributeValueId) {
-                        $value = ProductAttributeValueModel::find($attributeValueId);
-                        if ($value) {
-                            $attributeNames[] = Str::upper(Str::slug($value->value, '-')); // VD: RED, S
-                        }
-                    }
-                    $variationData['sku'] = $product->sku . '-' . implode('-', $attributeNames);
-                }
-
-                // Kiểm tra SKU trùng
-                if (!empty($variationData['sku'])) {
-                    $exists = ProductVariationModel::where('sku', $variationData['sku'])
-                        ->where('id', '!=', $variationData['id'] ?? 0)
-                        ->exists();
-
-                    if ($exists) {
-                        return back()->with('error', 'SKU đã tồn tại: ' . $variationData['sku']);
-                    }
-                }
-
-                // Tạo/sửa variation
-                if (!empty($variationData['id'])) {
-                    $variation = ProductVariationModel::find($variationData['id']);
-                    if ($variation) {
-                        $variation->update($variationData);
-                    }
-                } else {
-                    $variation = ProductVariationModel::create(array_merge($variationData, ['parent_product_id' => $product->id]));
-                }
-
-                // Gắn attribute values
-                if ($variation && isset($variationData['attributes'])) {
-                    ProductVariationValueModel::where('variation_id', $variation->id)->delete();
-                    foreach ($variationData['attributes'] as $attributeId => $attributeValueId) {
-                        ProductVariationValueModel::create([
-                            'variation_id' => $variation->id,
-                            'attribute_id' => $attributeId,
-                            'attribute_value_id' => $attributeValueId,
-                        ]);
-                    }
-                }
-            }
-        }
-
-        // Thuộc tính chung
-        $product->attributeValues()->detach();
-        if ($request->filled('attributes')) {
-            foreach ($request->input('attributes') as $attributeId => $valueIds) {
-                if (is_array($valueIds)) {
-                    foreach ($valueIds as $valueId) {
-                        if (!empty($valueId)) {
-                            $product->attributeValues()->attach($valueId, ['attribute_id' => $attributeId]);
-                        }
-                    }
-                }
-            }
-        }
-
-        // ==============================
-        // 🔁 Xử lý liên kết bản dịch
-        // ==============================
-        do_action('update_' . TAXONOMY . '_language', $product, $request);
-
-        // Danh mục
-        $product->categories()->sync($request->input('cat_list', []));
-
-        // Xử lý gallery
-        if ($request->has('gallerys')) {
-            ProductImageModel::where('product_id', $product->id)->delete();
-
-            if ($request->has('gallery') && is_array($request->gallery)) {
-                foreach ($request->gallery as $index => $img) {
-                    ProductImageModel::create([
-                        'product_id' => $product->id,
-                        'image_url' => $img['value'] ?? '',
-                        'title' => $img['title'] ?? '',
-                        'sort_order' => $index,
-                    ]);
-                }
-            }
-        }
-
-        // ==========================================
-        // 🔁 Xử lý lưu Noindex vào Page Meta
-        // ==========================================
-        // Nếu checkbox không được tích, $request->noindex sẽ không tồn tại.
-        // Ta lưu '1' nếu có tích, và '0' (hoặc xóa) nếu không tích.
-        $noindex_value = $request->has('noindex') ? '1' : '0';
-        update_product_meta($product->id, 'noindex', $noindex_value);
+        DB::transaction(fn () => $this->save($product, $request));
 
         return redirect()->back()->with('success', 'Cập nhật sản phẩm thành công.');
     }
@@ -521,41 +449,37 @@ class ProductController extends BaseController
         return redirect(admin_url(TAXONOMY, 'index'))->with('success', 'Cập nhật sản phẩm thành công.');
     }
 
-    protected function bulkAction($request=null)
+    protected function bulkAction($request)
     {
-        // Hành động hàng loạt
-        if ($request->filled('action')) {
-            $action = $request->input('action');
-            $notification = '';
-
-            if (is_array($request->ids)) {
-                foreach ($request->ids as $id) {
-                    switch ($action) {
-                        case 'publish':
-                            ProductModel::whereIn('id', $request->ids)->update(['status' => 'publish']);
-                            $notification = 'Đã xuất bản sản phẩm thành công';
-                            break;
-                        case 'restore':
-                        case 'draft':
-                            ProductModel::whereIn('id', $request->ids)->update(['status' => 'draft']);
-                            $notification = 'Đã chuyển nháp sản phẩm thành công';
-                            break;
-                        case 'trash':
-                            ProductModel::whereIn('id', $request->ids)->update(['status' => 'trash']);
-                            $notification = 'Đã chuyển sản phẩm vô thùng rác thành công';
-                            break;
-                        case 'delete':
-                            ProductModel::whereIn('id', $request->ids)->delete();
-                            $notification = 'Đã xóa sản phẩm thành công';
-                            break;
-                        default:
-                            return redirect(admin_url(TAXONOMY))->with('error', 'Hành động không hợp lệ');
-                    }
-                }
-                return redirect(admin_url(TAXONOMY))->with('success', $notification);
-            } else {
-                return redirect(admin_url(TAXONOMY))->with('error', 'Vui lòng chọn ít nhất một mục để thực hiện thao tác');
-            }
+        if (!$request->filled('action')) {
+            return null;
         }
+
+        $list = redirect(admin_url(TAXONOMY));
+        $ids  = $request->ids;
+
+        if (!is_array($ids) || !$ids) {
+            return $list->with('error', 'Vui lòng chọn ít nhất một mục để thực hiện thao tác');
+        }
+
+        switch ($request->input('action')) {
+            case 'publish':
+                ProductModel::whereIn('id', $ids)->update(['status' => 'publish']);
+                return $list->with('success', 'Đã xuất bản sản phẩm thành công');
+            case 'restore':
+            case 'draft':
+                ProductModel::whereIn('id', $ids)->update(['status' => 'draft']);
+                return $list->with('success', 'Đã chuyển nháp sản phẩm thành công');
+            case 'trash':
+                ProductModel::whereIn('id', $ids)->update(['status' => 'trash']);
+                return $list->with('success', 'Đã chuyển sản phẩm vô thùng rác thành công');
+            case 'delete':
+                foreach (ProductModel::findMany($ids) as $product) {
+                    $this->delete($product->id);
+                }
+                return $list->with('success', 'Đã xóa sản phẩm thành công');
+        }
+
+        return $list->with('error', 'Hành động không hợp lệ');
     }
 }

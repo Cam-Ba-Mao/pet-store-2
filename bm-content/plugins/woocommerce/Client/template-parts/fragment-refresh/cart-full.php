@@ -1,9 +1,6 @@
 <?php
-    $checkoutPageID = get_page_id_by_template('page-templates/checkout');
-    $checkoutUrl = $checkoutPageID ? get_page_link($checkoutPageID) : url('checkout');
-
-    $shopPageId = get_page_id_by_template('page-templates/shop');
-    $shopUrl = $shopPageId ? get_page_link($shopPageId) : url('/shop');
+    $checkoutUrl = woocommerce_page_url('checkout');
+    $shopUrl = woocommerce_page_url('shop');
 ?>
 <?php if($products['items']): ?>
 <div class="bm-cart__coupon">
@@ -35,6 +32,10 @@
             <div class="bm-cart-box-summary__item">
                 <div class="bm-cart-box-summary__title"><?= __('woocommerce::global.Tạm tính' ); ?></div>
                 <div class="bm-cart-box-summary__content"><?= number_format($products['total_price']); ?>đ</div>
+            </div>
+            <div class="bm-cart-box-summary__item">
+                <div class="bm-cart-box-summary__title"><?= __('woocommerce::global.Giao hàng' ); ?></div>
+                <div class="bm-cart-box-summary__content"><?= $products['shipping_fee'] > 0 ? number_format($products['shipping_fee']) . 'đ' : 'Miễn phí'; ?></div>
             </div>
             <?php if($products['discount'] > 0): ?>
             <div class="bm-cart-box-summary__item">
@@ -75,11 +76,11 @@
         ?>
         <div class="bm-cart-buttons__item">
             <?php if($check): ?>
-            <a class="bm-btn bm-btn-primary" href="<?= $checkoutUrl ?? ''; ?>">
+            <a class="bm-btn bm-btn-primary" href="<?= $checkoutUrl; ?>">
                 <?= __('woocommerce::global.Thanh toán' ); ?>
             </a>
             <?php else: ?>
-            <a class="bm-btn bm-btn-primary" href="<?= get_page_link(get_page_id_by_template('page-templates/login')) ?>">
+            <a class="bm-btn bm-btn-primary" href="<?= woocommerce_page_url('login'); ?>">
                 <?= __('woocommerce::global.Đăng nhập để thanh toán' ); ?>
             </a>
             <?php endif; ?>

@@ -9,7 +9,6 @@ if (!defined('LARAVEL_START')) {
 use BmAdmin\Core\Controllers\BaseController;
 use Illuminate\Http\Request;
 use BmContent\Plugins\Woocommerce\Models\ProductAttributeModel;
-use Illuminate\Support\Facades\DB;
 use BmContent\Plugins\Woocommerce\Classes\ProductAttributesTableHook;
 
 class ProductAttributesController extends BaseController

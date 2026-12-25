@@ -68,6 +68,7 @@
                                 <option value="processing" {{ $order->status == 'processing' ? 'selected' : '' }}>Đang xử lý</option>
                                 <option value="completed" {{ $order->status == 'completed' ? 'selected' : '' }}>Hoàn thành</option>
                                 <option value="cancelled" {{ $order->status == 'cancelled' ? 'selected' : '' }}>Đã hủy</option>
+                                <option value="failed" {{ $order->status == 'failed' ? 'selected' : '' }}>Thanh toán lỗi</option>
                             </select>
                         </td>
                     </tr>

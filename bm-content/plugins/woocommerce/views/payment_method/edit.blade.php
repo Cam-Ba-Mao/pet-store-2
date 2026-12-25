@@ -7,6 +7,7 @@
     <h1>#{{ $paymentMethod->name }}</h1>
 </div>
 <div class="bm-admin-content">
+    {!! bm_admin_notice() !!}
     <form method="POST" action="{{ admin_url(TAXONOMY, 'update', $paymentMethod->id) }}">
         @csrf
         <table class="bm-form-table">
@@ -67,9 +68,20 @@
                         <label for="settings">Cài đặt</label>
                     </th>
                     <td>
-                        <textarea class="bm-form-control regular-text" name="settings" cols="40" rows="4" id="settings">{{ json_encode($paymentMethod->settings, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) }}</textarea>
+                        <textarea class="bm-form-control regular-text" name="settings" cols="40" rows="4" id="settings">{{ old('settings', $paymentMethod->settings ? json_encode($paymentMethod->settings, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : '') }}</textarea>
                     </td>
                 </tr>
+                @if ($paymentMethod->code === 'vnpay')
+                <tr>
+                    <th scope="row">
+                        <label for="ipn_url">Địa chỉ IPN</label>
+                    </th>
+                    <td>
+                        <input class="bm-form-control regular-text" type="text" id="ipn_url" value="{{ url('vnpay-ipn') }}" readonly onclick="this.select()">
+                        <p class="bm-description">Khai báo địa chỉ này trong tài khoản VNPay để VNPay tự báo kết quả thanh toán. Website phải có HTTPS và truy cập được từ internet.</p>
+                    </td>
+                </tr>
+                @endif
                 <tr>
                     <th scope="row"></th>
                     <td>

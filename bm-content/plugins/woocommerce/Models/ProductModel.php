@@ -12,10 +12,15 @@ class ProductModel extends Model
 {
     protected $table = 'bm_products';
     protected $fillable = [
-        'title', 'slug', 'content', 'excerpt', 'thumbnail', 'status', 'seo_title', 'seo_desc', 
+        'user_id', 'title', 'slug', 'content', 'excerpt', 'thumbnail', 'status',
         'sku', 'price', 'sale_price', 'manage_stock', 'stock_quantity',
         'stock_status',  'type'
     ];
+
+    public function author()
+    {
+        return $this->belongsTo(\BmAdmin\Modules\User\Models\BmUser::class, 'user_id');
+    }
 
     public function metas()
     {
@@ -79,55 +84,10 @@ class ProductModel extends Model
     public function getPriceDisplay(): string
     {
         if ($this->isVariable()) {
-            $variations = $this->variations->filter(fn($v) => $v->stock_status === 'instock');
-
-            // Lấy giá khuyến mãi nếu có
-            $salePrices = $variations->filter(fn($v) => $v->sale_price && $v->sale_price < $v->price)
-                                    ->pluck('sale_price')->filter();
-
-            if ($salePrices->count()) {
-                $minSale = $salePrices->min();
-                $maxSale = $salePrices->max();
-
-                return sprintf(
-                    '<span class="price-new">%s%s<span class="bm-currency-symbol">đ</span></span>',
-                    number_format($minSale, 0, ',', '.'),
-                    $minSale != $maxSale ? ' – ' . number_format($maxSale, 0, ',', '.') : ''
-                );
-            }
-
-            // Nếu không có giá khuyến mãi → lấy giá gốc
-            $regularPrices = $variations->pluck('price')->filter();
-            if ($regularPrices->count()) {
-                $minPrice = $regularPrices->min();
-                $maxPrice = $regularPrices->max();
-
-                return sprintf(
-                    '<span class="price-new">%s%s<span class="bm-currency-symbol">đ</span></span>',
-                    number_format($minPrice, 0, ',', '.'),
-                    $minPrice != $maxPrice ? ' – ' . number_format($maxPrice, 0, ',', '.') : ''
-                );
-            }
-
-            return '<span class="price-new">Liên hệ</span>';
+            $this->loadMissing('variations');
         }
 
-        // Đơn giản
-        if ($this->sale_price && $this->sale_price < $this->price) {
-            return sprintf(
-                '<del class="price-old">%s<span class="bm-currency-symbol">đ</span></del>
-                <span class="price-new">%s<span class="bm-currency-symbol">đ</span></span>',
-                number_format($this->price, 0, ',', '.'),
-                number_format($this->sale_price, 0, ',', '.')
-            );
-        } elseif ($this->price) {
-            return sprintf(
-                '<span class="price-new">%s<span class="bm-currency-symbol">đ</span></span>',
-                number_format($this->price, 0, ',', '.')
-            );
-        }
-
-        return '<span class="price-new">Liên hệ</span>';
+        return get_price_display_array($this->toArray());
     }
 
     public function getMinMaxPrice(): ?array
@@ -163,15 +123,5 @@ class ProductModel extends Model
         }
 
         return max(1, (int) $this->stock_quantity);
-    }
-
-    public function translations()
-    {
-        return $this->hasMany(ProductModel::class, 'translation_group', 'translation_group');
-    }
-
-    public function getTranslation($lang)
-    {
-        return $this->translations()->where('lang', $lang)->first();
     }
 }

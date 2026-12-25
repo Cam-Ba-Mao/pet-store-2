@@ -144,6 +144,7 @@ class InternalLinksController extends BaseController
             |--------------------------------------------------------------------------
             */
             $actions[$action]();
+            \BmContent\Plugins\InternalLinks\Classes\Client::clear_page_cache();
 
             /*
             |--------------------------------------------------------------------------
@@ -210,6 +211,7 @@ class InternalLinksController extends BaseController
             
             // 🚀 Create record
             $data = InternalLink::create($input);
+            \BmContent\Plugins\InternalLinks\Classes\Client::clear_page_cache();
 
             // 🔁 Redirect to edit page with success notice
             return redirect(
@@ -258,6 +260,7 @@ class InternalLinksController extends BaseController
 
             // 🚀 Update record
             $data->update($input);
+            \BmContent\Plugins\InternalLinks\Classes\Client::clear_page_cache();
 
             // 🔁 Redirect back to edit page with notice
             return redirect(
@@ -290,11 +293,12 @@ class InternalLinksController extends BaseController
 
         // 🚀 Delete
         $data->delete();
+        \BmContent\Plugins\InternalLinks\Classes\Client::clear_page_cache();
 
         // 🔁 Redirect back with notice
         return redirect()->back()->with(
             'success',
-            __(PAGENOW.'::messages.delete_success', 1)
+            sprintf(__(PAGENOW.'::messages.delete_success'), 1)
         );
     }
 }

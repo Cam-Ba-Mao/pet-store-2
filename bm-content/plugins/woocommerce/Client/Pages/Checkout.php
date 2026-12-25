@@ -6,6 +6,10 @@ if (!defined('LARAVEL_START')) {
     exit('403 Forbidden');
 }
 
+use BmContent\Plugins\Woocommerce\Models\OrderModel;
+use BmContent\Plugins\Woocommerce\Services\OrderService;
+use BmContent\Plugins\Woocommerce\Services\VnpayService;
+
 class Checkout
 {
     public static function init()
@@ -21,8 +25,7 @@ class Checkout
         $summary = bm_cart()->getCartSummary();
 
         if (empty($summary['items']) || ($summary['total_quantity'] ?? 0) <= 0) {
-            $cartPageID = get_page_id_by_template('page-templates/cart');
-            $cartUrl = $cartPageID ? get_page_link($cartPageID) : '/';
+            $cartUrl = woocommerce_page_url('cart');
             $currentUrl = url()->current();
 
             if ($cartUrl && rtrim($currentUrl, '/') !== rtrim($cartUrl, '/')) {
@@ -35,15 +38,16 @@ class Checkout
     public static function enqueueAssets()
     {
         if (is_page_template('page-templates/checkout')) {
+            config(['bm_no_cache' => true]);
             bm_enqueue_style('checkout-sections', plugin_url('woocommerce/html/dist/css/pages/checkout-sections.min.css'), true);
             bm_enqueue_style('checkout', plugin_url('woocommerce/html/dist/css/pages/checkout.min.css'), true);
-            // bm_enqueue_script('checkout-sections', plugin_url('woocommerce/html/dist/js/pages/checkout-sections.min.js'), true);
             bm_enqueue_script('checkout', plugin_url('woocommerce/html/dist/js/pages/checkout.min.js'), true);
             bm_enqueue_style('cart', plugin_url('woocommerce/html/dist/css/pages/cart.min.css'), true);
             bm_enqueue_script('cart', plugin_url('woocommerce/html/dist/js/pages/cart.min.js'), true);
         }
 
         if (is_page_template('page-templates/checkout-success')) {
+            config(['bm_no_cache' => true]);
             bm_enqueue_style('checkout-success', plugin_url('woocommerce/html/dist/css/pages/checkout-success.min.css'), true);
             bm_enqueue_script('checkout-success', plugin_url('woocommerce/html/dist/js/pages/checkout-success.min.js'), true);
             bm_enqueue_script('cart', plugin_url('woocommerce/html/dist/js/pages/cart.min.js'), true);
@@ -55,8 +59,7 @@ class Checkout
         $check = \BmAdmin\Core\Services\BmAuth::check();
 
         if (!$check) {
-            $loginPageID = get_page_id_by_template('page-templates/login');
-            $linkLogin = $loginPageID ? get_page_link($loginPageID) : '/login';
+            $linkLogin = woocommerce_page_url('login');
             $currentUrl = url()->current();
 
             bm_flash('error', 'Vui lòng đăng nhập để tiếp tục thanh toán.');
@@ -96,67 +99,45 @@ class Checkout
         woocommerce_get_template('checkout/content', $data);
     }
 
-    public static function contentCheckoutSuccess($id) 
+    public static function contentCheckoutSuccess($id)
     {
         $data = \BmAdmin\Modules\Page\Models\PageModel::findOrFail($id)->toArray();
-        $data = array_merge($data, get_fields($id) ?? []);
+        $data = array_merge($data, get_fields($id) ?: []);
+        $data['shopUrl'] = woocommerce_page_url('shop');
+        $data['success'] = false;
 
-        $shopPageId = get_page_id_by_template('page-templates/shop');
-        $shopUrl = $shopPageId ? get_page_link($shopPageId) : url('/shop');
-        $data['shopUrl'] = $shopUrl;
-
-        $paymentMethod = \BmContent\Plugins\Woocommerce\Models\PaymentMethodModel::where('code', 'vnpay')->first();
-        $vnp_HashSecret = $paymentMethod->settings['vnp_HashSecret'] ?? '';
-
-        // Nếu VNPay trả callback
+        // $_GET giữ nguyên giá trị VNPay gửi về để kiểm tra chữ ký
         if (isset($_GET['vnp_SecureHash'])) {
-            $inputData = [];
-            foreach ($_GET as $key => $value) {
-                if (substr($key, 0, 4) == "vnp_") {
-                    $inputData[$key] = $value;
-                }
-            }
+            [$order, $paid] = VnpayService::handleReturn($_GET);
 
-            $vnp_SecureHash = $inputData['vnp_SecureHash'];
-            unset($inputData['vnp_SecureHash']);
-            ksort($inputData);
-
-            $hashDataArr = [];
-            foreach ($inputData as $key => $value) {
-                $hashDataArr[] = urlencode($key) . "=" . urlencode($value);
-            }
-            $hashData = implode('&', $hashDataArr);
-            $secureHash = hash_hmac('sha512', $hashData, $vnp_HashSecret);
-
-            $orderCode = $inputData['vnp_TxnRef'] ?? '';
-
-            if ($secureHash === $vnp_SecureHash && $orderCode) {
-                if ($inputData['vnp_ResponseCode'] == '00') {
-                    $data['message'] = 'Thanh toán thành công';
-                    $data['order_code'] = $orderCode;
-                    bm_cart()->clear();
-                    \BmContent\Plugins\Woocommerce\Models\OrderModel::where('order_code', $orderCode)
-                        ->update(['status' => 'processing']);
-                    woocommerce_get_template('checkout-success/content', ['page' => $data]);
-                } else {
-                    $data['message'] = 'Thanh toán thất bại';
-                    bm_cart()->clear();
-                    \BmContent\Plugins\Woocommerce\Models\OrderModel::where('order_code', $orderCode)
-                        ->update(['status' => 'failed']);
-                    woocommerce_get_template('checkout-success/content', ['page' => $data]);
-                }
+            if (!$order) {
+                $data['title']   = 'Không xác nhận được thanh toán';
+                $data['message'] = 'Dữ liệu không hợp lệ hoặc bị thay đổi trong quá trình thanh toán.';
+            } elseif ($paid) {
+                $data['success'] = true;
+                $data['title']   = 'Thanh toán thành công!';
+                $data['message'] = 'Mã đơn hàng: ' . $order->order_code . '. Chúng tôi sẽ liên hệ với bạn sớm nhất.';
             } else {
-                echo `<div class="bm-admin-notice notice-error">
-                        <div class="bm-admin-notice__content">Dữ liệu không hợp lệ hoặc bị thay đổi trong quá trình thanh toán.</div>
-                        <button class="notice-dismiss" type="button"></button>
-                    </div>`;
+                $data['title']   = 'Thanh toán chưa thành công';
+                $data['message'] = 'Đơn hàng ' . $order->order_code . ' chưa được thanh toán. Sản phẩm vẫn còn trong giỏ hàng để bạn đặt lại.';
+                $data['cartUrl'] = woocommerce_page_url('cart');
+            }
+        } else {
+            $code  = request()->query('order_code');
+            $order = is_string($code) && session('user_id')
+                ? OrderModel::where('order_code', $code)->where('user_id', session('user_id'))->first()
+                : null;
+
+            if ($order && !in_array($order->status, OrderService::RELEASED, true)) {
+                $data['success'] = true;
+                $data['title']   = 'Đặt hàng thành công!';
+                $data['message'] = 'Mã đơn hàng: ' . $order->order_code . '. Chúng tôi sẽ liên hệ với bạn sớm nhất.';
+            } else {
+                $data['title']   = $order ? 'Đơn hàng ' . $order->order_code . ' đã bị hủy' : 'Không tìm thấy đơn hàng';
+                $data['message'] = '';
             }
         }
 
-        // Nếu có order_code => hiển thị trang thành công
-        if (isset($_GET['order_code'])) {
-            $data['order_code'] = $_GET['order_code'];
-            woocommerce_get_template('checkout-success/content', ['page' => $data]);
-        }
+        woocommerce_get_template('checkout-success/content', ['page' => $data]);
     }
 }

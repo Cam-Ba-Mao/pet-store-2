@@ -4,6 +4,7 @@
             const btnPlaceOrder = e.target.closest('#place_order_btn');
             if (btnPlaceOrder) {
                 e.preventDefault();
+                if (btnPlaceOrder.disabled) return;
 
                 // ✅ Xóa dữ liệu cũ ngay khi bắt đầu đặt đơn mới
                 localStorage.removeItem('bank_info');
@@ -32,34 +33,45 @@
                 data.append('customer_note', document.querySelector('#customer_note').value);
                 data.append('payment_method_id', document.querySelector('input[name="payment_method_id"]:checked')?.value || '');
                 
-                // ✅ Gọi AJAX qua BMCore
+                data.append('lang', bm_vars.current_lang);
+
+                const showError = message => BMLib.toast({
+                    title: message || 'Có lỗi xảy ra khi đặt hàng.',
+                    type: 'error',
+                    duration: 5000,
+                    position: 'top-right'
+                });
+
+                // Khóa nút để bấm liên tục không gửi hai lần
+                btnPlaceOrder.disabled = true;
+
                 try {
                     const res = await BMCore.ajax(bm_vars.ajax_url, data);
-                    const result = await res.json(); 
-                    console.log('typeof res:', typeof result);
-                    console.log('result:', result);
+                    const result = await res.json();
 
-                    if (result.success) {
-                        if (result.redirect_url) {
-                            console.log(result);
-                            // ✅ Thanh toán VNPay
-                            window.location.href = result.redirect_url;
-                            return;
-                        }
-
-                        // ✅ Thanh toán COD hoặc phương thức khác
-                        if (result.bank_info) {
-                            // Thêm dòng này để gắn mã đơn hàng vào object bank_info
-                            result.bank_info.order_code = result.order_code; 
-                            
-                            localStorage.setItem('bank_info', JSON.stringify(result.bank_info));
-                        }
-                        window.location.href = result.link_checkout_success + '?order_code=' + encodeURIComponent(result.order_code);
+                    if (!result.success) {
+                        btnPlaceOrder.disabled = false;
+                        showError(result.message);
+                        // Giá, tồn kho hoặc mã giảm giá có thể vừa đổi
+                        document.body.dispatchEvent(new CustomEvent('wc_fragment_refresh'));
+                        return;
                     }
 
+                    // Thanh toán VNPay
+                    if (result.redirect_url) {
+                        window.location.href = result.redirect_url;
+                        return;
+                    }
+
+                    if (result.bank_info) {
+                        result.bank_info.order_code = result.order_code;
+                        localStorage.setItem('bank_info', JSON.stringify(result.bank_info));
+                    }
+                    window.location.href = result.link_checkout_success + '?order_code=' + encodeURIComponent(result.order_code);
                 } catch (err) {
                     console.error(err);
-                    alert('Có lỗi xảy ra khi đặt hàng.');
+                    btnPlaceOrder.disabled = false;
+                    showError();
                 }
             }
         });

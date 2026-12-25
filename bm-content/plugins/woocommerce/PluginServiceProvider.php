@@ -25,6 +25,9 @@ class PluginServiceProvider extends ServiceProvider
             ->prefix('bm-admin')
             ->group(__DIR__ . '/routes/web.php');
 
+        // VNPay gọi vào đây để báo kết quả thanh toán, không cần session và CSRF
+        Route::get('vnpay-ipn', [\BmContent\Plugins\Woocommerce\Services\VnpayService::class, 'ipn']);
+
         $this->loadTranslationsFrom(__DIR__ . '/lang', $pluginName);
         // Load views (sử dụng namespace "hello::")
         $this->loadViewsFrom(__DIR__ . '/views', $pluginName);
@@ -62,14 +65,28 @@ class PluginServiceProvider extends ServiceProvider
                 ];
             });
 
-            if(!is_admin()) {
-                bm_enqueue_style('swiper',  plugin_url('woocommerce/html/dist/css/swiper-bundle.min.css'), true);
-                bm_enqueue_script('swiper', plugin_url('woocommerce/html/dist/js/swiper-bundle.min.js'), true);
-                bm_enqueue_style('lib',  plugin_url('woocommerce/html/dist/css/bm-lib.min.css'), true);
-                bm_enqueue_script('lib', plugin_url('woocommerce/html/dist/js/bm-lib.min.js'), true);
-                bm_enqueue_style('woocommerce-main',  plugin_url('woocommerce/html/dist/css/main.min.css'), true);
-                bm_enqueue_script('woocommerce-main', plugin_url('woocommerce/html/dist/js/main.min.js'), true);
-            }
+            // CSS/JS chung của cửa hàng, chỉ nạp ở trang của cửa hàng.
+            // Theme đặt giỏ hàng hoặc sản phẩm ở trang khác thì bật bằng:
+            // add_filter('woocommerce_load_assets', fn () => true);
+            add_action('bm_head', function () {
+                $isShop = is_singular('product') || is_product_category();
+                foreach (['shop', 'cart', 'checkout', 'checkout-success'] as $template) {
+                    $isShop = $isShop || is_page_template('page-templates/' . $template);
+                }
+
+                if (!apply_filters('woocommerce_load_assets', $isShop)) {
+                    return;
+                }
+
+                // Độ ưu tiên 5: đứng trước CSS/JS của theme và của từng trang
+                $dist = 'woocommerce/html/dist/';
+                bm_enqueue_style('swiper', plugin_url($dist . 'css/swiper-bundle.min.css'), true, [], 5);
+                bm_enqueue_style('lib', plugin_url($dist . 'css/bm-lib.min.css'), true, [], 5);
+                bm_enqueue_style('woocommerce-main', plugin_url($dist . 'css/main.min.css'), true, [], 5);
+                bm_enqueue_script('swiper', plugin_url($dist . 'js/swiper-bundle.min.js'), true, [], 5);
+                bm_enqueue_script('lib', plugin_url($dist . 'js/bm-lib.min.js'), true, [], 5);
+                bm_enqueue_script('woocommerce-main', plugin_url($dist . 'js/main.min.js'), true, [], 5);
+            }, 5);
 
             if (is_admin()) {
                 // 🔹 Init admin
@@ -92,30 +109,7 @@ class PluginServiceProvider extends ServiceProvider
 
                     return $templates;
                 }, 10, 1);
-                
-                // 🔹 Only load hook when needed (performance)
-                // if(SCREEN_ID === 'product') {
-                //     \BmContent\Plugins\Woocommerce\Classes\ProductTableHook::init();
-                // }
-                // if(SCREEN_ID === 'product_category') {
-                //     \BmContent\Plugins\Woocommerce\Classes\ProductCategoryTableHook::init();
-                // }
-                // if(SCREEN_ID === 'product_attributes') {
-                //     \BmContent\Plugins\Woocommerce\Classes\ProductAttributesHook::init();
-                // }
-                // if(SCREEN_ID === 'product_attributes_value') {
-                //     \BmContent\Plugins\Woocommerce\Classes\ProductAttributeValueHook::init();
-                // }
-                // if(SCREEN_ID === 'coupon') {
-                //     \BmContent\Plugins\Woocommerce\Classes\CouponTableHook::init();
-                // }
-                // if(SCREEN_ID === 'payment-method') {
-                //     \BmContent\Plugins\Woocommerce\Classes\PaymentMethodTableHook::init();
-                // }
-                // if(SCREEN_ID === 'order') {
-                //     \BmContent\Plugins\Woocommerce\Classes\OrderTableHook::init();
-                // }
-            }  
+            }
         });
     }
 

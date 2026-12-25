@@ -1,9 +1,6 @@
 <script>
     window.productVariations = <?= json_encode($data['variations_data'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>;
 </script>
-<?php
-    // dd($data);
-?>
 <section class="bm-product-summary">
     <div class="container">
         <div class="bm-product-summary__row">
@@ -70,8 +67,8 @@
                             </div>
                         <?php endforeach; ?>
                     <?php endif; ?>
-                    <?php if($data['stock_status'] == 'instock'): ?>
-                    <form class="cart" action="<?= get_product_link($id); ?>" method="POST" enctype="multipart/form-data">
+                    <?php if($data['in_stock']): ?>
+                    <form class="cart" action="<?= get_product_link($data['id']); ?>" method="POST" enctype="multipart/form-data">
                         <div class="bm-add-to-cart">
                             <div class="bm-quantity">
                                 <div class="bm-quantity__inner">
@@ -83,7 +80,7 @@
                             <div class="bm-add-to-cart__cta" name="add-to-cart" quantity="1" product_id="<?= $data['id'] ?>" data-variation-id="">Thêm vào giỏ hàng</div>
                         </div>
                     </form>
-                    <?php elseif($data['stock_status'] == 'outofstock'): ?>
+                    <?php else: ?>
                         <a class="bm-btn bm-btn-primary" href="<?= get_product_link($data['id']) ?>">Hết hàng</a>
                     <?php endif; ?>
                 </div>

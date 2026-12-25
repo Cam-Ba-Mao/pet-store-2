@@ -3,5 +3,8 @@
         "psr-4": {
             "BmContent\\Plugins\\BMCrawl\\": ""
         }
+    },
+    "config": {
+        "autoloader-suffix": "BMCrawl"
     }
 }

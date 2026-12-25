@@ -9,8 +9,6 @@ if (!defined('LARAVEL_START')) {
 use BmAdmin\Core\Controllers\BaseController;
 use BmContent\Plugins\Woocommerce\Models\PaymentMethodModel;
 use Illuminate\Http\Request;
-use Carbon\Carbon;
-use Illuminate\Support\Facades\View;
 
 class PaymentMethodController extends BaseController
 {
@@ -83,17 +81,32 @@ class PaymentMethodController extends BaseController
 
     public function store(Request $request)
     {
-        PaymentMethodModel::create([
-            'sort_order' => $request->sort_order,
-            'code' => $request->code,
-            'name' => $request->name,
-            'description' => $request->description,
-            'enabled' => $request->enabled,
-            'icon' => $request->icon,
-            'settings' => $request->settings,
-        ]);
+        return $this->save(new PaymentMethodModel(), $request, 'Thêm Phương thức thanh toán thành công.');
+    }
 
-        return redirect(admin_url(TAXONOMY))->with('success', 'Thêm Phương thức thanh toán thành công.');
+    private function save(PaymentMethodModel $method, Request $request, string $message)
+    {
+        $code     = trim((string) $request->code);
+        $settings = trim((string) $request->input('settings'));
+
+        if (PaymentMethodModel::where('code', $code)->where('id', '!=', $method->id ?? 0)->exists()) {
+            return back()->withInput()->with('error', 'Code "' . $code . '" đã được dùng cho phương thức khác.');
+        }
+        if ($settings !== '' && json_decode($settings) === null && $settings !== 'null') {
+            return back()->withInput()->with('error', 'Cài đặt không phải JSON hợp lệ nên chưa lưu.');
+        }
+
+        $method->fill([
+            'sort_order'  => (int) $request->sort_order,
+            'code'        => $code,
+            'name'        => $request->name,
+            'description' => $request->description,
+            'enabled'     => $request->has('enabled') ? 1 : 0,
+            'icon'        => $request->icon,
+            'settings'    => $settings === '' ? null : json_decode($settings, true),
+        ])->save();
+
+        return redirect(admin_url(TAXONOMY))->with('success', $message);
     }
 
     public function edit($id)
@@ -106,19 +119,7 @@ class PaymentMethodController extends BaseController
 
     public function update(Request $request, $id)
     {
-        $paymentMethod = PaymentMethodModel::findOrFail($id);
-
-        $paymentMethod->update([
-            'sort_order'   => $request->input('sort_order'),
-            'code'         => $request->input('code'),
-            'name'         => $request->input('name'),
-            'description'  => $request->input('description'),
-            'enabled'      => $request->has('enabled') ? 1 : 0,
-            'icon'         => $request->input('icon'),
-            'settings' => json_decode($request->input('settings'), true),
-        ]);
-
-        return redirect(admin_url(TAXONOMY))->with('success', 'Cập nhật phương thức thanh toán thành công.');
+        return $this->save(PaymentMethodModel::findOrFail($id), $request, 'Cập nhật phương thức thanh toán thành công.');
     }
 
     protected function performDelete($id)

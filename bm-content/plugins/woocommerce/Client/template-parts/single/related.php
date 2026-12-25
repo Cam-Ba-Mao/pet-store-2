@@ -12,9 +12,8 @@ $relatedProducts = ProductModel::where('status', 'publish')
         $query->whereIn('category_id', $categoryIds);
     })
     ->with('categories')
-    ->limit(10)
+    ->limit((int) get_option('n_related') ?: 10)
     ->get();
-// dd($relatedProducts);
 ?>
 <?php if (count($relatedProducts)): ?>
 <section class="bm-product-related">

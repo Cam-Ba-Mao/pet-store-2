@@ -65,11 +65,39 @@ class CouponController extends BaseController
 
     public function store(Request $request)
     {
-        $data = $request->input();
-        $data['start_at'] = Carbon::createFromFormat('d/m/Y', $request->input('start_at'))->format('Y-m-d');
-        $data['end_at']   = Carbon::createFromFormat('d/m/Y', $request->input('end_at'))->format('Y-m-d');
-        CouponModel::create($data);
-        return redirect(admin_url(TAXONOMY))->with('success', 'Thêm Mã giảm giá thành công!');
+        return $this->save(new CouponModel(), $request, 'Thêm Mã giảm giá thành công!');
+    }
+
+    private function save(CouponModel $coupon, Request $request, string $message)
+    {
+        $data = $request->only(['title', 'code', 'discount_type']);
+        $data['code']             = trim((string) $request->code);
+        $data['discount_amount']  = format_price($request->discount_amount);
+        $data['min_order_amount'] = format_price($request->min_order_amount);
+        $data['max_usage']        = max(0, (int) $request->max_usage);
+
+        if ($data['code'] === '') {
+            return back()->withInput()->with('error', 'Vui lòng nhập mã giảm giá.');
+        }
+        if (CouponModel::where('code', $data['code'])->where('id', '!=', $coupon->id ?? 0)->exists()) {
+            return back()->withInput()->with('error', 'Mã giảm giá "' . $data['code'] . '" đã tồn tại.');
+        }
+
+        // Để trống ngày nghĩa là không giới hạn
+        foreach (['start_at', 'end_at'] as $field) {
+            $value = trim((string) $request->input($field));
+            if ($value !== '' && !Carbon::canBeCreatedFromFormat($value, 'd/m/Y')) {
+                return back()->withInput()->with('error', 'Ngày phải có dạng ngày/tháng/năm, ví dụ 31/12/2026.');
+            }
+            $data[$field] = $value === '' ? null : Carbon::createFromFormat('d/m/Y', $value)->format('Y-m-d');
+        }
+
+        if ($data['start_at'] && $data['end_at'] && $data['start_at'] > $data['end_at']) {
+            return back()->withInput()->with('error', 'Thời gian kết thúc phải sau thời gian bắt đầu.');
+        }
+
+        $coupon->fill($data)->save();
+        return redirect(admin_url(TAXONOMY))->with('success', $message);
     }
 
     public function edit($id)
@@ -80,12 +108,7 @@ class CouponController extends BaseController
 
     public function update(Request $request, string $id)
     {
-        $coupon = CouponModel::findOrFail($id);
-        $data = $request->input();
-        $data['start_at'] = Carbon::createFromFormat('d/m/Y', $request->input('start_at'))->format('Y-m-d');
-        $data['end_at']   = Carbon::createFromFormat('d/m/Y', $request->input('end_at'))->format('Y-m-d');
-        $coupon->update($data);
-        return redirect(admin_url(TAXONOMY))->with('success', 'Cập nhật Mã giảm giá thành công!');
+        return $this->save(CouponModel::findOrFail($id), $request, 'Cập nhật Mã giảm giá thành công!');
     }
 
     protected function performDelete($id)

@@ -51,7 +51,8 @@ if (!function_exists('get_page_by_template')) {
             ->where('is_default', 1)
             ->first();
 
-        return $default ? PageModel::find($default->object_id) : null;
+        // 5️⃣ Trang chưa được gán ngôn ngữ nào thì vẫn dùng trang đầu tiên
+        return PageModel::find($default->object_id ?? $pageID->first());
     }
 }
 

@@ -17,6 +17,7 @@ class Cart
     public static function enqueueAssets()
     {
         if (is_page_template('page-templates/cart')) {
+            config(['bm_no_cache' => true]); // giỏ hàng riêng của từng khách
             bm_enqueue_style('cart-sections', plugin_url('woocommerce/html/dist/css/pages/cart-sections.min.css'), true);
             bm_enqueue_style('cart', plugin_url('woocommerce/html/dist/css/pages/cart.min.css'), true);
             bm_enqueue_style('checkout-success', plugin_url('woocommerce/html/dist/css/pages/checkout-success.min.css'), true);
@@ -29,7 +30,7 @@ class Cart
      */
     public static function contentCart($id)
     {
-        $data = \BmAdmin\Modules\Page\Models\PageModel::findOrFail($id)->toArray();;
+        $data = \BmAdmin\Modules\Page\Models\PageModel::findOrFail($id)->toArray();
         if (empty($data)) {
             $data = [];
         }

@@ -65,21 +65,21 @@ if (! function_exists('bm_cart')) {
     }
 }
 
-// Thêm vào hàm boot() của PluginServiceProvider hoặc file khởi tạo của plugin
-add_filter('dashboard_stat_product_count', function($count) {
-    // Chỉ khi plugin chạy thì dòng này mới thực thi, hoàn toàn an toàn
-    return \BmContent\Plugins\Woocommerce\Models\ProductModel::count();
-});
-
-add_filter('dashboard_stat_order_count', function($count) {
-    // Chỉ khi plugin chạy thì dòng này mới thực thi, hoàn toàn an toàn
-    return \BmContent\Plugins\Woocommerce\Models\OrderModel::count();
-});
-
 if(!function_exists('metabox_product_gallery')) {
     function metabox_product_gallery($name, $value='', $folderUpload = null, $args = []) {
-        // dd($value);
         return view('woocommerce::metabox._galleries', compact('name', 'value', 'folderUpload', 'args'));
+    }
+}
+
+if (!function_exists('woocommerce_page_url')) {
+    /**
+     * Đường dẫn trang của cửa hàng: shop, cart, checkout, checkout-success, login.
+     * Chưa có trang nào dùng mẫu đó thì trả về đường dẫn mặc định.
+     */
+    function woocommerce_page_url(string $page): string
+    {
+        $id = get_page_id_by_template('page-templates/' . $page);
+        return $id ? get_page_link($id) : url($page === 'login' ? 'bm-login' : $page);
     }
 }
 
@@ -136,5 +136,24 @@ if (!function_exists('woocommerce_locate_template')) {
         }
 
         return null;
+    }
+}
+
+if (!function_exists('woocommerce_finish_json')) {
+    /**
+     * Trả JSON và đóng kết nối ngay, để bên gọi không phải chờ việc chạy nền phía sau (gửi email).
+     * Cần độ dài chính xác nên phải tắt nén gzip của Apache cho riêng response này.
+     */
+    function woocommerce_finish_json(array $data)
+    {
+        if (function_exists('apache_setenv')) {
+            @apache_setenv('no-gzip', '1');
+        }
+
+        $response = response()->json($data);
+        return $response->withHeaders([
+            'Content-Length' => strlen($response->getContent()),
+            'Connection'     => 'close',
+        ]);
     }
 }

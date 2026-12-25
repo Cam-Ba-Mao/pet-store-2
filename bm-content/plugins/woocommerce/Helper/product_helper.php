@@ -9,59 +9,7 @@ if(!function_exists('format_price'))
 {
     function format_price($price=0)
     {
-        $price = str_replace(",", "", $price);
-        $price = str_replace(".", "", $price);
-        $price = str_replace(" ", "", $price);
-        $price = (int) $price;
-        return $price;
-    }
-}
-
-// str_price =======================================================
-if (! function_exists('str_price')) {
-    /**
-     * Hiển thị giá tiền với đơn vị trong thẻ <sup>
-     *
-     * @param float|int $num
-     * @param string $unit
-     * @return string
-     */
-    function str_price($num = 0, $unit = 'đ')
-    {
-        $return = '';
-        if ($num && $unit) {
-            $return = sprintf('%s<sup>%s</sup>', str_number($num), $unit);
-        }
-        return $return;
-    }
-}
-
-if (!function_exists('discount_two_number')) {
-    /**
-     * Tính phần trăm giảm giá giữa hai số.
-     *
-     * @param float|int $num_one  Giá gốc (giá ban đầu, chưa giảm)
-     * @param float|int $num_two  Giá đã giảm (giá sau khi giảm)
-     *
-     * @return int Phần trăm giảm giá đã làm tròn (VD: 25)
-     */
-    function discount_two_number($num_one = 0, $num_two = 0)
-    {
-        $discount = 0;
-
-        if ($num_one && $num_two) {
-            $discount = ($num_one - $num_two) / $num_one * 100;
-            $discount = round($discount);
-        }
-
-        return $discount;
-    }
-}
-
-if (!function_exists('get_product_categories')) {
-    function get_product_categories() {
-        return \Illuminate\Support\Facades\DB::table('bm_product_categories')
-            ->get();
+        return (int) str_replace([',', '.', ' '], '', (string) $price);
     }
 }
 
@@ -86,66 +34,39 @@ if (!function_exists('get_category_tree_options')) {
 }
 
 if (!function_exists('get_price_display_array')) {
+    /**
+     * HTML giá của sản phẩm, dạng mảng từ ProductModel::toArray() (kèm 'variations' nếu có biến thể)
+     */
     function get_price_display_array(array $product): string
     {
-        // Nếu là sản phẩm có biến thể
-        if ($product['type'] === 'variable' && !empty($product['variations'])) {
-            $variations = collect($product['variations'])->filter(function ($v) {
-                // Ưu tiên biến thể còn hàng
-                return $v['stock_status'] === 'instock';
-            });
+        $money = fn ($value) => number_format($value, 0, ',', '.') . '<span class="bm-currency-symbol">đ</span>';
+        $final = fn ($item) => !empty($item['sale_price']) && $item['sale_price'] < $item['price']
+            ? (int) $item['sale_price']
+            : (int) ($item['price'] ?? 0);
 
-            // Lấy các giá sale hợp lệ
-            $salePrices = $variations->filter(function ($v) {
-                return !empty($v['sale_price']) && $v['sale_price'] < $v['price'];
-            })->pluck('sale_price')->filter();
+        if ($product['type'] === 'variable') {
+            // Khoảng giá của các biến thể còn hàng
+            $prices = collect($product['variations'] ?? [])
+                ->filter(fn ($v) => $v['manage_stock'] ? $v['stock_quantity'] > 0 : $v['stock_status'] === 'instock')
+                ->map(fn ($v) => $final(!empty($v['price']) ? $v : $product))
+                ->filter();
 
-            if ($salePrices->count()) {
-                $minSale = $salePrices->min();
-                $maxSale = $salePrices->max();
-
-                return sprintf(
-                    '<span class="price-new">%s%s<span class="woocommerce-Price-currencySymbol">đ</span></span>',
-                    number_format($minSale, 0, ',', '.'),
-                    $minSale != $maxSale ? ' – ' . number_format($maxSale, 0, ',', '.') : ''
-                );
+            if ($prices->isEmpty()) {
+                return '<span class="price-new">Liên hệ</span>';
             }
 
-            // Nếu không có giá sale → lấy giá gốc
-            $regularPrices = $variations->pluck('price')->filter();
-            if ($regularPrices->count()) {
-                $min = $regularPrices->min();
-                $max = $regularPrices->max();
+            [$min, $max] = [$prices->min(), $prices->max()];
+            return '<span class="price-new">' . ($min === $max ? $money($min) : $money($min) . ' – ' . $money($max)) . '</span>';
+        }
 
-                return sprintf(
-                    '<span class="price-new">%s%s<span class="woocommerce-Price-currencySymbol">đ</span></span>',
-                    number_format($min, 0, ',', '.'),
-                    $min != $max ? ' – ' . number_format($max, 0, ',', '.') : ''
-                );
-            }
+        $price = $final($product);
 
+        if ($price <= 0) {
             return '<span class="price-new">Liên hệ</span>';
         }
 
-        // Nếu là sản phẩm đơn giản
-        $price = $product['price'] ?? 0;
-        $sale = $product['sale_price'] ?? null;
-
-        if (!empty($sale) && $sale < $price) {
-            return sprintf(
-                '<del class="price-old">%s<span class="woocommerce-Price-currencySymbol">đ</span></del>
-                <span class="price-new">%s<span class="woocommerce-Price-currencySymbol">đ</span></span>',
-                number_format($price, 0, ',', '.'),
-                number_format($sale, 0, ',', '.')
-            );
-        } elseif ($price > 0) {
-            return sprintf(
-                '<span class="price-new">%s<span class="woocommerce-Price-currencySymbol">đ</span></span>',
-                number_format($price, 0, ',', '.')
-            );
-        }
-
-        return '<span class="price-new">Liên hệ</span>';
+        $old = $price < (int) $product['price'] ? '<del class="price-old">' . $money($product['price']) . '</del> ' : '';
+        return $old . '<span class="price-new">' . $money($price) . '</span>';
     }
 }
 
@@ -168,6 +89,7 @@ function get_order_status_label($status)
         'processing' => 'Đang xử lý',
         'completed' => 'Hoàn thành',
         'cancelled' => 'Đã hủy',
+        'failed' => 'Thanh toán lỗi',
         default => 'Không xác định',
     };
 }

@@ -1,4 +1,7 @@
 <?php
+    // Theme có popup giỏ hàng ở mọi trang nên cần CSS/JS của cửa hàng ở mọi trang
+    add_filter('woocommerce_load_assets', fn () => true);
+
     add_action('head_styles', function() {
         $minifyCss = '';
         $filesCSS = [            

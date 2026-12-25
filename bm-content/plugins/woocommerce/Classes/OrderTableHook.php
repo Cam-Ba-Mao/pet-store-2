@@ -15,7 +15,6 @@ class OrderTableHook {
         add_filter('manage_'.SCREEN_ID.'_posts_columns', [self::class, 'manage_columns']);
         add_filter('manage_'.SCREEN_ID.'_sortable_columns', [self::class, 'manage_sortable_columns']);
         add_filter('bulk_actions_'.SCREEN_ID, [self::class, 'bulk_actions']);
-        // add_action('restrict_manage_'.TAXONOMY, [self::class, 'restrict_manage_post']);
         add_action('manage_'.SCREEN_ID.'_posts_custom_column', [self::class, 'manage_custom_column'] , 10, 3);
         add_filter('manage_'.SCREEN_ID.'_posts_row_actions_column', [self::class, 'manage_row_actions_column']);
         add_filter(SCREEN_ID.'_row_actions', [self::class, 'post_index_row_actions'], 10, 3);
@@ -28,6 +27,7 @@ class OrderTableHook {
             'processing' => __('Đang xử lý'),
             'completed' => __('Hoàn thành'),
             'cancelled' => __('Đã hủy'),
+            'failed' => __('Thanh toán lỗi'),
         ];
         $currentStatus = request($key, 'all');
         $postCount = OrderModel::count();
@@ -80,37 +80,6 @@ class OrderTableHook {
         return $actions;
     }
 
-    public static function restrict_manage_post($which) {
-        
-        if($which === 'top') {
-            $categories = admin_context('categories'); 
-            echo '<div class="actions bulkfilters">';
-                echo '<select class="bm-form-control" name="cat_id" id="cat_id">';
-                echo '<option value="" selected="selected">Tất cả chuyên mục</option>';
-                if (!empty($categories)) {
-                    foreach ($categories as $category) {
-                        $selected = request('cat_id') == $category->id ? 'selected' : '';
-                        echo "<option value='{$category->id}' {$selected}>{$category->title}</option>";
-                    }
-                }
-                echo '</select>';
-
-                echo '<select class="bm-form-control" name="filter_date" id="filter_date">';
-                echo '<option value="">Tất cả các ngày</option>';
-                echo '<option value="today" '.(request('filter_date') == 'today' ? 'selected' : '').'>Hôm nay</option>';
-                echo '<option value="yesterday" '.(request('filter_date') == 'yesterday' ? 'selected' : '').'>Hôm qua</option>';
-                echo '<option value="this_week" '.(request('filter_date') == 'this_week' ? 'selected' : '').'>Tuần này</option>';
-                echo '<option value="this_month" '.(request('filter_date') == 'this_month' ? 'selected' : '').'>Tháng này</option>';
-                echo '<option value="7_days_ago" '.(request('filter_date') == '7_days_ago' ? 'selected' : '').'>7 ngày trước</option>';
-                echo '<option value="30_days_ago" '.(request('filter_date') == '30_days_ago' ? 'selected' : '').'>30 ngày gần đây</option>';
-                echo '<option value="90_days_last" '.(request('filter_date') == '90_days_last' ? 'selected' : '').'>90 ngày gần đây</option>';
-                echo '</select>';
-
-                echo '<input class="bm-btn" type="submit" name="filter" value="Lọc">';
-            echo '</div>';
-        }
-    }
-
     public static function manage_custom_column($column, $order_id, $order) {
         switch ($column) {
             case 'checkbox':
@@ -136,7 +105,7 @@ class OrderTableHook {
                 break;
 
             case 'payment_method':
-                echo $order->paymentMethod->name;
+                echo e($order->paymentMethod->name ?? '—');
                 break;
             
             case 'total':

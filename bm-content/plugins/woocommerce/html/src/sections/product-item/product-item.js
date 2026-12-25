@@ -35,7 +35,12 @@
                 const result = await res.json();
 
                 if (!result.success) {
-                    alert('Lỗi khi thêm giỏ hàng');
+                    BMLib.toast({
+                        title: result.message || 'Lỗi khi thêm giỏ hàng',
+                        type: 'error',
+                        duration: 3000,
+                        position: 'top-right'
+                    });
                     return;
                 }
 

@@ -8,11 +8,9 @@ if (!defined('LARAVEL_START')) {
 
 use BmAdmin\Core\Controllers\BaseController;
 use BmContent\Plugins\Woocommerce\Models\OrderModel;
-use BmContent\Plugins\Woocommerce\Models\OrderItemModel;
 use BmContent\Plugins\Woocommerce\Models\PaymentMethodModel;
+use BmContent\Plugins\Woocommerce\Services\OrderService;
 use Illuminate\Http\Request;
-use Carbon\Carbon;
-use Illuminate\Support\Facades\View;
 
 class OrderController extends BaseController
 {
@@ -30,6 +28,10 @@ class OrderController extends BaseController
         if ($request->filled('keyword')) {
             $keyword = trim($request->input('keyword'));
             $query->where('order_code', 'like', '%' . $keyword . '%');
+        }
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
         }
 
         if ($request->filled('orderby') && $request->filled('order')) {
@@ -78,7 +80,9 @@ class OrderController extends BaseController
             'paymentMethod',
         ])->findOrFail($id);
 
-        $paymentMethod = PaymentMethodModel::query()->where('enabled', 1)->orderBy('sort_order')->get();
+        $paymentMethod = PaymentMethodModel::where('enabled', 1)
+            ->orWhere('id', $order->payment_method_id) // phương thức của đơn có thể đã bị tắt
+            ->orderBy('sort_order')->get();
 
         return view('woocommerce::order.edit', compact('order', 'paymentMethod'));
     }
@@ -87,17 +91,21 @@ class OrderController extends BaseController
     public function update(Request $request, $id)
     {
         $order = OrderModel::findOrFail($id);
-        $order->status = $request->input('status');
-        $order->payment_method_id = $request->input('payment_method_id');
-        $order->save();
+        $status = $request->input('status');
+
+        if (!in_array($status, ['pending', 'processing', 'completed', 'cancelled', 'failed'], true)) {
+            return back()->with('error', 'Trạng thái đơn hàng không hợp lệ.');
+        }
+
+        OrderService::changeStatus($order, $status);
+        $order->update(['payment_method_id' => $request->input('payment_method_id')]);
 
         return redirect()->back()->with('success', 'Cập nhật đơn hàng thành công!');
     }
 
     protected function performDelete($id)
     {
-        $coupon = OrderModel::findOrFail($id);
-        $coupon->delete();
+        OrderService::delete(OrderModel::findOrFail($id));
     }
 
     public function delete($id)

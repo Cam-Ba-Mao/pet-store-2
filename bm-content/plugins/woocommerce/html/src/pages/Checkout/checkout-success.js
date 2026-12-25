@@ -2,20 +2,6 @@
     let bankList = []; 
 
     // Demo
-    const DemoCreateQR = function () {
-        const bankId = 'VCB';
-        const accountNumber = '123456789';
-        const template = 'PvVy61J';
-        const accountName = 'Nguyễn Văn A';
-        const amount = 225000;
-        const addInfo = 'RMJ6PB3GBP';
-
-        const vietQRUrl = `https://img.vietqr.io/image/${bankId}-${accountNumber}-${template}.png` +
-            `?amount=${amount}&addInfo=${encodeURIComponent(addInfo)}&accountName=${encodeURIComponent(accountName)}`;
-
-        document.getElementById('vietqr_image').src = vietQRUrl;
-    }
-
     function copyText() {
         // Copy text
         document.addEventListener('click', function (e) {
@@ -125,7 +111,6 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-        // DemoCreateQR();
         handleCreateQR();
         copyText();
         

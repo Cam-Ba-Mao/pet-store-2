@@ -27,6 +27,7 @@ class Hook
                 'title' => 'Tiêu đề',
                 'keywords' => 'Các từ khóa',
                 'url' => 'URL',
+                'clicked' => 'Lượt nhấp',
                 'status' => 'Trạng thái',
                 'created_at' => 'Thời gian',
             ],
@@ -68,6 +69,7 @@ class Hook
             break;
             
             case 'url':
+            case 'clicked':
                 echo e($data->$column);
             break;
 

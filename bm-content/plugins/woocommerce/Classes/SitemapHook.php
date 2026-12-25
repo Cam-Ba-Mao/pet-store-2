@@ -6,8 +6,8 @@ if (!defined('LARAVEL_START')) {
     exit('403 Forbidden');
 }
 
-use BmContent\Plugins\BmEcommerce\Models\ProductModel;
-use BmContent\Plugins\BmEcommerce\Models\ProductCategoryModel;
+use BmContent\Plugins\Woocommerce\Models\ProductModel;
+use BmContent\Plugins\Woocommerce\Models\ProductCategoryModel;
 
 class SitemapHook
 {
@@ -48,11 +48,11 @@ class SitemapHook
 
     public static function appendSitemapIndex($sitemaps, $enabledPosttypes)
     {
-        if (in_array('product', $enabledPosttypes) && class_exists(ProductModel::class)) {
+        if (in_array('product', $enabledPosttypes)) {
             $lastProduct = ProductModel::where('status', 'publish')->latest('updated_at')->first();
             $sitemaps[] = [
                 'loc' => url('/product-sitemap.xml'),
-                'lastmod' => $lastProduct ? $lastProduct->updated_at->toAtomString() : now()->toAtomString(),
+                'lastmod' => ($lastProduct?->updated_at ?? now())->toAtomString(),
             ];
         }
         return $sitemaps;
@@ -60,7 +60,7 @@ class SitemapHook
 
     public static function renderProductSitemapUrls($urls, $enabledPosttypes)
     {
-        if (!in_array('product', $enabledPosttypes) || !class_exists(ProductModel::class)) {
+        if (!in_array('product', $enabledPosttypes)) {
             return $urls;
         }
 
@@ -75,7 +75,7 @@ class SitemapHook
 
             $urls[] = [
                 'loc' => $permalink,
-                'lastmod' => $product->updated_at->toAtomString(),
+                'lastmod' => ($product->updated_at ?? now())->toAtomString(),
                 'changefreq' => 'weekly',
                 'priority' => '0.7',
             ];
@@ -84,7 +84,7 @@ class SitemapHook
         // 2. Lấy danh mục sản phẩm
         if (class_exists(ProductCategoryModel::class)) {
             $productCats = ProductCategoryModel::all();
-            $prodCatBase = get_option('product_category_base', 'product-category');
+            $prodCatBase = get_option('product_category_base') ?: 'product-category';
 
             foreach ($productCats as $pCat) {
                 $lang = function_exists('get_translation') ? optional(get_translation($pCat->id, 'product_category'))->lang : null;
@@ -96,7 +96,7 @@ class SitemapHook
 
                 $urls[] = [
                     'loc' => url($path),
-                    'lastmod' => $pCat->updated_at->toAtomString(),
+                    'lastmod' => ($pCat->updated_at ?? now())->toAtomString(),
                     'changefreq' => 'weekly',
                     'priority' => '0.8',
                 ];

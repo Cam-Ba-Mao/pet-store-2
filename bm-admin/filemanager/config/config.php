@@ -30,6 +30,7 @@ $host     = $_SERVER['HTTP_HOST'] ?? 'localhost';
 define('BASE_URL', $protocol . $host . '/uploads');
 define('UPLOAD_DIR', dirname(__DIR__, 3) . '/uploads');
 define('THUMB_DIR', dirname(__DIR__, 3) . '/cache/thumbs'); // Thumbnail tự tạo, xóa lúc nào cũng được
+define('MEDIA_DATA_DIR', dirname(__DIR__, 3) . '/storage/app/media'); // Người tải lên và thùng rác (media_index.php)
 define('THUMB_SIZE', 300); // Cạnh dài nhất của thumbnail (px)
 
 # ==================================================

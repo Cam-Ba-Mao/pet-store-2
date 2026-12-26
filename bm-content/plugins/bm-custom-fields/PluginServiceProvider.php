@@ -24,6 +24,22 @@ if (!defined('LARAVEL_START')) {
             app()->booted(function () use ($pluginName) {
                 $this->createTable();
                 if (is_admin()) {
+                    // Media: báo ảnh đang được dùng trong các trường ACF. Chạy sau để thấy cả loại nội dung của plugin khác
+                    add_filter('media_usage_sources', function ($sources) {
+                        foreach (['post', 'page', 'post_category', 'post_tag', 'product', 'product_category'] as $type) {
+                            if (isset($sources[$type])) {
+                                $sources[$type]['children'][] = ['bm_cf_data', 'object_id', ['field_data' => 'Trường ACF'], ['object_type' => $type]];
+                            }
+                        }
+
+                        return $sources + ['option_page' => [
+                            'label' => 'Trang tùy chọn', 'table' => 'bm_cf_data', 'columns' => [],
+                            'title' => fn ($row) => DB::table('bm_cf_groups')->where('field_type', $row->object_type)->value('title') ?: basename($row->object_type),
+                            'url' => fn ($row) => 'bm-custom-fields/options/' . basename($row->object_type),
+                            'children' => [['bm_cf_data', 'id', ['field_data' => 'Trường ACF'], [['object_type', 'like', 'option_page/%']]]],
+                        ]];
+                    }, 20);
+
                     add_action('admin_head', function() {
                         bm_enqueue_style('bm-custom-fields', plugin_url('bm-custom-fields/assets/css/style.css'), true);
                     });

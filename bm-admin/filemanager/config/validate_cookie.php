@@ -5,6 +5,36 @@ if (!defined('BM_MEDIA_ACCESS')) {
 }
 
 /**
+ * Đọc cookie bm_rfm_access_token. Trả về null nếu không có, sai chữ ký hoặc hết hạn.
+ */
+function read_fm_cookie(): ?array
+{
+    $cookie = $_COOKIE['bm_rfm_access_token'] ?? '';
+    if (!is_string($cookie) || strpos($cookie, '.') === false) {
+        return null;
+    }
+
+    // Phân tách cookie thành payload + chữ ký, kiểm tra chữ ký (tránh cookie bị giả mạo)
+    list($encodedPayload, $signature) = explode('.', $cookie, 2);
+    $payload = (string) base64_decode($encodedPayload, true);
+    if (!hash_equals(hash_hmac('sha256', $payload, SECRET_KEY), $signature)) {
+        return null;
+    }
+
+    $userData = json_decode($payload, true);
+    return is_array($userData) && !empty($userData['exp']) && time() <= $userData['exp'] ? $userData : null;
+}
+
+/**
+ * Người đang đăng nhập, để ghi ai tải lên / ai xóa. Đọc từ cookie thật kể cả khi bật DEBUG.
+ */
+function current_fm_user(): ?array
+{
+    $user = read_fm_cookie();
+    return $user ? ['id' => $user['user_id'], 'name' => $user['display_name'] ?? $user['user_name']] : null;
+}
+
+/**
  * Kiểm tra và xác thực cookie bm_rfm_access_token.
  * Nếu hợp lệ → trả về mảng userData.
  * Nếu không hợp lệ → tự động redirect về trang chủ.
@@ -20,37 +50,14 @@ function validate_fm_cookie(): array
         ];
     }
     
-    $cookieName = 'bm_rfm_access_token';
     $allowedRoles = ['administrator', 'editor', 'author']; // danh sách quyền được phép truy cập
 
-    // 1️⃣ Kiểm tra sự tồn tại của cookie
-    if (empty($_COOKIE[$cookieName]) || strpos($_COOKIE[$cookieName], '.') === false) {
+    $userData = read_fm_cookie();
+    if (!$userData) {
         redirect_home();
     }
 
-    // 2️⃣ Phân tách cookie thành payload + chữ ký
-    list($encodedPayload, $signature) = explode('.', $_COOKIE[$cookieName], 2);
-    $payload = base64_decode($encodedPayload, true);
-
-    // 3️⃣ Kiểm tra chữ ký (tránh cookie bị giả mạo)
-    $expectedSig = hash_hmac('sha256', $payload, SECRET_KEY);
-    if (!hash_equals($expectedSig, $signature)) {
-        // Cookie bị sửa
-        redirect_home();
-    }
-
-    // 4️⃣ Giải mã payload JSON
-    $userData = json_decode($payload, true);
-    if (!is_array($userData)) {
-        redirect_home();
-    }
-
-    // Kiểm tra xem cookie đã hết hạn chưa
-    if (empty($userData['exp']) || time() > $userData['exp']) {
-        redirect_home();
-    }
-
-    // 5️⃣ Kiểm tra quyền người dùng
+    // Kiểm tra quyền người dùng
     if (empty($userData['user_role']) || !in_array($userData['user_role'], $allowedRoles, true)) {
         redirect_home();
     }

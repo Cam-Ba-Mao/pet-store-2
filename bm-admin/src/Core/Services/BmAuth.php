@@ -50,7 +50,7 @@ class BmAuth
         Session::put($userData);
 
         static::setMultipleDevices($user);
-        static::setCookieUserRFM($userData);
+        static::setCookieUserRFM($user);
 
         static::setPublicLoggedInCookie(true);
 
@@ -277,8 +277,29 @@ class BmAuth
         return $sessionId;
     }
 
+    // Cookie của FileManager chỉ sống 12 tiếng, ngắn hơn phiên đăng nhập, nên còn dưới 6 tiếng thì cấp lại
+    public static function refreshCookieUserRFM(BmUser $user): void
+    {
+        $payload = json_decode((string) base64_decode(explode('.', (string) ($_COOKIE['bm_rfm_access_token'] ?? ''))[0]), true);
+
+        if (
+            ($payload['exp'] ?? 0) < time() + 60 * 60 * 6
+            || ($payload['user_id'] ?? null) !== $user->id
+            || ($payload['user_role'] ?? null) !== ($user->role->role_key ?? null)
+            || ($payload['display_name'] ?? null) !== ($user->display_name ?: $user->user_login)
+        ) {
+            static::setCookieUserRFM($user);
+        }
+    }
+
     // Cái này để xài cho Responsive FileManager
-    protected static function setCookieUserRFM($userData) {
+    protected static function setCookieUserRFM(BmUser $user) {
+        $userData = [
+            'user_id' => $user->id,
+            'user_name' => $user->user_login,
+            'user_role' => $user->role->role_key ?? null,
+            'display_name' => $user->display_name ?: $user->user_login,
+        ];
         $secretKey = 'abcdefghijklmnopqrstuvwxyz0123456789';
         // Thêm thời gian hết hạn vào payload (ví dụ: khớp 12h của Session hoặc tùy chỉnh)
         $userData['exp'] = time() + (60 * 60 * 12); // 60 giây × 60 phút × 12 giờ = 43,200 giây (nữa ngày)

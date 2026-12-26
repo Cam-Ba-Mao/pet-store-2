@@ -3,6 +3,7 @@ define('BM_MEDIA_ACCESS', true);
 header('Content-Type: application/json; charset=utf-8');
 require_once __DIR__ . '/config/config.php';
 require_once __DIR__ . '/helpers.php';
+require_once __DIR__ . '/media_index.php';
 require_once __DIR__ . '/config/validate_cookie.php';
 
 // Xác thực cookie token đối với tất cả các API request
@@ -70,10 +71,21 @@ switch ($action) {
         $offset = ($page - 1) * $limit;
         $pagedItems = add_image_details(array_slice($allItems, $offset, $limit), $path);
 
+        // Người tải lên, hiện trong hộp thoại xóa
+        $uploads = media_index()['uploads'];
+        $prefix = sanitize_path($path) === '' ? '' : sanitize_path($path) . '/';
+        foreach ($pagedItems as &$item) {
+            if ($uploader = $uploads[$prefix . $item['name']] ?? null) {
+                $item['uploader'] = $uploader['name'] . ' · ' . date('d/m/Y H:i', $uploader['time']);
+            }
+        }
+        unset($item);
+
         echo json_encode([
             'status'     => 'success', 
             'base_warning' => $baseUrlCheck['valid'] ? null : $baseUrlCheck['message'], // 👈 Gửi cảnh báo về giao diện
             'data'       => $pagedItems,
+            'trash'      => trash_count(),
             'pagination' => [
                 'page'          => $page,
                 'limit'         => $limit,
@@ -105,6 +117,7 @@ switch ($action) {
         
         if (!empty($_FILES['files'])) {
             $uploadedCount = 0;
+            $uploadedPaths = [];
             $errors = [];
             $files = $_FILES['files'];
 
@@ -180,10 +193,13 @@ switch ($action) {
                     }
                     @chmod($dest, FILE_PERMISSION);
                     $uploadedCount++;
+                    $uploadedPaths[] = $dest;
                 } else {
                     $errors[] = "Không thể di chuyển file \"{$fileName}\" vào thư mục lưu trữ.";
                 }
             }
+
+            media_record_uploads($uploadedPaths, current_fm_user());
 
             if ($uploadedCount > 0) {
                 $msg = "Đã tải lên {$uploadedCount} tệp thành công.";
@@ -303,6 +319,7 @@ switch ($action) {
 
             if (file_put_contents($targetDir . '/' . $safeFileName, $fileContent) !== false) {
                 @chmod($targetDir . '/' . $safeFileName, FILE_PERMISSION);
+                media_record_uploads([$targetDir . '/' . $safeFileName], current_fm_user());
                 echo json_encode(['status' => 'success', 'message' => 'Tải về từ URL thành công.']);
             } else {
                 echo json_encode(['status' => 'error', 'message' => 'Không thể lưu file trên máy chủ.']);
@@ -353,6 +370,7 @@ switch ($action) {
             // Di chuyển file/folder
             purge_thumbnails($srcPath);
             if (rename($srcPath, $destPath)) {
+                media_move_uploads($srcPath, $destPath);
                 echo json_encode(['status' => 'success']);
             } else {
                 echo json_encode(['status' => 'error', 'message' => 'Không thể di chuyển.']);
@@ -360,6 +378,7 @@ switch ($action) {
         } else {
             // Copy đệ quy với tên mới đã được đổi
             if (copy_recursive($srcPath, $destPath)) {
+                media_move_uploads($srcPath, $destPath, true);
                 echo json_encode(['status' => 'success']);
             } else {
                 echo json_encode(['status' => 'error', 'message' => 'Không thể sao chép.']);
@@ -405,24 +424,45 @@ switch ($action) {
         if ($oldName && $newName) purge_thumbnails($oldFilePath);
 
         if ($oldName && $newName && rename($oldFilePath, $base . '/' . $newName)) {
+            media_move_uploads($oldFilePath, $base . '/' . $newName);
             echo json_encode(['status' => 'success']);
         } else {
             echo json_encode(['status' => 'error', 'message' => 'Đổi tên thất bại.']);
         }
         break;
 
-    // 7. Xóa File / Folder
+    // 7. Xóa File / Folder: chuyển vào thùng rác
     case 'delete':
         $name = sanitize_path($_POST['name'] ?? '');
         $target = get_real_path($path) . '/' . $name;
         
-        if ($name) purge_thumbnails($target);
-
-        if ($name && delete_recursive($target)) {
+        if ($name && basename($name) !== '.' && trash_put($target, current_fm_user())) {
             echo json_encode(['status' => 'success']);
         } else {
             echo json_encode(['status' => 'error', 'message' => 'Xóa thất bại.']);
         }
+        break;
+
+    // 8. Thùng rác
+    case 'trash_list':
+        echo json_encode(['status' => 'success', 'data' => trash_list()]);
+        break;
+
+    case 'trash_restore':
+        $restored = trash_restore($_POST['id'] ?? '');
+        echo json_encode($restored !== false
+            ? ['status' => 'success', 'path' => $restored]
+            : ['status' => 'error', 'message' => 'Không khôi phục được.']);
+        break;
+
+    case 'trash_delete':
+        // id = "all": dọn sạch thùng rác
+        $id = $_POST['id'] ?? '';
+        $failed = 0;
+        foreach ($id === 'all' ? array_column(trash_list(), 'id') : [$id] as $trashId) {
+            if (!trash_delete($trashId)) $failed++;
+        }
+        echo json_encode($failed ? ['status' => 'error', 'message' => 'Không xóa hẳn được.'] : ['status' => 'success']);
         break;
 
     default:

@@ -150,6 +150,10 @@
 							</li>
 						</ul>
 					</div>
+					<button class="bm-btn-ghost bm-btn-trash" data-i18n-attr="tooltip:trash" tooltip="Thùng rác" flow="down">
+						<i class="fa-solid fa-trash-can"></i>
+						<span class="bm-trash-count" id="bmTrashCount" hidden></span>
+					</button>
 					<button class="bm-btn-ghost bm-btn-refresh" data-i18n-attr="tooltip:refresh" tooltip="Tải lại trang" flow="down">
 						<i class="fa-solid fa-rotate-right"></i>
 					</button>
@@ -250,6 +254,26 @@
 				</div>
 			</div>
 		</div>
+		<!-- Modal Thùng rác. Đứng trước modal xem trước và xác nhận để hai modal đó mở đè lên trên -->
+		<div class="bm-modal bm-trash" id="modalTrash">
+			<div class="bm-modal-dialog">
+				<div class="bm-modal-content modal-scrollable">
+					<div class="bm-modal-head">
+						<h2 data-i18n="trash">Thùng rác</h2>
+						<button class="bm-modal-close" type="button" aria-label="Close">
+							<div class="bm-modal-close__icon"></div>
+						</button>
+					</div>
+					<div class="bm-modal-body">
+						<div class="bm-trash__list"></div>
+					</div>
+					<div class="bm-modal-footer">
+						<button type="button" class="bm-btn bm-btn__danger-state btn-empty-trash" data-i18n="empty_trash" hidden>Dọn sạch thùng rác</button>
+						<button type="button" class="bm-btn btn-trash-close" data-i18n="close_title">Đóng</button>
+					</div>
+				</div>
+			</div>
+		</div>
 		<!-- Modal Preview File (Hình ảnh, PDF, Video) -->
 		<div class="bm-modal bm-modal-preview center fade" id="modalFilePreview">
 			<div class="bm-modal-dialog" style="max-width: 800px; width: 90%;">
@@ -323,6 +347,24 @@
 						<div class="bm-upload-footer-text" data-i18n="upload_footer_note">
 							Kéo và Thả file hoặc click vào khu vực phía trên (modern browsers) và chọn file. Sau khi upload thành công, click vào nút 'Quay lại danh sách file'.
 						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<!-- Modal Xác nhận xóa, nội dung do 10-trash.js điền -->
+		<div class="bm-modal bm-confirm" id="modalConfirm">
+			<div class="bm-modal-dialog">
+				<div class="bm-modal-content modal-scrollable">
+					<div class="bm-modal-head">
+						<h2 class="bm-confirm__title"></h2>
+						<button class="bm-modal-close" type="button" aria-label="Close">
+							<div class="bm-modal-close__icon"></div>
+						</button>
+					</div>
+					<div class="bm-modal-body"></div>
+					<div class="bm-modal-footer">
+						<button type="button" class="bm-btn btn-confirm-cancel" data-i18n="cancel">Huỷ</button>
+						<button type="button" class="bm-btn bm-btn__delete btn-confirm-ok"></button>
 					</div>
 				</div>
 			</div>

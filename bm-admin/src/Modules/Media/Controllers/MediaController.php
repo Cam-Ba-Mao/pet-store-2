@@ -7,6 +7,7 @@ if (!defined('LARAVEL_START')) {
 }
 
 use BmAdmin\Core\Controllers\BaseController;
+use BmAdmin\Modules\Media\Classes\MediaUsage;
 use Illuminate\Http\Request;
 
 class MediaController extends BaseController
@@ -15,5 +16,12 @@ class MediaController extends BaseController
     {
         return view('media::index');
     }
+
+    /** Nơi đang dùng các file, cho hộp thoại xóa của FileManager: bm-admin/media/usage?paths[]=post/a.webp */
+    public function usage(Request $request)
+    {
+        $paths = array_filter((array) $request->query('paths'), fn ($path) => is_string($path) && trim($path, '/') !== '');
+
+        return response()->json(['usage' => (object) MediaUsage::find(array_slice(array_values($paths), 0, 50))]);
+    }
 }
-    

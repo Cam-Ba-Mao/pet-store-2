@@ -286,7 +286,9 @@ function thumb_version($fullPath) {
 
 // Tiền tố file cache của một ảnh: <THUMB_DIR>/ab/<sha1>
 function thumb_prefix($fullPath) {
-    $rel = substr(str_replace('\\', '/', $fullPath), strlen(str_replace('\\', '/', realpath(UPLOAD_DIR))) + 1);
+    $rel = str_replace('\\', '/', $fullPath);
+    $root = str_replace('\\', '/', realpath(UPLOAD_DIR)) . '/';
+    if (strpos($rel, $root) === 0) $rel = substr($rel, strlen($root)); // Ảnh trong thùng rác thì dùng cả đường dẫn
     $hash = sha1($rel);
     return THUMB_DIR . '/' . substr($hash, 0, 2) . '/' . $hash;
 }

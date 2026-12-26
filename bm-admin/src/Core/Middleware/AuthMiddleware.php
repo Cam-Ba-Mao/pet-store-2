@@ -77,6 +77,9 @@ class AuthMiddleware
             return redirect('/')->with('error', 'Bạn không có quyền truy cập trang này.');
         }
 
+        // Cookie để FileManager biết ai đang đăng nhập
+        BmAuth::refreshCookieUserRFM($user);
+
         // ===== 3. Lấy response sau khi request được xử lý =====
         $response = $next($request);
 

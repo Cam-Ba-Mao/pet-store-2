@@ -65,6 +65,27 @@ class PluginServiceProvider extends ServiceProvider
                 ];
             });
 
+            // Media: báo ảnh đang được dùng ở sản phẩm, danh mục sản phẩm, phương thức thanh toán
+            add_filter('media_usage_sources', fn ($sources) => $sources + [
+                'product' => [
+                    'label' => 'Sản phẩm', 'table' => 'bm_products', 'title' => 'title', 'url' => 'product/edit/{id}',
+                    'columns' => ['thumbnail' => 'Ảnh đại diện', 'excerpt' => 'Mô tả ngắn', 'content' => 'Nội dung'],
+                    'children' => [
+                        ['bm_product_images', 'product_id', ['image_url' => 'Thư viện ảnh']],
+                        ['bm_product_variations', 'parent_product_id', ['thumbnail' => 'Ảnh biến thể']],
+                        ['bm_product_meta', 'product_id', ['meta_value' => 'Thông tin thêm']],
+                    ],
+                ],
+                'product_category' => [
+                    'label' => 'Danh mục sản phẩm', 'table' => 'bm_product_categories', 'title' => 'title', 'url' => 'product/category/edit/{id}',
+                    'columns' => ['thumbnail' => 'Ảnh đại diện', 'description' => 'Mô tả'],
+                ],
+                'payment_method' => [
+                    'label' => 'Thanh toán', 'table' => 'bm_payment_methods', 'title' => 'name', 'url' => 'payment-method/edit/{id}',
+                    'columns' => ['icon' => 'Biểu tượng', 'description' => 'Mô tả'],
+                ],
+            ]);
+
             // CSS/JS chung của cửa hàng, chỉ nạp ở trang của cửa hàng.
             // Theme đặt giỏ hàng hoặc sản phẩm ở trang khác thì bật bằng:
             // add_filter('woocommerce_load_assets', fn () => true);

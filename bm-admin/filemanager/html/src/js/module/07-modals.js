@@ -232,6 +232,23 @@ export const modals = {
         let pendingFiles = [];
         let isUploading = false;
 
+        // state: waiting (chờ) | uploading | done | error (thử lại được) | blocked (quá dung lượng, không gửi)
+        const statusText = (itemObj) => itemObj.message || {
+            waiting: helpers.getTrans('status_waiting_upload', 'Chờ upload'),
+            uploading: helpers.getTrans('status_uploading', 'Đang tải lên...'),
+            done: helpers.getTrans('status_uploaded', 'Đã upload')
+        }[itemObj.state] || '';
+
+        const updateRow = (itemObj) => {
+            const row = itemObj.row;
+            if (!row) return;
+            row.classList.toggle('is-error', ['error', 'blocked'].includes(itemObj.state));
+            row.classList.toggle('is-done', itemObj.state === 'done');
+            row.querySelector('.file-status').textContent = statusText(itemObj);
+            row.querySelector('.file-progress-fill').style.width = `${itemObj.progress}%`;
+            row.querySelector('.file-remove').hidden = isUploading || itemObj.state === 'done';
+        };
+
         function renderPendingFiles() {
             if (!fileListContainer) return;
             fileListContainer.innerHTML = "";
@@ -239,26 +256,57 @@ export const modals = {
             pendingFiles.forEach((itemObj, index) => {
                 const item = document.createElement("div");
                 item.className = "bm-upload-file-item";
-                const sizeKb = (itemObj.file.size / 1024).toFixed(1) + " KB";
                 item.innerHTML = `
                     <div class="file-main-info">
-                        <span class="file-name">${itemObj.file.name}</span>
-                        <span class="file-size">${sizeKb}</span>
-                        <span class="file-status">${itemObj.status}</span>
-                        ${!isUploading && itemObj.progress === 0 ? `<button type="button" class="file-remove" data-index="${index}"><i class="fa-solid fa-xmark"></i></button>` : ''}
+                        <span class="file-name"></span>
+                        <span class="file-size">${(itemObj.file.size / 1024).toFixed(1)} KB</span>
+                        <span class="file-status"></span>
+                        <button type="button" class="file-remove" data-index="${index}"><i class="fa-solid fa-xmark"></i></button>
                     </div>
-                    <div class="file-progress-bg">
-                        <div class="file-progress-fill" id="file-progress-${index}" style="width: ${itemObj.progress || 0}%;"></div>
-                    </div>
+                    <div class="file-progress-bg"><div class="file-progress-fill"></div></div>
                 `;
+                item.querySelector('.file-name').textContent = itemObj.file.name;
+                itemObj.row = item;
+                updateRow(itemObj);
                 fileListContainer.appendChild(item);
             });
         }
 
         const addFilesToPending = (files) => {
-            files.forEach(file => pendingFiles.push({ file, progress: 0, status: 'Chờ upload' }));
+            const maxSize = window.bm_vars?.max_size_mb;
+            files.forEach(file => {
+                const tooBig = maxSize && file.size > maxSize * 1024 * 1024;
+                pendingFiles.push({
+                    file,
+                    progress: 0,
+                    state: tooBig ? 'blocked' : 'waiting',
+                    message: tooBig ? helpers.getTrans('status_too_big', 'Vượt quá {size}MB').replace('{size}', maxSize) : ''
+                });
+            });
             renderPendingFiles();
         };
+
+        // Gửi một file, trả về { status, message }
+        const uploadFile = (itemObj, path, onProgress) => new Promise((resolve) => {
+            const formData = new FormData();
+            formData.append('csrf_token', config.getCsrfToken());
+            formData.append('files[]', itemObj.file);
+
+            const failed = (message) => resolve({ status: 'error', message });
+            const xhr = new XMLHttpRequest();
+            xhr.upload.addEventListener("progress", (event) => event.lengthComputable && onProgress(event.loaded / event.total));
+            xhr.addEventListener("load", () => {
+                let result = null;
+                try { result = JSON.parse(xhr.responseText); } catch (e) { /* báo lỗi bên dưới */ }
+                if (result?.status) resolve(result);
+                else failed(`Lỗi máy chủ (${xhr.status})`);
+            });
+            xhr.addEventListener("error", () => failed('Lỗi kết nối máy chủ!'));
+
+            xhr.open("POST", `${window.bm_vars.api_url}?action=upload&fldr=${encodeURIComponent(path)}`, true);
+            xhr.setRequestHeader('X-CSRF-TOKEN', config.getCsrfToken());
+            xhr.send(formData);
+        });
 
         fileInput?.addEventListener("change", (e) => {
             addFilesToPending(Array.from(e.target.files || []));
@@ -285,7 +333,7 @@ export const modals = {
         if (totalPercentText) totalPercentText.textContent = '0%';
 
         btnStartUpload?.addEventListener("click", async () => {
-            const filesToUpload = pendingFiles.filter(f => f.progress < 100);
+            const filesToUpload = pendingFiles.filter(f => ['waiting', 'error'].includes(f.state));
             if (filesToUpload.length === 0) {
                 helpers.showToast(helpers.getTrans('toast_select_at_least_one', "Vui lòng chọn ít nhất một file để upload!"), "warning");
                 return;
@@ -298,7 +346,7 @@ export const modals = {
             if (window.bm_vars?.use_mock) {
                 let completedCount = 0;
                 filesToUpload.forEach((itemObj) => {
-                    itemObj.status = "Đang tải lên...";
+                    itemObj.state = 'uploading';
                     renderPendingFiles();
 
                     let currentProgress = 0;
@@ -308,7 +356,7 @@ export const modals = {
                             currentProgress = 100;
                             clearInterval(interval);
                             itemObj.progress = 100;
-                            itemObj.status = "Hoàn tất";
+                            itemObj.state = 'done';
                             completedCount++;
 
                             const ext = itemObj.file.name.split('.').pop().toLowerCase();
@@ -341,55 +389,62 @@ export const modals = {
                 return;
             }
 
-            const formData = new FormData();
-            const csrfToken = config.getCsrfToken();
-            formData.append('csrf_token', csrfToken);
-            formData.append('fldr', state.currentPath);
-            filesToUpload.forEach(itemObj => {
-                formData.append('files[]', itemObj.file);
-                itemObj.status = "Đang tải lên...";
-            });
+            // Gửi lần lượt từng file: không vướng giới hạn số file và tổng dung lượng một lần gửi của PHP,
+            // và mỗi file có kết quả riêng
+            const path = state.currentPath;
+            const totalSize = filesToUpload.reduce((sum, itemObj) => sum + itemObj.file.size, 0) || 1;
+            let sentSize = 0;
+            let successCount = 0;
+            const showTotal = (size) => {
+                const percent = Math.min(100, Math.round(size / totalSize * 100));
+                if (totalProgressBar) totalProgressBar.style.width = `${percent}%`;
+                if (totalPercentText) totalPercentText.textContent = `${percent}%`;
+            };
+
+            filesToUpload.forEach(itemObj => Object.assign(itemObj, { state: 'waiting', message: '', progress: 0 }));
+            const totalLabel = progressTotalContainer?.querySelector('.progress-label');
+            if (totalLabel) totalLabel.textContent = helpers.getTrans('status_uploading', 'Đang tải lên...');
+            showTotal(0);
             renderPendingFiles();
 
-            const xhr = new XMLHttpRequest();
-            xhr.upload.addEventListener("progress", (event) => {
-                if (event.lengthComputable) {
-                    const percent = Math.round((event.loaded / event.total) * 100);
-                    filesToUpload.forEach(itemObj => { itemObj.progress = percent; });
-                    renderPendingFiles();
-                    
-                    if (totalProgressBar) totalProgressBar.style.width = `${percent}%`;
-                    if (totalPercentText) totalPercentText.textContent = `${percent}%`;
-                }
-            });
+            for (const itemObj of filesToUpload) {
+                itemObj.state = 'uploading';
+                updateRow(itemObj);
 
-            xhr.addEventListener("load", () => {
-                isUploading = false;
-                btnStartUpload.disabled = false;
-                if (xhr.status >= 200 && xhr.status < 300) {
-                    try {
-                        const result = JSON.parse(xhr.responseText);
-                        if (result.status === 'success') {
-                            filesToUpload.forEach(itemObj => { itemObj.progress = 100; itemObj.status = "Hoàn tất"; });
-                            renderPendingFiles();
-                            helpers.showToast(result.message || "Tải lên thành công!", 'success');
-                            renderItems(state.currentPath);
-                        } else {
-                            helpers.showToast(result.message || "Tải lên thất bại", 'error', 6000);
-                            filesToUpload.forEach(itemObj => itemObj.status = "Lỗi");
-                            renderPendingFiles();
-                        }
-                    } catch (e) {
-                        helpers.showToast("Lỗi phản hồi từ máy chủ!", 'error', 6000);
-                    }
-                } else {
-                    helpers.showToast(`Lỗi máy chủ (${xhr.status})!`, 'error', 6000);
-                }
-            });
+                const result = await uploadFile(itemObj, path, (ratio) => {
+                    itemObj.progress = Math.round(ratio * 100);
+                    updateRow(itemObj);
+                    showTotal(sentSize + itemObj.file.size * ratio);
+                });
 
-            xhr.open("POST", `${window.bm_vars.api_url}?action=upload&fldr=${encodeURIComponent(state.currentPath)}`, true);
-            xhr.setRequestHeader('X-CSRF-TOKEN', csrfToken);
-            xhr.send(formData);
+                const success = result.status === 'success';
+                if (success) successCount++;
+                Object.assign(itemObj, {
+                    state: success ? 'done' : 'error',
+                    progress: success ? 100 : 0,
+                    message: success ? '' : (result.message || helpers.getTrans('status_failed', 'Tải lên thất bại'))
+                });
+                updateRow(itemObj);
+                sentSize += itemObj.file.size;
+                showTotal(sentSize);
+            }
+
+            isUploading = false;
+            btnStartUpload.disabled = false;
+            renderPendingFiles();
+
+            const failedCount = filesToUpload.length - successCount;
+            if (totalLabel) totalLabel.textContent = `${helpers.getTrans('status_uploaded', 'Đã upload')} ${successCount}/${filesToUpload.length}`;
+            if (failedCount) {
+                helpers.showToast(
+                    helpers.getTrans('toast_upload_partial', 'Đã tải lên {success} file, {failed} file bị lỗi.')
+                        .replace('{success}', successCount).replace('{failed}', failedCount),
+                    'error', 6000
+                );
+            } else {
+                helpers.showToast(helpers.getTrans('toast_upload_all_success', "Tất cả file đã tải lên thành công!"), 'success');
+            }
+            if (successCount) renderItems(state.currentPath);
         });
 
         document.getElementById("bmBtnStartUrlUpload")?.addEventListener("click", async () => {

@@ -1398,6 +1398,20 @@ h1, h2, h3, h4, h5, h6 {
         width: 100%;
     }
 
+    &.is-done .file-status {
+        background: #dff0d8;
+        color: #3c763d;
+    }
+
+    &.is-error .file-status {
+        background: #f8d7da;
+        color: #721c24;
+    }
+
+    .file-remove[hidden] {
+        display: none;
+    }
+
     .file-progress-bg {
         width: 100%;
         height: 4px;

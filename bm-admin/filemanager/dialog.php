@@ -31,7 +31,8 @@
 				"use_mock" : false, // Đặt true nếu muốn dùng dữ liệu demo JS, đặt false nếu muốn gọi Backend PHP thực tế
                 "api_url" : "api.php",
                 "csrf_token" : "<?php echo $csrfToken; ?>",
-                "items_per_page" : <?php echo ITEMS_PER_PAGE ?>
+                "items_per_page" : <?php echo ITEMS_PER_PAGE ?>,
+                "max_size_mb" : <?php echo MAX_SIZE_UPLOAD ?>
             };
 		</script>
 	</head>

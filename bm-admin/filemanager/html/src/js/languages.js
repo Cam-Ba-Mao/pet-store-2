@@ -78,6 +78,10 @@ const LANG_DATA = {
         "upload_footer_note": "Kéo và Thả file hoặc click vào khu vực phía trên (modern browsers) và chọn file. Sau khi upload thành công, click vào nút 'Quay lại danh sách file'.",
         "status_waiting_upload": "Chờ upload",
         "status_uploaded": "Đã upload",
+        "status_uploading": "Đang tải lên...",
+        "status_too_big": "Vượt quá {size}MB",
+        "status_failed": "Tải lên thất bại",
+        "toast_upload_partial": "Đã tải lên {success} file, {failed} file bị lỗi.",
         "select_files": "Tải file lên",
         "unsupported_file_type": "Không hỗ trợ đọc nội dung file.",
 
@@ -214,6 +218,10 @@ const LANG_DATA = {
         "upload_footer_note": "Drag and Drop files or click the area above to select files. After uploading successfully, click 'Back to file list'.",
         "status_waiting_upload": "Pending upload",
         "status_uploaded": "Uploaded",
+        "status_uploading": "Uploading...",
+        "status_too_big": "Larger than {size}MB",
+        "status_failed": "Upload failed",
+        "toast_upload_partial": "{success} file(s) uploaded, {failed} failed.",
         "select_files": "Select files",
         "unsupported_file_type": "File preview is not supported.",
 

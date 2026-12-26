@@ -1,0 +1,1 @@
+<input class="bm-form-control" type="number" step="any" name="{{ $inputName }}" id="{{ $inputId }}" value="{{ $value }}" min="{{ $field['min'] ?? '' }}" max="{{ $field['max'] ?? '' }}" data-default="{{ $field['default'] ?? '' }}">

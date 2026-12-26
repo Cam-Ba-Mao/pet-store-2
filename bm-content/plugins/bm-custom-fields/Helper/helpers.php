@@ -67,31 +67,13 @@ if (!defined('LARAVEL_START')) {
 
             $siteUrl = rtrim(get_option('siteurl'), '/');
 
-            // Nếu là full URL thì cắt domain
-            if (str_starts_with($value, $siteUrl)) {
-                return substr($value, strlen($siteUrl));
+            // Nếu là full URL thì cắt domain (không cắt nhầm tên miền chỉ giống phần đầu)
+            if ($siteUrl !== '' && preg_match('~^' . preg_quote($siteUrl, '~') . '(?=[/?#]|$)~', $value)) {
+                $path = substr($value, strlen($siteUrl));
+                return '/' . ltrim($path, '/');
             }
 
             return $value;
-        }
-    }
-
-    if (!function_exists('normalize_fields_recursive')) {
-        function normalize_fields_recursive($data) {
-            if (is_array($data)) {
-                foreach ($data as $key => $value) {
-
-                    if (in_array($key, ['url', 'image', 'link'])) {
-                        $data[$key] = normalize_url($value);
-                    } else {
-                        $data[$key] = normalize_fields_recursive($value);
-                    }
-
-                }
-                return $data;
-            }
-
-            return $data;
         }
     }
 
@@ -99,7 +81,8 @@ if (!defined('LARAVEL_START')) {
         function full_url($path) {
             if (empty($path)) return '';
 
-            if (filter_var($path, FILTER_VALIDATE_URL)) {
+            // Link ngoài, #neo, tel:, mailto: thì giữ nguyên, chỉ ghép tên miền vào đường dẫn nội bộ
+            if (preg_match('~^(#|//|[a-z][a-z0-9+.-]*:)~i', $path)) {
                 return $path;
             }
 
@@ -116,27 +99,6 @@ if (!defined('LARAVEL_START')) {
                 'post_tag'          => 'bm_post_tags',
                 'product'           => 'bm_products',
                 'product_category'  => 'bm_product_categories',
-                'product_attributes'=> 'bm_product_attributes',
             ];
-        }
-    }
-
-    if (!function_exists('get_category_tree_options')) {
-        function get_category_tree_options($parentId = null, $prefix = '', &$result = []) {
-            $items = \Illuminate\Support\Facades\DB::table('bm_product_categories')
-                ->where('parent_id', $parentId)
-                ->orderBy('title')
-                ->get();
-
-            foreach ($items as $item) {
-                $result[] = [
-                    'id' => $item->id,
-                    'title' => $prefix . $item->title,
-                ];
-                // Đệ quy gọi con của category hiện tại
-                get_category_tree_options($item->id, $prefix . '-- ', $result);
-            }
-
-            return $result;
         }
     }

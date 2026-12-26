@@ -5,15 +5,19 @@ if (!defined('LARAVEL_START')) {
 }
 
 use BmContent\Plugins\BmCustomFields\Controllers\BmCFController;
+use BmContent\Plugins\BmCustomFields\Controllers\LinkController;
 use BmContent\Plugins\BmCustomFields\Controllers\OptionPageController;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Response;
 use BmAdmin\Core\Middleware\{
     AuthMiddleware,
     CheckPermissionMiddleware,
     CheckUserSessionMiddleware,
     SetAdminLocaleMiddleware,
 };
+
+// Tìm nội dung cho trường Link. Không xét quyền của BM ACF, vì người viết bài cũng cần dùng.
+Route::get('bm-admin/bm-custom-fields/links', [LinkController::class, 'index'])
+    ->middleware(['web', AuthMiddleware::class, SetAdminLocaleMiddleware::class, CheckUserSessionMiddleware::class]);
 
 Route::prefix('bm-admin')
     ->middleware(['web', AuthMiddleware::class, SetAdminLocaleMiddleware::class, CheckPermissionMiddleware::class, CheckUserSessionMiddleware::class])

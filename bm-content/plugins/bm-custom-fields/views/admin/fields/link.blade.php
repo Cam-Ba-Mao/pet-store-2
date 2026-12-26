@@ -1,51 +1,18 @@
 @php
-    // Đảm bảo $value luôn là một mảng để tránh lỗi truy cập key
-    $linkData = is_array($value) ? $value : [
-        'title'  => '',
-        'url'    => '',
-        'target' => ''
-    ];
+    \BmContent\Plugins\BmCustomFields\Classes\Fields::$hasLink = true;
+    $isEmpty = !$value['url'] && !$value['title'];
 @endphp
-
-<div class="bm-form-field bm-field-link-group">
-    <label class="bm-field-label">{{ $field['label'] }}</label>
-    
-    <div class="bm-field-link-inputs" style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 5px;">
-        <div style="flex: 1; min-width: 200px;">
-            <small style="color: #666; display: block; margin-bottom: 2px;">Tiêu đề liên kết</small>
-            <input class="bm-form-control" 
-                   type="text" 
-                   name="{{ $inputName }}[title]" 
-                   id="{{ $inputId }}_title" 
-                   value="{{ $linkData['title'] ?? '' }}" 
-                   placeholder="Ví dụ: Xem thêm...">
-        </div>
-
-        <div style="flex: 2; min-width: 300px;">
-            <small style="color: #666; display: block; margin-bottom: 2px;">Đường dẫn (URL)</small>
-            <input class="bm-form-control" 
-                   type="text" 
-                   name="{{ $inputName }}[url]" 
-                   id="{{ $inputId }}_url" 
-                   value="{{ $linkData['url'] ?? '' }}" 
-                   placeholder="https://...">
-        </div>
-
-        <div style="display: flex; align-items: flex-end; padding-bottom: 8px;">
-            <label style="display: flex; align-items: center; gap: 5px; cursor: pointer; user-select: none;">
-                <input type="checkbox" 
-                       name="{{ $inputName }}[target]" 
-                       id="{{ $inputId }}_target" 
-                       value="_blank" 
-                       {{ ($linkData['target'] ?? '') === '_blank' ? 'checked' : '' }}>
-                <span style="font-size: 13px;">Mở tab mới</span>
-            </label>
-        </div>
+{{-- link.js điền ba ô ẩn từ hộp thoại #acf-link-modal --}}
+<div class="bm-field-link {{ $isEmpty ? 'is-empty' : '' }}">
+    <button type="button" class="bm-btn bm-field-link__select" id="{{ $inputId }}">Chọn liên kết</button>
+    <div class="bm-field-link__value">
+        <span class="bm-field-link__title">{{ $value['title'] }}</span>
+        <a class="bm-field-link__url" href="{{ $value['url'] }}" target="_blank" rel="noopener">{{ $value['url'] }}</a>
+        <i class="fa-solid fa-arrow-up-right-from-square {{ $value['target'] === '_blank' ? '' : 'hide' }}" title="Mở trong thẻ mới"></i>
+        <button type="button" class="bm-field-link__edit" aria-label="Sửa liên kết"><i class="fa-solid fa-pencil"></i></button>
+        <button type="button" class="bm-field-link__remove" aria-label="Bỏ liên kết"><i class="fa-solid fa-xmark"></i></button>
     </div>
-    
-    @if(!empty($field['instructions']))
-        <p class="bm-field-description" style="margin-top: 4px; color: #888; font-size: 12px; font-style: italic;">
-            {{ $field['instructions'] }}
-        </p>
-    @endif
+    <input type="hidden" name="{{ $inputName }}[title]" value="{{ $value['title'] }}" data-part="title">
+    <input type="hidden" name="{{ $inputName }}[url]" value="{{ $value['url'] }}" data-part="url">
+    <input type="hidden" name="{{ $inputName }}[target]" value="{{ $value['target'] }}" data-part="target">
 </div>

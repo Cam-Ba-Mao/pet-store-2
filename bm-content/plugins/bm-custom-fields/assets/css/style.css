@@ -1,3 +1,4 @@
+@charset "UTF-8";
 :root {
   --bm-color-primary: var(--bm-admin-theme-color, #2271b1);
   --bm-color-border: #c3c4c7;
@@ -67,4 +68,727 @@
   opacity: 0;
 }
 
-/*# sourceMappingURL=style.css.map */
+/* Trường Link */
+.bm-field-link__value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 40px;
+  padding: 6px 12px;
+  background: #fff;
+  border: 1px solid var(--bm-color-border);
+  border-radius: 3px;
+}
+.bm-field-link__value i {
+  color: #72777c;
+  font-size: 12px;
+}
+.bm-field-link__value button {
+  padding: 4px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.bm-field-link__value button:hover i {
+  color: var(--bm-color-primary);
+}
+.bm-field-link__title {
+  font-weight: 500;
+}
+.bm-field-link__title:empty {
+  display: none;
+}
+.bm-field-link__url {
+  color: var(--bm-color-primary);
+  word-break: break-all;
+}
+.bm-field-link__remove:hover i {
+  color: crimson !important;
+}
+.bm-field-link.is-empty .bm-field-link__value, .bm-field-link:not(.is-empty) .bm-field-link__select {
+  display: none;
+}
+
+/* Hộp thoại chọn liên kết */
+.acf-link [hidden] {
+  display: none !important;
+}
+.acf-link h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+}
+.acf-link .bm-modal-content {
+  background: #fff;
+}
+.acf-link .bm-modal-body > p {
+  margin: 0 0 10px;
+  color: #646970;
+}
+.acf-link__row {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.acf-link__row > span {
+  text-align: right;
+}
+.acf-link__row .bm-form-control {
+  width: 100%;
+  min-height: 40px;
+}
+.acf-link__row .bm-form-control.is-invalid {
+  border-color: crimson;
+}
+.acf-link__row.is-search {
+  max-width: 85%;
+}
+.acf-link__check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 16px 118px;
+  cursor: pointer;
+}
+.acf-link__results {
+  height: 240px;
+  margin-top: 14px;
+  overflow-y: auto;
+  border: 1px solid #dcdcde;
+}
+.acf-link__results ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.acf-link__results li:nth-child(odd) {
+  background: #f6f7f7;
+}
+.acf-link__results li button {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 10px;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid #f0f0f1;
+  font: inherit;
+  cursor: pointer;
+}
+.acf-link__results li button:hover {
+  background: color-mix(in srgb, var(--bm-color-primary) 10%, #fff);
+}
+.acf-link__results li button.is-selected {
+  color: #fff;
+  background: var(--bm-color-primary);
+}
+.acf-link__results small {
+  flex-shrink: 0;
+  font-size: 12px;
+  opacity: 0.75;
+}
+.acf-link__notice {
+  padding: 9px 10px;
+  border-left: 4px solid #72aee6;
+  border-bottom: 1px solid #dcdcde;
+}
+.acf-link__status:not(:empty) {
+  padding: 9px 10px;
+  color: #646970;
+}
+.acf-link .bm-modal-footer {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 1rem;
+}
+@media screen and (max-width: 600px) {
+  .acf-link__row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  .acf-link__row > span {
+    text-align: left;
+  }
+  .acf-link__row.is-search {
+    max-width: none;
+  }
+  .acf-link__check {
+    margin-left: 0;
+  }
+}
+
+/* Form Tạo / Sửa nhóm trường. Dựa trên bm-accordion và bm-tab, ghi đè theo giao diện ACF của WordPress */
+#acf-form {
+  color: #344054;
+}
+#acf-form [hidden] {
+  display: none !important;
+}
+#acf-form fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+#acf-form {
+  /* Thanh trên cùng */
+}
+#acf-form .acf-headerbar {
+  position: sticky;
+  top: 40px;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  padding: 16px 20px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.1);
+}
+#acf-form .acf-headerbar h1 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 400;
+}
+#acf-form .acf-headerbar .acf-input {
+  width: 320px;
+}
+#acf-form .acf-headerbar__actions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+#acf-form {
+  /* Ô nhập và nút */
+}
+#acf-form .acf-input {
+  width: 100%;
+  max-width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  color: #344054;
+  background-color: #fff;
+  border: 1px solid #d0d5dd;
+  border-radius: 6px;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
+  font: inherit;
+}
+#acf-form .acf-input:focus {
+  border-color: var(--bm-color-primary);
+  outline: 3px solid color-mix(in srgb, var(--bm-color-primary) 20%, transparent);
+}
+#acf-form select.acf-input {
+  padding-right: 36px;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23667085' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 7.5l5 5 5-5'/%3E%3C/svg%3E");
+  background-position: right 10px center;
+  background-repeat: no-repeat;
+  background-size: 18px;
+}
+#acf-form .acf-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 16px;
+  color: var(--bm-color-primary);
+  background: #fff;
+  border: 1px solid var(--bm-color-primary);
+  border-radius: 6px;
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+#acf-form .acf-btn:hover {
+  background: color-mix(in srgb, var(--bm-color-primary) 8%, #fff);
+}
+#acf-form .acf-btn.is-primary {
+  color: #fff;
+  background: var(--bm-color-primary);
+}
+#acf-form .acf-btn.is-primary:hover {
+  background: color-mix(in srgb, var(--bm-color-primary) 85%, #000);
+}
+#acf-form {
+  /* Khung lớn: Các trường, Cài đặt */
+}
+#acf-form .acf-box {
+  margin-bottom: 20px;
+}
+#acf-form .acf-box > .bm-accordion-item {
+  border: 1px solid #eaecf0;
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.1);
+}
+#acf-form .acf-box > .bm-accordion-item > .bm-accordion-header {
+  padding: 18px 24px;
+}
+#acf-form .acf-box > .bm-accordion-item > .bm-accordion-header h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 400;
+}
+#acf-form .acf-box > .bm-accordion-item > .bm-accordion-header h2 i {
+  color: #98a2b3;
+}
+#acf-form .acf-box > .bm-accordion-item > .bm-accordion-content {
+  border-top: 1px solid #eaecf0;
+}
+#acf-form .bm-accordion-header .icon {
+  width: 16px;
+  height: 16px;
+  opacity: 0.6;
+}
+#acf-form {
+  /* Bảng danh sách trường */
+}
+#acf-form .acf-grid {
+  display: grid;
+  grid-template-columns: 40px 16px minmax(0, 1.7fr) minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  justify-content: stretch;
+  gap: 16px;
+  padding: 12px 24px;
+}
+#acf-form .acf-fields__head {
+  background: #f9fafb;
+  border-bottom: 1px solid #eaecf0;
+  font-weight: 500;
+}
+#acf-form .acf-fields__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: acf-field;
+}
+#acf-form .acf-fields__list:has(> .acf-field) + .acf-fields__empty {
+  display: none;
+}
+#acf-form .acf-fields__empty {
+  margin: 0;
+  padding: 32px 24px;
+  color: #667085;
+  text-align: center;
+  border-bottom: 1px solid #eaecf0;
+}
+#acf-form .acf-fields__foot {
+  display: flex;
+  justify-content: flex-end;
+  padding: 20px 24px;
+}
+#acf-form .acf-field {
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px solid #eaecf0;
+  counter-increment: acf-field;
+}
+#acf-form .acf-field > .bm-accordion-header {
+  min-height: 60px;
+  padding: 12px 24px;
+}
+#acf-form .acf-field > .bm-accordion-header > .icon {
+  margin-top: 3px;
+}
+#acf-form .acf-field__order {
+  position: relative;
+  color: #667085;
+  cursor: move;
+}
+#acf-form .acf-field__order::before {
+  content: counter(acf-field);
+}
+#acf-form .acf-field__order i {
+  position: absolute;
+  top: 4px;
+  left: -14px;
+  color: #98a2b3;
+  font-size: 12px;
+  opacity: 0;
+}
+#acf-form .acf-field__label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#acf-form .acf-field__label strong {
+  color: var(--bm-color-primary);
+  font-weight: 500;
+}
+#acf-form .acf-field__actions {
+  display: flex;
+  gap: 8px;
+  opacity: 0;
+}
+#acf-form .acf-field__actions button {
+  padding: 0;
+  color: var(--bm-color-primary);
+  background: none;
+  border: 0;
+  font-size: 12px;
+  cursor: pointer;
+}
+#acf-form .acf-field__actions button:hover {
+  text-decoration: underline;
+}
+#acf-form .acf-field__actions button[data-action=delete] {
+  color: #b32d2e;
+}
+#acf-form .acf-field__name {
+  overflow-wrap: anywhere;
+}
+#acf-form .acf-field__type {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#acf-form .acf-field__type i {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  color: var(--bm-color-primary);
+  background: color-mix(in srgb, var(--bm-color-primary) 8%, #fff);
+  border: 1px solid color-mix(in srgb, var(--bm-color-primary) 35%, #fff);
+  border-radius: 50%;
+  font-size: 11px;
+}
+#acf-form .acf-field > .bm-accordion-header:hover .acf-field__actions,
+#acf-form .acf-field > .bm-accordion-header:hover .acf-field__order i,
+#acf-form .acf-field > .bm-accordion-header:focus-within .acf-field__actions,
+#acf-form .acf-field > .bm-accordion-header:focus-within .acf-field__order i, #acf-form .acf-field.expanded > .bm-accordion-header .acf-field__actions,
+#acf-form .acf-field.expanded > .bm-accordion-header .acf-field__order i {
+  opacity: 1;
+}
+#acf-form .acf-field.expanded > .bm-accordion-header {
+  background: color-mix(in srgb, var(--bm-color-primary) 14%, #fff);
+}
+#acf-form .acf-field > .bm-accordion-content {
+  border-left: 4px solid color-mix(in srgb, var(--bm-color-primary) 60%, #fff);
+}
+#acf-form .acf-field.has-error > .bm-accordion-header strong {
+  color: #b32d2e;
+}
+#acf-form .acf-field.has-error > .bm-accordion-content {
+  border-left-color: #d63638;
+}
+#acf-form .acf-field__close {
+  display: flex;
+  justify-content: flex-end;
+  padding: 16px 24px;
+  border-top: 1px solid #eaecf0;
+}
+#acf-form .sortable-ghost {
+  opacity: 0.4;
+}
+#acf-form {
+  /* Tab trong từng trường */
+}
+#acf-form .acf-tabs .bm-tabs {
+  gap: 24px;
+  padding: 0 72px;
+  background: #f9fafb;
+  border-bottom: 1px solid #eaecf0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+#acf-form .acf-tabs .bm-tabs::-webkit-scrollbar {
+  display: none;
+}
+#acf-form .acf-tabs .bm-tabs::before {
+  content: none;
+}
+#acf-form .acf-tabs .bm-tab {
+  padding: 14px 0;
+  color: #667085;
+  font-weight: 400;
+}
+#acf-form .acf-tabs .bm-tab::after {
+  height: 3px;
+  background-color: var(--bm-color-primary);
+}
+#acf-form .acf-tabs .bm-tab.active, #acf-form .acf-tabs .bm-tab:hover {
+  color: var(--bm-color-primary);
+}
+#acf-form .acf-tabs .bm-tab-content {
+  padding: 0;
+}
+#acf-form .acf-box > .bm-accordion-item > .bm-accordion-content > .acf-tabs .bm-tabs,
+#acf-form .acf-box > .bm-accordion-item > .bm-accordion-content > .acf-tabs .acf-setting {
+  padding-left: 24px;
+  padding-right: 24px;
+}
+#acf-form .acf-setting {
+  display: block;
+  padding: 20px 72px 0;
+}
+#acf-form .acf-setting:last-child {
+  padding-bottom: 24px;
+}
+#acf-form .acf-setting > .acf-input, #acf-form .acf-setting__type {
+  max-width: 600px;
+}
+#acf-form .acf-setting > label:not(.switch), #acf-form .acf-setting__label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 500;
+}
+#acf-form .acf-setting > p {
+  margin: 6px 0 0;
+  color: #667085;
+  font-size: 12px;
+}
+#acf-form .acf-setting__type {
+  position: relative;
+  display: flex;
+  gap: 16px;
+}
+#acf-form .acf-setting__type > i {
+  position: absolute;
+  top: 13px;
+  left: 14px;
+  width: 16px;
+  color: var(--bm-color-primary);
+  text-align: center;
+  pointer-events: none;
+}
+#acf-form .acf-setting__type .acf-input {
+  padding-left: 40px;
+}
+#acf-form {
+  /* Trường con nằm ngoài khối tab, chỉ hiện khi đang ở tab Chung */
+}
+#acf-form .acf-tabs:not(:has(> .bm-tabs > [data-tab=general].active)) + .acf-sub-fields {
+  display: none;
+}
+#acf-form .acf-sub-fields {
+  padding-bottom: 24px;
+}
+#acf-form .acf-sub-fields > .acf-fields {
+  border: 1px solid #eaecf0;
+  border-radius: 8px;
+  overflow: hidden;
+}
+#acf-form .acf-sub-fields .bm-tabs,
+#acf-form .acf-sub-fields .acf-setting {
+  padding-left: 24px;
+  padding-right: 24px;
+}
+#acf-form {
+  /* Điều kiện hiển thị */
+}
+#acf-form .acf-conditions__group {
+  margin-bottom: 12px;
+}
+#acf-form .acf-conditions__group + .acf-conditions__group::before {
+  content: "hoặc";
+  display: block;
+  margin-bottom: 12px;
+  font-weight: 500;
+}
+#acf-form .acf-rule {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) auto auto;
+  gap: 10px;
+  max-width: 900px;
+  margin-bottom: 8px;
+}
+#acf-form .acf-rule .acf-btn {
+  grid-column: 4;
+}
+#acf-form .acf-rule__remove {
+  padding: 0 6px;
+  color: #98a2b3;
+  background: none;
+  border: 0;
+  font-size: 16px;
+  cursor: pointer;
+}
+#acf-form .acf-rule__remove:hover {
+  color: #b32d2e;
+}
+@media screen and (max-width: 767.98px) {
+  #acf-form .acf-headerbar {
+    position: static;
+    padding: 12px 10px;
+  }
+  #acf-form .acf-headerbar .acf-input {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+  #acf-form .acf-headerbar__actions {
+    margin-left: 0;
+  }
+  #acf-form .acf-grid,
+  #acf-form .acf-field > .bm-accordion-header {
+    grid-template-columns: 24px 16px minmax(0, 1fr) minmax(0, 1fr);
+    gap: 10px;
+    padding-left: 16px;
+    padding-right: 12px;
+  }
+  #acf-form .acf-grid > :nth-child(4),
+  #acf-form .acf-field > .bm-accordion-header > :nth-child(4) {
+    display: none;
+  }
+  #acf-form .acf-field__actions {
+    opacity: 1;
+  }
+  #acf-form .acf-tabs .bm-tabs,
+  #acf-form .acf-setting {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  #acf-form .acf-setting__type {
+    flex-wrap: wrap;
+  }
+  #acf-form .acf-rule {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  #acf-form .acf-rule .acf-input {
+    grid-column: 1/-1;
+  }
+  #acf-form .acf-rule .acf-btn {
+    grid-column: 1;
+    justify-self: start;
+  }
+}
+
+/* Bảng chọn loại trường */
+.acf-types .bm-modal-dialog {
+  max-width: 760px;
+}
+.acf-types h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+}
+.acf-types .bm-modal-body {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 12px;
+}
+.acf-types .bm-modal-body button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 8px;
+  color: #344054;
+  background: #fff;
+  border: 1px solid #eaecf0;
+  border-radius: 8px;
+  font: inherit;
+  cursor: pointer;
+}
+.acf-types .bm-modal-body button[hidden] {
+  display: none;
+}
+.acf-types .bm-modal-body button i {
+  color: var(--bm-color-primary);
+  font-size: 20px;
+}
+.acf-types .bm-modal-body button:hover, .acf-types .bm-modal-body button.active {
+  border-color: var(--bm-color-primary);
+  box-shadow: 0 0 0 1px var(--bm-color-primary);
+}
+
+/* Khung trường trong form sửa danh mục, thẻ */
+.acf-row > td {
+  padding-left: 0;
+  padding-right: 0;
+}
+.acf-row > td:empty {
+  display: none;
+}
+
+/* Trường đang ẩn theo điều kiện hiển thị */
+.bm-field-off {
+  display: none !important;
+}
+
+/* Nhãn, hướng dẫn và báo lỗi */
+.bm-field-required,
+.bm-field-error {
+  color: crimson;
+}
+
+.bm-field-required {
+  margin-left: 4px;
+}
+
+.bm-field-instructions {
+  margin: 5px 0 0;
+  color: #666;
+  font-size: 13px;
+}
+
+.bm-field-error {
+  margin: 5px 0 0;
+}
+
+/* Trường Tệp tin */
+.bm-field-file {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.bm-field-file__name {
+  word-break: break-all;
+}
+
+/* Trường Thư viện ảnh */
+.bm-field-gallery__items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.bm-field-gallery__items:has(*) {
+  margin-bottom: 10px;
+}
+.bm-field-gallery__item {
+  position: relative;
+  width: 110px;
+  height: 110px;
+  border: 1px solid var(--bm-color-border);
+  cursor: move;
+}
+.bm-field-gallery__item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.bm-field-gallery__remove {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  color: #fff;
+  font-size: 16px;
+  line-height: 1;
+  background: rgba(0, 0, 0, 0.6);
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.bm-field-gallery__remove:hover {
+  background: crimson;
+}
+
+.bm-field-gallery-insert {
+  margin: 0 15px 0 auto;
+}

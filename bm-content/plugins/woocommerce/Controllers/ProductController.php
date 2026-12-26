@@ -201,6 +201,9 @@ class ProductController extends BaseController
 
         update_product_meta($product->id, 'noindex', $request->has('noindex') ? '1' : '0');
 
+        // Cho plugin khác lưu dữ liệu đi kèm sản phẩm
+        do_action('save_product', $product->id, $product, $isNew);
+
         return $product;
     }
 

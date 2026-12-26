@@ -1,4 +1,1 @@
-<div class="bm-form-field">
-    <label class="bm-field-label" for="{{ $inputId }}">{{ $field['label'] }}</label>
-    <input class="bm-form-control" type="text" name="{{ $inputName }}" id="{{ $inputId }}" value="{{ $value }}">
-</div>
+<input class="bm-form-control" type="text" data-default="{{ $field['default'] ?? '' }}" name="{{ $inputName }}" id="{{ $inputId }}" value="{{ in_array($field['key'], ['url', 'link'], true) ? full_url($value) : $value }}">

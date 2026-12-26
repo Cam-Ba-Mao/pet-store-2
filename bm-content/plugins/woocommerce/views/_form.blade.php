@@ -156,6 +156,7 @@
                         </div>
                     </div>
                 @endif
+                {{ do_action('product_form_metabox', $product) }}
             </div>
             <!-- End #post-left-content-->
             <div id="post-right-content">

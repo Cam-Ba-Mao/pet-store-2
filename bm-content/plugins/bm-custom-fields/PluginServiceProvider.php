@@ -7,11 +7,6 @@ if (!defined('LARAVEL_START')) {
 }
 
     use Illuminate\Support\ServiceProvider;
-    use Illuminate\Support\Facades\Route;
-    use Illuminate\Support\Facades\View;
-    use Illuminate\Filesystem\Filesystem;
-    use Illuminate\Support\Str;
-    use Illuminate\Support\Facades\Schema;
     use Illuminate\Support\Facades\DB;
     
     class PluginServiceProvider extends ServiceProvider
@@ -25,8 +20,6 @@ if (!defined('LARAVEL_START')) {
             $this->loadTranslationsFrom(__DIR__ . '/lang', $pluginName);
             // Load views (sử dụng namespace "bm-custom-fields::")
             $this->loadViewsFrom(__DIR__ . '/views', $pluginName);
-            // Load migration
-            $this->loadMigrationsFrom(__DIR__.'/migrations');
 
             app()->booted(function () use ($pluginName) {
                 $this->createTable();
@@ -35,17 +28,22 @@ if (!defined('LARAVEL_START')) {
                         bm_enqueue_style('bm-custom-fields', plugin_url('bm-custom-fields/assets/css/style.css'), true);
                     });
 
-                    add_action('admin_footer', function() {
+                    add_action('admin_footer', function() use ($pluginName) {
                         bm_enqueue_script('bm-custom-fields', plugin_url('bm-custom-fields/assets/js/script.js'), true);
+                        bm_enqueue_script('bm-custom-fields-media', plugin_url('bm-custom-fields/assets/js/media.js'), true);
+                        bm_enqueue_script('bm-custom-fields-required', plugin_url('bm-custom-fields/assets/js/required.js'), true);
+                        bm_enqueue_script('bm-custom-fields-conditions', plugin_url('bm-custom-fields/assets/js/conditions.js'), true);
+                        if (\BmContent\Plugins\BmCustomFields\Classes\Fields::$hasLink) {
+                            echo view('bm-custom-fields::admin.link_modal')->render();
+                            bm_enqueue_script('bm-custom-fields-link', plugin_url('bm-custom-fields/assets/js/link.js'), true);
+                        }
+                        if (PAGENOW === $pluginName) {
+                            bm_enqueue_script('bm-custom-fields-builder', plugin_url('bm-custom-fields/assets/js/builder.js'), true);
+                        }
                     });
 
                     // 🔹 Init admin
                     \BmContent\Plugins\BmCustomFields\Classes\Admin::init();
-
-                    // 🔹 Only load hook when needed (performance)
-                    if(PAGENOW === $pluginName) {
-                        
-                    }
                 }    
             });
         }

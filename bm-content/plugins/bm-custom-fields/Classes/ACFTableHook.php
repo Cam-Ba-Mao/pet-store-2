@@ -34,6 +34,7 @@ class ACFTableHook
     public static function manage_sortable_columns($columns) {
         $columns['title'] = 'title';
         $columns['template'] = 'field_type'; // Tên cột chuẩn trong bảng bm_cf_groups
+        $columns['date'] = 'updated_at';
         return $columns;
     }
 

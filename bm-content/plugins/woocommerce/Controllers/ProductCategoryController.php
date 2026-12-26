@@ -80,6 +80,8 @@ class ProductCategoryController extends BaseController
         // ==============================
         do_action('store_' . TAXONOMY . '_language', $category, $validated);
 
+        do_action('save_product_category', $category->id, $category);
+
         return redirect()->back()->with('success', 'Thêm chuyên mục thành công.');
     }
 
@@ -125,6 +127,8 @@ class ProductCategoryController extends BaseController
             'parent_id' => $validated['parent_id'] ?? null,
             'description' => $validated['description'] ?? null,
         ]);
+
+        do_action('save_product_category', $category->id, $category);
 
         return redirect(admin_url(TAXONOMY))->with('success', 'Chuyên mục đã được cập nhật.');
     }

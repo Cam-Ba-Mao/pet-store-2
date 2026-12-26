@@ -18,13 +18,13 @@ class PageRegister
     }
 
     function pageRegisterStyle() {
-        bm_enqueue_style('pikaday', petstore_dist('css/pikaday.css'), true);
-        bm_enqueue_style('register', petstore_dist('css/pages/login-form.min.css'), true);
+        bm_enqueue_style('pikaday', get_template_directory_uri() . '/html/dist/css/pikaday.css', true);
+        bm_enqueue_style('register', get_template_directory_uri() . '/html/dist/css/pages/login-form.min.css', true);
     }
 
     function pageRegisterScript($id) {
-        bm_enqueue_script('pikaday-js', petstore_dist('js/pikaday.js'), true);
-        bm_enqueue_script('register-js', petstore_dist('js/pages/register-form.min.js'), true);
+        bm_enqueue_script('pikaday-js', get_template_directory_uri() . '/html/dist/js/pikaday.js', true);
+        bm_enqueue_script('register-js', get_template_directory_uri() . '/html/dist/js/pages/register-form.min.js', true);
     }
 
     function contentPageRegister($id)
@@ -47,7 +47,7 @@ class PageRegister
             $birthday = request()->input('birthday');
 
             // ✅ Kiểm tra captcha
-            if (function_exists('google_recaptcha_verify') && !google_recaptcha_verify()) {
+            if (!google_recaptcha_verify()) {
                 session()->flash('bm_old', request()->except(['_token']));
                 bm_flash('error', 'Vui lòng xác minh bạn không phải là robot!');
                 bm_redirect(request()->url());
@@ -87,10 +87,23 @@ class PageRegister
 
             // Gửi mail xác nhận
             $confirmUrl = request()->url() . "?action=confirm&token={$token}";
+            $subject = "[" . get_option('blogname') . "] Xác nhận đăng ký tài khoản";
+            $body = "
+                Xin chào <strong>{$fullname}</strong>,<br><br>
+                Cảm ơn bạn đã đăng ký tài khoản tại <strong>" . get_option('blogname') . "</strong>.<br>
+                Vui lòng nhấn vào liên kết dưới đây để xác minh email và kích hoạt tài khoản:<br><br>
+                <a href='{$confirmUrl}'>Xác nhận đăng ký tài khoản</a><br><br>
+                Liên kết này chỉ có hiệu lực trong thời gian ngắn.<br><br>
+                Trân trọng,<br>
+                Đội ngũ hỗ trợ " . get_option('blogname') . "
+            ";
+
+            // send_email($email, $subject, $body);
             sendEmailUsingTemplate('register_confirm', $email, [
                 'fullname' => $fullname,
                 'confirm_url' => $confirmUrl,
             ]);
+
 
             bm_flash('success', 'Vui lòng kiểm tra email để xác nhận đăng ký.');
             bm_redirect(request()->url());
@@ -136,15 +149,29 @@ class PageRegister
             ->delete();
 
         // Gửi mail thông báo đăng ký thành công + mật khẩu
+        $subject = "[" . get_option('blogname') . "] Đăng ký tài khoản thành công";
+        $body = "
+            Xin chào <strong>{$user->display_name}</strong>,<br><br>
+            Tài khoản của bạn đã được kích hoạt thành công!<br>
+            Thông tin đăng nhập:<br>
+            <strong>Tên đăng nhập:</strong> {$user->user_login}<br>
+            <strong>Mật khẩu:</strong> {$password}<br><br>
+            Bạn có thể đăng nhập tại: <a href='" . url('/dang-nhap') . "'>Đăng nhập</a><br><br>
+            Trân trọng,<br>
+            Đội ngũ " . get_option('blogname') . "
+        ";
+
+        // send_email($user->user_email, $subject, $body);
         sendEmailUsingTemplate('register_success', $user->user_email, [
             'fullname' => $user->display_name,
             'username' => $user->user_login,
             'password' => $password,
-            'login_url' => petstore_login_url(),
+            'login_url' => url('/dang-nhap'),
         ]);
 
+
         bm_flash('success', 'Tài khoản đã được kích hoạt! Mật khẩu đã gửi vào email của bạn.');
-        bm_redirect(petstore_login_url());
+        bm_redirect(url('/dang-nhap'));
     }
 }
 

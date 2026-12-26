@@ -1,44 +1,58 @@
-<section class="bm-checkout-success">
+<div class="bm-checkout-success">
     <div class="container">
-        <div class="bm-checkout-success__inner <?= $page['success'] ? 'is-success' : 'is-error' ?>">
-            <div class="bm-checkout-success__icon" aria-hidden="true">
-                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="<?= $page['success'] ? 'M5 12.5l4.5 4.5L19 7.5' : 'M12 6v7M12 17.5v.01' ?>"/></svg>
+        <div class="bm-checkout-success__inner">
+            <?php if ($page['success']): ?>
+            <div class="bm-checkout-success__image">
+                <img src='<?= plugin_url('woocommerce/html/dist/images/checkout/checkout-success.svg'); ?>' alt="checkout-success">
             </div>
-            <h1 class="bm-checkout-success__title"><?= e($page['title']) ?></h1>
-            <?php if ($page['message']): ?>
-            <p class="bm-checkout-success__desc"><?= e($page['message']) ?></p>
             <?php endif; ?>
-            <div class="bm-bank-info" id="bank_transfer_info" style="display:none">
-                <div>
-                    <h2><?= __('woocommerce::global.Thông tin chuyển khoản') ?></h2>
-                    <dl>
-                        <?php foreach ([
-                            'bank_name' => [__('woocommerce::global.Ngân hàng'), false],
-                            'account_name' => [__('woocommerce::global.Chủ tài khoản'), false],
-                            'account_number' => [__('woocommerce::global.Số tài khoản'), true],
-                            'note' => [__('woocommerce::global.Nội dung chuyển khoản'), true],
-                        ] as $id => [$label, $copy]): ?>
-                        <dt><?= $label ?></dt>
-                        <dd>
-                            <span id="<?= $id ?>"></span>
-                            <?php if ($copy): ?>
-                            <button class="copy-btn" type="button" data-copy="<?= $id ?>" data-done="<?= __('woocommerce::global.Đã chép') ?>"><?= __('woocommerce::global.Chép') ?></button>
-                            <?php endif; ?>
-                        </dd>
-                        <?php endforeach; ?>
-                    </dl>
-                </div>
-                <div class="bm-bank-qr" id="vietqr_section" style="display:none">
-                    <img id="vietqr_image" alt="<?= __('woocommerce::global.Mã QR chuyển khoản') ?>">
-                    <p><?= __('woocommerce::global.Quét mã QR để chuyển khoản') ?></p>
+            <h1 class="bm-checkout-success__title"><?= e($page['title']); ?></h1>
+            <div class="bm-checkout-success__desc"> 
+                <p><?= e($page['message']); ?></p>
+            </div>
+            <div class="bm-bank-info" id="bank_transfer_info" style="display:none;">
+                <div class="bm-bank-info__row">
+                    <div class="bm-bank-info__content">
+                        <h2>Thông tin chuyển khoản</h2>
+                        <ul>
+                            <li>
+                                <strong>Ngân hàng:</strong> 
+                                <span id="bank_name"></span>
+                            </li>
+                            <li>
+                                <strong>Chủ tài khoản:</strong> 
+                                <span id="account_name"></span>
+                            </li>
+                            <li>
+                                <strong>Số tài khoản:</strong>
+                                <div class="info-wrap">
+                                    <span id="account_number"></span>
+                                    <button class="copy-btn" data-copy="account_number">Copy</button>
+                                </div>
+                            </li>
+                            <li>
+                                <strong>Nội dung chuyển khoản:</strong>
+                                <div class="info-wrap">
+                                    <span id="note"></span>
+                                    <button class="copy-btn" data-copy="note">Copy</button>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="bm-bank-qr" id="vietqr_section">
+                        <div class="bm-bank-qr__title">Hoặc quét mã QR để chuyển khoản:</div>
+                        <div class="bm-bank-qr__image">
+                            <img id="vietqr_image" src="" alt="QR chuyển khoản">
+                        </div>
+                    </div>
                 </div>
             </div>
             <div class="bm-checkout-success__cta">
                 <?php if (!empty($page['cartUrl'])): ?>
-                <a class="bm-btn bm-btn-primary" href="<?= $page['cartUrl'] ?>"><?= __('woocommerce::global.Quay lại giỏ hàng') ?></a>
+                <a class="bm-btn bm-btn-primary" href="<?= $page['cartUrl'] ?>">Quay lại giỏ hàng</a>
                 <?php endif; ?>
-                <a class="bm-btn <?= empty($page['cartUrl']) ? 'bm-btn-primary' : 'bm-btn-outline-primary' ?>" href="<?= $page['shopUrl'] ?>"><?= __('woocommerce::global.Tiếp tục mua sắm') ?></a>
+                <a class="bm-btn bm-btn-primary" href="<?= $page['shopUrl'] ?>">Tiếp tục mua hàng</a>
             </div>
         </div>
     </div>
-</section>
+</div>

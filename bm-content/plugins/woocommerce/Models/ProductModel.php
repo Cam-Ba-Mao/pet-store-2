@@ -12,24 +12,6 @@ class ProductModel extends Model
 {
     use Concerns\InLang;
 
-    /**
-     * Giá bán thật dùng để lọc và sắp xếp: giá khuyến mãi nếu có,
-     * sản phẩm có phân loại thì lấy giá thấp nhất trong các phân loại còn hàng.
-     */
-    const PRICE_SQL = <<<'SQL'
-        COALESCE(
-            IF(bm_products.type = 'variable', (
-                SELECT MIN(IF(v.price > 0,
-                    IF(v.sale_price > 0 AND v.sale_price < v.price, v.sale_price, v.price),
-                    IF(bm_products.sale_price > 0 AND bm_products.sale_price < bm_products.price, bm_products.sale_price, bm_products.price)
-                ))
-                FROM bm_product_variations v
-                WHERE v.parent_product_id = bm_products.id
-                    AND IF(v.manage_stock = 1, v.stock_quantity > 0, v.stock_status = 'instock')
-            ), IF(bm_products.sale_price > 0 AND bm_products.sale_price < bm_products.price, bm_products.sale_price, bm_products.price)),
-        0)
-        SQL;
-
     protected $table = 'bm_products';
     protected $fillable = [
         'user_id', 'title', 'slug', 'content', 'excerpt', 'thumbnail', 'status',

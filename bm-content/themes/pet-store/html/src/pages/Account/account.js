@@ -1,43 +1,113 @@
-(function () {
-    // Nút xem mật khẩu
-    document.addEventListener('click', e => {
-        const button = e.target.closest('.button-eye');
-        if (!button) return;
+const showAlert = (text) => {
+    // Tạo div container
+    const alertBox = document.createElement("div");
+    alertBox.className = "ws_alert_box";
 
-        const input = button.parentElement.querySelector('input');
-        const show = input.type === 'password';
-        input.type = show ? 'text' : 'password';
-        button.classList.toggle('active', show);
-    });
+    // Tạo text
+    const alertText = document.createElement("div");
+    alertText.className = "ws_alert_box_text";
+    alertText.textContent = text ? text : "Đã copy";
 
-    // Đổi ảnh đại diện
-    function initAvatar() {
-        const input = document.getElementById('avatar_logo');
-        if (!input) return;
+    // Thêm text vào box
+    alertBox.appendChild(alertText);
 
-        input.addEventListener('change', async () => {
-            const file = input.files[0];
-            if (!file) return;
+    // Append vào body
+    document.body.appendChild(alertBox);
 
-            const body = new FormData();
-            body.append('action', 'upload_avatar');
-            body.append('avatar', file);
+    // Trigger animation bằng cách thêm class active
+    setTimeout(() => {
+        alertText.classList.add("active");
+    }, 50);
 
-            try {
-                const res = await BMCore.ajax(bm_vars.ajax_url, body);
-                const data = await res.json();
+    // Tự động ẩn & remove sau 2s
+    setTimeout(() => {
+        alertText.classList.remove("active");
+        setTimeout(() => {
+            alertBox.remove();
+        }, 300);
+    }, 2000);
+};
 
-                if (data.success) document.querySelector('.avatar-preview').src = data.avatar_url;
-                BMLib.toast({ type: data.success ? 'success' : 'error', title: data.message });
-            } catch (error) {
-                console.error(error);
-                BMLib.toast({ type: 'error', title: 'Lỗi kết nối server!' });
+const handleUpload = (id, options) => {
+    const form = document.getElementById(id);
+    if(form) {
+        Dropzone.autoDiscover = false;
+        new Dropzone('#'+id, {
+            thumbnailWidth: options.thumbnailWidth,
+            thumbnailHeight: options.thumbnailHeight,
+            paramName: options.paramName,
+            maxFilesize: 5, // MB
+            acceptedFiles: 'image/*',
+            dictFileTooBig: "Tệp quá lớn ({{filesize}}MB). Tối đa cho phép: {{maxFilesize}}MB.",
+            dictInvalidFileType: "Bạn không thể tải lên các tập tin loại này.",
+            success: function(file, response) {
+                toast({
+                    type: "success",
+                    position: "top-right",
+                    title: response.message,
+                    redirect: window.location.href,
+                });
+            },
+            error: function (file, message) {
+                toast({
+                    type: "error",
+                    position: "top-right",
+                    title: message,
+                });
+                form.classList.remove('dz-started');
+                $(form).find('.dz-preview').remove();
+                return false;
+
             }
         });
     }
+}
 
-    document.addEventListener('DOMContentLoaded', () => {
-        initAvatar();
-        initDatepicker();
+const changeAvatar = (id) => {
+    const input = document.getElementById(id);
+
+    if (!input) return;
+
+    input.addEventListener('change', async function () {
+        if (!input.files || !input.files[0]) return;
+
+        // Hiển thị ảnh preview tạm
+        const reader = new FileReader();
+        reader.onload = function (e) {
+            const preview = document.querySelector('.bm-account-rank__icon .avatar-preview');
+            if (preview) preview.src = e.target.result;
+        };
+        reader.readAsDataURL(input.files[0]);
+
+        // Chuẩn bị FormData để gửi lên server
+        const formData = new FormData();
+        formData.append('action', 'upload_avatar'); // tuỳ backend của bạn
+        formData.append('avatar', input.files[0]);
+
+        if (typeof bm_vars === 'undefined' || !bm_vars || !bm_vars.ajax_url) {
+            console.error('❌ Missing bm_vars.ajax_url');
+            return;
+        }
+
+        // Gửi ảnh lên server
+        try {
+            const res = await BMCore.ajax(bm_vars.ajax_url, formData);
+            const json = await res.json();
+
+            BMLib.toast({
+                type: json.success ? 'success' : 'error',
+                title: json.message
+            });
+        } catch (e) {
+            BMLib.toast({
+                type: 'error',
+                title: 'Lỗi kết nối server!'
+            });
+            console.error(e);
+        }
     });
-})();
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+    changeAvatar('avatar_logo');
+});

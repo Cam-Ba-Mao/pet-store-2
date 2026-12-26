@@ -1,46 +1,196 @@
-.bm-cart {
-    min-height: 60vh;
-    padding-bottom: var(--bm-space);
+@use "../../_core/styles/variables" as *;
+@use "../../_core/styles/mixins" as *;
 
-    .bm-page-head { padding-bottom: 8px; }
+.bm-cart {
+    margin-top: 3rem;
+    margin-bottom: 2rem;
+
+    @include breakpoint-up(md) {
+        margin-bottom: 4rem;
+    }
+
+    &__wrap {
+        max-width: 900px;
+        margin: 0 auto;
+    }
+    
+    &__header {
+        .bm-title {
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: .75rem;
+        }
+    }
+
+    &__coupon {
+        text-align: right;
+
+        &--text {
+            font-style: italic;
+            border-bottom: 1px solid rgba($black-1, .1);
+            display: inline-block;
+            padding-bottom: .25rem; 
+            color: #333333;
+            cursor: pointer;
+
+            @include breakpoint-down(sm) {
+                margin-bottom: 1rem;
+            }
+        }
+
+        &--form {
+            width: 100% !important;
+            margin-bottom: 1.5rem;
+
+            @include breakpoint-up(sm) {
+                margin-top: 1.5rem;
+                margin-bottom: 0;
+                text-align: right;
+            }
+        }
+    }
 
     &__body {
-        display: grid;
-        gap: 32px;
+        background-color: #F5F5F5;
+        margin-top: 1rem;
+        padding: 1.5rem;
 
-        @media (min-width: 992px) {
-            grid-template-columns: minmax(0, 1fr) 400px;
-            gap: 64px;
-            align-items: start;
+        @include breakpoint-up(sm) {
+            margin-top: 2.5rem;
         }
 
-        // Màn rộng có chỗ thì ảnh lớn hơn
-        @media (min-width: 768px) {
-            .bm-cart-box-products__item { grid-template-columns: 112px minmax(0, 1fr) auto; }
-            .bm-cart-box-products__image { width: 112px; height: 112px; }
+        @include breakpoint-up(md) {
+            padding: 1.5rem 2rem;
         }
     }
 
-    &__side {
-        padding: 24px 20px;
-        border-radius: var(--bm-radius);
-        background: var(--bm-tint);
-
-        @media (min-width: 576px) { padding: 28px; }
-
-        @media (min-width: 992px) {
-            position: sticky;
-            top: calc(var(--mh, 84px) + 24px);
-        }
-
-        > .bm-btn { width: 100%; }
-    }
-
-    &__continue {
-        display: block;
-        margin-top: 16px;
-        color: var(--bm-ink);
-        font-weight: 600;
+    &__empty {
         text-align: center;
+        margin-top: 3rem;
+
+        &--desc {
+            font-weight: 500;
+        }
+
+        &--cta {
+            margin-top: 2rem;
+        }
+    }
+}
+
+// cart coupon
+.bm-cart-box-coupon {
+    display: inline-block;
+    
+    &__inner {
+        display: flex;
+        width: 100%;
+        flex: 0 0 auto;
+        flex-wrap: wrap;
+
+        @include breakpoint-up(sm) {
+            max-width: 306px;
+        }
+    }
+
+    &__input {
+        flex: 1;
+        overflow: hidden;
+        border: thin solid rgba($black-1, .1);
+
+        input {
+            display: block;
+            width: 100%;
+            height: 54px;
+            border: none;
+            border-radius: 0;
+            appearance: none;
+            background-color: transparent;
+            font-family: inherit;
+            font-size: 16px;
+            padding: 0 .5rem;
+            color: #333333;
+
+            &::placeholder {
+                color: inherit;
+                opacity: 0.35;
+            }
+        }
+    }
+
+    &__button {
+        button {
+            padding: 0.75rem 1.5rem;
+            height: 100%;
+            font-size: 16px;
+            font-weight: normal;
+            background-color: $blue;
+            color: $white;
+            border: none;
+            font-weight: 600;
+
+            &.is-loading {
+                padding-right: 2rem;
+            }
+        }
+    }
+}
+
+// Cart button
+.bm-cart-buttons {
+    margin-top: 2rem;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    flex-direction: column-reverse;
+    justify-content: center;
+
+    @include breakpoint-up(sm) {
+        flex-direction: row;
+        justify-content: space-between;
+    }
+
+    &__item {
+        display: flex;
+        align-items: center;
+        margin-bottom: 1rem;
+        text-align: center;
+
+        svg {
+            margin-left: .75rem;
+        }
+
+        .bm-btn {
+            border-radius: 0;
+        }
+
+        .bm-btn-outline-primary {
+            color: #333333;
+            border-color: #333333;
+
+            &:hover {
+                border-color: $orange;
+                background-color: $orange;
+                color: $white;
+            }
+        }
+
+        .bm-btn-primary {
+            background-color: $orange;
+
+            &:hover {
+                border-color: $orange;
+                background-color: $orange;
+                color: $white;
+            }
+        }
+
+        @include breakpoint-down(sm) {
+            width: 100%;
+
+            .bm-btn {
+                width: 100%;
+            }
+        }
     }
 }

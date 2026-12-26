@@ -1,136 +1,231 @@
 <?php
-    $topbar = trim((string) get_theme_option('topbar_text'));
-    $logo = get_theme_option('logo') ? upload_url(get_theme_option('logo')) : petstore_dist('images/logo-color.png');
-    $siteName = e(get_option('blogname'));
-
-    $user = \BmAdmin\Core\Services\BmAuth::user();
-    $accountTabs = petstore_account_tabs();
-    $accountUrl = $user && $accountTabs ? $accountTabs['profile'][0] : petstore_login_url();
-    $registerUrl = petstore_page_url('register');
-
-    $hasShop = petstore_has_shop();
-    $cartCount = $hasShop ? bm_cart()->getCartSummary()['total_quantity'] : 0;
-    $cartUrl = $hasShop ? woocommerce_page_url('cart') : '';
-    $shopUrl = $hasShop ? woocommerce_page_url('shop') : '';
-    $blogUrl = petstore_page_url('blog');
-
-    // Các ngôn ngữ khác của trang đang xem
     $lang = frontend_locale();
-    $languages = [];
-    if (function_exists('get_translated_url') && function_exists('pll_get_languages_data')) {
-        foreach (pll_get_languages_data()['collection'] as $language) {
-            $url = $language->code !== $lang ? get_translated_url($language->code) : null;
-            if ($url) {
-                $languages[$language->code] = $url;
-            }
-        }
-    }
-    $flag = fn ($code) => sprintf('<img src="%s" alt="%s" width="26" height="19">', petstore_dist("images/language-$code.png"), strtoupper($code));
 ?>
-<?php if ($topbar !== ''): ?>
-<div class="bm-topbar"><?= e($topbar) ?></div>
-<?php endif; ?>
 <header class="bm-header">
-    <div class="container bm-header__inner">
-        <button class="bm-icon-btn bm-header-toggler" type="button" aria-label="Menu" aria-expanded="false" aria-controls="bm-nav"><?= petstore_icon('menu') ?></button>
+    <div class="container">
+        <div class="bm-header__wrap">
+            <div class="bm-header__brand">
+                <div class="bm-header-toggler">
+                    <div class="bm-header-toggler__icon"><span></span></div>
+                </div>
+                <a class="brand-logo" href="<?= home_url(); ?>" aria-label="logo-header">
+                    <?= responsiveImage(get_template_directory_uri().'/html/dist/images/logo-white.png', [
+                        'alt' => 'logo-header-white',
+                        'class' => 'is-white',
+                        'sizes' => [120, 180, 238, 360, 480],
+                        'sizes_attr' => '(max-width: 480px) 50vw, 238px',
+                        'quality' => 90,
+                        'webp' => true,
+                        'fetchpriority' => 'high', // logo nên ưu tiên tải
+                        'placeholder' => get_template_directory_uri() . '/html/dist/images/no-thumbnail.png',
+                    ]) ?>
 
-        <a class="bm-header__logo" href="<?= home_url() ?>">
-            <img src="<?= $logo ?>" alt="<?= $siteName ?>" width="192" height="50">
-        </a>
-
-        <nav class="bm-nav" id="bm-nav">
-            <div class="bm-nav__head">
-                <img src="<?= $logo ?>" alt="" width="131" height="34">
-                <button class="bm-icon-btn bm-nav__close" type="button" aria-label="<?= __('theme::header.close') ?>"><?= petstore_icon('close') ?></button>
+                    <?= responsiveImage(get_template_directory_uri().'/html/dist/images/logo-color.png', [
+                        'alt' => 'logo-header-color',
+                        'class' => 'is-color',
+                        'sizes' => [120, 180, 238, 360, 480],
+                        'sizes_attr' => '(max-width: 480px) 50vw, 238px',
+                        'quality' => 90,
+                        'webp' => true,
+                        'fetchpriority' => 'high',
+                        'placeholder' => get_template_directory_uri() . '/html/dist/images/no-thumbnail.png',
+                    ]) ?>
+                </a>
             </div>
-            <?= bm_nav_menu(['theme_location' => 'header']) ?>
-        </nav>
+            <div class="bm-header__menu">
+                    <?= bm_nav_menu([
+                        'theme_location' => 'header'
+                    ]); ?>
+                    <div class="bm-header__cta">
+                        <button class="bm-btn-search" aria-label="search">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="11" cy="11" r="6"></circle>
+                            <path d="M21 21l-4.35-4.35"></path>
+                            </svg>
+                        </button>
+                        <?php
+                            $cart = bm_cart()->getCartSummary();
+                            $pageID = get_page_id_by_template('page-templates/cart');
+                            $linkCart = $pageID ? get_page_link($pageID) : '/'; 
+                        ?>
+                        <?php if(is_page_template('page-templates/checkout')): ?>
+                        <a href="<?= $linkCart; ?>" class="bm-btn-cart bm-badge" data-count="<?= $cart['total_quantity'] ?>" aria-label="cart">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M3 3h2l1.6 9.6A2 2 0 0 0 8.5 15h8.9a2 2 0 0 0 1.95-1.6L21 6H6"></path>
+                                <circle cx="10" cy="20" r="1.5"></circle>
+                                <circle cx="18" cy="20" r="1.5"></circle>
+                            </svg>
+                        </a>
+                        <?php else: ?>
+                            <button class="bm-btn-cart bm-badge" id="bm-btn-cart" data-count="<?= $cart['total_quantity'] ?>" aria-label="cart">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M3 3h2l1.6 9.6A2 2 0 0 0 8.5 15h8.9a2 2 0 0 0 1.95-1.6L21 6H6"></path>
+                                    <circle cx="10" cy="20" r="1.5"></circle>
+                                    <circle cx="18" cy="20" r="1.5"></circle>
+                                </svg>
+                            </button>
+                        <?php endif; ?>
+                        <div class="bm-account-dropdown bm-dropdown">
+                            <button class="bm-dropdown-toggle bm-badge1" data-count="5" aria-label="account">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                    <!-- Đầu -->
+                                    <circle cx="12" cy="7" r="4" />
+                                    <!-- Vai -->
+                                    <path d="M3.5 21c1-4.5 4.5-6.5 8.5-6.5h0c4 0 7.5 2 8.5 6.5" />
+                                </svg>
+                            </button>
+                            <div class="bm-dropdown-menu">
+                                <?php
+                                    $user = \BmAdmin\Core\Services\BmAuth::user();
+                                    $user_name = $user ? $user->display_name : (session('user_name') ?? 'Khách');
+                                    $avatar_url = $user && $user->avatar ? upload_url($user->avatar) : bm_admin_directory_uri('html/dist/images/default-avatar.png');
+                                    $pageLoginID = get_page_id_by_template('page-templates/login');
+                                    $pageRegisterID = get_page_id_by_template('page-templates/register');
+                                    $linkLogin = $pageLoginID ? get_page_link($pageLoginID) : '';
+                                    $linkRegister = $pageRegisterID ? get_page_link($pageRegisterID) : '';
+                                ?>
+                                <?php if(!$user): ?>
+                                <div class="bm-account-menu__group-cta">
+                                    <a class="bm-btn bm-btn-primary" href="<?= $linkLogin ?>"><?= __('theme::my-account.login'); ?></a>
+                                    <a class="bm-btn bm-btn-outline-primary" href="<?= $linkRegister ?>"><?= __('theme::my-account.register'); ?></a>
+                                </div>
+                                <?php else: ?>
+                                <div class="bm-account-menu">
+                                    <div class="bm-account-menu__name"><?= __('theme::my-account.hi'). ' ' . $user_name; ?>
+                                        <img width="25" src="<?= $avatar_url; ?>" alt="<?= $user_name; ?>">
+                                    </div>
+                                    <div class="bm-account-menu__divider"></div>
+                                    <div class="bm-account-menu__links">
+                                        <?php
+                                        $pageAccount = get_page_by_template('page-templates/my-account');
+                                        $link = $pageAccount ? get_page_link($pageAccount['id']) : '';
 
-        <div class="bm-header__cta">
-            <button class="bm-icon-btn bm-btn-search" type="button" aria-label="<?= __('theme::header.search') ?>">
-                <?= petstore_icon('search') ?><span><?= __('theme::header.search_placeholder') ?></span>
-            </button>
+                                        $pages = [
+                                            [
+                                                'img'  => 'orders',
+                                                'query_string'=> $lang === 'vi' ? 'don-hang-cua-toi' : 'my-order',
+                                                'title'=> __('theme::my-account.my_order'),
+                                            ],
+                                            [
+                                                'img'  => 'address',
+                                                'query_string'=> $lang === 'vi' ? 'dia-chi-giao-hang' : 'address',
+                                                'title'=> __('theme::my-account.address'),
+                                            ],
+                                            [
+                                                'img'  => 'password',
+                                                'query_string'=> $lang === 'vi' ? 'doi-mat-khau' : 'change-password',
+                                                'title'=> __('theme::my-account.change_password'),
+                                            ],
+                                        ];
 
-            <div class="bm-account-dropdown bm-dropdown">
-                <button class="bm-dropdown-toggle bm-icon-btn" type="button" aria-label="<?= __('theme::header.account') ?>"><?= petstore_icon('user') ?></button>
-                <div class="bm-dropdown-menu">
-                    <?php if ($user): ?>
-                    <div class="bm-account-menu__name">
-                        <img src="<?= petstore_avatar_url($user->avatar) ?>" alt="" width="40" height="40">
-                        <span><?= e($user->display_name) ?></span>
-                    </div>
-                    <div class="bm-account-menu__links">
-                        <?php foreach ($accountTabs as $key => [$url, $label, $icon]): ?>
-                        <a class="<?= petstore_account_current() === $key ? 'active' : '' ?>" href="<?= $url ?>"><?= petstore_icon($icon) ?><?= $label ?></a>
-                        <?php endforeach; ?>
-                        <?php if ($accountTabs): ?>
-                        <a href="<?= $accountUrl . '?action=logout' ?>"><?= petstore_icon('logout') ?><?= __('theme::my-account.logout') ?></a>
+                                        // Lấy tham số hiện tại
+                                        $currentPage = $_GET['page'] ?? null;
+                                        $currentUrl  = strtok($_SERVER['REQUEST_URI'], '?'); // URL không có query
+                                        ?>
+                                        <?php if(!empty($pageAccount)): ?>
+                                        <a href="<?= $link; ?>" class="<?= !$currentPage && is_current_page($pageAccount['id']) ? 'active' : '' ?>">
+                                            <div class="bm-account-menu__links--icon">
+                                                <img src="<?= get_template_directory_uri().'/html/dist/images/account/icon-tab/account.svg'; ?>" alt="">
+                                            </div><?= $pageAccount['title'] ?>
+                                        </a>
+
+                                        <?php foreach($pages as $p): ?>
+                                            <a href="<?= $link.'?page='.$p['query_string']; ?>" class="<?= $currentPage === $p['query_string'] ? 'active' : '' ?>">
+                                                <div class="bm-account-menu__links--icon">
+                                                    <img src="<?= get_template_directory_uri().'/html/dist/images/account/icon-tab/'.$p['img'].'.svg'; ?>" alt="">
+                                                </div><?= $p['title'] ?>
+                                            </a>
+                                        <?php endforeach; ?>
+                                        <?php endif; ?>
+                                    </div>
+                                    <div class="bm-account-menu__divider"></div>
+                                    <ul class="bm-account-menu__links">
+                                        <a href="<?= $link.'?action=logout'; ?>"><?= __('theme::my-account.logout') ?></a>
+                                    </ul>
+                                </div>
+                                <?php endif; ?>
+                            </div>
+                        </div>
+                        <?php 
+                        if (function_exists('get_translated_url') && function_exists('pll_get_languages_data')): 
+                            $pllData = pll_get_languages_data();
+                            $activeLanguages = $pllData['collection']; // Lấy toàn bộ các ngôn ngữ đang kích hoạt từ DB
+                            $currentLang = frontend_locale(); // Hoặc biến $lang hiện tại của bạn
+                        ?>
+                            <div class="bm-header__language">
+                                <div class="bm-dropdown">
+                                    <button class="bm-dropdown-toggle" type="button">
+                                        <img src="<?= get_template_directory_uri().'/html/dist/images/language-' . $currentLang . '.png'; ?>" alt="<?= strtoupper($currentLang) ?>" width="28px" height="20px">
+                                    </button>
+                                    
+                                    <ul class="bm-dropdown-menu">
+                                        <?php foreach ($activeLanguages as $langObj): ?>
+                                            <?php $lng = $langObj->code; // ví dụ: 'vi', 'en', 'ja' ?>
+                                            
+                                            <?php if ($lng !== $currentLang): ?>
+                                                <?php $translatedUrl = get_translated_url($lng); ?>
+                                                <?php if ($translatedUrl): ?>
+                                                    <li class="bm-dropdown-item lang-item-<?= $lng ?>">
+                                                        <a href="<?= $translatedUrl ?>">
+                                                            <img src="<?= get_template_directory_uri().'/html/dist/images/language-' . $lng . '.png'; ?>" alt="<?= strtoupper($lng) ?>" width="28px" height="20px">
+                                                            <!-- <?= strtoupper($lng) ?> -->
+                                                        </a>
+                                                    </li>
+                                                <?php endif; ?>
+                                            <?php endif; ?>
+                                        <?php endforeach; ?>
+                                    </ul>
+                                </div>
+                            </div>
                         <?php endif; ?>
                     </div>
-                    <?php else: ?>
-                    <div class="bm-account-menu__guest">
-                        <a class="bm-btn bm-btn-primary" href="<?= petstore_login_url() ?>"><?= __('theme::my-account.login') ?></a>
-                        <?php if ($registerUrl): ?>
-                        <a class="bm-btn bm-btn-outline-primary" href="<?= $registerUrl ?>"><?= __('theme::my-account.register') ?></a>
-                        <?php endif; ?>
-                    </div>
-                    <?php endif; ?>
                 </div>
             </div>
-
-            <?php if ($hasShop && (is_page_template('page-templates/cart') || is_page_template('page-templates/checkout'))): ?>
-            <a class="bm-icon-btn bm-btn-cart bm-badge" href="<?= $cartUrl ?>" data-count="<?= $cartCount ?>" aria-label="<?= __('theme::header.cart') ?>"><?= petstore_icon('bag') ?></a>
-            <?php elseif ($hasShop): ?>
-            <button class="bm-icon-btn bm-btn-cart bm-badge" id="bm-btn-cart" type="button" data-count="<?= $cartCount ?>" aria-label="<?= __('theme::header.cart') ?>"><?= petstore_icon('bag') ?></button>
-            <?php endif; ?>
-
-            <?php if ($languages): ?>
-            <div class="bm-header__language">
-                <div class="bm-dropdown">
-                    <button class="bm-dropdown-toggle bm-icon-btn" type="button" aria-label="<?= __('theme::header.language') ?>"><?= $flag($lang) ?></button>
-                    <ul class="bm-dropdown-menu">
-                        <?php foreach ($languages as $code => $url): ?>
-                        <li class="bm-dropdown-item"><a href="<?= $url ?>"><?= $flag($code) ?></a></li>
-                        <?php endforeach; ?>
-                    </ul>
-                </div>
-            </div>
-            <?php endif; ?>
         </div>
-    </div>
 </header>
-
-<div class="bm-header-search" id="search-popup">
-    <div class="bm-header-search__wrap">
-        <?php get_search_form(); ?>
-        <button class="bm-icon-btn" id="search-popup-close" type="button" aria-label="<?= __('theme::header.close') ?>"><?= petstore_icon('close') ?></button>
-    </div>
-</div>
-<div class="recording-popup" id="recordingPopup">
-    <div class="recording-popup__content--head">
-        <span><?= __('theme::header.recording') ?></span>
-        <button class="bm-icon-btn" id="closePopupBtn" type="button" aria-label="<?= __('theme::header.close') ?>"><?= petstore_icon('close') ?></button>
-    </div>
-    <img src="<?= petstore_dist('images/icon-speech.gif') ?>" alt="" loading="lazy">
-</div>
-
-<?php
-    $links = array_filter([
-        [home_url(), __('theme::header.home'), 'home', is_front_page()],
-        $shopUrl ? [$shopUrl, __('theme::header.shop'), 'shop', is_page_template('page-templates/shop') || is_product_category() || is_singular('product')] : null,
-        $cartUrl ? [$cartUrl, __('theme::header.cart'), 'bag', is_page_template('page-templates/cart')] : null,
-        $blogUrl ? [$blogUrl, __('theme::header.blog'), 'news', is_page_template('page-templates/blog') || is_category()] : null,
-        [$accountUrl, __('theme::header.account'), 'user', is_page_template('page-templates/my-account')],
-    ]);
-?>
-<nav class="bm-bottom-navigation">
-    <ul>
-        <?php foreach ($links as [$url, $label, $icon, $active]): ?>
-        <li class="<?= $active ? 'active' : '' ?>">
-            <a class="<?= $icon === 'bag' ? 'bm-btn-cart bm-badge' : '' ?>" href="<?= $url ?>"<?= $icon === 'bag' ? ' data-count="' . $cartCount . '"' : '' ?>>
-                <?= petstore_icon($icon) ?><span><?= $label ?></span>
+<div class="bm-bottom-navigation">
+    <ul> 
+        <li class="<?= is_front_page() ? 'active' : '' ?>">
+            <a href="<?= home_url(); ?>">
+                <img src="<?= get_template_directory_uri(); ?>/html/dist/images/bottom-navigation/home-dash.svg" alt="Home">
+                <span><?= __('theme::header.home') ?: 'Trang chủ'; ?></span>
             </a>
         </li>
-        <?php endforeach; ?>
+
+        <li>
+            <a href="#">
+                <img src="<?= get_template_directory_uri(); ?>/html/dist/images/bottom-navigation/grid-web.svg" alt="Category">
+                <span><?= __('theme::header.category') ?: 'Danh mục'; ?></span>
+            </a>
+        </li>
+                                                
+        <li class="<?= is_page_template('page-templates/cart') ? 'active' : '' ?>">
+            <a class="bm-badge cart" href="<?= $linkCart; ?>" data-count="<?= $cart['total_quantity'] ?>">
+                <img src="<?= get_template_directory_uri(); ?>/html/dist/images/bottom-navigation/shopping-bag.svg" alt="Cart">
+                <span><?= __('theme::header.cart') ?: 'Giỏ hàng'; ?></span>
+            </a>
+        </li>
+
+        <li>
+            <a class="bm-badge notif" href="#" data-count="5">
+                <img src="<?= get_template_directory_uri(); ?>/html/dist/images/bottom-navigation/chat-dots.svg" alt="Notification">
+                <span><?= __('theme::header.notification') ?: 'Thông báo'; ?></span>
+            </a>
+        </li>
+
+        <li class="<?= is_page_template('page-templates/my-account') ? 'active' : '' ?>">
+            <?php 
+                $profileLink = $user ? (get_page_link(get_page_id_by_template('page-templates/my-account')) ?: '#') : $linkLogin;
+            ?>
+            <a href="<?= $profileLink; ?>">
+                <img src="<?= get_template_directory_uri(); ?>/html/dist/images/bottom-navigation/user.svg" alt="Account">
+                <span>
+                    <?= $user 
+                        ? (__('theme::header.account') ?: 'Cá nhân') 
+                        : (__('theme::header.login') ?: 'Đăng nhập'); 
+                    ?>
+                </span>
+            </a>
+        </li>
     </ul>
-</nav>
+</div>

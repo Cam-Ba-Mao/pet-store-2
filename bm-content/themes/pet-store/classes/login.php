@@ -30,12 +30,12 @@ class PageLogin
     }
 
     function pageLoginStyle() {
-        bm_enqueue_style('login', petstore_dist('css/pages/login-form.min.css'), true);
+        bm_enqueue_style('login', get_template_directory_uri() . '/html/dist/css/pages/login-form.min.css', true);
     }
 
     function pageLoginScript() {
-        bm_enqueue_script('register-js', petstore_dist('js/pages/register-form.min.js'), true);
-        bm_enqueue_script('login-js', petstore_dist('js/pages/login-form.min.js'), true);
+        bm_enqueue_script('register-js', get_template_directory_uri() . '/html/dist/js/pages/register-form.min.js', true);
+        bm_enqueue_script('login-js', get_template_directory_uri() . '/html/dist/js/pages/login-form.min.js', true);
     }
 
     function contentPageLogin($id)
@@ -45,11 +45,10 @@ class PageLogin
         $data = array_merge($data, $dataACF);
 
         $userId = session('user_id');
-        $linkLogin    = petstore_page_url('login');
-        $linkAccount  = petstore_page_url('my-account') ?: home_url();
-        $data['linkLogin']          = $linkLogin;
-        $data['linkRegister']       = petstore_page_url('register');
-        $data['linkForgotPassword'] = petstore_page_url('forgot-password');
+        $linkLogin    = get_page_link(get_page_id_by_template('page-templates/login'));
+        $linkAccount  = get_page_link(get_page_id_by_template('page-templates/my-account'));
+        $data['linkRegister']      = get_page_link(get_page_id_by_template('page-templates/register'));
+        $data['linkForgotPassword'] = get_page_link(get_page_id_by_template('page-templates/forgot-password'));
 
         // ✅ Tự động đăng nhập nếu có cookie bm_remember
         if (!$userId && isset($_COOKIE['bm_remember'])) {
@@ -86,7 +85,7 @@ class PageLogin
             $remember = request()->input('remember-me');
 
             // ✅ Kiểm tra captcha
-            if (session('show_recaptcha') && function_exists('google_recaptcha_verify') && !google_recaptcha_verify()) {
+            if (session('show_recaptcha') && !google_recaptcha_verify()) {
                 session()->flash('bm_old', request()->except(['_token']));
                 bm_flash('error', 'Vui lòng xác minh bạn không phải là robot!');
                 bm_redirect(request()->url());
@@ -203,7 +202,8 @@ class PageLogin
             return; // hoặc báo lỗi
         }
 
-        $linkLogin = petstore_page_url('login');
+        $pageID = get_page_id_by_template('page-templates/login');
+        $linkLogin = $pageID ? get_page_link($pageID) : '';
 
         $url = $this->zalo->getAuthUrl($linkLogin.'?provider=zalo&sub=callback');
         bm_redirect($url);
@@ -219,7 +219,8 @@ class PageLogin
 
         $code = request()->query('code');
         $state = request()->query('state');
-        $linkLogin = petstore_page_url('login');
+        $pageID = get_page_id_by_template('page-templates/login');
+        $linkLogin = $pageID ? get_page_link($pageID) : '';
 
         if (!$code || $state !== session('zalo_state')) {
             bm_flash('error', 'Xác thực không hợp lệ.');
@@ -253,7 +254,7 @@ class PageLogin
         $user->last_login = now();
         $user->save();
 
-        $linkAccount = petstore_page_url('my-account') ?: home_url();
+        $linkAccount = get_page_link(get_page_id_by_template('page-templates/my-account')) ?: '/';
         return $this->loginUser($user, $linkAccount, false, true);
     }
 
@@ -264,10 +265,8 @@ class PageLogin
     {
         BmAuth::login($user, $remember);
 
-        // Gộp giỏ hàng lúc chưa đăng nhập vào tài khoản
-        if (petstore_has_shop()) {
-            bm_cart()->syncSessionToDb();
-        }
+        // Đồng bộ cart & thiết bị
+        bm_cart()->syncSessionToDb();
         
         if ($isJson) {
             return response()->json(['success' => true, 'redirect' => $redirect, 'message' => 'Đăng nhập thành công.']);

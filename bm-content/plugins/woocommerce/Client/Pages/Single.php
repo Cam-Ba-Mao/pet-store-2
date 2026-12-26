@@ -6,8 +6,6 @@ if (!defined('LARAVEL_START')) {
     exit('403 Forbidden');
 }
 
-use BmContent\Plugins\Woocommerce\Models\ProductModel;
-
 class Single
 {
     public static function init()
@@ -19,95 +17,115 @@ class Single
     public static function enqueueAssets()
     {
         if (is_singular('product')) {
+            bm_enqueue_style('product-detail-section', plugin_url('woocommerce/html/dist/css/pages/product-detail-sections.min.css'), true);
             bm_enqueue_style('product-detail', plugin_url('woocommerce/html/dist/css/pages/product-detail.min.css'), true);
+            bm_enqueue_script('product-detail-section', plugin_url('woocommerce/html/dist/js/pages/product-detail-sections.min.js'), true);
             bm_enqueue_script('product-detail', plugin_url('woocommerce/html/dist/js/pages/product-detail.min.js'), true);
         }
     }
 
     /**
-     * Nội dung trang chi tiết sản phẩm
+     * Content Product Single
+     * @param $id
      */
-    public static function contentProduct($id)
-    {
-        $model = ProductModel::with(['categories', 'images', 'attributeValues.attribute', 'variations.variationValues.attribute'])->find($id);
+    public static function contentProduct($id) {
+        $product = \BmContent\Plugins\Woocommerce\Models\ProductModel::with([
+            'categories',
+            'images',
+            'attributeValues.attribute',
+            'variations.variationValues.attribute'
+        ])->where('id', $id)->first();
 
-        if (!$model) {
-            echo '<p>' . __('woocommerce::global.Không tìm thấy sản phẩm') . '</p>';
+        if (!$product) {
+            echo "<p>Không tìm thấy sản phẩm</p>";
             return;
         }
 
-        $product = $model->toArray();
-        $product['in_stock'] = !$model->isOutOfStock();
-        $product['has_price'] = $model->isVariable() || (int) $model->price > 0;
+        $productInStock = !$product->isOutOfStock();
+        $product = $product->toArray();
+        $product['in_stock'] = $productInStock;
 
-        // Ảnh đại diện đứng đầu, ảnh của phân loại đứng sau bộ ảnh
-        $images = collect($product['images'])->keyBy('image_url');
-        if ($product['thumbnail'] && !$images->has($product['thumbnail'])) {
-            $images->prepend(['image_url' => $product['thumbnail']], $product['thumbnail']);
+        // Đưa thumbnail vào đầu mảng images (nếu chưa có trong gallery)
+        $hasThumbnailInImages = collect($product['images'])->contains(function ($img) use ($product) {
+            return $img['image_url'] === $product['thumbnail'];
+        });
+
+        if (!$hasThumbnailInImages && !empty($product['thumbnail'])) {
+            array_unshift($product['images'], [
+                'id' => 0,
+                'product_id' => $product['id'],
+                'image_url' => $product['thumbnail'],
+                'title' => $product['title'],
+                'sort_order' => -1
+            ]);
         }
-        foreach ($product['variations'] as $variation) {
-            if ($variation['thumbnail'] && !$images->has($variation['thumbnail'])) {
-                $images->put($variation['thumbnail'], ['image_url' => $variation['thumbnail']]);
+        // Biến thể
+        $variations = [];
+        if (!empty($product['variations'])) {
+            foreach ($product['variations'] as $variation) {
+                $variationAttributes = [];
+
+                foreach ($variation['variation_values'] as $value) {
+                    if (
+                        isset($value['attribute']['label']) &&
+                        isset($value['attribute_value']['value'])
+                    ) {
+                        $variationAttributes[$value['attribute']['label']] = $value['attribute_value']['value'];
+                    }
+                }
+
+                // Kiểm tra tồn kho theo logic đúng
+                if (!empty($variation['manage_stock'])) {
+                    // Quản lý tồn kho → theo số lượng
+                    $inStock = isset($variation['stock_quantity']) && $variation['stock_quantity'] > 0;
+                } else {
+                    // Không quản lý → theo trạng thái
+                    $inStock = $variation['stock_status'] === 'instock';
+                }
+
+                $variations[] = [
+                    'id'           => $variation['id'],
+                    'sku'          => $variation['sku'] ?? '',
+                    'price'        => $variation['price'] ?? 0,
+                    'sale_price'   => $variation['sale_price'] ?? null,
+                    'stock_status' => $variation['stock_status'],
+                    'stock_quantity' => $variation['stock_quantity'] ?? 0,
+                    'manage_stock' => $variation['manage_stock'] ?? 0,
+                    'in_stock'     => $inStock,
+                    'attributes'   => $variationAttributes,
+                ];
             }
         }
-        $product['images'] = $images->values()->all();
-        $imageIndex = $images->keys()->flip();
 
-        // Phân loại: [nhãn => giá trị] cho từng biến thể, và các lựa chọn của từng nhãn
-        $variations = [];
-        $options = [];
-        foreach ($model->variations as $variation) {
-            $attributes = [];
-            foreach ($variation->variationValues as $value) {
-                if ($value->attribute && $value->attributeValue) {
-                    $attributes[$value->attribute->label] = $value->attributeValue->value;
-                    $options[$value->attribute->label][$value->attributeValue->value] = $value->attributeValue->value;
+        $product['variations_data'] = $variations;
+        
+        $groupedVariationOptions = [];
+
+        if (!empty($product['variations_data'])) {
+            foreach ($product['variations_data'] as $variation) {
+                foreach ($variation['attributes'] as $label => $value) {
+                    $groupedVariationOptions[$label][] = $value;
                 }
             }
 
-            $row = $variation->only(['id', 'sku', 'manage_stock', 'stock_quantity', 'stock_status']);
-            $price = $variation->price ? $variation : $model; // phân loại chưa có giá thì dùng giá chung
-            $variations[] = $row + [
-                'in_stock'   => !$variation->isOutOfStock(),
-                'max'        => get_max_purchase_quantity_array($row),
-                'price_html' => get_price_display_array(['type' => 'simple', 'price' => $price->price, 'sale_price' => $price->sale_price]),
-                'image'      => $variation->thumbnail ? $imageIndex[$variation->thumbnail] : null,
-                'attributes' => $attributes,
-            ];
+            // Loại bỏ trùng lặp
+            foreach ($groupedVariationOptions as $label => $values) {
+                $groupedVariationOptions[$label] = array_unique($values);
+            }
         }
-        $product['variations_data'] = $variations;
-        $product['grouped_variations'] = array_map('array_values', $options);
-        // Chọn sẵn phân loại đầu tiên còn hàng
-        $product['default_attributes'] = (collect($variations)->firstWhere('in_stock', true) ?? $variations[0] ?? [])['attributes'] ?? [];
+        $product['grouped_variations'] = $groupedVariationOptions;
 
-        // Thông số của sản phẩm
-        $product['grouped_attributes'] = [];
+        // Group thuộc tính
+        $groupedAttributes = [];
         foreach ($product['attribute_values'] as $value) {
-            $product['grouped_attributes'][$value['attribute']['label'] ?? $value['attribute']['name']][] = $value['value'];
+            $label = $value['attribute']['label'] ?? $value['attribute']['name'];
+            $groupedAttributes[$label][] = $value['value'];
         }
 
-        $left = (int) $product['stock_quantity'];
-        $product['stock_note'] = !$variations && $product['manage_stock'] && $left > 0 && $left <= 5
-            ? __('woocommerce::global.Chỉ còn :count sản phẩm', ['count' => $left])
-            : '';
+        $product['grouped_attributes'] = $groupedAttributes;
 
         woocommerce_get_template('single/summary', $product);
         woocommerce_get_template('single/overview', $product);
-        woocommerce_get_template('single/related', ['products' => self::related($model)]);
-    }
-
-    /**
-     * Sản phẩm cùng danh mục
-     */
-    private static function related(ProductModel $product)
-    {
-        return ProductModel::where('status', 'publish')
-            ->where('id', '!=', $product->id)
-            ->inLang(frontend_locale())
-            ->whereHas('categories', fn ($q) => $q->whereIn('category_id', $product->categories->pluck('id')))
-            ->with('variations')
-            ->orderByDesc('id')
-            ->limit((int) get_option('n_related') ?: 10)
-            ->get();
+        woocommerce_get_template('single/related', $product);
     }
 }

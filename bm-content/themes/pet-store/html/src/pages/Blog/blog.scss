@@ -1,17 +1,84 @@
-.bm-blog__filter { margin-bottom: 32px; }
+@use "../../_core/styles/variables" as *;
+@use "../../_core/styles/mixins" as *;
 
-// Bài mới nhất trải hai cột
-.bm-blog.has-lead .bm-post-card:first-child {
-    @media (min-width: 992px) {
+.bm-blog {
+    padding-top: 3rem;
+    padding-bottom: 3rem;
+
+    .bm-title {
+        text-align: center;
+    }
+
+    &__intro {
+        margin-bottom: 2.5rem;
+    }
+
+    &__list {
         display: grid;
-        grid-column: 1 / -1;
-        grid-template-columns: 1.5fr 1fr;
-        align-content: center;
-        gap: 0 40px;
+        grid-template-columns: 1fr;
+        column-gap: 1rem;
+        row-gap: 2rem;
 
-        .bm-post-card__image { grid-row: 1 / 5; }
-        .bm-post-card__date { align-self: end; margin: 0; }
-        .bm-post-card__title { font-size: 30px; line-height: 1.25; }
-        .bm-post-card__desc { align-self: start; font-size: 16px; -webkit-line-clamp: 4; }
+        @media screen and (min-width: 768px) {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        @media screen and (min-width: 992px) {
+            grid-template-columns: repeat(3, 1fr);
+        }
+    }
+
+    &__item {
+        &--image {
+            padding-bottom: calc(300 / 400) * 100%;
+            border-radius: 4px;
+
+            img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                aspect-ratio: 3 / 2;
+                transition: all .4s ease;
+            }
+        }
+    
+        &--title {
+            font-weight: 700;
+            font-size: 18px;
+            line-height: 28px;
+            color: #333333;
+            margin-bottom: 0.5rem;
+        }
+    
+        &--date {
+            font-weight: 400;
+            font-size: 14px;
+            line-height: 24px;
+            margin-bottom: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        &--desc {
+            font-weight: 400;
+            font-size: 16px;
+            color: #333333;
+            @include truncate(3);
+        }
+
+        &:hover {
+            .bm-blog {
+                &__item {
+                    &--image {
+                        img {
+                            transform: scale(1.06);
+                        }
+                    }
+
+                    &--title {
+                        color: $orange;
+                    }
+                }
+            }
+        }
     }
 }

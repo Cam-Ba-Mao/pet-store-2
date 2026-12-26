@@ -1,35 +1,29 @@
-<?php
-    $items = [];
-    foreach (is_array($data['policy_items'] ?? null) ? $data['policy_items'] : [] as $item) {
-        $items[] = [
-            'image' => !empty($item['image']) ? upload_url($item['image']) : '',
-            'title' => $item['title'] ?? '',
-            'desc' => $item['description'] ?? '',
-        ];
-    }
-
-    if (!$items) {
-        for ($i = 1; $i <= 4; $i++) {
-            $items[] = [
-                'image' => petstore_dist("images/home/policy$i.webp"),
-                'title' => __("theme::home.policy{$i}_title"),
-                'desc' => __("theme::home.policy{$i}_desc"),
-            ];
-        }
-    }
-?>
+<?php if(!empty($data['policy_items']) && is_array($data['policy_items'])): ?>
 <section class="bm-policy">
-    <div class="container bm-policy__row">
-        <?php foreach ($items as $item): ?>
-        <div class="bm-policy__item">
-            <?php if ($item['image']): ?>
-            <span class="bm-policy__icon"><img src="<?= $item['image'] ?>" alt="" width="28" height="28" loading="lazy"></span>
-            <?php endif; ?>
-            <div>
-                <div class="bm-policy__title"><?= $item['title'] ?></div>
-                <p class="bm-policy__desc"><?= $item['desc'] ?></p>
+    <div class="container">
+        <div class="bm-policy__row">
+            <?php foreach ($data['policy_items'] as $key => $policy) : ?>
+            <div class="bm-policy__item">
+                <?php if(!empty($policy['image'])): ?>
+                <div class="bm-policy__item--img">
+                    <?= responsiveImage(upload_url($policy['image']), [
+                        'alt' => $policy['title'],
+                        'sizes' => [60, 120],
+                        'sizes_attr' => '(max-width: 480px) 50vw, 60px',
+                        'quality' => 90,
+                        'webp' => true,
+                        'fetchpriority' => 'auto',
+                        'placeholder' => get_template_directory_uri() . '/html/dist/images/no-thumbnail.png',
+                    ]) ?>
+                </div>
+                <?php endif; ?>
+                <div class="bm-policy__item--inner">
+                    <span><?= $policy['title'] ?? ''; ?></span>
+                    <p><?= $policy['description'] ?? ''; ?></p>
+                </div>
             </div>
+            <?php endforeach; ?>
         </div>
-        <?php endforeach; ?>
     </div>
 </section>
+<?php endif; ?>

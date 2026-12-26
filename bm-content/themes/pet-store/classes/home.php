@@ -3,67 +3,109 @@
     {
         function __construct()
         {
-            add_action('page_style_page-templates/home', [$this, 'style']);
-            add_action('page_script_page-templates/home', [$this, 'script']);
-            add_action('bm_content_page_home', [$this, 'content']);
-            add_action('bm_ajax_load_more_favorite_product', [$this, 'loadMore']);
+            $this->index();
+        }
+        
+        function index()
+        {
+            add_filter('page_head_page-templates/home', [$this, "pageHomeHead"]);
+            add_action('page_style_page-templates/home', [$this, "pageHomeStyle"]);
+            add_action('page_script_page-templates/home', [$this, "pageHomeScript"]);
+            add_action('bm_content_page_home', [$this, "pageHomeContent"]);
+            add_action("bm_ajax_load_more_favorite_product", [$this, "loadMoreFavoriteProduct"]);
         }
 
-        function style()
+        public function pageHomeHead($heads)
         {
-            bm_enqueue_style('home', petstore_dist('css/pages/index.min.css'), true, ['preload' => true]);
+            ob_start();
+            bm_preload_font(get_template_directory_uri() . '/html/dist/fonts/Manrope-Regular.woff2', 'font/woff2');
+            $preload = ob_get_clean();
+
+            return $heads . $preload;
         }
 
-        function script()
+        public function loadMoreFavoriteProduct(\Illuminate\Http\Request $request)
         {
-            bm_enqueue_script('home-js', petstore_dist('js/pages/index.min.js'), true, ['footer' => true]);
-        }
-
-        function content($id)
-        {
-            $data = petstore_page_data($id);
-
-            get_template_part('template-parts/home/hero', $data);
-            get_template_part('template-parts/home/policy', $data);
-
-            if (petstore_has_shop()) {
-                get_template_part('template-parts/home/category', $data);
-                get_template_part('template-parts/home/favorite-product', ['products' => $this->products(1)]);
-            }
-
-            get_template_part('template-parts/common/related-blog', ['title' => __('theme::home.latest_articles')]);
-        }
-
-        function loadMore($request)
-        {
-            // Ngôn ngữ khách đang xem, để tên nút và đường dẫn đúng ngôn ngữ
+            // Xem thêm phải đúng ngôn ngữ khách đang xem
             if ($lang = $request->input('lang')) {
                 app()->setLocale($lang);
             }
 
-            $page = max(1, (int) $request->input('page', 1));
-            $products = $this->products($page);
+            $page = $request->input('page', 1);
 
-            ob_start();
+            $query = \BmContent\Plugins\Woocommerce\Models\ProductModel::where('status', 'publish')
+                ->inLang(frontend_locale())
+                ->orderBy('id', 'desc');
+
+            $basePath = home_url();
+            $perPage = 4;
+            $products = paginate($query, $perPage, $basePath, $page);
+
+            $html = '';
             foreach ($products as $product) {
-                woocommerce_get_template('common/product-item', ['product' => $product]);
+                ob_start();
+                get_template_part('template-parts/common/product-item', ['product' => $product]);
+                $html .= ob_get_clean();
             }
 
             return response()->json([
-                'html' => ob_get_clean(),
+                'message' => 'Đã load sản phẩm',
+                'html' => $html,
                 'has_more' => $products->hasMorePages(),
                 'page' => $page,
             ]);
         }
 
-        private function products($page)
-        {
-            $perPage = max(1, (int) get_theme_option('home_products'));
+        function pageHomeStyle($id) {
+            bm_enqueue_style('home-sections', get_template_directory_uri() . '/html/dist/css/pages/index-sections.min.css', true);
+            bm_enqueue_style('home', get_template_directory_uri() . '/html/dist/css/pages/index.min.css', true, [
+                'preload' => true
+            ]);
+        }
 
-            return \BmContent\Plugins\Woocommerce\Models\ProductModel::where('status', 'publish')->inLang(frontend_locale())
-                ->with('variations')
-                ->orderByDesc('id')
-                ->paginate($perPage, ['*'], 'page', $page);
+        function pageHomeScript($id) {
+            bm_enqueue_script('home-sections', get_template_directory_uri() . '/html/dist/js/pages/index-sections.min.js', true, [
+                'footer' => true
+            ]);
+            bm_enqueue_script('home-js', get_template_directory_uri() . '/html/dist/js/pages/index.min.js', true, [
+                'footer' => true
+            ]);
+        }
+
+        function pageHomeContent($id)
+        {
+            // dd(is_front_page());
+            $data = \BmAdmin\Modules\Page\Models\PageModel::findOrFail($id)->toArray();
+            if (empty($data)) {
+                $data = [];
+            }
+
+            $dataACF = get_fields($id);
+            if (empty($dataACF)) {
+                $dataACF = [];
+            }
+
+            $data = array_merge($data, $dataACF);
+            $limit = 4;
+
+            // Lấy sản phẩm hiển thị ban đầu
+            $data['favorite_products'] = \BmContent\Plugins\Woocommerce\Models\ProductModel::where('status', 'publish')
+                ->inLang(frontend_locale())
+                ->orderBy('id', 'desc')
+                ->limit($limit)
+                ->get();
+
+            // Đếm tổng số sản phẩm
+            $totalProducts = \BmContent\Plugins\Woocommerce\Models\ProductModel::where('status', 'publish')->inLang(frontend_locale())->count();
+
+            // Gửi thêm biến này vào view
+            $data['has_more_favorite_products'] = $totalProducts > $limit;          
+            // dd($data);
+            get_template_part('template-parts/home/hero', $data);
+            get_template_part('template-parts/home/category', $data);
+            get_template_part('template-parts/home/favorite-product', $data);
+            get_template_part('template-parts/common/related-blog');
+            get_template_part('template-parts/home/policy', $data);
         }
     }
 

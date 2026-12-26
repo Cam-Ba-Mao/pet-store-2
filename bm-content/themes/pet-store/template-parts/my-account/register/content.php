@@ -1,59 +1,96 @@
-<?php
-    $loginUrl = petstore_login_url();
-    $required = '<span class="bm-required-label">&nbsp;*</span>';
-    $gender = bm_old('gender');
-?>
 <section class="bm-guest-login">
-    <div class="container">
-        <div class="bm-guest-login__card is-single">
-            <div class="bm-guest-login__main">
-                <h1 class="bm-guest-login__title"><?= __('theme::my-account.register') ?></h1>
-                <?php petstore_notices(); ?>
-                <form class="bm-frontend-form" action="<?= current_url() ?>" method="POST">
-                    <input type="hidden" name="_token" value="<?= csrf_token() ?>">
-                    <div class="bm-field-container is-grid">
-                        <div class="bm-field">
-                            <label class="bm-field-label" for="username"><?= __('theme::my-account.username') . $required ?></label>
-                            <input class="bm-form-control" type="text" id="username" name="username" value="<?= e(bm_old('username')) ?>" autocomplete="username" required>
+    <div class="container"> 
+        <div class="bm-guest-login__title">Đăng ký</div>
+        <?php if (session('error')): ?>
+            <div class="bm-admin-notice notice-error">
+                <div class="bm-admin-notice__content"><?= session('error') ?></div>
+                <button class="notice-dismiss" type="button"></button>
+            </div>
+        <?php endif ?>
+        <?php if (session('success')): ?>
+            <div class="bm-admin-notice notice-success">
+                <div class="bm-admin-notice__content"><?= session('success') ?></div>
+                <button class="notice-dismiss" type="button"></button>
+            </div>
+        <?php endif ?>
+        <div class="bm-guest-login__wrap">
+            <form class="bm-frontend-form" action="<?= current_url() ?>" method="POST">
+                <input type="hidden" name="_token" value="<?= csrf_token(); ?>">
+                <div class="bm-guest-login__form"> 
+                    <div class="bm-field-container">
+                        <div class="bm-field field-layout">
+                            <div class="bm-layout-row">
+                                <div class="bm-layout-column">
+                                    <div class="bm-field">
+                                        <label class="bm-field-label" for="username">Tên đăng nhập <span class="bm-required-label">&nbsp;*</span></label>
+                                        <input class="bm-form-control" type="text" placeholder="Nhập tên đăng nhập" id="username" name="username" value="<?= bm_old('username') ?>" autocomplete="off" required>
+                                    </div>
+                                </div>
+                                <div class="bm-layout-column">
+                                    <div class="bm-field">
+                                        <label class="bm-field-label" for="fullname">Họ tên<span class="bm-required-label">&nbsp;*</span></label>
+                                        <input class="bm-form-control" type="text" placeholder="Nhập Họ tên" id="fullname" name="fullname" value="<?= bm_old('fullname') ?>" autocomplete="off" required>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
-                        <div class="bm-field">
-                            <label class="bm-field-label" for="fullname"><?= __('theme::my-account.fullname') . $required ?></label>
-                            <input class="bm-form-control" type="text" id="fullname" name="fullname" value="<?= e(bm_old('fullname')) ?>" autocomplete="name" required>
+                        <div class="bm-field field-layout">
+                            <div class="bm-layout-row">
+                                <div class="bm-layout-column">
+                                    <div class="bm-field">
+                                        <label class="bm-field-label" for="email">Email<span class="bm-required-label">&nbsp;*</span></label>
+                                        <input class="bm-form-control" type="email" placeholder="Nhập email" id="email" name="email" value="<?= bm_old('email') ?>" autocomplete="off" required>
+                                    </div>
+                                </div>
+                                <div class="bm-layout-column">
+                                    <div class="bm-field field-radio style-inline">
+                                        <div class="bm-field-label">Giới tính</div>
+                                        <ul>
+                                            <li>
+                                                <input class="bm-form-control" type="radio" id="male" name="gender" value="Male" <?= bm_old('gender') === 'Male' ? 'checked' : '' ?>>
+                                                <label class="bm-field-label-inline" for="male">Nam</label>
+                                            </li>
+                                            <li>
+                                                <input class="bm-form-control" type="radio" id="female" name="gender" value="Female" <?= bm_old('gender') === 'Female' ? 'checked' : '' ?>>
+                                                <label class="bm-field-label-inline" for="female">Nữ  </label>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
-                        <div class="bm-field is-wide">
-                            <label class="bm-field-label" for="email"><?= 'Email' . $required ?></label>
-                            <input class="bm-form-control" type="email" id="email" name="email" value="<?= e(bm_old('email')) ?>" autocomplete="email" required>
-                            <p class="bm-description"><?= __('theme::my-account.password_by_email') ?></p>
+                        <div class="bm-field field-layout">
+                            <div class="bm-layout-row">
+                                <div class="bm-layout-column">
+                                    <div class="bm-field">
+                                        <label class="bm-field-label" for="phonenumber">Số điện thoại</label>
+                                        <input class="bm-form-control" type="tel" placeholder="Nhập Số điện thoại" id="phonenumber" name="phonenumber" value="<?= bm_old('phonenumber') ?>" autocomplete="off">
+                                    </div>
+                                </div>
+                                <div class="bm-layout-column">
+                                    <div class="bm-field field-birthday">
+                                        <label class="bm-field-label" for="birthday">Ngày sinh</label>
+                                        <div class="field-birthday__wrap">
+                                            <input class="bm-form-control hasDatepicker" type="text" placeholder="Nhập ngày sinh" id="birthday" name="birthday" value="<?= bm_old('birthday') ?>" autocomplete="off">
+                                            <div class="field-birthday__icon">
+                                                <svg xmlns="http://www.w3.org/2000/svg" height="24" width="24" viewBox="0 0 640 640">
+                                                    <path fill="#212121" d="M216 64C229.3 64 240 74.7 240 88L240 128L400 128L400 88C400 74.7 410.7 64 424 64C437.3 64 448 74.7 448 88L448 128L480 128C515.3 128 544 156.7 544 192L544 480C544 515.3 515.3 544 480 544L160 544C124.7 544 96 515.3 96 480L96 192C96 156.7 124.7 128 160 128L192 128L192 88C192 74.7 202.7 64 216 64zM480 496C488.8 496 496 488.8 496 480L496 416L408 416L408 496L480 496zM496 368L496 288L408 288L408 368L496 368zM360 368L360 288L280 288L280 368L360 368zM232 368L232 288L144 288L144 368L232 368zM144 416L144 480C144 488.8 151.2 496 160 496L232 496L232 416L144 416zM280 416L280 496L360 496L360 416L280 416zM216 176L160 176C151.2 176 144 183.2 144 192L144 240L496 240L496 192C496 183.2 488.8 176 480 176L216 176z"/>
+                                                </svg>                            
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
-                        <div class="bm-field">
-                            <label class="bm-field-label" for="phonenumber"><?= __('theme::my-account.phone_number') ?></label>
-                            <input class="bm-form-control" type="tel" id="phonenumber" name="phonenumber" value="<?= e(bm_old('phonenumber')) ?>" autocomplete="tel">
+                        <div class="bm-field bm-captcha">
+                            <?php google_recaptcha_verify_form(); ?>
                         </div>
-                        <div class="bm-field field-birthday">
-                            <label class="bm-field-label" for="birthday"><?= __('theme::my-account.birth') ?></label>
-                            <input class="bm-form-control hasDatepicker" type="text" id="birthday" name="birthday" value="<?= e(bm_old('birthday')) ?>" autocomplete="off">
-                        </div>
-                        <div class="bm-field field-radio style-inline is-wide">
-                            <div class="bm-field-label"><?= __('theme::my-account.gender') ?></div>
-                            <ul>
-                                <?php foreach (['Male' => 'male', 'Female' => 'female'] as $value => $key): ?>
-                                <li>
-                                    <input class="bm-form-control-inline" type="radio" id="<?= $key ?>" name="gender" value="<?= $value ?>" <?= $gender === $value ? 'checked' : '' ?>>
-                                    <label class="bm-field-label-inline" for="<?= $key ?>"><?= __('theme::my-account.' . $key) ?></label>
-                                </li>
-                                <?php endforeach; ?>
-                            </ul>
-                        </div>
-                        <?php if (function_exists('google_recaptcha_verify_form')): ?>
-                        <div class="bm-field bm-captcha is-wide"><?php google_recaptcha_verify_form(); ?></div>
-                        <?php endif; ?>
                     </div>
                     <div class="bm-submit-container">
-                        <button class="bm-submit" type="submit"><?= __('theme::my-account.register') ?></button>
+                        <button class="bm-submit" type="submit">Đăng ký</button>
                     </div>
-                </form>
-                <p class="bm-guest-login__foot"><?= __('theme::my-account.have_account') ?> <a href="<?= $loginUrl ?>"><?= __('theme::my-account.login') ?></a></p>
-            </div>
+                </div>
+            </form>
         </div>
     </div>
 </section>

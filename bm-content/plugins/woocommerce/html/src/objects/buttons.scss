@@ -1,52 +1,62 @@
+@use "../_core/styles/variables" as *;
+@use "../_core/styles/mixins" as *;
+
 /*---------------------------------
 **** Objects | Buttons
 -----------------------------------*/
+
 .bm-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    position: relative;
-    min-height: 48px;
-    padding: 10px 26px;
-    border: 1.5px solid transparent;
-    border-radius: var(--bm-pill);
-    background: transparent;
-    color: var(--bm-ink);
-    font-size: 16px;
-    font-weight: 600;
-    line-height: 1.3;
+    display: inline-block;
     text-align: center;
+    vertical-align: middle;
+    position: relative;
+    background: transparent;
+    border: 1px solid transparent;
+    color: #212121;
+    padding: 0.75rem 2rem;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: normal;
+    border-radius: 8px;
     cursor: pointer;
-    transition: color .2s, background-color .2s, border-color .2s;
+    transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out, border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+    appearance: none;
+
+    &.is-loading {
+        padding-right: 2rem;
+    }
 
     &:disabled,
-    &[aria-disabled="true"] {
-        border-color: var(--bm-line);
-        background: var(--bm-tint);
-        color: var(--bm-muted);
-        cursor: not-allowed;
+    &[disabled] {
+        border: 1px solid #999999;
+        background-color: #cccccc;
+        color: #666666;
+
+        &:hover {
+            background-color: #cccccc;
+            color: #666666;
+            cursor: not-allowed;
+        }
     }
 }
 
-.bm-btn-primary:not(:disabled):not([aria-disabled="true"]) {
-    border-color: var(--bm-primary);
-    background: var(--bm-primary);
-    color: #fff;
+.bm-btn-primary {
+    background: $orange;
+    border-color: $orange;
+    color: $white;
 
     &:hover {
-        border-color: var(--bm-primary-dark);
-        background: var(--bm-primary-dark);
-        color: #fff;
+        background: transparent;
+        color: $orange;
     }
 }
 
-.bm-btn-outline-primary:not(:disabled) {
-    border-color: var(--bm-ink);
-    color: var(--bm-ink);
+.bm-btn-outline-primary {
+    border-color: $orange;
+    color: $orange;
 
     &:hover {
-        background: var(--bm-ink);
-        color: #fff;
+        background: $orange;
+        color: $white;
     }
 }

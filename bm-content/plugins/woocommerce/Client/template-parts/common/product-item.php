@@ -1,35 +1,36 @@
 <?php
-/** @var \BmContent\Plugins\Woocommerce\Models\ProductModel $product */
-if (empty($product)) {
-    return;
-}
+    $product = $data['product'] ?? null;
 
-$link = get_product_link($product->id);
-$soldOut = $product->isOutOfStock();
-$percent = $soldOut ? 0 : woocommerce_sale_percent($product);
+    if (!$product) {
+        return;
+    }
 ?>
-<article class="bm-product__item">
-    <a class="bm-product__item--image" href="<?= $link ?>" tabindex="-1" aria-hidden="true">
-        <?= responsiveImage(upload_url($product->thumbnail), [
-            'alt' => '',
-            'sizes' => [360, 480, 768, 1024],
-            'sizes_attr' => '(max-width: 767px) 50vw, (max-width: 1199px) 33vw, 310px',
-            'quality' => 80,
-            'placeholder' => woocommerce_placeholder(),
-        ]) ?>
-        <?php if ($soldOut): ?>
-        <span class="bm-product__badge is-out"><?= __('woocommerce::global.Hết hàng') ?></span>
-        <?php elseif ($percent): ?>
-        <span class="bm-product__badge">-<?= $percent ?>%</span>
-        <?php endif; ?>
+<div class="bm-product__item"> 
+    <div class="bm-product__item--header">
+        <a class="bm-product__item--image bm-img-drop-contain <?= $product->isOutOfStock() ? 'out-of-stock' : '' ?>" href="<?= get_product_link($product->id) ?>" href="#">
+            <?= responsiveImage(upload_url($product->thumbnail), [
+                'alt' => e($product->title),
+                'sizes' => [360, 480, 768, 1024], // Tạo 4 phiên bản
+                'sizes_attr' => '(max-width: 480px) 100vw, (max-width: 1024px) 768px, 306px', // Trình duyệt sẽ chọn ảnh gần nhất
+                'class' => 'img-favorite-product',
+                'quality' => 80,
+                'placeholder' => get_template_directory_uri() . '/html/dist/images/no-thumbnail.png',
+            ]); ?>
+        </a>
+    </div>
+    <a class="bm-product__item--body" href="<?= get_product_link($product->id) ?>">
+        <div class="bm-product__item--title"><?= e($product->title) ?></div>
+        <div class="bm-product__item--price">
+            <?= $product->getPriceDisplay() ?>
+        </div>
     </a>
-    <a class="bm-product__item--title" href="<?= $link ?>"><?= e($product->title) ?></a>
-    <div class="bm-product__item--price"><?= $product->getPriceDisplay() ?></div>
     <div class="bm-product__item--footer">
-        <?php if (!$soldOut && !$product->isVariable() && $product->price > 0): ?>
-        <button class="bm-btn bm-btn-primary bm-add-to-cart__cta" type="button" quantity="1" product_id="<?= $product->id ?>"><?= __('woocommerce::global.Thêm vào giỏ') ?></button>
+        <?php if ($product->isOutOfStock()): ?>
+            <a class="bm-btn bm-btn-primary" href="<?= get_product_link($product->id) ?>"><?= __('woocommerce::global.Hết hàng' )?></a>
+        <?php elseif ($product->isVariable()): ?>
+            <a class="bm-btn bm-btn-primary" href="<?= get_product_link($product->id) ?>"><?= __('woocommerce::global.Xem chi tiết' )?></a>
         <?php else: ?>
-        <a class="bm-btn bm-btn-outline-primary" href="<?= $link ?>"><?= $soldOut || !$product->isVariable() ? __('woocommerce::global.Xem chi tiết') : __('woocommerce::global.Chọn phân loại') ?></a>
+            <?php woocommerce_get_template('common/bm-add-to-cart', ['product' => $product]); ?>
         <?php endif; ?>
     </div>
-</article>
+</div>

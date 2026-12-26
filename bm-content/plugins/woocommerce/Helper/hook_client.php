@@ -10,13 +10,14 @@ use BmContent\Plugins\Woocommerce\Services\OrderService;
 use BmContent\Plugins\Woocommerce\Services\VnpayService;
 
 add_action('bm_ajax_wc_fragment_refresh', function () {
-    // Ngôn ngữ khách đang xem
-    if ($lang = request()->input('lang')) {
-        app()->setLocale($lang);
-    }
-
     $summary = bm_cart()->getCartSummary();
     $fragments = [];
+
+    // SET LOCALE FROM AJAX
+    $lang = request()->input('lang');
+    if ($lang) {
+        app()->setLocale($lang);
+    }
 
     // Badge số lượng sản phẩm
     $fragments['.bm-btn-cart'] = $summary['total_quantity'];

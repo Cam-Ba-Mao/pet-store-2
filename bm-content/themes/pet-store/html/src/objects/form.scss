@@ -292,15 +292,15 @@ div.wpforms-container-full {
 
         .bm-field-label {
             margin-bottom: 0.5rem;
-            color: var(--bm-ink);
-            font-weight: 600;
-            font-size: 15px;
+            color: #212121;
+            font-weight: 500;
+            font-size: 16px;
             line-height: 1.5;
             width: 100%;
             display: block;
 
             .bm-required-label {
-                color: var(--bm-danger);
+                color: #ff0000;
                 font-weight: 400
             }
         }
@@ -321,42 +321,39 @@ div.wpforms-container-full {
         input[type=url],
         select,
         textarea {
-            background-color: var(--bm-surface);
-            border: 1.5px solid var(--bm-line);
-            border-radius: var(--bm-radius-sm);
+            background-color: rgba(#f4f4f4, .5);
+            border: 1px solid rgba(#212121, .2);
+            border-radius: 8px;
             display: block;
             width: 100%;
             height: 50px;
+            // background-color: #f3f3f4;
             font-family: inherit;
             font-size: 16px;
             font-weight: 500;
             line-height: inherit;
-            color: var(--bm-ink);
+            color: #333333;
             outline: 0;
             appearance: none;
-            padding: 8px 16px;
-            transition: border-color .2s, box-shadow .2s;
+            padding: 8px 1.25rem;
+            transition: border-color .2s;
 
             &:focus {
-                border-color: var(--bm-primary);
-                box-shadow: 0 0 0 4px var(--bm-primary-soft);
+                border-color: #212121;
             }
 
             &:disabled {
-                background-color: var(--bm-tint);
-                color: var(--bm-muted);
+                background-color: #ededee;
             }
 
             &::placeholder {
-                color: var(--bm-muted);
+                color: rgba(#717171, .2);
                 font-weight: 400;
             }
         }
 
         textarea {
-            height: 120px;
-            padding-top: 12px;
-            resize: vertical;
+            height: 150px;
         }
 
         &.field-radio, &.field-checkbox {
@@ -366,19 +363,9 @@ div.wpforms-container-full {
                 list-style: none;
                 width: 100%;
 
-                li {
-                    position: relative;
-
+                li {                    
                     input[type=radio], input[type=checkbox] {
-                        position: absolute;
-                        opacity: 0;
-                        pointer-events: none;
-
-                        &:focus-visible + label {
-                            outline: 2px solid var(--bm-primary);
-                            outline-offset: 4px;
-                            border-radius: 4px;
-                        }
+                        display: none;
 
                         &:checked {
                             & + label {
@@ -409,8 +396,7 @@ div.wpforms-container-full {
                         }
 
                         &:before {
-                            border: 1.5px solid var(--bm-muted);
-                            border-radius: 5px;
+                            border: 1px solid #202121;
                         }
 
                         &::after {
@@ -480,13 +466,14 @@ div.wpforms-container-full {
         &.field-radio {
             ul {
                 li {
-                    label.bm-field-label-inline {
+                    label {
                         &::after, &::before {
                             border-radius: 50%;
                         }
 
                         &::after {
-                            background-image: radial-gradient(var(--bm-primary) 4px, transparent 4.5px);
+                            background-image: url("data:image/svg+xml,%3Csvg width='8' height='8' viewBox='0 0 8 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='4' cy='4' r='4' fill='black'/%3E%3C/svg%3E%0A");
+                            background-size: 8px auto;
                         }
                     }
                 }               
@@ -498,8 +485,7 @@ div.wpforms-container-full {
                 li {
                     label {
                         &::after {
-                            background-color: var(--bm-primary);
-                            border-radius: 5px;
+                            background-color: #161f38;
                             background-image: url("data:image/svg+xml,%3Csvg width='10' height='8' viewBox='0 0 10 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 3.5L3.77551 6.33333L9 1' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E%0A");
                             background-size: 10px auto;
                         }
@@ -588,11 +574,17 @@ div.wpforms-container-full {
                 &__icon {
                     position: absolute;
                     top: 50%;
-                    right: 14px;
                     transform: translateY(-50%);
-                    pointer-events: none;
-
-                    svg path { fill: var(--bm-muted); }
+                    right: 1px;
+                    background: #eee;
+                    border-left: 1px solid #ccc;
+                    height: calc(100% - 2px);
+                    width: 50px;
+                    border-top-right-radius: 8px;
+                    border-bottom-right-radius: 8px;
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
                 }
             }
         }
@@ -653,7 +645,7 @@ div.wpforms-container-full {
                     border: none;
                     border-radius: 50%;
                     padding: 0;
-                    background: var(--bm-muted);
+                    background: rgba(0, 0, 0, 0.6);
                     cursor: pointer;
                     display: flex;
                     align-items: center;
@@ -717,13 +709,13 @@ div.wpforms-container-full {
 
         &.bm-has-error {
             input, select {
-                border-color: var(--bm-danger) !important;
+                border-color: #d63637 !important;
             }
 
             .invalid-message {
                 display: block;
                 font-size: 14px;
-                color: var(--bm-danger);
+                color: #d63637;
                 margin-top: 8px;
                 user-select: none;
 
@@ -736,7 +728,7 @@ div.wpforms-container-full {
                     top: 1.5px;
                     width: 16px;
                     height: 14px;
-                    background-color: var(--bm-danger);
+                    background-color: #d63637;
                 }
             }
         }
@@ -746,65 +738,25 @@ div.wpforms-container-full {
             font-size: 14px;
             line-height: 1.5;
             margin-top: 8px;
-            color: var(--bm-muted);
+            color: rgba(0, 0, 0, 0.6);
         }
     }
 }
 
 .bm-submit-container {
-    margin-top: 24px;
+    margin-top: 2rem;
 
     .bm-submit {
-        min-height: 50px;
-        padding: 10px 28px;
-        border-radius: var(--bm-pill);
-        background: var(--bm-primary);
-        color: #fff;
-        font-weight: 600;
-        transition: background-color .2s;
+        border: 1px solid #b35a00;
+        padding: 12px 1.75rem;
+        background-color: #b35a00;
+        color: #ffffff;
+        border-radius: 4px;
 
-        &:hover { background: var(--bm-primary-dark); }
+        &:hover {
+            border-color: #ffffff;
+            background: #212121;
+            color: #ffffff;
+        }
     }
-}
-
-// Ô mật khẩu có nút xem
-.bm-input-wrapper {
-    position: relative;
-
-    .bm-form-control { padding-right: 52px !important; }
-
-    .button-eye {
-        display: grid;
-        place-items: center;
-        position: absolute;
-        top: 3px;
-        right: 4px;
-        width: 44px;
-        height: 44px;
-        color: var(--bm-muted);
-
-        svg { width: 20px; height: 20px; }
-        &.active { color: var(--bm-primary); }
-    }
-}
-
-// Hai ô trên một hàng
-.bm-field-container.is-grid {
-    display: grid;
-    gap: 0 20px;
-
-    > * { min-width: 0; }
-
-    @media (min-width: 576px) {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-
-        .is-wide { grid-column: 1 / -1; }
-    }
-}
-
-.bm-field .bm-description {
-    margin-top: 6px;
-    color: var(--bm-muted);
-    font-size: 14px;
-    line-height: 1.5;
 }

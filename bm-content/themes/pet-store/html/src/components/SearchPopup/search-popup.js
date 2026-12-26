@@ -1,31 +1,73 @@
 (function () {
-    // Âm thanh nằm cạnh file JS này: dist/js/main.min.js → dist/sys/sys.json
-    const SOUNDS_URL = new URL('../sys/sys.json', document.currentScript.src).href;
-
     const handleSearch = () => {
-        const popup = document.getElementById('search-popup');
-        if (!popup) return;
+        const searchPopup = document.querySelector('#search-popup');
+        const searchBtns = document.querySelectorAll('.bm-btn-search');
+        const btnToggler = document.querySelector('.bm-header-toggler');
+        const elemHeader = document.querySelector('.bm-header');
+        const searchBg = document.querySelector('.wass-header-search-background');
 
-        const input = popup.querySelector('input[type="text"]');
-        const setOpen = open => {
-            popup.classList.toggle('show', open);
-            if (open) setTimeout(() => input.focus(), 50);
-        };
-
-        document.addEventListener('click', e => {
-            if (e.target.closest('.bm-btn-search')) {
+        // 1. Xử lý khi click vào nút search
+        searchBtns.forEach(btn => {
+            btn.addEventListener('click', function (e) {
                 e.preventDefault();
-                setOpen(true);
-            } else if (e.target.closest('#search-popup-close') || !popup.contains(e.target)) {
-                setOpen(false);
+                if (searchPopup) {
+                    searchPopup.classList.toggle('show');
+
+                    // Tắt menu mobile nếu đang mở khi bật search
+                    if (btnToggler?.classList.contains('is-active') && elemHeader?.classList.contains('is-active')) {
+                        elemHeader.classList.remove('is-active');
+                        btnToggler.classList.remove('is-active');
+                        
+                        BMLib.unlockBody();
+                    }
+                }
+            });
+        });
+
+        // 2. Xử lý đóng search popup (Event Delegation)
+        document.addEventListener('click', function (e) {
+            const closeBtn = e.target.closest('#search-popup-close');
+            if (closeBtn) {
+                e.preventDefault();
+                if (searchPopup) searchPopup.classList.remove('show');
+                if (searchBg) searchBg.classList.remove('show');
             }
         });
-        document.addEventListener('keydown', e => e.key === 'Escape' && setOpen(false));
+
+        // 3. Hiệu ứng Typewriter cho input
+        // Kiểm tra hàm tồn tại trước khi gọi để tránh lỗi script
+        if (typeof BMLib.placeholder === "function") {
+            BMLib.placeholder('.bm-search-form input', {
+                delay: 50,
+                pause: 1000,
+                text: ["Bạn cần tìm gì..", "Nhập tên sản phẩm.."]
+            });
+        }
     };
+
+    async function loadSound(name) {
+        const data = new FormData();
+        data.append('action', 'sound');
+        data.append('name', name);
+
+        if (typeof bm_vars === 'undefined') return;
+
+        try {
+            const res = await BMCore.ajax(bm_vars.ajax_url, data);
+            const result = await res.json();
+            return new Audio(result.audio); // result.audio là base64
+        } catch (err) {
+            console.error('Lỗi khi tạo audio:', err);
+        }
+    }
 
     class VoiceEngine {
         constructor(onResult) {
             const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                alert("Trình duyệt không hỗ trợ nhận diện giọng nói.");
+                return;
+            }
 
             this.recognition = new SpeechRecognition();
             this.recognition.lang = "vi-VN";
@@ -99,23 +141,16 @@
             return;
         }
 
-        // Trình duyệt không nhận giọng nói (Firefox...) thì ẩn nút micro
-        if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
-            micButtons.forEach(btn => btn.remove());
-            return;
-        }
-
         // Biến lưu trữ ô input hiện đang được kích hoạt bởi mic nào
         let currentInput = null;
         let currentMicBtn = null;
 
-        // Âm thanh chỉ tải khi khách bấm micro lần đầu
-        let startSound, stopSound, successSound;
-        const initSounds = async () => {
-            if (startSound) return;
-            const sounds = await loadAllSounds(SOUNDS_URL);
-            if (sounds) ({ start: startSound, stop: stopSound, success: successSound } = sounds);
-        };
+        // Khởi tạo thư viện âm thanh
+        const BASE_URL = window.location.origin; // Trả về https://petstore.com
+        const soundLibrary = await loadAllSounds(`${BASE_URL}/sys/sys.json`);
+        if (!soundLibrary) return;
+
+        const { start: startSound, stop: stopSound, success: successSound } = soundLibrary;
 
         // 2. Định nghĩa logic xử lý khi có kết quả
         const handleSuccess = (transcript) => {
@@ -155,7 +190,7 @@
 
         // 4. Gán sự kiện cho TẤT CẢ các nút mic
         micButtons.forEach(btn => {
-            btn.addEventListener("click", async function() {
+            btn.addEventListener("click", function() {
                 // Xác định input tương ứng nằm cùng form với nút mic này
                 const parentForm = this.closest('form');
                 currentInput = parentForm.querySelector('input[type="text"]');
@@ -165,7 +200,6 @@
 
                 currentMicBtn.classList.add("active");
                 recordingPopup.style.display = "block";
-                await initSounds();
                 
                 if (startSound) {
                     startSound.currentTime = 0;

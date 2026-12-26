@@ -1,18 +1,21 @@
-<?php if ($products->isEmpty()) return; ?>
-<section class="bm-home-products bm-section">
+<section class="bm-product">
     <div class="container">
-        <div class="bm-section__head">
-            <h2 class="bm-title"><?= __('theme::home.most_favorite_products_label') ?></h2>
-            <a class="bm-section__more" href="<?= woocommerce_page_url('shop') ?>"><?= __('theme::home.view_all') ?></a>
-        </div>
+        <h2 class="bm-title bm-title__medium"><?= __('theme::home.most_favorite_products_label' )?></h2>
         <div class="bm-product__list">
-            <?php foreach ($products as $product): ?>
-            <?php woocommerce_get_template('common/product-item', ['product' => $product]); ?>
-            <?php endforeach; ?>
+            <?php
+                $products = $data['favorite_products'] ?? [];
+                foreach ($products as $product):
+                    get_template_part('template-parts/common/product-item', ['product' => $product]);
+                endforeach;
+            ?>
         </div>
-        <?php if ($products->hasMorePages()): ?>
+        <?php if (!empty($data['has_more_favorite_products'])): ?>
         <div class="bm-load-more">
-            <button class="bm-btn bm-btn-outline-primary bm-load-more-favorite-product" type="button" data-page="1"><?= __('theme::home.see_more') ?></button>
+            <a class="bm-btn bm-btn-outline-primary bm-load-more-favorite-product"
+                href="#"
+                data-page="1">
+                <?= __('theme::home.see_more' )?>
+            </a>
         </div>
         <?php endif; ?>
     </div>

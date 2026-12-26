@@ -7,6 +7,8 @@ if (!defined('LARAVEL_START')) {
 }
 
 use BmAdmin\Modules\User\Models\BmUser;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Str;
@@ -280,16 +282,54 @@ class BmAuth
     // Cookie của FileManager chỉ sống 12 tiếng, ngắn hơn phiên đăng nhập, nên còn dưới 6 tiếng thì cấp lại
     public static function refreshCookieUserRFM(BmUser $user): void
     {
-        $payload = json_decode((string) base64_decode(explode('.', (string) ($_COOKIE['bm_rfm_access_token'] ?? ''))[0]), true);
+        [$encoded, $signature] = explode('.', (string) ($_COOKIE['bm_rfm_access_token'] ?? '') . '.');
+        $json = (string) base64_decode($encoded);
+        $payload = json_decode($json, true);
 
         if (
-            ($payload['exp'] ?? 0) < time() + 60 * 60 * 6
+            !hash_equals(hash_hmac('sha256', $json, static::rfmSecretKey()), $signature)
+            || ($payload['exp'] ?? 0) < time() + 60 * 60 * 6
             || ($payload['user_id'] ?? null) !== $user->id
             || ($payload['user_role'] ?? null) !== ($user->role->role_key ?? null)
+            || ($payload['media'] ?? null) !== static::mediaPermissions($user)
+            || ($payload['iat'] ?? 0) < (int) @filemtime(static::rfmStampFile())
             || ($payload['display_name'] ?? null) !== ($user->display_name ?: $user->user_login)
         ) {
             static::setCookieUserRFM($user);
         }
+    }
+
+    // Quyền của module Media trong trang phân quyền. FileManager chạy riêng, không đọc database, nên nhận qua cookie
+    protected static function mediaPermissions(BmUser $user): array
+    {
+        $role = $user->role->role_key ?? null;
+        $actions = ['index', 'create', 'edit', 'delete'];
+        if ($role === 'administrator') return $actions;
+        if (!$role || $role === 'subscriber') return []; // subscriber không vào được trang quản trị
+
+        $allowed = DB::table('bm_permissions')
+            ->where(['role_key' => $role, 'module' => 'media', 'allowed' => 1])
+            ->pluck('action')->all();
+
+        return array_values(array_intersect($actions, $allowed));
+    }
+
+    protected static function rfmStampFile(): string
+    {
+        return storage_path('app/media/permissions.stamp');
+    }
+
+    /** Gọi khi đổi phân quyền, vai trò hoặc khóa tài khoản: cookie FileManager đã cấp trước đó hết hiệu lực ngay */
+    public static function expireCookieRFM(): void
+    {
+        File::ensureDirectoryExists(dirname(static::rfmStampFile()));
+        touch(static::rfmStampFile());
+    }
+
+    // Khóa ký cookie của FileManager. filemanager/config/config.php (fm_secret_key) phải tính giống vậy
+    protected static function rfmSecretKey(): string
+    {
+        return hash_hmac('sha256', 'bm-filemanager', (string) config('app.key'));
     }
 
     // Cái này để xài cho Responsive FileManager
@@ -299,12 +339,13 @@ class BmAuth
             'user_name' => $user->user_login,
             'user_role' => $user->role->role_key ?? null,
             'display_name' => $user->display_name ?: $user->user_login,
+            'media' => static::mediaPermissions($user),
+            'iat' => time(),
         ];
-        $secretKey = 'abcdefghijklmnopqrstuvwxyz0123456789';
         // Thêm thời gian hết hạn vào payload (ví dụ: khớp 12h của Session hoặc tùy chỉnh)
         $userData['exp'] = time() + (60 * 60 * 12); // 60 giây × 60 phút × 12 giờ = 43,200 giây (nữa ngày)
         $payload = json_encode($userData);
-        $signature = hash_hmac('sha256', $payload, $secretKey);
+        $signature = hash_hmac('sha256', $payload, static::rfmSecretKey());
         $cookieValue = base64_encode($payload) . '.' . $signature;
         $secure = function_exists('request')
             ? request()->secure()

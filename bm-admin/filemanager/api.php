@@ -7,7 +7,7 @@ require_once __DIR__ . '/media_index.php';
 require_once __DIR__ . '/config/validate_cookie.php';
 
 // Xác thực cookie token đối với tất cả các API request
-$currentUser = validate_fm_cookie();
+validate_fm_cookie();
 
 // Xác thực CSRF Token cho toàn bộ Request
 $headers = getallheaders();
@@ -22,50 +22,45 @@ if (!validate_csrf_token($csrfToken)) {
 $action = $_REQUEST['action'] ?? '';
 $path = $_REQUEST['fldr'] ?? '';
 
+const INVALID_NAME = 'Tên không hợp lệ: không dùng / \\ < > : " | ? * và không bắt đầu hoặc kết thúc bằng dấu chấm.';
+const MISSING_FOLDER = 'Thư mục này không còn tồn tại.';
+
+// Quyền cần có cho từng hành động
+$permissions = [
+    'create_folder' => 'create', 'upload' => 'create', 'upload_url' => 'create',
+    'paste'         => ($_POST['type'] ?? '') === 'cut' ? 'edit' : 'create',
+    'rename'        => 'edit',
+    'delete'        => 'delete', 'trash_list' => 'delete', 'trash_restore' => 'delete',
+    'trash_delete'  => 'purge',
+];
+if (!fm_can($permissions[$action] ?? 'index')) {
+    http_response_code(403);
+    echo json_encode(['status' => 'error', 'message' => 'Bạn không có quyền thực hiện thao tác này.']);
+    exit;
+}
+
+const NOT_OWNER = 'Bạn chỉ được sửa, xóa file do chính mình tải lên.';
+
 switch ($action) {
     // 1. Lấy danh sách File / Folder (Có hỗ trợ phân trang)
     case 'list':
         $page  = isset($_GET['page']) ? max(1, (int)$_GET['page']) : 1;
         $limit = isset($_GET['limit']) ? max(1, (int)$_GET['limit']) : 60;
-        $type  = $_GET['type'] ?? ''; // Lấy tham số type từ query string
 
         // 🔍 Kiểm tra tính hợp lệ của BASE_URL trước khi render
         $baseUrlCheck = check_base_url_validity();
 
-        // Lấy tất cả items từ thư mục
-        $allItems = scan_directory($path);
-
-        // ĐỊNH NGHĨA DANH SÁCH ĐUÔI FILE THEO TYPE
-        $typeExtensions = [
-            'image'   => ['jpg', 'jpeg', 'png', 'gif', 'ico', 'webp', 'avif', 'svg'],
-            'text'    => ['pdf', 'doc', 'docx', 'ppt', 'pptx', 'pps', 'ppsx', 'xls', 'xlsx', 'odt', 'key', 'txt'],
-            'video'   => ['mp4', 'm4v', 'mov', 'wmv', 'avi', 'mpg', 'ogv', '3gp', '3g2'],
-            'audio'   => ['mp3', 'm4a', 'ogg', 'oga', 'wav', 'wma'],
-            'archive' => ['zip', 'rar', '7z', 'tar', 'gz']
-        ];
-
-        // NẾU CÓ TRUYỀN PARAM TYPE HỢP LỆ -> LỌC FILE NHƯNG VẪN GIỮ LẠI THƯ MỤC (FOLDER)
-        if (!empty($type) && isset($typeExtensions[$type])) {
-            $allowedExts = $typeExtensions[$type];
-            $allItems = array_values(array_filter($allItems, function($item) use ($allowedExts) {
-                // Luôn giữ lại thư mục để người dùng bấm vào duyệt
-                if ($item['type'] === 'folder') {
-                    return true;
-                }
-                // Nếu là file thì kiểm tra xem đuôi mở rộng có nằm trong danh sách cho phép không
-                $ext = strtolower(pathinfo($item['name'], PATHINFO_EXTENSION));
-                return in_array($ext, $allowedExts, true);
-            }));
-        }
+        // Lọc và sắp xếp trên cả thư mục rồi mới chia trang.
+        // type: loại file mà nơi mở FileManager yêu cầu (vd: chọn ảnh đại diện), filter: nút Lọc người dùng đang bấm
+        $allItems = filter_items(
+            scan_directory($path),
+            [(string) ($_GET['type'] ?? ''), (string) ($_GET['filter'] ?? '')],
+            trim((string) ($_GET['q'] ?? ''))
+        );
+        sort_items($allItems, $_GET['sort'] ?? 'name', ($_GET['order'] ?? '') === 'desc');
 
         $totalItems = count($allItems);
         $totalPages = ceil($totalItems / $limit);
-
-        usort($allItems, function($a, $b) {
-            if ($a['type'] === 'folder' && $b['type'] !== 'folder') return -1;
-            if ($a['type'] !== 'folder' && $b['type'] === 'folder') return 1;
-            return strnatcasecmp($a['name'], $b['name']);
-        });
 
         // Cắt mảng lấy danh sách items theo trang
         $offset = ($page - 1) * $limit;
@@ -74,7 +69,10 @@ switch ($action) {
         // Người tải lên, hiện trong hộp thoại xóa
         $uploads = media_index()['uploads'];
         $prefix = sanitize_path($path) === '' ? '' : sanitize_path($path) . '/';
+        $folder = get_real_path($path);
         foreach ($pagedItems as &$item) {
+            $item['can_edit'] = fm_can('edit', $folder . '/' . $item['name']);
+            $item['can_delete'] = fm_can('delete', $folder . '/' . $item['name']);
             if ($uploader = $uploads[$prefix . $item['name']] ?? null) {
                 $item['uploader'] = $uploader['name'] . ' · ' . date('d/m/Y H:i', $uploader['time']);
             }
@@ -101,21 +99,26 @@ switch ($action) {
     // 2. Tạo Thư mục mới
     case 'create_folder':
         $folderName = sanitize_path($_POST['name'] ?? '');
-        $target = get_real_path($path) . '/' . $folderName;
-        
-        if ($folderName && !file_exists($target)) {
-            mkdir($target, DIR_PERMISSION, true);
+        $base = get_real_path($path, true);
+
+        if (!$base || !is_valid_name($folderName)) {
+            echo json_encode(['status' => 'error', 'message' => INVALID_NAME]);
+        } elseif (file_exists($base . '/' . $folderName)) {
+            echo json_encode(['status' => 'error', 'message' => 'Thư mục hoặc file này đã tồn tại.']);
+        } elseif (@mkdir($base . '/' . $folderName, DIR_PERMISSION)) {
             echo json_encode(['status' => 'success']);
         } else {
-            echo json_encode(['status' => 'error', 'message' => 'Thư mục đã tồn tại hoặc tên không hợp lệ.']);
+            echo json_encode(['status' => 'error', 'message' => 'Không tạo được thư mục.']);
         }
         break;
 
     // 3. Xử lý Upload File (Đơn lẻ hoặc Hàng loạt)
     case 'upload':
         $targetDir = get_real_path($path, true);
-        
-        if (!empty($_FILES['files'])) {
+
+        if (!$targetDir) {
+            echo json_encode(['status' => 'error', 'message' => MISSING_FOLDER]);
+        } elseif (!empty($_FILES['files'])) {
             $uploadedCount = 0;
             $uploadedPaths = [];
             $errors = [];
@@ -179,10 +182,11 @@ switch ($action) {
                 }
 
                 // Tiến hành lưu file
-                $originalName = basename($fileName);
+                // Bỏ ký tự đặc biệt của ổ đĩa và HTML khỏi tên file
+                $originalName = preg_replace('/[<>:"\/\\\\|?*\x00-\x1f]/', '-', basename($fileName));
 
                 // Nếu không cho ghi đè và file đã tồn tại -> Tạo tên mới
-                if (!defined('OVERWRITE_ON_UPLOAD') || OVERWRITE_ON_UPLOAD === false) {
+                if (!OVERWRITE_ON_UPLOAD || !fm_can('edit', $targetDir . '/' . $originalName)) {
                     $originalName = get_unique_filename($targetDir, $originalName);
                 }
 
@@ -218,7 +222,7 @@ switch ($action) {
     // 4. Xử lý Upload File bằng URL (AN TOÀN - CHỐNG SSRF & RCE)
     case 'upload_url':
         $fileUrl = filter_var($_POST['url'] ?? '', FILTER_VALIDATE_URL);
-        $targetDir = get_real_path($path);
+        $targetDir = get_real_path($path, true);
 
         if (!$fileUrl || !$targetDir) {
             echo json_encode(['status' => 'error', 'message' => 'URL hoặc thư mục không hợp lệ.']);
@@ -318,6 +322,7 @@ switch ($action) {
             }
 
             if (file_put_contents($targetDir . '/' . $safeFileName, $fileContent) !== false) {
+                if ($ext === 'svg') sanitize_svg_content($targetDir . '/' . $safeFileName);
                 @chmod($targetDir . '/' . $safeFileName, FILE_PERMISSION);
                 media_record_uploads([$targetDir . '/' . $safeFileName], current_fm_user());
                 echo json_encode(['status' => 'success', 'message' => 'Tải về từ URL thành công.']);
@@ -338,13 +343,36 @@ switch ($action) {
         $targetPath = $_POST['target_fldr'] ?? $path;
         $targetDir = get_real_path($targetPath, true);
 
-        $srcPath = get_real_path($source); // Sử dụng get_real_path để đảm bảo an toàn
-        $destPath = $targetDir . '/' . basename($source);
+        $srcPath = $source === '' ? null : get_real_path($source);
 
-        if (!file_exists($srcPath)) {
-            echo json_encode(['status' => 'error', 'message' => 'Nguồn không tồn tại.']);
+        if (!$srcPath || $srcPath === realpath(UPLOAD_DIR)) {
+            echo json_encode(['status' => 'error', 'message' => 'File hoặc thư mục cần dán không còn tồn tại.']);
             break;
         }
+
+        if (!$targetDir) {
+            echo json_encode(['status' => 'error', 'message' => MISSING_FOLDER]);
+            break;
+        }
+
+        if ($type === 'cut' && !fm_can('edit', $srcPath)) {
+            echo json_encode(['status' => 'error', 'message' => NOT_OWNER]);
+            break;
+        }
+
+        // Dán vào chính nó thì thư mục lồng nhau không dừng
+        if (is_dir($srcPath) && is_inside($targetDir, $srcPath)) {
+            echo json_encode(['status' => 'error', 'message' => 'Không thể dán thư mục vào bên trong chính nó.']);
+            break;
+        }
+
+        // Cắt rồi dán lại đúng chỗ cũ: không có gì để làm
+        if ($type === 'cut' && dirname($srcPath) === $targetDir) {
+            echo json_encode(['status' => 'success']);
+            break;
+        }
+
+        $destPath = $targetDir . '/' . basename($srcPath);
 
         if (!is_dir($srcPath) && !is_allowed_extension(basename($srcPath))) {
             echo json_encode(['status' => 'error', 'message' => 'File nguồn không hợp lệ.']);
@@ -353,14 +381,8 @@ switch ($action) {
 
         // --- XỬ LÝ TRÙNG TÊN KHI DÁN TẠI CHỖ HOẶC ĐÃ TỒN TẠI FILE ---
         if (file_exists($destPath)) {
-            // Nếu là Cut mà dán trùng vị trí gốc thì bỏ qua
-            if ($type === 'cut' && $srcPath === $destPath) {
-                echo json_encode(['status' => 'success', 'message' => 'Vị trí dán trùng vị trí gốc.']);
-                break;
-            }
-
             // Nếu không cho phép ghi đè (hoặc đang là thao tác Copy) -> Tự động đổi tên mới
-            if (!defined('OVERWRITE_ON_UPLOAD') || OVERWRITE_ON_UPLOAD === false || $type === 'copy') {
+            if (!OVERWRITE_ON_UPLOAD || $type === 'copy' || !fm_can('edit', $destPath)) {
                 $uniqueName = get_unique_filename($targetDir, basename($destPath));
                 $destPath = $targetDir . '/' . $uniqueName;
             }
@@ -369,7 +391,7 @@ switch ($action) {
         if ($type === 'cut') {
             // Di chuyển file/folder
             purge_thumbnails($srcPath);
-            if (rename($srcPath, $destPath)) {
+            if (@rename($srcPath, $destPath)) {
                 media_move_uploads($srcPath, $destPath);
                 echo json_encode(['status' => 'success']);
             } else {
@@ -378,7 +400,8 @@ switch ($action) {
         } else {
             // Copy đệ quy với tên mới đã được đổi
             if (copy_recursive($srcPath, $destPath)) {
-                media_move_uploads($srcPath, $destPath, true);
+                // Bản sao là của người vừa sao chép
+                media_record_uploads(media_files(realpath($destPath)), current_fm_user());
                 echo json_encode(['status' => 'success']);
             } else {
                 echo json_encode(['status' => 'error', 'message' => 'Không thể sao chép.']);
@@ -394,8 +417,13 @@ switch ($action) {
         
         $oldFilePath = $base . '/' . $oldName;
 
-        if (!file_exists($oldFilePath)) {
+        if (!$base || $oldName === '' || basename($oldName) === '.' || !file_exists($oldFilePath)) {
             echo json_encode(['status' => 'error', 'message' => 'File hoặc thư mục cũ không tồn tại.']);
+            break;
+        }
+
+        if (!fm_can('edit', $oldFilePath)) {
+            echo json_encode(['status' => 'error', 'message' => NOT_OWNER]);
             break;
         }
 
@@ -421,10 +449,22 @@ switch ($action) {
             }
         }
 
-        if ($oldName && $newName) purge_thumbnails($oldFilePath);
+        if (!is_valid_name($newName)) {
+            echo json_encode(['status' => 'error', 'message' => INVALID_NAME]);
+            break;
+        }
 
-        if ($oldName && $newName && rename($oldFilePath, $base . '/' . $newName)) {
-            media_move_uploads($oldFilePath, $base . '/' . $newName);
+        // Không đè lên file có sẵn. Chỉ đổi chữ hoa / thường thì trên Windows vẫn là file đó, cho đổi
+        $newFilePath = $base . '/' . $newName;
+        if (file_exists($newFilePath) && realpath($newFilePath) !== realpath($oldFilePath)) {
+            echo json_encode(['status' => 'error', 'message' => "Đã có \"{$newName}\" trong thư mục này, hãy chọn tên khác."]);
+            break;
+        }
+
+        purge_thumbnails($oldFilePath);
+
+        if (@rename($oldFilePath, $newFilePath)) {
+            media_move_uploads($oldFilePath, $newFilePath);
             echo json_encode(['status' => 'success']);
         } else {
             echo json_encode(['status' => 'error', 'message' => 'Đổi tên thất bại.']);
@@ -434,9 +474,11 @@ switch ($action) {
     // 7. Xóa File / Folder: chuyển vào thùng rác
     case 'delete':
         $name = sanitize_path($_POST['name'] ?? '');
-        $target = get_real_path($path) . '/' . $name;
-        
-        if ($name && basename($name) !== '.' && trash_put($target, current_fm_user())) {
+        $base = get_real_path($path);
+
+        if ($base && $name && file_exists($base . '/' . $name) && !fm_can('delete', $base . '/' . $name)) {
+            echo json_encode(['status' => 'error', 'message' => NOT_OWNER]);
+        } elseif ($base && $name && basename($name) !== '.' && trash_put($base . '/' . $name, current_fm_user())) {
             echo json_encode(['status' => 'success']);
         } else {
             echo json_encode(['status' => 'error', 'message' => 'Xóa thất bại.']);

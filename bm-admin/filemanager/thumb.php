@@ -36,7 +36,7 @@ if (isset($_GET['trash'])) {
 $relPath = is_string($_GET['f'] ?? null) ? sanitize_path($_GET['f']) : '';
 $source = get_real_path($relPath);
 
-if ($relPath === '' || !is_file($source)) {
+if ($relPath === '' || !$source || !is_file($source)) {
     http_response_code(404);
     exit;
 }
@@ -46,7 +46,7 @@ $thumb = get_thumbnail($source);
 if (!$thumb) {
     // Không tạo được thumbnail -> dùng ảnh gốc
     header('Cache-Control: no-store');
-    header('Location: ' . BASE_URL . '/' . implode('/', array_map('rawurlencode', explode('/', $relPath))));
+    header('Location: ' . file_url($relPath));
     exit;
 }
 

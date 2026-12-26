@@ -74,12 +74,11 @@ const usageList = (places) => {
 export const deleteItems = (names) => {
     if (!names.length) return;
 
-    const folder = state.currentPath === 'root' ? '' : state.currentPath.replace(/^root\/?/, '');
     const elements = [...helpers.getItems()];
     const files = names.map(name => {
         const item = elements.find(node => node.dataset.rawName === name);
         const isFolder = item?.classList.contains('is-folder');
-        return { name, item, isFolder, path: (folder ? `${folder}/` : '') + name + (isFolder ? '/' : '') };
+        return { name, item, isFolder, path: helpers.itemPath(name) + (isFolder ? '/' : '') };
     });
 
     const rows = files.map(file => {
@@ -136,6 +135,38 @@ export const deleteItems = (names) => {
     }).catch(() => files.forEach(file => { file.usage.textContent = t('usage_error'); }));
 };
 
+/**
+ * Đổi tên hoặc di chuyển làm đường dẫn file thay đổi. Có nơi đang dùng thì hỏi lại, không thì làm luôn.
+ * type: 'rename' | 'move'
+ */
+export const confirmIfUsed = async (paths, type, action) => {
+    let usage = null;
+    try { usage = await fetchUsage(paths); } catch (e) { /* báo trong hộp thoại */ }
+
+    const used = usage ? paths.filter(path => usage[path]?.length) : [];
+    if (usage && !used.length) return action();
+
+    confirmModal({
+        title: t(type),
+        body: [
+            el('p', 'bm-confirm__warning', t(usage ? 'path_warning' : 'usage_error')),
+            ...used.map(path => {
+                const info = el('div', 'bm-confirm__info');
+                info.append(
+                    el('strong', '', path.replace(/\/$/, '').split('/').pop()),
+                    el('div', 'bm-confirm__label', t('usage_title', { count: usage[path].length })),
+                    usageList(usage[path])
+                );
+                const row = el('div', 'bm-confirm__file');
+                row.append(info);
+                return row;
+            })
+        ],
+        ok: t('path_continue'),
+        action
+    });
+};
+
 /* --------------------------------------------------------- Thùng rác */
 
 export const updateTrashCount = (count) => {
@@ -184,7 +215,8 @@ const trashRow = (item) => {
         renderItems(state.currentPath);
     });
     remove.addEventListener('click', () => confirmForever(item.id, t('confirm_forever', { name: item.name })));
-    actions.append(restore, remove);
+    actions.append(restore);
+    if (window.bm_vars.can.purge) actions.append(remove);
 
     row.append(thumb, info, actions);
     return row;
@@ -209,7 +241,8 @@ const loadTrash = async () => {
     modal.querySelector('.bm-trash__list').replaceChildren(...(items.length
         ? items.map(trashRow)
         : [el('p', 'bm-trash__empty', result.status === 'success' ? t('trash_empty') : result.message)]));
-    modal.querySelector('.btn-empty-trash').hidden = !items.length;
+    const emptyButton = modal.querySelector('.btn-empty-trash'); // chỉ quản trị viên có
+    if (emptyButton) emptyButton.hidden = !items.length;
     if (result.status === 'success') updateTrashCount(items.length);
 };
 
@@ -231,5 +264,5 @@ export const initTrash = () => {
         loadTrash();
     });
     trashEl.querySelector('.btn-trash-close').addEventListener('click', () => window.BMLib.modal('modalTrash', 'hide'));
-    trashEl.querySelector('.btn-empty-trash').addEventListener('click', () => confirmForever('all', t('confirm_empty_trash')));
+    trashEl.querySelector('.btn-empty-trash')?.addEventListener('click', () => confirmForever('all', t('confirm_empty_trash')));
 };

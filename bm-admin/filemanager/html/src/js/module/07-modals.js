@@ -1,7 +1,8 @@
-import { state, config, mockData } from './01-config.js';
+import { state } from './01-config.js';
 import { helpers } from './02-helpers.js';
 import { renderItems } from './06-render.js';
-import { deleteItems } from './10-trash.js';
+import { confirmIfUsed, deleteItems } from './10-trash.js';
+import { checkFileSize, uploadFile } from './11-quick-upload.js';
 
 export const modals = {
     // Cập nhật trong file 07-modals.js của bạn
@@ -11,7 +12,8 @@ export const modals = {
         if (!titleEl || !bodyEl) return;
 
         titleEl.textContent = name;
-        bodyEl.innerHTML = 'Đang tải nội dung...';
+        name = helpers.escapeHtml(name);
+        url = helpers.escapeHtml(url);
 
         if (type === 'image') {
             // Thêm style="display: none;" cho thẻ img gốc để không bị nhân đôi hình
@@ -83,11 +85,6 @@ export const modals = {
     },
 
     deleteItem: (name) => {
-        if (window.bm_vars?.use_mock) {
-            if (mockData[state.currentPath]) mockData[state.currentPath] = mockData[state.currentPath].filter(i => i.name !== name);
-            renderItems(state.currentPath);
-            return;
-        }
         deleteItems([name]);
     },
 
@@ -146,62 +143,40 @@ export const modals = {
                     return;
                 }
 
-                // 1. Khi tạo thư mục thành công / thất bại:
+                const item = state.targetItemForRename;
+                closeModal();
+
                 if (mode === "create") {
-                    // --- XỬ LÝ TẠO THƯ MỤC ---
-                    if (window.bm_vars?.use_mock) {
-                        if (!mockData[state.currentPath]) mockData[state.currentPath] = [];
-                        mockData[state.currentPath].unshift({ type: 'folder', name: val, date: helpers.getFormattedDate() });
+                    const result = await helpers.apiRequest('create_folder', { name: val });
+                    if (result.status === 'success') {
                         renderItems(state.currentPath);
                         helpers.showToast(helpers.getTrans('toast_create_folder_success', 'Tạo thư mục thành công!'), 'success');
                     } else {
-                        const result = await helpers.apiRequest('create_folder', { name: val });
-                        if (result.status === 'success') {
-                            renderItems(state.currentPath);
-                            helpers.showToast(helpers.getTrans('toast_create_folder_success', 'Tạo thư mục thành công!'), 'success');
-                        } else {
-                            helpers.showToast(result.message || getTrans('toast_create_folder_fail', 'Tạo thư mục thất bại!'), 'error', 6000);
-                        }
+                        helpers.showToast(result.message || helpers.getTrans('toast_create_folder_fail', 'Tạo thư mục thất bại!'), 'error', 6000);
                     }
-                } else if (mode === "rename") {
-                    // --- XỬ LÝ ĐỔI TÊN ---
+                } else if (mode === "rename" && item) {
+                    const oldName = item.dataset.rawName;
+                    const isFolder = item.classList.contains('is-folder');
                     let newName = val;
-                    if (!state.targetItemForRename) return;
 
-                    const oldRawName = state.targetItemForRename.dataset.rawName;
-                    const isFolder = state.targetItemForRename.classList.contains('is-folder');
-
-                    if (!isFolder && oldRawName.includes('.')) {
-                        const oldExt = oldRawName.split('.').pop();
+                    if (!isFolder && oldName.includes('.')) {
+                        const oldExt = oldName.split('.').pop();
                         if (!newName.toLowerCase().endsWith('.' + oldExt.toLowerCase())) {
                             newName = `${newName}.${oldExt}`;
                         }
                     }
+                    if (newName === oldName) return;
 
-                    if (window.bm_vars?.use_mock) {
-                        const itemsList = mockData[state.currentPath] || [];
-                        const itemObj = itemsList.find(i => i.name === oldRawName);
-                        if (itemObj) {
-                            itemObj.name = newName;
-                            if (itemObj.type === 'folder' && mockData[oldRawName]) {
-                                mockData[newName] = mockData[oldRawName];
-                                delete mockData[oldRawName];
-                            }
-                        }
-                        renderItems(state.currentPath);
-                        helpers.showToast(helpers.getTrans('toast_rename_success', 'Đổi tên thành công!'), 'success');
-                    } else {
-                        const result = await helpers.apiRequest('rename', { oldName: oldRawName, newName });
+                    confirmIfUsed([helpers.itemPath(oldName) + (isFolder ? '/' : '')], 'rename', async () => {
+                        const result = await helpers.apiRequest('rename', { oldName, newName });
                         if (result.status === 'success') {
                             renderItems(state.currentPath);
                             helpers.showToast(helpers.getTrans('toast_rename_success', 'Đổi tên thành công!'), 'success');
                         } else {
-                            helpers.showToast(result.message || getTrans('toast_rename_fail', 'Đổi tên thất bại!'), 'error', 6000);
+                            helpers.showToast(result.message || helpers.getTrans('toast_rename_fail', 'Đổi tên thất bại!'), 'error', 6000);
                         }
-                    }
+                    });
                 }
-
-                closeModal();
             };
 
             btnOk?.addEventListener("click", handleConfirm);
@@ -273,40 +248,17 @@ export const modals = {
         }
 
         const addFilesToPending = (files) => {
-            const maxSize = window.bm_vars?.max_size_mb;
             files.forEach(file => {
-                const tooBig = maxSize && file.size > maxSize * 1024 * 1024;
+                const message = checkFileSize(file);
                 pendingFiles.push({
                     file,
                     progress: 0,
-                    state: tooBig ? 'blocked' : 'waiting',
-                    message: tooBig ? helpers.getTrans('status_too_big', 'Vượt quá {size}MB').replace('{size}', maxSize) : ''
+                    state: message ? 'blocked' : 'waiting',
+                    message
                 });
             });
             renderPendingFiles();
         };
-
-        // Gửi một file, trả về { status, message }
-        const uploadFile = (itemObj, path, onProgress) => new Promise((resolve) => {
-            const formData = new FormData();
-            formData.append('csrf_token', config.getCsrfToken());
-            formData.append('files[]', itemObj.file);
-
-            const failed = (message) => resolve({ status: 'error', message });
-            const xhr = new XMLHttpRequest();
-            xhr.upload.addEventListener("progress", (event) => event.lengthComputable && onProgress(event.loaded / event.total));
-            xhr.addEventListener("load", () => {
-                let result = null;
-                try { result = JSON.parse(xhr.responseText); } catch (e) { /* báo lỗi bên dưới */ }
-                if (result?.status) resolve(result);
-                else failed(`Lỗi máy chủ (${xhr.status})`);
-            });
-            xhr.addEventListener("error", () => failed('Lỗi kết nối máy chủ!'));
-
-            xhr.open("POST", `${window.bm_vars.api_url}?action=upload&fldr=${encodeURIComponent(path)}`, true);
-            xhr.setRequestHeader('X-CSRF-TOKEN', config.getCsrfToken());
-            xhr.send(formData);
-        });
 
         fileInput?.addEventListener("change", (e) => {
             addFilesToPending(Array.from(e.target.files || []));
@@ -343,52 +295,6 @@ export const modals = {
             btnStartUpload.disabled = true;
             if (progressTotalContainer) progressTotalContainer.style.display = "block";
 
-            if (window.bm_vars?.use_mock) {
-                let completedCount = 0;
-                filesToUpload.forEach((itemObj) => {
-                    itemObj.state = 'uploading';
-                    renderPendingFiles();
-
-                    let currentProgress = 0;
-                    const interval = setInterval(() => {
-                        currentProgress += Math.floor(Math.random() * 15) + 5;
-                        if (currentProgress >= 100) {
-                            currentProgress = 100;
-                            clearInterval(interval);
-                            itemObj.progress = 100;
-                            itemObj.state = 'done';
-                            completedCount++;
-
-                            const ext = itemObj.file.name.split('.').pop().toLowerCase();
-                            if (!mockData[state.currentPath]) mockData[state.currentPath] = [];
-                            mockData[state.currentPath].unshift({
-                                type: 'file',
-                                fileType: helpers.detectFileType(ext),
-                                name: itemObj.file.name.replace(/\.[^/.]+$/, ""),
-                                ext: ext,
-                                size: (itemObj.file.size / 1024).toFixed(0) + " KB",
-                                date: helpers.getFormattedDate(),
-                                url: URL.createObjectURL(itemObj.file)
-                            });
-
-                            renderItems(state.currentPath);
-
-                            if (completedCount === filesToUpload.length) {
-                                isUploading = false;
-                                btnStartUpload.disabled = false;
-                                helpers.showToast(helpers.getTrans('toast_upload_all_success', "Tất cả file đã tải lên thành công!"), 'success', 2500);
-                            }
-                        } else {
-                            itemObj.progress = currentProgress;
-                        }
-
-                        renderPendingFiles();
-                        updateOverallProgress();
-                    }, 200);
-                });
-                return;
-            }
-
             // Gửi lần lượt từng file: không vướng giới hạn số file và tổng dung lượng một lần gửi của PHP,
             // và mỗi file có kết quả riêng
             const path = state.currentPath;
@@ -411,7 +317,7 @@ export const modals = {
                 itemObj.state = 'uploading';
                 updateRow(itemObj);
 
-                const result = await uploadFile(itemObj, path, (ratio) => {
+                const result = await uploadFile(itemObj.file, path, (ratio) => {
                     itemObj.progress = Math.round(ratio * 100);
                     updateRow(itemObj);
                     showTotal(sentSize + itemObj.file.size * ratio);
@@ -451,7 +357,6 @@ export const modals = {
             const bmUrlInput = document.getElementById("bmUrlInput");
             const fileUrl = bmUrlInput?.value.trim();
             if (!fileUrl) return helpers.showToast(helpers.getTrans('toast_url_empty', "Vui lòng nhập đường dẫn URL hợp lệ!"), "warning");
-            if (window.bm_vars?.use_mock) return helpers.showToast(helpers.getTrans('toast_url_mock_unsupported', "Chức năng tải từ URL chưa hỗ trợ ở chế độ MOCK!"));
 
             const result = await helpers.apiRequest('upload_url', { url: fileUrl });
             if (result.status === 'success') {
@@ -462,13 +367,6 @@ export const modals = {
                 helpers.showToast(result.message || helpers.getTrans('toast_url_fail', "Không thể tải tệp từ URL!"), 'error', 6000);
             }
         });
-
-        function updateOverallProgress() {
-            if (pendingFiles.length === 0) return;
-            const avgProgress = Math.round(pendingFiles.reduce((acc, item) => acc + item.progress, 0) / pendingFiles.length);
-            if (totalProgressBar) totalProgressBar.style.width = `${avgProgress}%`;
-            if (totalPercentText) totalPercentText.textContent = `${avgProgress}%`;
-        }
     },
 
     initLanguageModal: () => {

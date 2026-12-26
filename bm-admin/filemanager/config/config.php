@@ -12,7 +12,8 @@ if (!defined('BM_MEDIA_ACCESS')) {
 # ==================================================
 date_default_timezone_set('Asia/Ho_Chi_Minh');
 
-define('DEBUG', true); 
+// ⚠️ true: hiện lỗi PHP và BỎ QUA ĐĂNG NHẬP, ai có địa chỉ cũng xóa được file. Chỉ bật tạm trên máy của mình
+define('DEBUG', false);
 if (DEBUG) {
     error_reporting(E_ALL);
     ini_set('display_errors', 1);
@@ -36,7 +37,19 @@ define('THUMB_SIZE', 300); // Cạnh dài nhất của thumbnail (px)
 # ==================================================
 # BẢO MẬT & PHÂN QUYỀN (Upload & Security Settings)
 # ==================================================
-define('SECRET_KEY', 'abcdefghijklmnopqrstuvwxyz0123456789');
+/**
+ * Khóa kiểm tra cookie đăng nhập, tính từ APP_KEY trong .env nên mỗi website một khóa riêng.
+ * Phải tính giống BmAuth::rfmSecretKey(). Thiếu APP_KEY thì không cookie nào hợp lệ.
+ */
+function fm_secret_key() {
+    $env = (string) @file_get_contents(dirname(__DIR__, 3) . '/.env');
+    $appKey = preg_match('/^APP_KEY=(.*)$/m', $env, $match) ? trim($match[1], " \t\r\"'") : '';
+    return $appKey === '' ? bin2hex(random_bytes(32)) : hash_hmac('sha256', 'bm-filemanager', $appKey);
+}
+define('SECRET_KEY', fm_secret_key());
+// Quyền xem / thêm / sửa / xóa lấy từ trang phân quyền, mục media.
+// Riêng các vai trò này chỉ sửa, xóa được file do chính mình tải lên
+define('OWN_FILES_ROLES', ['author', 'contributor']);
 define('MAX_SIZE_UPLOAD', 10); // MB
 define('DIR_PERMISSION', 0755);
 define('FILE_PERMISSION', 0644);
@@ -73,6 +86,14 @@ define('ALLOWED_EXTENSIONS', [
 
     // 🎬 Video
     'mp4', 'm4v', 'mov', 'wmv', 'avi', 'mpg', 'ogv', '3gp', '3g2'
+]);
+
+// Loại file để lọc trong giao diện (tham số type, nút Lọc)
+define('FILE_TYPES', [
+    'image' => ['jpg', 'jpeg', 'png', 'gif', 'ico', 'webp', 'avif', 'svg'],
+    'text'  => ['pdf', 'doc', 'docx', 'ppt', 'pptx', 'pps', 'ppsx', 'xls', 'xlsx', 'odt', 'key'],
+    'video' => ['mp4', 'm4v', 'mov', 'wmv', 'avi', 'mpg', 'ogv', '3gp', '3g2'],
+    'audio' => ['mp3', 'm4a', 'ogg', 'oga', 'wav', 'wma'],
 ]);
 
 // Whitelist Mime-Type tương ứng với từng Extension được phép

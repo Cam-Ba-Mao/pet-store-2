@@ -7,6 +7,7 @@ if (!defined('LARAVEL_START')) {
 }
 
 use BmAdmin\Core\Controllers\BaseController;
+use BmAdmin\Core\Services\BmAuth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use BmAdmin\Modules\User\Models\BmRole;
@@ -122,6 +123,7 @@ class UserPermissionController extends BaseController
         if (!empty($data)) {
             DB::table('bm_permissions')->insert($data);
         }
+        BmAuth::expireCookieRFM();
 
         return redirect()->back()->with('success', 'Cập nhật phân quyền thành công!');
     }

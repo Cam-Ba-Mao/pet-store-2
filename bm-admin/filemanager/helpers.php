@@ -29,7 +29,7 @@ function sanitize_path($path) {
     if ($path === 'root' || empty($path)) {
         return '';
     }
-    $path = preg_replace('/^root\/?/', '', $path);
+    $path = preg_replace('/^root(\/|$)/', '', $path);
 
     // Xóa tất cả các đoạn có chứa .. bằng vòng lặp hoặc regex chuẩn
     do {
@@ -39,25 +39,34 @@ function sanitize_path($path) {
     return trim($path, '/\\');
 }
 
-// Lấy đường dẫn vật lý tuyệt đối an toàn trên ổ đĩa
+// Tên file / thư mục người dùng đặt: không có ký tự đặc biệt của ổ đĩa và HTML, không bắt đầu bằng dấu chấm
+function is_valid_name($name) {
+    return (bool) preg_match('/^[^.\/\\\\<>:"|?*\x00-\x1f][^\/\\\\<>:"|?*\x00-\x1f]*(?<![. ])$/', $name);
+}
+
+// Địa chỉ của file trong uploads/. Mã hóa các ký tự làm trình duyệt hiểu sai địa chỉ
+function file_url($relPath) {
+    return BASE_URL . '/' . strtr(ltrim($relPath, '/'), ['%' => '%25', '#' => '%23', '?' => '%3F']);
+}
+
+// Lấy đường dẫn vật lý tuyệt đối an toàn trên ổ đĩa. Trả về null nếu không tồn tại hoặc nằm ngoài UPLOAD_DIR
 function get_real_path($path, $create = false) {
     $cleanPath = sanitize_path($path);
     $targetPath = UPLOAD_DIR . ($cleanPath ? '/' . $cleanPath : '');
 
     if ($create && !file_exists($targetPath)) {
-        mkdir($targetPath, DIR_PERMISSION, true);
+        @mkdir($targetPath, DIR_PERMISSION, true);
     }
 
     $realTarget = realpath($targetPath);
     $realUploadDir = realpath(UPLOAD_DIR);
 
-    // Nếu đường dẫn hợp lệ, kiểm tra xem nó có nằm bên trong UPLOAD_DIR không
-    if ($realTarget !== false && strpos($realTarget, $realUploadDir) === 0) {
-        return $realTarget;
-    }
+    return $realTarget !== false && is_inside($realTarget, $realUploadDir) ? $realTarget : null;
+}
 
-    // Nếu vượt ranh giới UPLOAD_DIR -> Trả về UPLOAD_DIR gốc
-    return $realUploadDir;
+// $path có phải chính là thư mục $dir hoặc nằm trong đó không (cả hai đã qua realpath)
+function is_inside($path, $dir) {
+    return $path === $dir || strpos($path, rtrim($dir, '/\\') . DIRECTORY_SEPARATOR) === 0;
 }
 
 // Chặn upload các đuôi file nguy hiểm (Thực thi mã độc RCE)
@@ -181,7 +190,7 @@ function scan_directory($subpath = '') {
     $cleanPath = sanitize_path($subpath);
     $targetDir = get_real_path($cleanPath);
     
-    if (!is_dir($targetDir)) return [];
+    if (!$targetDir || !is_dir($targetDir)) return [];
 
     $items = [];
     $files = array_diff(scandir($targetDir), ['.', '..']);
@@ -193,12 +202,14 @@ function scan_directory($subpath = '') {
         $fullPath = $targetDir . '/' . $file;
         $isDir = is_dir($fullPath);
         $ext = strtolower(pathinfo($file, PATHINFO_EXTENSION));
+        $bytes = $isDir ? 0 : (int) filesize($fullPath);
+        $time = (int) filemtime($fullPath);
 
         // Phân loại kiểu file hiển thị UI
         $fileType = 'file';
         if ($isDir) {
             $fileType = 'folder';
-        } elseif (in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif', 'svg'])) {
+        } elseif (in_array($ext, FILE_TYPES['image'], true)) {
             $fileType = 'image';
         } elseif ($ext === 'pdf') {
             $fileType = 'pdf';
@@ -208,23 +219,47 @@ function scan_directory($subpath = '') {
             $fileType = 'audio';
         }
 
-        // Tạo URL tuyệt đối không bị dính chữ /root/
-        $relUrlPath = ($cleanPath ? $cleanPath . '/' : '') . $file;
-        $fileUrl = $isDir ? '' : BASE_URL . '/' . ltrim($relUrlPath, '/');
 
         $items[] = [
             'type'     => $isDir ? 'folder' : 'file',
             'fileType' => $fileType,
             'name'     => $file,
             'ext'      => $ext,
-            'size'     => $isDir ? '-' : format_bytes(filesize($fullPath)),
+            'bytes'    => $bytes,
+            'time'     => $time,
+            'size'     => $isDir ? '-' : format_bytes($bytes),
             'dim'      => '-', // Được điền sau khi phân trang (add_image_details)
-            'date'     => date('y-m-d', filemtime($fullPath)),
-            'url'      => $fileUrl,
+            'date'     => date('y-m-d', $time),
+            'url'      => $isDir ? '' : file_url(($cleanPath ? $cleanPath . '/' : '') . $file),
             'ver'      => $isDir ? '' : thumb_version($fullPath) // Dùng để hiển thị đúng bản mới nhất
         ];
     }
     return $items;
+}
+
+// Lọc theo loại file (luôn giữ thư mục để còn bấm vào duyệt) và theo tên
+function filter_items($items, $types, $keyword) {
+    $types = array_filter($types, fn ($type) => isset(FILE_TYPES[$type]));
+    return array_values(array_filter($items, function ($item) use ($types, $keyword) {
+        if ($keyword !== '' && mb_stripos($item['name'], $keyword) === false) return false;
+        if ($item['type'] === 'folder') return true;
+        foreach ($types as $type) {
+            if (!in_array($item['ext'], FILE_TYPES[$type], true)) return false;
+        }
+        return true;
+    }));
+}
+
+// Sắp xếp cả thư mục, thư mục con luôn đứng trước file. Giống nhau thì xếp theo tên
+function sort_items(&$items, $field, $descending) {
+    $keys = ['date' => 'time', 'size' => 'bytes', 'fileType' => 'ext'];
+    $key = $keys[$field] ?? null;
+    usort($items, function ($a, $b) use ($key, $descending) {
+        if ($a['type'] !== $b['type']) return $a['type'] === 'folder' ? -1 : 1;
+        $byName = strnatcasecmp($a['name'], $b['name']);
+        $result = $key ? $a[$key] <=> $b[$key] : $byName;
+        return ($descending ? -$result : $result) ?: $byName;
+    });
 }
 
 /**
@@ -378,10 +413,11 @@ function copy_recursive($src, $dst) {
     if (is_dir($src)) {
         @mkdir($dst, DIR_PERMISSION, true);
         $files = array_diff(scandir($src), ['.', '..']);
+        $copied = is_dir($dst);
         foreach ($files as $file) {
-            copy_recursive("$src/$file", "$dst/$file");
+            $copied = copy_recursive("$src/$file", "$dst/$file") && $copied;
         }
-        return true;
+        return $copied;
     } elseif (file_exists($src)) {
         $copied = copy($src, $dst);
         if ($copied) {

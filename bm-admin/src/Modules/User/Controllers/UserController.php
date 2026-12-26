@@ -7,6 +7,7 @@ if (!defined('LARAVEL_START')) {
 }
 
 use BmAdmin\Core\Controllers\BaseController;
+use BmAdmin\Core\Services\BmAuth;
 use Illuminate\Http\Request;
 use BmAdmin\Modules\User\Models\BmUser;
 use BmAdmin\Modules\User\Models\BmRole;
@@ -48,6 +49,7 @@ class UserController extends BaseController
                     BmUser::where('id', $id)->update(['role_key' => $request->new_role]);
                     $notification = 'Đã cập nhập quyền người dùng thành công';
                 }
+                BmAuth::expireCookieRFM();
                 return redirect(admin_url(TAXONOMY))->with('success', $notification);
             } else {
                 return redirect(admin_url(TAXONOMY))->with('error', 'Vui lòng chọn ít nhất một mục để thực hiện thao tác');
@@ -181,6 +183,7 @@ class UserController extends BaseController
             $user->user_pass = Hash::make($request->user_pass);
         }
 
+        if ($user->isDirty('role_key')) BmAuth::expireCookieRFM();
         $user->save();
         return redirect(admin_url('user', 'index'))->with('success', 'Thông tin người dùng đã được cập nhật thành công.');
     }
@@ -194,6 +197,7 @@ class UserController extends BaseController
         }
         
         $user->delete();
+        BmAuth::expireCookieRFM();
         return redirect(admin_url('user', 'index'))->with('success', 'Người dùng đã được xóa thành công.');
     }
 
@@ -201,6 +205,7 @@ class UserController extends BaseController
         $user = BmUser::findOrFail($id);
         $user->user_status = $user->user_status === 'active' ? 'suspended' : 'active';
         $user->save();
+        BmAuth::expireCookieRFM();
         
         $status = $user->user_status === 'active' ? 'kích hoạt' : 'đình chỉ';
         return redirect(admin_url('user', 'index'))->with('success', "Người dùng đã được {$status} thành công.");
@@ -232,6 +237,7 @@ class UserController extends BaseController
                             return redirect(admin_url(TAXONOMY))->with('error', 'Hành động không hợp lệ');
                     }
                 }
+                BmAuth::expireCookieRFM();
                 return redirect(admin_url(TAXONOMY))->with('success', $notification);
             } else {
                 return redirect(admin_url(TAXONOMY))->with('error', 'Vui lòng chọn ít nhất một mục để thực hiện thao tác');

@@ -1166,6 +1166,100 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 /* ===================================================
+   KÉO THẢ TẢI LÊN NHANH
+   =================================================== */
+.bm-drop-overlay,
+.bm-quick {
+	&[hidden],
+	[hidden] {
+		display: none;
+	}
+}
+
+.bm-drop-overlay {
+	position: fixed;
+	inset: 8px;
+	z-index: 90;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 12px;
+	border: 3px dashed #3858e9;
+	border-radius: 8px;
+	background: rgba(255, 255, 255, .88);
+	color: #3858e9;
+	font-size: 18px;
+	font-weight: 600;
+	text-align: center;
+	pointer-events: none;
+
+	i {
+		font-size: 48px;
+	}
+}
+
+.bm-quick {
+	position: fixed;
+	right: 20px;
+	bottom: 20px;
+	z-index: 90;
+	width: 340px;
+	max-width: calc(100vw - 40px);
+	padding: 12px 14px;
+	border-radius: 6px;
+	background: #ffffff;
+	box-shadow: 0 4px 20px rgba(0, 0, 0, .25);
+
+	&__head {
+		display: flex;
+		justify-content: space-between;
+		gap: 10px;
+	}
+
+	&__title {
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+
+	&__close {
+		border: none;
+		background: none;
+	}
+
+	&__bar {
+		height: 5px;
+		margin-top: 8px;
+		overflow: hidden;
+		border-radius: 4px;
+		background: #eeeeee;
+
+		div {
+			width: 0;
+			height: 100%;
+			background: #3858e9;
+			transition: width .15s ease;
+		}
+	}
+
+	&__errors {
+		max-height: 160px;
+		margin: 0;
+		padding: 0;
+		overflow-y: auto;
+		list-style: none;
+		font-size: 13px;
+		color: #b02a37;
+
+		li {
+			margin-top: 8px;
+			word-break: break-word;
+		}
+	}
+}
+
+/* ===================================================
    MODAL UPLOAD (GIAO DIỆN THEO HÌNH MẪU)
    =================================================== */
 .bm-upload-modal {

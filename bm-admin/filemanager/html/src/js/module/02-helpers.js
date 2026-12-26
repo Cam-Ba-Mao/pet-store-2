@@ -1,4 +1,4 @@
-import { config, state, fileTypeMap, mockData } from './01-config.js';
+import { config, state } from './01-config.js';
 import { renderItems } from './06-render.js';
 
 export const helpers = {
@@ -12,11 +12,6 @@ export const helpers = {
         if (window.BMLib?.toast) {
             window.BMLib.toast({ type, title, duration, showProgress: true });
         }
-    },
-
-    getFormattedDate: () => {
-        const d = new Date();
-        return `${String(d.getFullYear()).slice(-2)}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     },
 
     apiRequest: async (action, data = {}, params = {}) => {
@@ -41,13 +36,14 @@ export const helpers = {
 
     getItems: (selector = ".bm-item:not(.is-back-btn)") => document.querySelectorAll(selector),
 
-    detectFileType: (ext) => {
-        ext = (ext || '').toLowerCase();
-        for (const [type, exts] of Object.entries(fileTypeMap)) {
-            if (exts.includes(ext)) return type;
-        }
-        return 'file';
-    },
+    // Tên file có thể chứa ký tự HTML
+    escapeHtml: (text) => String(text ?? '').replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`),
+
+    // Thư mục đang mở, tính từ uploads/. Thư mục gốc là chuỗi rỗng
+    currentFolder: () => (state.currentPath || '').replace(/^root(\/|$)/, ''),
+
+    // Đường dẫn của một mục trong thư mục đang mở
+    itemPath: (name) => [helpers.currentFolder(), name].filter(Boolean).join('/'),
 
     navigateToFolder: (folderPath) => {
         state.currentPath = folderPath || 'root';
@@ -61,35 +57,15 @@ export const helpers = {
 
         window.history.pushState({ path: state.currentPath }, '', url.toString());
 
-        state.currentPage = 1;
-        state.hasMore = true;
-        renderItems(state.currentPath, 1, false);
-    },
+        // Từ khóa chỉ áp dụng cho thư mục vừa tìm
+        state.keyword = '';
+        const searchInput = document.querySelector('.bm-search-input');
+        if (searchInput) searchInput.value = '';
 
-    parseSizeToBytes: (sizeStr) => {
-        if (!sizeStr || sizeStr === '-' || sizeStr === '0') return 0;
-        const [valStr, unit] = sizeStr.trim().split(/\s+/);
-        const val = parseFloat(valStr) || 0;
-        const units = { KB: 1024, MB: 1024 ** 2, GB: 1024 ** 3, TB: 1024 ** 4 };
-        return val * (units[unit?.toUpperCase()] || 1);
+        renderItems(state.currentPath);
     },
 
     clearCutStyle: () => {
         document.querySelectorAll(".bm-item.is-cut").forEach(el => el.classList.remove("is-cut"));
-    },
-
-    getUniqueName: (path, originalName) => {
-        const items = mockData[path] || [];
-        let name = originalName;
-        let counter = 1;
-        const extIndex = originalName.lastIndexOf('.');
-        const baseName = extIndex !== -1 ? originalName.substring(0, extIndex) : originalName;
-        const ext = extIndex !== -1 ? originalName.substring(extIndex) : '';
-
-        while (items.some(i => i.name === name)) {
-            name = `${baseName} (Copy ${counter})${ext}`;
-            counter++;
-        }
-        return name;
     }
 };

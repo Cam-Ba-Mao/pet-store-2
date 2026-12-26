@@ -7,6 +7,7 @@ import { renderItems } from './06-render.js';
 import { modals } from './07-modals.js';
 import { contextMenu } from './08-context-menu.js';
 import { initTrash } from './10-trash.js';
+import { initQuickUpload } from './11-quick-upload.js';
 
 export const init = () => {
     const urlParams = new URLSearchParams(window.location.search);
@@ -44,6 +45,7 @@ export const init = () => {
     modals.initLanguageModal();
     contextMenu.initContextMenu();
     initTrash();
+    initQuickUpload();
 
     // Sự kiện Infinite Scroll cho Container chính
     if (viewContainer) {
@@ -55,8 +57,7 @@ export const init = () => {
             const clientHeight = viewContainer.clientHeight;
 
             if (scrollTop + clientHeight >= scrollHeight - 150) {
-                state.currentPage++;
-                renderItems(state.currentPath, state.currentPage, true);
+                renderItems(state.currentPath, state.currentPage + 1);
             }
         });
 
@@ -231,7 +232,7 @@ export const init = () => {
     }
 
     // Tải dữ liệu ban đầu
-    renderItems(state.currentPath, 1, false);
+    renderItems(state.currentPath);
 };
 
 // Khởi chạy khi DOM đã load thành công

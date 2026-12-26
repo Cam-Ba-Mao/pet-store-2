@@ -5,7 +5,7 @@
 	require_once __DIR__ . '/helpers.php';
 	require_once __DIR__ . '/config/validate_cookie.php';
 
-	$currentUser = validate_fm_cookie();
+	validate_fm_cookie();
 	// Cho phép trang hiện tại được nhúng trong <iframe> cùng domain
 	header('X-Frame-Options: SAMEORIGIN');
 	$csrfToken = generate_csrf_token();
@@ -28,11 +28,11 @@
 		<link rel="stylesheet" href="<?php echo asset_v('./assets/css/style.min.css'); ?>" />
 		<script>
 			var bm_vars = {
-				"use_mock" : false, // Đặt true nếu muốn dùng dữ liệu demo JS, đặt false nếu muốn gọi Backend PHP thực tế
                 "api_url" : "api.php",
                 "csrf_token" : "<?php echo $csrfToken; ?>",
                 "items_per_page" : <?php echo ITEMS_PER_PAGE ?>,
-                "max_size_mb" : <?php echo MAX_SIZE_UPLOAD ?>
+                "max_size_mb" : <?php echo MAX_SIZE_UPLOAD ?>,
+                "can" : <?php echo json_encode(['create' => fm_can('create'), 'purge' => fm_can('purge')]) ?>
             };
 		</script>
 	</head>
@@ -41,14 +41,18 @@
 			<!-- Top Action Bar -->
 			<div class="bm-toolbar">
 				<div class="bm-toolbar__left">
+<?php if (fm_can('create')): ?>
 					<button class="bm-btn bm-btn__primary">
 						<i class="fa-solid fa-upload"></i> 
 						<span data-i18n="upload">Tải lên</span>
 					</button>
+<?php endif; ?>
 					<div class="bm-btn-group">
+<?php if (fm_can('create')): ?>
 						<button class="bm-btn bm-btn__icon bm-btn-create-folder" data-i18n-attr="tooltip:create_folder" tooltip="Tạo thư mục" flow="down">
 							<i class="fa-solid fa-folder-plus"></i>
 						</button>
+<?php endif; ?>
 						<button class="bm-btn bm-btn__icon" id="bm-btn-select-all" data-i18n-attr="tooltip:select_all" tooltip="Chọn tất cả" flow="down">
 							<i class="fa-solid fa-square-check"></i>
 						</button>
@@ -100,9 +104,6 @@
 								<button class="bm-btn bm-btn__icon" data-filter="image" data-i18n-attr="tooltip:filter_image" tooltip="Hình ảnh" flow="down">
 									<i class="fa-solid fa-image"></i>
 								</button>
-								<button class="bm-btn bm-btn__icon" data-filter="archive" data-i18n-attr="tooltip:filter_archive" tooltip="Lưu trữ" flow="down">
-									<i class="fa-solid fa-box-archive"></i>
-								</button>
 								<button class="bm-btn bm-btn__icon" data-filter="video" data-i18n-attr="tooltip:filter_video" tooltip="Video" flow="down">
 									<i class="fa-solid fa-film"></i>
 								</button>
@@ -151,10 +152,12 @@
 							</li>
 						</ul>
 					</div>
+<?php if (fm_can('delete')): ?>
 					<button class="bm-btn-ghost bm-btn-trash" data-i18n-attr="tooltip:trash" tooltip="Thùng rác" flow="down">
 						<i class="fa-solid fa-trash-can"></i>
 						<span class="bm-trash-count" id="bmTrashCount" hidden></span>
 					</button>
+<?php endif; ?>
 					<button class="bm-btn-ghost bm-btn-refresh" data-i18n-attr="tooltip:refresh" tooltip="Tải lại trang" flow="down">
 						<i class="fa-solid fa-rotate-right"></i>
 					</button>
@@ -269,7 +272,9 @@
 						<div class="bm-trash__list"></div>
 					</div>
 					<div class="bm-modal-footer">
+<?php if (fm_can('purge')): ?>
 						<button type="button" class="bm-btn bm-btn__danger-state btn-empty-trash" data-i18n="empty_trash" hidden>Dọn sạch thùng rác</button>
+<?php endif; ?>
 						<button type="button" class="bm-btn btn-trash-close" data-i18n="close_title">Đóng</button>
 					</div>
 				</div>
@@ -369,6 +374,19 @@
 					</div>
 				</div>
 			</div>
+		</div>
+		<!-- Kéo thả tải lên nhanh (11-quick-upload.js) -->
+		<div class="bm-drop-overlay" id="bmDropOverlay" hidden>
+			<i class="fa-solid fa-cloud-arrow-up"></i>
+			<span></span>
+		</div>
+		<div class="bm-quick" id="bmQuickUpload" hidden>
+			<div class="bm-quick__head">
+				<span class="bm-quick__title"></span>
+				<button type="button" class="bm-quick__close" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+			</div>
+			<div class="bm-quick__bar"><div></div></div>
+			<ul class="bm-quick__errors"></ul>
 		</div>
 		<!-- Custom Context Menu -->
 		<div class="bm-context-menu" id="bmContextMenu">

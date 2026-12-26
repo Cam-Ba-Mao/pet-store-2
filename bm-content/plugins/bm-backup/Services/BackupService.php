@@ -165,6 +165,10 @@ class BackupService
                     self::updateProgress($taskId, 70, 'Đang sao lưu thư mục Uploads / Media...');
                     $uploadsPath = base_path('uploads');
                     if (File::exists($uploadsPath)) self::addFolderToZip($uploadsPath, $zip, 'uploads');
+
+                    // Thùng rác và người tải lên của Media
+                    $mediaPath = storage_path('app/media');
+                    if (File::exists($mediaPath)) self::addFolderToZip($mediaPath, $zip, 'storage/app/media');
                 }
 
                 if (!empty($options['backup_files'])) {
@@ -416,7 +420,9 @@ class BackupService
             return false;
         }
 
-        $tempExtractPath = storage_path('app/backups/temp_restore_' . time());
+        $restoreId = date('YmdHis') . '_' . bin2hex(random_bytes(4));
+        $tempExtractPath = storage_path('app/backups/temp_restore_' . $restoreId);
+        $folders = [];
 
         try {
             self::updateProgress($taskId, 20, 'Đang giải nén tập tin sao lưu...');
@@ -425,66 +431,188 @@ class BackupService
                 return false;
             }
 
-            $zip->extractTo($tempExtractPath);
+            $extracted = $zip->extractTo($tempExtractPath);
             $zip->close();
-
-            // Restore SQL
-            $sqlFile = $tempExtractPath . '/database.sql';
-            if (File::exists($sqlFile)) {
-                self::updateProgress($taskId, 45, 'Đang khôi phục Cơ sở dữ liệu (Database)...');
-                DB::statement("SET FOREIGN_KEY_CHECKS=0;");
-
-                $handle = fopen($sqlFile, "r");
-                if ($handle) {
-                    $query = '';
-                    while (($line = fgets($handle)) !== false) {
-                        $trimmedLine = trim($line);
-                        if (empty($trimmedLine) || str_starts_with($trimmedLine, '--') || str_starts_with($trimmedLine, '/*')) {
-                            continue;
-                        }
-                        $query .= $line;
-                        if (str_ends_with($trimmedLine, ';')) {
-                            DB::unprepared($query);
-                            $query = '';
-                        }
-                    }
-                    fclose($handle);
-                }
-                DB::statement("SET FOREIGN_KEY_CHECKS=1;");
+            if (!$extracted) {
+                throw new \Exception('Không giải nén được trọn vẹn file sao lưu.');
             }
 
-            // Restore folders
-            self::updateProgress($taskId, 75, 'Đang khôi phục tập tin giao diện, media & mã nguồn...');
+            // Bản sao lưu toàn bộ để mã nguồn trong full_source/, bản từng phần để ngay ở gốc
+            $sourceRoot = $tempExtractPath;
+            if (File::isDirectory($tempExtractPath . '/full_source')) {
+                $sourceRoot .= '/full_source';
+            }
+
             $directories = [
                 'bm-content/themes'  => base_path('bm-content/themes'),
                 'uploads'            => base_path('uploads'),
+                'storage/app/media'  => storage_path('app/media'),
                 'bootstrap'          => base_path('bootstrap'),
                 'bm-admin'           => base_path('bm-admin'),
                 'bm-content/plugins' => base_path('bm-content/plugins'),
             ];
 
             foreach ($directories as $subFolder => $destination) {
-                $extractedFolder = $tempExtractPath . '/' . $subFolder;
-                if (File::exists($extractedFolder)) {
-                    if (File::exists($destination)) {
-                        File::deleteDirectory($destination);
-                    }
-                    File::copyDirectory($extractedFolder, $destination);
+                if (File::isDirectory($sourceRoot . '/' . $subFolder)) {
+                    // Thư mục đích là liên kết thì thay ở nơi nó trỏ tới, giữ nguyên liên kết
+                    $target = realpath($destination) ?: $destination;
+                    $folders[] = [
+                        'source'  => $sourceRoot . '/' . $subFolder,
+                        'target'  => $target,
+                        'new'     => $target . '.restore_new_' . $restoreId,
+                        'old'     => $target . '.restore_old_' . $restoreId,
+                        'swapped' => false,
+                    ];
                 }
             }
 
-            self::updateProgress($taskId, 95, 'Đang dọn dẹp bộ nhớ tạm và cache...');
+            $sqlFile = $tempExtractPath . '/database.sql';
+            if (!$folders && !File::exists($sqlFile)) {
+                throw new \Exception('File sao lưu không có dữ liệu nào để khôi phục.');
+            }
+
+            // Restore folders: chép đủ ra cạnh thư mục đích rồi mới đổi tên thay thế.
+            // Làm trước database: thư mục đang bị khóa thì dừng khi chưa có gì thay đổi.
+            self::updateProgress($taskId, 40, 'Đang chuẩn bị tập tin giao diện, media & mã nguồn...');
+            foreach ($folders as $folder) {
+                self::stageFolder($folder['source'], $folder['new']);
+            }
+
+            self::updateProgress($taskId, 60, 'Đang khôi phục tập tin giao diện, media & mã nguồn...');
+            foreach ($folders as &$folder) {
+                self::swapFolder($folder);
+            }
+            unset($folder);
+
+            // Restore SQL
+            if (File::exists($sqlFile)) {
+                self::updateProgress($taskId, 75, 'Đang khôi phục Cơ sở dữ liệu (Database)...');
+                DB::statement("SET FOREIGN_KEY_CHECKS=0;");
+
+                $handle = fopen($sqlFile, "r");
+                if ($handle) {
+                    try {
+                        $query = '';
+                        while (($line = fgets($handle)) !== false) {
+                            $trimmedLine = trim($line);
+                            if (empty($trimmedLine) || str_starts_with($trimmedLine, '--') || str_starts_with($trimmedLine, '/*')) {
+                                continue;
+                            }
+                            $query .= $line;
+                            if (str_ends_with($trimmedLine, ';')) {
+                                DB::unprepared($query);
+                                $query = '';
+                            }
+                        }
+                    } finally {
+                        // Còn mở thì Windows không cho xóa thư mục tạm
+                        fclose($handle);
+                    }
+                }
+                DB::statement("SET FOREIGN_KEY_CHECKS=1;");
+            }
+
+            // Tới đây dữ liệu đã khôi phục xong, bản cũ không cần nữa
+            $oldFolders = array_column($folders, 'old');
+            $folders = [];
+
+            try {
+                self::updateProgress($taskId, 95, 'Đang dọn dẹp bộ nhớ tạm và cache...');
+            } catch (\Exception $e) {
+                // Bấm Hủy lúc này đã muộn: vẫn dọn dẹp và báo hoàn tất
+            }
             if (function_exists('opcache_reset')) @opcache_reset();
             if (function_exists('bm_clear_all_cache')) bm_clear_all_cache();
 
-            File::deleteDirectory($tempExtractPath);
-            return true;
-        } catch (\Exception $e) {
-            Log::error('Restore Backup Error: ' . $e->getMessage());
-            if (File::exists($tempExtractPath)) {
-                File::deleteDirectory($tempExtractPath);
+            foreach ([...$oldFolders, $tempExtractPath] as $path) {
+                self::removeFolder($path);
             }
+            return true;
+        } catch (\Throwable $e) {
+            Log::error('Restore Backup Error: ' . $e->getMessage());
+            self::rollbackFolders($folders);
+            self::removeFolder($tempExtractPath);
             return false;
+        }
+    }
+
+    /**
+     * Đưa thư mục đã giải nén ra cạnh thư mục đích (đổi tên cho nhanh, khác ổ đĩa thì chép)
+     */
+    protected static function stageFolder(string $source, string $staged): void
+    {
+        File::ensureDirectoryExists(dirname($staged));
+
+        if (!self::renameFolder($source, $staged) && !File::copyDirectory($source, $staged)) {
+            throw new \Exception('Không chép được dữ liệu khôi phục tới ' . $staged);
+        }
+    }
+
+    /**
+     * Thay thư mục đích bằng bản khôi phục, bản cũ được giữ lại ở $folder['old']
+     */
+    protected static function swapFolder(array &$folder): void
+    {
+        if (File::exists($folder['target']) && !self::renameFolder($folder['target'], $folder['old'])) {
+            throw new \Exception('Không thay được thư mục ' . $folder['target'] . ' (có thể đang bị chương trình khác mở).');
+        }
+
+        $folder['swapped'] = true;
+        if (!self::renameFolder($folder['new'], $folder['target'])) {
+            throw new \Exception('Không đưa được bản khôi phục vào ' . $folder['target']);
+        }
+    }
+
+    /**
+     * Khôi phục lỗi giữa chừng: trả các thư mục cũ về chỗ và xóa bản đang chép dở
+     */
+    protected static function rollbackFolders(array $folders): void
+    {
+        foreach (array_reverse($folders) as $folder) {
+            if ($folder['swapped']) {
+                if (File::exists($folder['target'])) {
+                    self::renameFolder($folder['target'], $folder['new']);
+                }
+                if (File::exists($folder['old']) && !self::renameFolder($folder['old'], $folder['target'])) {
+                    Log::critical('Restore Backup: chưa trả lại được ' . $folder['target'] . ', dữ liệu cũ còn nguyên ở ' . $folder['old']);
+                }
+            }
+            self::removeFolder($folder['new']);
+        }
+    }
+
+    /**
+     * Đổi tên thư mục, thử lại vài lần vì trên Windows phần mềm diệt virus hay giữ file trong chốc lát
+     */
+    protected static function renameFolder(string $from, string $to): bool
+    {
+        for ($attempt = 1; $attempt <= 5; $attempt++) {
+            if (@rename($from, $to)) {
+                return true;
+            }
+            usleep(200000);
+        }
+        return false;
+    }
+
+    /**
+     * Xóa thư mục tạm, xóa không hết thì chỉ ghi log vì không ảnh hưởng kết quả khôi phục
+     */
+    protected static function removeFolder(string $path): void
+    {
+        if (!File::exists($path)) {
+            return;
+        }
+
+        try {
+            File::deleteDirectory($path);
+        } catch (\Throwable $e) {
+            // Ghi log bên dưới
+        }
+
+        clearstatcache();
+        if (File::exists($path)) {
+            Log::warning('Restore Backup: chưa xóa hết thư mục tạm ' . $path);
         }
     }
 }

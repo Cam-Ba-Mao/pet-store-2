@@ -67,15 +67,35 @@ function media_uploads_of($uploads, $path) {
     return $found;
 }
 
-/** Đổi tên, di chuyển ($keep = false) hoặc sao chép ($keep = true) thì người tải lên đi theo file */
-function media_move_uploads($from, $to, $keep = false) {
+/** Mọi file trong thư mục, hoặc chính file đó */
+function media_files($target) {
+    if (!is_dir($target)) return [$target];
+
+    $files = [];
+    foreach (array_diff(scandir($target), ['.', '..']) as $name) array_push($files, ...media_files($target . '/' . $name));
+    return $files;
+}
+
+/** File này, hoặc mọi file trong thư mục này, đều do $userId tải lên */
+function media_is_owner($target, $userId) {
+    static $uploads = null;
+    $uploads ??= media_index()['uploads'];
+
+    foreach (media_files(realpath($target)) as $file) {
+        if (($uploads[media_rel_path($file)]['id'] ?? null) !== $userId) return false;
+    }
+    return true;
+}
+
+/** Đổi tên, di chuyển thì người tải lên đi theo file */
+function media_move_uploads($from, $to) {
     $from = media_rel_path($from);
     $to = media_rel_path($to);
     if (!media_uploads_of(media_index()['uploads'], $from)) return;
 
-    media_index(function (&$index) use ($from, $to, $keep) {
+    media_index(function (&$index) use ($from, $to) {
         foreach (media_uploads_of($index['uploads'], $from) as $rest => $user) {
-            if (!$keep) unset($index['uploads'][$from . $rest]);
+            unset($index['uploads'][$from . $rest]);
             $index['uploads'][$to . $rest] = $user;
         }
     });
@@ -89,10 +109,15 @@ function trash_file($id, $item) {
     return file_exists($file) ? $file : null;
 }
 
+/** Tác giả, cộng tác viên chỉ thấy những gì chính mình đã xóa */
+function trash_visible($item) {
+    return fm_can('delete') && (!fm_own_files_only() || ($item['user']['id'] ?? null) === fm_user()['user_id']);
+}
+
 /** Tìm mục theo mã người dùng gửi lên: [mã, mục, file] */
 function trash_find($id) {
     $item = is_string($id) ? (media_index()['trash'][$id] ?? null) : null;
-    $file = $item ? trash_file($id, $item) : null;
+    $file = $item && trash_visible($item) ? trash_file($id, $item) : null;
     return $file ? [$id, $item, $file] : null;
 }
 
@@ -164,7 +189,7 @@ function trash_delete($id) {
 function trash_list() {
     $list = [];
     foreach (media_index()['trash'] as $id => $item) {
-        if (!$file = trash_file($id, $item)) continue;
+        if (!trash_visible($item) || !$file = trash_file($id, $item)) continue;
 
         $list[] = [
             'id'       => $id,
@@ -185,7 +210,7 @@ function trash_list() {
 
 function trash_count() {
     $trash = media_index()['trash'];
-    return count(array_filter(array_keys($trash), fn ($id) => trash_file($id, $trash[$id]) !== null));
+    return count(array_filter(array_keys($trash), fn ($id) => trash_visible($trash[$id]) && trash_file($id, $trash[$id]) !== null));
 }
 
 function is_image_file($file) {

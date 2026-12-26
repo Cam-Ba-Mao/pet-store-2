@@ -4,6 +4,22 @@ if (!defined('LARAVEL_START')) {
     exit('403 Forbidden');
 }
 
+if (!function_exists('local_image_path')) {
+    /** Đổi địa chỉ ảnh của website thành đường dẫn trên ổ đĩa. Không phải địa chỉ thì giữ nguyên */
+    function local_image_path($source)
+    {
+        // Không dùng FILTER_VALIDATE_URL vì nó loại tên file có dấu cách hoặc tiếng Việt
+        if (!preg_match('~^https?://~i', $source)) {
+            return $source;
+        }
+
+        $path = rawurldecode((string) parse_url($source, PHP_URL_PATH));
+        $uploadsPos = strpos($path, '/uploads/');
+
+        return base_path(ltrim($uploadsPos !== false ? substr($path, $uploadsPos) : $path, '/'));
+    }
+}
+
 /**
  * Resize image - preserve ratio of width and height.
  * @param string $sourceImage URL hoặc path cục bộ
@@ -44,24 +60,7 @@ if (!function_exists('resizeImage')) {
         $filename = $options['filename'];
         $placeholder = $options['placeholder'];
 
-        // Nếu `$sourceImage` là URL
-        if (filter_var($sourceImage, FILTER_VALIDATE_URL)) {
-            // Lấy đường dẫn từ URL
-            $parsedUrl = parse_url($sourceImage);
-            $sourcePath = $parsedUrl['path']; // Ví dụ: /trac-nghiem-demo/uploads/abc.jpg
-
-            // Tìm phần `/uploads/` trong đường dẫn
-            $uploadsPos = strpos($sourcePath, '/uploads/');
-            if ($uploadsPos !== false) {
-                $sourcePath = substr($sourcePath, $uploadsPos + 1); // Bỏ dấu `/` đầu
-            } else {
-                // return false; // Không chứa `/uploads/`, không hợp lệ
-                // fallback cho các ảnh khác trong public
-                $sourcePath = ltrim($sourcePath, '/');
-            }
-            // Tạo đường dẫn file cục bộ
-            $sourceImage = rtrim($rootPath, '/\\') . '/' . ltrim($sourcePath, '/\\');
-        }
+        $sourceImage = local_image_path($sourceImage);
 
         // Kiểm tra file tồn tại và đọc được
         if (!file_exists($sourceImage) || !is_file($sourceImage) || !is_readable($sourceImage)) {
@@ -92,10 +91,12 @@ if (!function_exists('resizeImage')) {
         }
 
         $ext = $webp ? 'webp' : $sourceInfo['extension'];
-        $finalName = $fileName . $suffix . '.' . $ext;
+        // Mã theo vị trí và phiên bản ảnh gốc: ảnh trùng tên ở thư mục khác, hoặc ảnh vừa được thay, không dùng nhầm bản cũ
+        $version = substr(md5(implode('|', [realpath($sourceImage), filemtime($sourceImage), filesize($sourceImage)])), 0, 8);
+        $finalName = $fileName . $suffix . '-' . $version . '.' . $ext;
 
         $targetPath = $rootPath . "/$uploadsDir/$finalName";
-        $targetUrl  = "$baseUrl/$uploadsDir/$finalName";
+        $targetUrl  = "$baseUrl/$uploadsDir/" . rawurlencode($finalName);
 
         // Nếu đã resize rồi
         if (file_exists($targetPath)) {
@@ -192,17 +193,13 @@ if (!function_exists('responsiveImage')) {
             return false; // hoặc trả về placeholder URL
         }
 
-        // Chuyển URL sang path cục bộ nếu cần
-        $localPath = $sourceImage;
-        if (filter_var($sourceImage, FILTER_VALIDATE_URL)) {
-            $parsedUrl = parse_url($sourceImage);
-            $path = $parsedUrl['path'] ?? '';
-            $uploadsPos = strpos($path, '/uploads/');
-            if ($uploadsPos !== false) {
-                $path = substr($path, $uploadsPos + 1);
-            }
-            $rootPath = base_path();
-            $localPath = rtrim($rootPath, '/\\') . '/' . ltrim($path, '/\\');
+        $localPath = local_image_path($sourceImage);
+
+        // SVG phóng to thu nhỏ không vỡ nên dùng thẳng ảnh gốc
+        if (strtolower(pathinfo($localPath, PATHINFO_EXTENSION)) === 'svg' && is_file($localPath)) {
+            return '<img src="' . e($sourceImage) . '" alt="' . e($opt['alt']) . '"'
+                . ($opt['class'] ? ' class="' . e($opt['class']) . '"' : '')
+                . ($opt['loading'] ? ' loading="' . e($opt['loading']) . '"' : '') . ' decoding="async">';
         }
 
         $info = @getimagesize($localPath);

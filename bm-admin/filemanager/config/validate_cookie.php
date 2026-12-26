@@ -22,7 +22,12 @@ function read_fm_cookie(): ?array
     }
 
     $userData = json_decode($payload, true);
-    return is_array($userData) && !empty($userData['exp']) && time() <= $userData['exp'] ? $userData : null;
+    if (!is_array($userData) || empty($userData['exp']) || time() > $userData['exp']) {
+        return null;
+    }
+
+    // Phân quyền hoặc tài khoản vừa thay đổi (BmAuth::expireCookieRFM): phải nhận cookie mới từ trang quản trị
+    return ($userData['iat'] ?? 0) < (int) @filemtime(MEDIA_DATA_DIR . '/permissions.stamp') ? null : $userData;
 }
 
 /**
@@ -35,35 +40,43 @@ function current_fm_user(): ?array
 }
 
 /**
- * Kiểm tra và xác thực cookie bm_rfm_access_token.
- * Nếu hợp lệ → trả về mảng userData.
- * Nếu không hợp lệ → tự động redirect về trang chủ.
+ * Người đang dùng FileManager, null nếu chưa đăng nhập. Bật DEBUG thì luôn là quản trị viên.
  */
-function validate_fm_cookie(): array
+function fm_user(): ?array
 {
-    // Nếu đang dev thì bypass luôn, trả về user mock
-    if (defined('DEBUG') && DEBUG === true) {
-        return [
-            'user_id'   => 1,
-            'user_name' => 'dev_local',
-            'user_role' => 'administrator'
-        ];
+    static $user = false;
+    if ($user === false) {
+        $user = DEBUG === true ? ['user_id' => 1, 'user_name' => 'dev_local', 'user_role' => 'administrator'] : read_fm_cookie();
     }
-    
-    $allowedRoles = ['administrator', 'editor', 'author']; // danh sách quyền được phép truy cập
+    return $user;
+}
 
-    $userData = read_fm_cookie();
-    if (!$userData) {
-        redirect_home();
-    }
+/** Vai trò này chỉ được đụng tới file của chính mình? */
+function fm_own_files_only(): bool
+{
+    return in_array(fm_user()['user_role'] ?? '', OWN_FILES_ROLES, true);
+}
 
-    // Kiểm tra quyền người dùng
-    if (empty($userData['user_role']) || !in_array($userData['user_role'], $allowedRoles, true)) {
-        redirect_home();
-    }
+/**
+ * Có quyền không: index (xem) | create (thêm) | edit (sửa) | delete (xóa) | purge (xóa hẳn khỏi thùng rác).
+ * Truyền $fullPath để kiểm tra thêm quyền trên đúng file, thư mục đó.
+ */
+function fm_can(string $action, ?string $fullPath = null): bool
+{
+    $user = fm_user();
+    if (!$user) return false;
+    if (($user['user_role'] ?? '') === 'administrator') return true;
 
-    // ✅ Hợp lệ → trả về dữ liệu user
-    return $userData;
+    return in_array($action, $user['media'] ?? [], true)
+        && ($fullPath === null || !fm_own_files_only() || media_is_owner($fullPath, $user['user_id']));
+}
+
+/**
+ * Chặn người chưa đăng nhập hoặc không có quyền xem Media.
+ */
+function validate_fm_cookie(): void
+{
+    if (!fm_can('index')) redirect_home();
 }
 
 /**
@@ -75,7 +88,7 @@ function redirect_home(): void
     if (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest' || isset($_REQUEST['action'])) {
         header('Content-Type: application/json; charset=utf-8');
         http_response_code(401);
-        echo json_encode(['status' => 'error', 'message' => 'Phiên làm việc hết hạn hoặc không đủ quyền!']);
+        echo json_encode(['status' => 'error', 'message' => 'Phiên làm việc đã hết hạn hoặc quyền vừa thay đổi, hãy tải lại trang quản trị.']);
         exit;
     }
 

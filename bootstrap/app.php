@@ -3,6 +3,11 @@ require_once __DIR__ . '/../bm-admin/src/Core/Helpers/hook_helper.php';
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Support\Env;
+
+// Apache trên Windows chạy nhiều lượt truy cập trong cùng một tiến trình, putenv() dùng chung cho tất cả
+// (kể cả website khác trong XAMPP) nên có lúc mất hoặc lẫn giá trị .env. Tắt đi, mỗi lượt giữ .env riêng
+Env::disablePutenv();
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(

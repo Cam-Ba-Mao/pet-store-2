@@ -7,6 +7,7 @@ if (!defined('LARAVEL_START')) {
 }
 
 use BmAdmin\Core\Controllers\BaseController;
+use BmAdmin\Core\Services\BmAuth;
 use BmAdmin\Modules\User\Models\BmRole;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
@@ -41,6 +42,7 @@ class UserRoleController extends BaseController
                     switch ($action) {
                         case 'delete':
                             BmRole::where('id', $id)->delete();
+                            BmAuth::expireCookieRFM();
                             $notification = 'Xóa vai trò thành công.';
                             break;
                         default:
@@ -109,6 +111,7 @@ class UserRoleController extends BaseController
         }
 
         $role->delete();
+        BmAuth::expireCookieRFM();
         return back()->with('success', 'Xóa vai trò thành công.');
     }
 }

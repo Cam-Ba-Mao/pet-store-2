@@ -6,6 +6,7 @@
 </div>
 <div class="bm-admin-content">
     {!! bm_admin_notice() !!}
+    @include('admin::components.autosave-notice', ['item' => $post])
     <form action="{{ admin_url('post', 'update', $post->id) }}" method="POST">
         @csrf
         <div id="post-body">
@@ -16,6 +17,7 @@
             <div id="post-right-content">
                 <div class="sticky">
                     {{ do_action(SCREEN_ID . '_metabox_right', isset($post) ? $post : [], isset($allPosts) ? $allPosts : []) }}
+                    @include('admin::components.revisions', ['item' => $post])
                     <div class="btn-publish">
                         <input class="bm-btn-submit" type="submit" name="form-submitted" value="{{ __('admin::global.Cập nhật') }}">
                     </div>

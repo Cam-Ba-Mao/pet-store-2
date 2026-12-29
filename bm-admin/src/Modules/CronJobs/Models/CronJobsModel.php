@@ -7,6 +7,7 @@ if (!defined('LARAVEL_START')) {
 }
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 use Carbon\Carbon;
 
 class CronJobsModel extends Model
@@ -55,20 +56,35 @@ class CronJobsModel extends Model
     }
 
     /**
-     * Phương thức thực thi Task
+     * Phương thức thực thi Task. Trả về false nếu tác vụ lỗi hoặc đang chạy ở lượt khác.
      */
-    public function execute(): void
+    public function execute(): bool
     {
-        $now = now();
-        
-        // Kích hoạt Hook
-        do_action($this->hook);
+        // Không cho hai lượt chạy cùng một tác vụ chồng lên nhau
+        $lock = Cache::lock('bm_cron_' . $this->id, 3600);
+        if (!$lock->get()) {
+            return false;
+        }
 
-        // Cập nhật lại thời gian
-        $this->update([
-            'last_run' => $now,
-            'next_run' => $now->copy()->addSeconds($this->interval_sec),
-        ]);
+        try {
+            // Hẹn lượt sau trước khi chạy, để tác vụ lỗi không lặp lại mỗi phút
+            $now = now();
+            $this->update([
+                'last_run' => $now,
+                'next_run' => $now->copy()->addSeconds($this->interval_sec),
+            ]);
+
+            do_action($this->hook);
+
+            return true;
+        } catch (\Throwable $e) {
+            // Ghi log rồi thôi, để các tác vụ sau vẫn được chạy
+            report($e);
+
+            return false;
+        } finally {
+            $lock->release();
+        }
     }
 
     /**

@@ -1,0 +1,725 @@
+<?php
+/**
+ * File cài đặt website, do plugin BM Backup tạo ra.
+ * Đặt cạnh file ZIP ở thư mục gốc của website mới rồi mở bằng trình duyệt.
+ * Viết theo cú pháp PHP 7.0 để hosting dùng PHP cũ vẫn mở được và thấy thông báo cần nâng PHP.
+ */
+$config = '%CONFIG%';
+
+const SECONDS = 6;
+define('ROOT', str_replace('\\', '/', __DIR__));
+define('WORK', ROOT . '/bm-installer-' . substr(hash('sha256', $config['code']), 0, 20));
+
+ini_set('display_errors', '0');
+error_reporting(E_ALL);
+set_error_handler(function ($level, $message, $file, $line) {
+    // Lệnh có @ thì tự kiểm tra kết quả
+    if (!(error_reporting() & $level) || in_array($level, [E_DEPRECATED, E_USER_DEPRECATED], true)) return true;
+    throw new ErrorException($message, 0, $level, $file, $line);
+});
+header('X-Robots-Tag: noindex, nofollow');
+header('Cache-Control: no-store');
+header('X-Frame-Options: DENY');
+header('Referrer-Policy: no-referrer');
+
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+    @set_time_limit(300);
+    header('Content-Type: application/json; charset=utf-8');
+    try {
+        $code = strtoupper(preg_replace('/[^0-9a-f]/i', '', input('code')));
+        if (!password_verify($code, $config['code'])) throw new RuntimeException('Mã cài đặt không đúng. Mã nằm ở trang Bộ cài website, cạnh nút tải file.');
+
+        $actions = ['check' => 'check', 'database' => 'databaseInfo', 'extract' => 'extractFiles', 'import' => 'importDatabase', 'replace' => 'replaceUrls', 'finish' => 'finish', 'clean' => 'clean'];
+        $action = input('action');
+        if (!isset($actions[$action])) throw new RuntimeException('Yêu cầu không hợp lệ.');
+        $result = $actions[$action]($config);
+    } catch (Throwable $e) {
+        http_response_code(400);
+        $result = ['error' => $e instanceof PDOException ? databaseError($e) : $e->getMessage()];
+    }
+    echo json_encode($result, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PARTIAL_OUTPUT_ON_ERROR);
+    exit;
+}
+
+function input($name)
+{
+    return isset($_POST[$name]) && is_string($_POST[$name]) ? $_POST[$name] : '';
+}
+
+function size($bytes)
+{
+    return $bytes >= 1073741824 ? round($bytes / 1073741824, 2) . ' GB' : round($bytes / 1048576, 1) . ' MB';
+}
+
+/* ---------- 1. Kiểm tra hosting ---------- */
+
+function check(array $config)
+{
+    $list = [];
+    $add = function ($status, $text) use (&$list) {
+        $list[] = ['status' => $status, 'text' => $text];
+    };
+
+    $need = intdiv($config['php'], 10000) . '.' . intdiv($config['php'] % 10000, 100);
+    $add(PHP_VERSION_ID >= $config['php'] ? 'ok' : 'fail', PHP_VERSION_ID >= $config['php']
+        ? 'PHP ' . PHP_VERSION
+        : 'Hosting đang dùng PHP ' . PHP_VERSION . ', website cần PHP ' . $need . ' trở lên. Đổi phiên bản PHP trong trang quản trị hosting rồi kiểm tra lại.');
+
+    $missing = array_values(array_filter(['zip', 'pdo_mysql', 'mbstring', 'openssl', 'curl', 'fileinfo', 'ctype', 'tokenizer', 'dom', 'session'], function ($name) {
+        return !extension_loaded($name);
+    }));
+    $add($missing ? 'fail' : 'ok', $missing ? 'Thiếu tiện ích PHP: ' . implode(', ', $missing) . '. Bật chúng trong trang quản trị hosting.' : 'Đủ các tiện ích PHP cần thiết');
+    if (!extension_loaded('gd') && !extension_loaded('imagick')) $add('warn', 'Chưa bật tiện ích gd, website sẽ không tạo được ảnh thu nhỏ');
+
+    $zip = ROOT . '/' . $config['zip'];
+    clearstatcache();
+    $found = is_file($zip) ? filesize($zip) : -1;
+    if ($found === $config['size']) $add('ok', 'File ZIP đầy đủ, ' . size($found));
+    elseif ($found < 0) $add('fail', 'Không thấy file ' . $config['zip'] . '. Đưa nó vào cùng thư mục với file cài đặt này và giữ nguyên tên.');
+    else $add('fail', 'File ZIP mới có ' . size($found) . ' trên ' . size($config['size']) . '. Hãy chờ tải lên xong, hoặc tải lại.');
+
+    $add(is_writable(ROOT) ? 'ok' : 'fail', is_writable(ROOT) ? 'Ghi được vào thư mục website' : 'Không ghi được vào thư mục ' . ROOT . '. Hãy sửa quyền của thư mục.');
+
+    $free = function_exists('disk_free_space') ? @disk_free_space(ROOT) : false;
+    if ($free && $free < $config['size'] * 3) $add('warn', 'Ổ đĩa chỉ còn ' . size($free) . ', có thể không đủ để giải nén');
+
+    if (stripos($_SERVER['SERVER_SOFTWARE'] ?? '', 'nginx') !== false) $add('warn', 'Máy chủ dùng Nginx nên không đọc .htaccess. Cần tự cấu hình để mọi địa chỉ đi qua index.php.');
+
+    $folder = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/')), '/');
+    if ($folder !== '') $add('warn', 'File này đang nằm trong thư mục con ' . $folder . '. bm-admin được thiết kế để chạy ở gốc tên miền.');
+
+    $existing = array_values(array_filter($config['top'], function ($name) {
+        return $name !== '.htaccess' && file_exists(ROOT . '/' . $name);
+    }));
+
+    $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https' || ($_SERVER['SERVER_PORT'] ?? '') === '443';
+
+    return [
+        'list' => $list,
+        'ok' => !in_array('fail', array_column($list, 'status'), true),
+        'existing' => $existing,
+        'resuming' => is_dir(WORK),
+        'url' => ($https ? 'https' : 'http') . '://' . ($_SERVER['HTTP_HOST'] ?? '') . $folder,
+        'other' => PHP_VERSION_ID >= $config['php'] ? '' : $need,
+    ];
+}
+
+/* ---------- 2. Database ---------- */
+
+function db()
+{
+    $host = trim(input('db_host')) ?: 'localhost';
+    $port = '';
+    if (preg_match('/^(.+):(\d+)$/', $host, $m)) list(, $host, $port) = $m;
+
+    $pdo = new PDO('mysql:host=' . $host . ($port ? ';port=' . $port : '') . ';dbname=' . trim(input('db_name')) . ';charset=utf8mb4', trim(input('db_user')), input('db_pass'), [
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        PDO::ATTR_TIMEOUT => 10,
+    ]);
+    // Không bật chế độ chặt để dữ liệu cũ như ngày 0000-00-00 vẫn nhập được
+    $pdo->exec("SET SESSION sql_mode = 'NO_AUTO_VALUE_ON_ZERO', time_zone = '+00:00', foreign_key_checks = 0");
+
+    return $pdo;
+}
+
+function databaseError(PDOException $e)
+{
+    $code = isset($e->errorInfo[1]) ? (int) $e->errorInfo[1] : (int) $e->getCode();
+    $messages = [
+        1044 => 'Tài khoản database này không có quyền với database đã nhập. Hãy gán tài khoản cho database trong trang quản trị hosting.',
+        1045 => 'Sai tên đăng nhập hoặc mật khẩu database.',
+        1049 => 'Không có database tên này. Hãy tạo trước trong trang quản trị hosting.',
+        2002 => 'Không kết nối được máy chủ database. Đa số hosting dùng localhost.',
+    ];
+
+    return $messages[$code] ?? 'Lỗi database: ' . mb_substr($e->getMessage(), 0, 400);
+}
+
+function databaseInfo(array $config)
+{
+    if (trim(input('db_name')) === '') throw new RuntimeException('Hãy nhập tên database.');
+
+    // Lần trước đã đồng ý và nhập dở vào đúng database này thì không hỏi lại
+    return ['tables' => is_file(databaseMark()) ? [] : existingTables(db(), $config)];
+}
+
+function databaseMark()
+{
+    return WORK . '/db-' . md5(trim(input('db_host')) . '|' . trim(input('db_name')));
+}
+
+function existingTables(PDO $pdo, array $config)
+{
+    $tables = array_map('strtolower', $pdo->query('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN));
+
+    return array_values(array_filter($config['tables'], function ($name) use ($tables) {
+        return in_array(strtolower($name), $tables, true);
+    }));
+}
+
+/* ---------- 3. Giải nén ---------- */
+
+function openZip(array $config)
+{
+    $zip = new ZipArchive();
+    if ($zip->open(ROOT . '/' . $config['zip']) !== true) throw new RuntimeException('Không mở được file ZIP. Hãy tải lên lại.');
+
+    return $zip;
+}
+
+function writeEntry(ZipArchive $zip, $name, $target)
+{
+    $stat = $zip->statName($name);
+    if (!is_dir(dirname($target)) && !@mkdir(dirname($target), 0755, true) && !is_dir(dirname($target))) {
+        throw new RuntimeException('Không tạo được thư mục ' . dirname($target));
+    }
+    $input = $zip->getStream($name);
+    $output = @fopen($target, 'wb');
+    if (!$input || !$output) throw new RuntimeException('Không ghi được file ' . $target . '. Hãy kiểm tra quyền của thư mục.');
+    $written = stream_copy_to_stream($input, $output);
+    if (!fclose($output) || $written !== $stat['size']) throw new RuntimeException('Giải nén chưa đủ file ' . $name . '. Có thể ổ đĩa đã đầy hoặc file ZIP bị hỏng.');
+    fclose($input);
+}
+
+function extractFiles(array $config)
+{
+    $zip = openZip($config);
+    $index = (int) input('index');
+
+    if ($index === 0) {
+        if (input('overwrite') !== '1' && !is_dir(WORK) && check($config)['existing']) throw new RuntimeException('Thư mục này đã có website. Hãy đánh dấu đồng ý ghi đè rồi làm lại.');
+        if (!is_dir(WORK)) mkdir(WORK, 0755);
+        file_put_contents(WORK . '/.htaccess', "<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\nDeny from all\n</IfModule>\n");
+        file_put_contents(WORK . '/index.html', '');
+    }
+
+    $until = microtime(true) + SECONDS;
+    for (; $index < $zip->numFiles && microtime(true) < $until; $index++) {
+        $name = $zip->getNameIndex($index);
+        if (strpos('/' . $name . '/', '/../') !== false || $name[0] === '/' || strpos($name, '\\') !== false) throw new RuntimeException('File ZIP có đường dẫn lạ: ' . $name);
+        // Hai file này bật website mới và khóa file cài đặt, nên để tới bước cuối
+        if ($name === '.htaccess' || $name === 'index.php') continue;
+        writeEntry($zip, $name, strpos($name, 'bm-installer/') === 0 ? WORK . '/' . substr($name, 13) : ROOT . '/' . $name);
+    }
+
+    return ['index' => $index, 'total' => $zip->numFiles, 'done' => $index >= $zip->numFiles];
+}
+
+/* ---------- 4. Nhập database ---------- */
+
+function importDatabase(array $config)
+{
+    $pdo = db();
+    $offset = (int) input('index');
+    if ($offset === 0) {
+        if (input('overwrite_db') !== '1' && !is_file(databaseMark()) && existingTables($pdo, $config)) {
+            throw new RuntimeException('Database đã có bảng trùng tên. Hãy đánh dấu đồng ý xóa các bảng đó rồi làm lại.');
+        }
+        touch(databaseMark());
+    }
+
+    $file = fopen(WORK . '/database.sql', 'rb');
+    fseek($file, $offset);
+    $warnings = [];
+    $until = microtime(true) + SECONDS;
+    while (microtime(true) < $until && ($line = fgets($file)) !== false) {
+        try {
+            runSql($pdo, rtrim($line, ";\n"));
+        } catch (PDOException $e) {
+            if (!preg_match('/^(CREATE .*VIEW|DROP VIEW)/i', $line)) throw $e;
+            $warnings[] = 'Không tạo được một view: ' . mb_substr($e->getMessage(), 0, 200);
+        }
+    }
+    $offset = ftell($file);
+
+    return ['index' => $offset, 'total' => $config['sql'], 'done' => $offset >= $config['sql'], 'warnings' => $warnings];
+}
+
+function runSql(PDO $pdo, $sql)
+{
+    try {
+        $pdo->exec($sql);
+    } catch (PDOException $e) {
+        // MySQL 8 và MariaDB có bảng so chữ riêng, đổi sang loại mà cả hai đều có
+        if (!in_array((int) ($e->errorInfo[1] ?? 0), [1273, 1253], true) || strpos($sql, 'CREATE ') !== 0) throw $e;
+        $pdo->exec(preg_replace(['/utf8mb4_(0900|uca1400)\w*/', '/utf8mb3_uca1400\w*/'], ['utf8mb4_unicode_ci', 'utf8mb3_unicode_ci'], $sql));
+    }
+}
+
+/* ---------- 5. Đổi địa chỉ website ---------- */
+
+function newUrl()
+{
+    $url = rtrim(trim(input('url')), '/');
+    if (!preg_match('#^https?://[^/\s"\'<>\\\\]+(/[^\s"\'<>\\\\]*)?$#i', $url)) throw new RuntimeException('Địa chỉ website phải có dạng https://ten-mien.com');
+
+    return $url;
+}
+
+/** Thay địa chỉ cũ trong một đoạn chữ, kể cả trong JSON, nơi dấu / được viết thành \/ */
+function swapUrl($text, array $urls, $new)
+{
+    static $pattern;
+    if (!$pattern) {
+        usort($urls, function ($a, $b) {
+            return strlen($b) - strlen($a);
+        });
+        $urls = array_map(function ($url) {
+            return str_replace('/', '\\\\?/', preg_quote($url, '~'));
+        }, $urls);
+        // Không đụng tới tên miền khác bắt đầu giống vậy, ví dụ pet.vn và pet.vn.abc.com
+        $pattern = '~(https?:)?(\\\\?/\\\\?/)(?:' . implode('|', $urls) . ')(?![\w-]|\.\w|:\d)~i';
+    }
+
+    $result = preg_replace_callback($pattern, function ($m) use ($new) {
+        $url = $m[1] === '' ? preg_replace('#^https?:#i', '', $new) : $new;
+        return strpos($m[2], '\\') !== false ? str_replace('/', '\\/', $url) : $url;
+    }, $text);
+
+    return $result === null ? $text : $result;
+}
+
+/** Dữ liệu serialize có ghi độ dài chuỗi, nên phải mở ra, thay rồi đóng lại */
+function swapDeep($value, array $urls, $new)
+{
+    if (is_array($value)) {
+        foreach ($value as $key => $item) $value[$key] = swapDeep($item, $urls, $new);
+        return $value;
+    }
+    if (!is_string($value)) return $value;
+
+    if (preg_match('/^(a|O|s|C):\d+:/', $value)) {
+        $data = @unserialize($value, ['allowed_classes' => false]);
+        // Có đối tượng, hoặc đóng lại không ra y như cũ, thì giữ nguyên còn hơn làm hỏng
+        if ($data !== false && !preg_match('/(^|[;{])[OC]:\d+:"/', $value) && serialize($data) === $value) return serialize(swapDeep($data, $urls, $new));
+        if ($data !== false) return $value;
+    }
+
+    return swapUrl($value, $urls, $new);
+}
+
+function replaceUrls(array $config)
+{
+    $pdo = db();
+    // Tên miền mới dài hơn chỗ chứa thì phải báo lỗi, không được cắt bớt
+    $pdo->exec("SET SESSION sql_mode = 'STRICT_ALL_TABLES,NO_AUTO_VALUE_ON_ZERO'");
+    $new = newUrl();
+    $index = (int) input('index');
+    $cursor = input('cursor');
+    $warnings = [];
+    $until = microtime(true) + SECONDS;
+
+    while ($index < count($config['tables']) && microtime(true) < $until) {
+        $cursor = replaceInTable($pdo, $config['tables'][$index], $config['urls'], $new, $cursor, $warnings);
+        if ($cursor === '') $index++;
+    }
+
+    return ['index' => $index, 'cursor' => $cursor, 'total' => count($config['tables']), 'done' => $index >= count($config['tables']), 'warnings' => $warnings];
+}
+
+/** Xử lý một lô dòng. Trả về vị trí tiếp theo, chuỗi rỗng khi hết bảng */
+function replaceInTable(PDO $pdo, $table, array $urls, $new, $cursor, array &$warnings)
+{
+    $id = function ($name) {
+        return '`' . str_replace('`', '``', $name) . '`';
+    };
+    $keys = $texts = $keep = [];
+    foreach ($pdo->query('SHOW COLUMNS FROM ' . $id($table)) as $column) {
+        if ($column['Key'] === 'PRI') $keys[] = $column['Field'];
+        elseif (preg_match('/^(\w*text|(var)?char|json)/i', $column['Type']) && stripos($column['Extra'], 'GENERATED') === false) $texts[] = $column['Field'];
+        // Giữ nguyên ngày sửa của bài viết
+        if (stripos($column['Extra'], 'on update') !== false) $keep[] = $id($column['Field']) . ' = ' . $id($column['Field']);
+    }
+    if (!$texts || !$keys) return '';
+
+    $hosts = array_unique(array_map(function ($url) {
+        return explode('/', $url)[0];
+    }, $urls));
+    $where = [];
+    foreach ($texts as $column) {
+        foreach ($hosts as $host) $where[] = $id($column) . ' LIKE ' . $pdo->quote('%' . addcslashes($host, '%_\\') . '%');
+    }
+    $where = '(' . implode(' OR ', $where) . ')';
+
+    // Khóa đơn thì đi theo khóa. Khóa ghép thì đi theo số dòng, khi đó không lọc trước vì số dòng khớp giảm dần
+    $single = count($keys) === 1;
+    $order = implode(', ', array_map($id, $keys));
+    $list = implode(', ', array_map($id, array_merge($keys, $texts)));
+    $rows = $pdo->query("SELECT {$list} FROM " . $id($table)
+        . ($single ? " WHERE {$where}" . ($cursor === '' ? '' : " AND {$order} > " . $pdo->quote($cursor)) : '')
+        . " ORDER BY {$order} LIMIT " . ($single ? '' : (int) $cursor . ', ') . '200')->fetchAll();
+
+    foreach ($rows as $row) {
+        $set = $values = [];
+        foreach ($texts as $column) {
+            $value = $row[$column] === null ? null : swapDeep($row[$column], $urls, $new);
+            if ($value !== $row[$column]) {
+                $set[] = $id($column) . ' = ?';
+                $values[] = $value;
+            }
+        }
+        if (!$set) continue;
+        foreach ($keys as $key) $values[] = $row[$key];
+        try {
+            $pdo->prepare('UPDATE ' . $id($table) . ' SET ' . implode(', ', array_merge($set, $keep)) . ' WHERE ' . implode(' AND ', array_map(function ($key) use ($id) {
+                return $id($key) . ' = ?';
+            }, $keys)))->execute($values);
+        } catch (PDOException $e) {
+            $warnings[] = 'Chưa đổi được địa chỉ ở bảng ' . $table . ', dòng ' . $row[$keys[0]];
+        }
+    }
+
+    if (count($rows) < 200) return '';
+
+    return $single ? (string) end($rows)[$keys[0]] : (string) ((int) $cursor + 200);
+}
+
+/* ---------- 6. Hoàn tất ---------- */
+
+/** Mật khẩu có thể chứa mọi ký tự đặc biệt của file .env */
+function envValue($value)
+{
+    return strpos($value, "'") === false && strpos($value, '\\') === false
+        ? "'" . $value . "'"
+        : '"' . str_replace(['\\', '"', '$'], ['\\\\', '\\"', '\\$'], $value) . '"';
+}
+
+function finish(array $config)
+{
+    $pdo = db();
+    $new = newUrl();
+    foreach ([input('db_host'), input('db_name'), input('db_user'), input('db_pass')] as $value) {
+        if (preg_match('/[\r\n]/', $value)) throw new RuntimeException('Thông tin database không được có ngắt dòng.');
+    }
+
+    $host = trim(input('db_host')) ?: 'localhost';
+    $port = '3306';
+    if (preg_match('/^(.+):(\d+)$/', $host, $m)) list(, $host, $port) = $m;
+    $values = [
+        'APP_ENV' => 'production',
+        'APP_DEBUG' => 'false',
+        'APP_URL' => $new,
+        'DB_CONNECTION' => 'mysql',
+        'DB_HOST' => envValue($host),
+        'DB_PORT' => $port,
+        'DB_DATABASE' => envValue(trim(input('db_name'))),
+        'DB_USERNAME' => envValue(trim(input('db_user'))),
+        'DB_PASSWORD' => envValue(input('db_pass')),
+        'SESSION_DOMAIN' => '',
+        'SESSION_SECURE_COOKIE' => stripos($new, 'https:') === 0 ? 'true' : 'false',
+    ];
+    $lines = [];
+    foreach ($values as $key => $value) $lines[] = $key . '=' . $value;
+
+    keepOld('.env');
+    save('.env', implode("\n", $lines) . "\n\n" . trim(file_get_contents(WORK . '/env')) . "\n");
+    @chmod(ROOT . '/.env', 0640);
+    if (!@file_get_contents(ROOT . '/.env')) @chmod(ROOT . '/.env', 0644);
+
+    foreach (['storage/app/public', 'storage/framework/cache/data', 'storage/framework/sessions', 'storage/framework/views', 'storage/logs', 'bootstrap/cache', 'cache/thumbs', 'uploads'] as $folder) {
+        if (!is_dir(ROOT . '/' . $folder) && !@mkdir(ROOT . '/' . $folder, 0755, true)) throw new RuntimeException('Không tạo được thư mục ' . $folder);
+    }
+    // Bản lưu tạm của website từng nằm ở đây sẽ dùng nhầm cấu hình cũ
+    foreach (['bootstrap/cache/config.php', 'bootstrap/cache/events.php'] as $file) @unlink(ROOT . '/' . $file);
+    foreach (glob(ROOT . '/bootstrap/cache/routes*.php') ?: [] as $file) @unlink($file);
+    foreach (['storage/framework/cache/data', 'storage/framework/views', 'storage/bm-cache'] as $folder) emptyFolder(ROOT . '/' . $folder);
+
+    if (in_array('bm_options', $config['tables'], true)) {
+        $pdo->prepare("UPDATE bm_options SET option_value = ? WHERE option_name = 'siteurl'")->execute([$new]);
+    }
+
+    $zip = openZip($config);
+    if ($zip->locateName('index.php') !== false) save('index.php', $zip->getFromName('index.php'));
+    $rules = $zip->locateName('.htaccess') === false ? '' : $zip->getFromName('.htaccess');
+    if ($rules !== '') {
+        $old = is_file(ROOT . '/.htaccess') ? file_get_contents(ROOT . '/.htaccess') : '';
+        // cPanel ghi phiên bản PHP của hosting trong .htaccess, mất đoạn này thì website quay về PHP cũ
+        if (preg_match('/# php -- BEGIN cPanel.*?# php -- END cPanel[^\n]*/s', $old, $m)) {
+            $rules = preg_replace('/# php -- BEGIN cPanel.*?# php -- END cPanel[^\n]*\n?/s', '', $rules);
+            $rules = rtrim($rules) . "\n\n" . $m[0] . "\n";
+        }
+        // .htaccess của bm-admin chặn mọi file .php. Mở riêng file này cho tới khi dọn dẹp xong
+        $allow = "    # BM-INSTALLER\n    RewriteRule ^" . preg_quote(basename(__FILE__)) . "$ - [L]\n    # /BM-INSTALLER\n";
+        $rules = preg_replace_callback('/^\s*RewriteEngine\s+On[^\n]*\n/mi', function ($m) use ($allow) {
+            return $m[0] . $allow;
+        }, $rules, 1);
+        keepOld('.htaccess');
+        save('.htaccess', $rules);
+    }
+    if (function_exists('opcache_reset')) @opcache_reset();
+
+    return ['done' => true, 'url' => $new];
+}
+
+function save($name, $data)
+{
+    if (@file_put_contents(ROOT . '/' . $name, $data) !== strlen($data)) throw new RuntimeException('Không ghi được file ' . $name . '. Hãy kiểm tra quyền của thư mục.');
+}
+
+function keepOld($name)
+{
+    $copy = ROOT . '/' . $name . '.truoc-khi-cai';
+    if (is_file(ROOT . '/' . $name) && !file_exists($copy)) copy(ROOT . '/' . $name, $copy);
+}
+
+function emptyFolder($folder)
+{
+    foreach (is_dir($folder) ? array_diff(scandir($folder), ['.', '..', '.gitignore']) : [] as $name) {
+        $path = $folder . '/' . $name;
+        if (is_dir($path) && !is_link($path)) {
+            emptyFolder($path);
+            @unlink($path . '/.gitignore');
+            @rmdir($path);
+        } else {
+            @unlink($path);
+        }
+    }
+}
+
+function clean(array $config)
+{
+    emptyFolder(WORK);
+    @rmdir(WORK);
+    @unlink(ROOT . '/' . $config['zip']);
+    @unlink(__FILE__);
+    clearstatcache();
+    $left = array_values(array_filter([$config['zip'], basename(__FILE__), basename(WORK)], function ($name) {
+        return file_exists(ROOT . '/' . $name);
+    }));
+
+    $rules = is_file(ROOT . '/.htaccess') ? file_get_contents(ROOT . '/.htaccess') : '';
+    $closed = preg_replace('/ *# BM-INSTALLER\n.*?# \/BM-INSTALLER\n/s', '', $rules);
+    if ($closed !== $rules) save('.htaccess', $closed);
+
+    return ['left' => $left];
+}
+
+function h($text)
+{
+    return htmlspecialchars($text, ENT_QUOTES, 'UTF-8');
+}
+?>
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cài đặt website <?= h($config['site']) ?></title>
+<style>
+    :root { color-scheme: light; --ink: #1d2327; --line: #c9ced3; --blue: #2456d6; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 32px 16px 64px; background: #f0f1f3; color: var(--ink); font: 16px/1.55 system-ui, "Segoe UI", sans-serif; }
+    main { max-width: 640px; margin: 0 auto; padding: 28px; background: #fff; border: 1px solid var(--line); border-radius: 6px; }
+    h1 { margin: 0 0 4px; font-size: 24px; line-height: 1.3; }
+    h2 { margin: 28px 0 8px; font-size: 18px; }
+    p { margin: 0 0 12px; }
+    .muted { color: #5a636b; font-size: 14px; }
+    label { display: block; margin: 12px 0 4px; font-weight: 600; }
+    label.tick { font-weight: 400; display: flex; gap: 8px; align-items: flex-start; }
+    label.tick input { margin-top: 5px; }
+    input:not([type=checkbox]) { width: 100%; padding: 9px 11px; font: inherit; border: 1px solid #878f96; border-radius: 4px; }
+    button, .button { display: inline-block; margin-top: 18px; padding: 10px 18px; font: inherit; font-weight: 600; color: #fff; background: var(--blue); border: 0; border-radius: 4px; cursor: pointer; text-decoration: none; }
+    button[disabled] { opacity: .5; cursor: default; }
+    button.plain { color: var(--blue); background: none; padding-left: 0; }
+    :focus-visible { outline: 3px solid #8fb0ff; outline-offset: 1px; }
+    ul { margin: 0; padding: 0; list-style: none; }
+    #checks li { padding: 6px 0 6px 92px; position: relative; border-top: 1px solid #e6e8ea; }
+    #checks b { position: absolute; left: 0; }
+    .ok b { color: #12703a; } .warn b { color: #8a5200; } .fail b { color: #b3261e; }
+    #error { padding: 12px 14px; margin: 18px 0 0; background: #fdecea; border: 1px solid #e6a19c; border-radius: 4px; }
+    progress { width: 100%; height: 12px; }
+    code { word-break: break-all; }
+    [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+    <h1>Cài đặt website <?= h($config['site']) ?></h1>
+    <p class="muted">Bộ cài tạo lúc <?= h($config['created']) ?>, <?= number_format($config['files'], 0, ',', '.') ?> file, <?= size($config['size']) ?></p>
+
+    <form id="login">
+        <label for="code">Mã cài đặt</label>
+        <input id="code" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" required autofocus>
+        <p class="muted" style="margin-top: 6px;">Mã nằm ở trang Bộ cài website trong BM Backup, cạnh nút tải file.</p>
+        <button>Tiếp tục</button>
+    </form>
+
+    <form id="setup" hidden>
+        <h2>Kiểm tra hosting</h2>
+        <ul id="checks"></ul>
+        <button type="button" class="plain" id="recheck">Kiểm tra lại</button>
+
+        <div id="fields">
+            <h2>Website mới</h2>
+            <label for="url">Địa chỉ website</label>
+            <input id="url" name="url" type="url" required>
+            <label class="tick" id="overwrite" hidden><input type="checkbox" name="overwrite" value="1"><span></span></label>
+
+            <h2>Database</h2>
+            <p class="muted">Tạo database trống trong trang quản trị hosting trước, rồi nhập thông tin vào đây.</p>
+            <label for="db_name">Tên database</label>
+            <input id="db_name" name="db_name" autocomplete="off" required>
+            <label for="db_user">Tên đăng nhập</label>
+            <input id="db_user" name="db_user" autocomplete="off" required>
+            <label for="db_pass">Mật khẩu</label>
+            <input id="db_pass" name="db_pass" type="password" autocomplete="new-password">
+            <label for="db_host">Máy chủ database</label>
+            <input id="db_host" name="db_host" value="localhost" required>
+            <label class="tick" id="overwrite_db" hidden><input type="checkbox" name="overwrite_db" value="1"><span></span></label>
+            <button>Cài đặt</button>
+        </div>
+    </form>
+
+    <section id="running" hidden>
+        <h2 id="stage" role="status"></h2>
+        <progress max="100" value="0" aria-labelledby="stage"></progress>
+        <p class="muted">Hãy giữ trang này mở cho tới khi xong.</p>
+    </section>
+
+    <section id="finished" hidden>
+        <h2>Đã cài xong</h2>
+        <p id="result"></p>
+        <ul id="warnings" class="muted"></ul>
+        <a class="button" id="open">Mở trang đăng nhập</a>
+        <button type="button" id="cleanup" hidden>Xóa file cài đặt</button>
+    </section>
+
+    <div id="error" role="alert" hidden></div>
+</main>
+<script>
+(function () {
+    var $ = function (id) { return document.getElementById(id); };
+    var show = function (id, on) { $(id).hidden = !on; };
+    var warnings = [];
+
+    function fail(message) {
+        $('error').textContent = message;
+        show('error', !!message);
+        if (message) $('error').scrollIntoView({block: 'center'});
+    }
+
+    async function send(action, extra) {
+        var body = new FormData($('setup'));
+        body.set('code', $('code').value);
+        body.set('action', action);
+        Object.keys(extra || {}).forEach(function (key) { body.set(key, extra[key]); });
+        var response, data;
+        try {
+            response = await fetch(location.pathname, {method: 'POST', body: body, credentials: 'same-origin'});
+        } catch (e) {
+            throw new Error('Mất kết nối với máy chủ. Hãy thử lại.');
+        }
+        try {
+            data = await response.json();
+        } catch (e) {
+            throw new Error('Máy chủ trả lỗi ' + response.status + ' và không nói rõ lý do. Hãy xem nhật ký lỗi PHP của hosting.');
+        }
+        if (data.error) throw new Error(data.error);
+        (data.warnings || []).forEach(function (w) { warnings.push(w); });
+        return data;
+    }
+
+    function ask(id, text) {
+        $(id).querySelector('span').textContent = text;
+        show(id, true);
+    }
+
+    async function check() {
+        var data = await send('check');
+        $('checks').textContent = '';
+        data.list.forEach(function (item) {
+            var li = document.createElement('li'), b = document.createElement('b');
+            li.className = item.status;
+            b.textContent = {ok: 'Đạt', warn: 'Lưu ý', fail: 'Chưa đạt'}[item.status];
+            li.append(b, item.text);
+            $('checks').append(li);
+        });
+        if (!$('url').value) $('url').value = data.url;
+        if (data.existing.length && !data.resuming) ask('overwrite', 'Thư mục này đã có ' + data.existing.slice(0, 8).join(', ') + (data.existing.length > 8 ? '...' : '') + '. Ghi đè lên các file trùng tên.');
+        else show('overwrite', false);
+        show('fields', data.ok);
+        show('login', false);
+        show('setup', true);
+    }
+
+    function guard(work) {
+        return async function (event) {
+            if (event) event.preventDefault();
+            fail('');
+            var buttons = document.querySelectorAll('button');
+            buttons.forEach(function (b) { b.disabled = true; });
+            try {
+                await work();
+            } catch (e) {
+                show('running', false);
+                if (!$('code').value || $('setup').hidden && $('finished').hidden && !$('checks').children.length) show('login', true);
+                else if ($('finished').hidden) show('setup', true);
+                fail(e.message);
+            }
+            buttons.forEach(function (b) { b.disabled = false; });
+        };
+    }
+
+    async function loop(action, title, from, to) {
+        $('stage').textContent = title;
+        for (var state = {index: 0, cursor: ''}; !state.done;) {
+            state = await send(action, {index: state.index, cursor: state.cursor || ''});
+            document.querySelector('progress').value = from + (to - from) * (state.total ? state.index / state.total : 1);
+        }
+    }
+
+    async function clean() {
+        var data = await send('clean');
+        show('cleanup', false);
+        $('result').textContent = data.left.length
+            ? 'Hãy tự xóa các file này trên hosting: ' + data.left.join(', ') + '.'
+            : 'Website chạy được. File ZIP và file cài đặt đã được xóa khỏi hosting.';
+    }
+
+    async function install() {
+        var info = await send('database');
+        if (info.tables.length && !document.querySelector('[name=overwrite_db]').checked) {
+            ask('overwrite_db', 'Database này đã có ' + info.tables.length + ' bảng trùng tên, ví dụ ' + info.tables[0] + '. Xóa các bảng đó và thay bằng dữ liệu trong bộ cài.');
+            throw new Error('Database đã có dữ liệu. Hãy dùng một database trống, hoặc đánh dấu đồng ý xóa các bảng trùng tên.');
+        }
+        if (!$('overwrite').hidden && !document.querySelector('[name=overwrite]').checked) {
+            throw new Error('Thư mục đã có website. Hãy đánh dấu đồng ý ghi đè để tiếp tục.');
+        }
+
+        warnings = [];
+        show('setup', false);
+        show('running', true);
+        await loop('extract', 'Đang giải nén', 0, 60);
+        await loop('import', 'Đang nhập database', 60, 85);
+        await loop('replace', 'Đang đổi địa chỉ website', 85, 97);
+        $('stage').textContent = 'Đang hoàn tất';
+        var done = await send('finish');
+
+        var status = 0, sameSite = new URL(done.url).origin === location.origin;
+        if (sameSite) {
+            try { status = (await fetch(done.url + '/bm-login', {cache: 'no-store', credentials: 'omit'})).status; } catch (e) {}
+        }
+        show('running', false);
+        $('open').href = done.url + '/bm-login';
+        Array.from(new Set(warnings)).slice(0, 50).forEach(function (w) {
+            var li = document.createElement('li');
+            li.textContent = w;
+            $('warnings').append(li);
+        });
+        show('finished', true);
+        if (status === 200) return clean();
+        $('result').textContent = sameSite
+            ? 'Đã chép đủ dữ liệu nhưng trang đăng nhập đang báo lỗi ' + (status || 'kết nối') + '. Xem file mới nhất trong storage/logs trên hosting để biết lý do. Xóa file cài đặt khi website đã chạy.'
+            : 'Hãy mở thử website ở địa chỉ mới. Chạy được rồi thì bấm Xóa file cài đặt.';
+        show('cleanup', true);
+    }
+
+    $('login').addEventListener('submit', guard(check));
+    $('recheck').addEventListener('click', guard(check));
+    $('setup').addEventListener('submit', guard(install));
+    $('cleanup').addEventListener('click', guard(clean));
+})();
+</script>
+</body>
+</html>

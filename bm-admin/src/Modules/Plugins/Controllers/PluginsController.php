@@ -7,6 +7,7 @@ if (!defined('LARAVEL_START')) {
 }
 
 use BmAdmin\Core\Controllers\BaseController;
+use BmAdmin\Core\Controllers\Concerns\InstallsPackages;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
@@ -14,6 +15,9 @@ use Illuminate\Pagination\LengthAwarePaginator;
 
 class PluginsController extends BaseController
 {
+    use InstallsPackages;
+
+    protected string $packageKind = 'plugin';
     protected $serverUrl = 'https://bamaodev.com/bm-cms/plugins';
     
     protected function getAllPlugins()
@@ -24,7 +28,6 @@ class PluginsController extends BaseController
         $pluginDirs = glob(plugin_path() . '/*', GLOB_ONLYDIR);
         
         // 1. Thu thập danh sách local plugin để check update
-        $installedPlugins = [];
         $localData = [];
 
         foreach ($pluginDirs as $index => $path) {
@@ -34,7 +37,6 @@ class PluginsController extends BaseController
             $slug     = $info['slug'] ?? strtolower($name);
             $version  = $info['version'] ?? '1.0.0';
 
-            $installedPlugins[$slug] = $version;
             $localData[$slug] = [
                 'index'       => $index + 1,
                 'name'        => $name,
@@ -49,23 +51,8 @@ class PluginsController extends BaseController
             ];
         }
 
-        // 2. Gọi Server bamaodev.com kiểm tra Update
-        $updates = [];
-        try {
-            $response = Http::timeout(3)->post("{$this->serverUrl}/check-update.php", [
-                'plugins' => $installedPlugins
-            ]);
-            if ($response->successful()) {
-                $updates = $response->json('updates') ?? [];
-            }
-        } catch (\Exception $e) {
-            // Trường hợp Server ngắt kết nối
-        }
-
-        // dd([
-        //     'sent_to_server' => $installedPlugins, 
-        //     'received_from_server' => $updates
-        // ]);
+        // 2. Bản cập nhật đang có (nhớ 12 giờ)
+        $updates = bm_plugin_updates();
 
         // 3. Map dữ liệu hoàn chỉnh (Đã bổ sung author_url)
         return collect($localData)->map(function ($item, $slug) use ($updates) {
@@ -121,13 +108,22 @@ class PluginsController extends BaseController
         // Lấy action từ route parameter HOẶC từ query string (?do=upgrade)
         $action = $action ?? $request->input('do');
         $slug   = $request->input('slug');
+
+        if (!is_plugin_slug($slug) || !File::isDirectory(plugin_path($slug))) {
+            return back()->with('error', 'Plugin không tồn tại.');
+        }
+
         $info   = get_plugin_info($slug);
         $title  = $info['name'] ?? $slug;
 
         switch ($action) {
             case 'toggle':
                 $current = is_plugin_active($slug);
-                set_plugin_status($slug, !$current);
+                try {
+                    set_plugin_status($slug, !$current);
+                } catch (\RuntimeException $e) {
+                    return back()->with('error', $e->getMessage());
+                }
                 return back()->with(
                     'success',
                     "Plugin $title đã " . (!$current ? 'kích hoạt' : 'ngừng kích hoạt') . "."
@@ -153,10 +149,6 @@ class PluginsController extends BaseController
                 update_option('active_plugins', $plugins);
 
                 return back()->with('success', "Plugin {$title} đã bị xóa");
-
-            // BỔ SUNG CASE UPGRADE VÀO ĐÂY:
-            case 'upgrade':
-                return $this->upgrade($request);
         }
 
         return back()->with('error', 'Hành động không hợp lệ.');
@@ -187,15 +179,22 @@ class PluginsController extends BaseController
         switch ($action) {
 
             case 'active':
+                $done = 0;
+                $errors = [];
                 foreach ($selectedPlugins as $plugin) {
-                    // Thay vì gán mảng, hãy gọi qua hàm set_plugin_status
-                    set_plugin_status($plugin->name, true);
+                    try {
+                        set_plugin_status($plugin->name, true);
+                        $done++;
+                    } catch (\RuntimeException $e) {
+                        $errors[] = $e->getMessage();
+                    }
                 }
 
-                return back()->with(
-                    'success',
-                    'Đã kích hoạt ' . $selectedPlugins->count() . ' plugin.'
-                );
+                $response = back();
+                if ($done) $response->with('success', "Đã kích hoạt {$done} plugin.");
+                if ($errors) $response->with('error', implode(' ', $errors));
+
+                return $response;
 
             case 'deactivate':
                 foreach ($selectedPlugins as $plugin) {
@@ -259,61 +258,6 @@ class PluginsController extends BaseController
             return response()->json(['messenger' => 'success', 'html' => $html]);
         } catch (\Exception $e) {
             return response()->json(['messenger' => 'error', 'html' => 'Lỗi kết nối Server cập nhật.']);
-        }
-    }
-
-    // TÍNH NĂNG CẬP NHẬT PLUGIN TỰ ĐỘNG
-    public function upgrade(Request $request)
-    {
-        $slug = $request->input('slug');
-        $packageUrl = urldecode($request->input('package_url')); // Giải mã URL mã hóa (%253A -> :)
-
-        if (!$slug || !$packageUrl) {
-            return back()->with('error', 'Thao tác không hợp lệ.');
-        }
-
-        try {
-            // 1. Tải file ZIP về thư mục tạm
-            $tempZipPath = storage_path("app/temp_{$slug}.zip");
-            $response = Http::timeout(60)->get($packageUrl);
-
-            if ($response->failed()) {
-                return back()->with('error', 'Không thể tải gói cập nhật từ server.');
-            }
-
-            File::put($tempZipPath, $response->body());
-
-            // 2. Giải nén đè lên thư mục plugins
-            $zip = new \ZipArchive();
-            if ($zip->open($tempZipPath) === TRUE) {
-                $zip->extractTo(plugin_path());
-                $zip->close();
-
-                // Xóa file ZIP tạm
-                File::delete($tempZipPath);
-
-                // DỌN DẸP FILE RÁC CỦA MACOS (Nếu có)
-                $macOSDir = plugin_path('__MACOSX');
-                if (File::exists($macOSDir)) {
-                    File::deleteDirectory($macOSDir);
-                }
-
-                // Xóa các file ẩn `._*` trong thư mục plugin vừa cập nhật
-                $targetPluginPath = plugin_path($slug);
-                if (File::exists($targetPluginPath)) {
-                    $junkFiles = File::glob($targetPluginPath . '/._*');
-                    foreach ($junkFiles as $file) {
-                        File::delete($file);
-                    }
-                }
-
-                return back()->with('success', "Plugin {$slug} đã được cập nhật thành công!");
-            }
-
-            return back()->with('error', 'Không thể giải nén file cập nhật.');
-
-        } catch (\Exception $e) {
-            return back()->with('error', 'Lỗi khi cập nhật plugin: ' . $e->getMessage());
         }
     }
 }

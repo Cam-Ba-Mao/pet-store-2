@@ -7,11 +7,16 @@ if (!defined('LARAVEL_START')) {
 }
 
 use BmAdmin\Core\Controllers\BaseController;
+use BmAdmin\Core\Controllers\Concerns\HasRevisions;
+use BmAdmin\Core\Services\HtmlFilter;
+use BmAdmin\Core\Services\PostPolicy;
+use BmAdmin\Core\Services\Revisions;
+use BmAdmin\Core\Services\SavePost;
+use BmAdmin\Core\Services\Scheduler;
 use BmAdmin\Modules\Post\Models\PostModel;
 use BmAdmin\Modules\Post\Models\PostMetaModel;
 use BmAdmin\Modules\Post\Models\PostCategoryModel;
 use BmAdmin\Modules\Post\Models\TagModel;
-use BmAdmin\Modules\User\Models\BmUser;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
 use Illuminate\Support\Str;
@@ -19,6 +24,8 @@ use Illuminate\Support\Facades\DB;
 
 class PostController extends BaseController
 {
+    use HasRevisions;
+
     public function index(Request $request)
     {
         if ($redirect = $this->redirectPostToGet($request, ['ids', 'keyword', 'cat_id', 'filter_date', 'status', 'action', 'page'])) {
@@ -28,6 +35,7 @@ class PostController extends BaseController
         $postQuery = PostModel::with(['categories', 'author', 'meta']);
         // 🟢 THÊM HOOK FILTER TẠI ĐÂY (Tên hook động theo TAXONOMY hoặc tên cố định)
         $postQuery = apply_filters('admin_' . TAXONOMY . '_query', $postQuery, $request);
+        PostPolicy::scope($postQuery, TAXONOMY);
         $categories = PostCategoryModel::all();
 
         // Mặc định ẩn bài viết có trạng thái 'trash' nếu không có filter
@@ -155,14 +163,16 @@ class PostController extends BaseController
 
     public function create()
     {
-        $users = BmUser::all();
+        $users = PostPolicy::authors(TAXONOMY);
         $folderUpload = get_folder_upload(PAGENOW);
-        $allPosts = PostModel::orderBy('title')->get();
+        $allPosts = PostModel::orderBy('title')->get(['id', 'title']);
         return view('post::create', compact('folderUpload', 'users', 'allPosts'));
     }
 
     public function store(Request $request)
     {
+        HtmlFilter::request($request, TAXONOMY);
+
         // 1. Validate dữ liệu
         $rules = apply_filters(TAXONOMY . '_validation_rules', [
             'title'     => 'required|string|max:255',
@@ -170,7 +180,7 @@ class PostController extends BaseController
             'content'   => 'nullable|string',
             'excerpt'   => 'nullable|string',
             'thumbnail' => 'nullable|string|max:255',
-            'status'    => 'required|in:draft,publish',
+            'status'    => 'required|in:draft,pending,publish,future',
             'user_id'   => 'required|integer|exists:bm_users,id',
             'created_at' => 'nullable|date_format:d/m/Y H:i',
             'post_password' => 'nullable|string|max:255',
@@ -178,6 +188,8 @@ class PostController extends BaseController
 
         // Validation
         $validated = $request->validate($rules);
+        $validated['status'] = PostPolicy::status(TAXONOMY, $validated['status']);
+        $validated['user_id'] = PostPolicy::authorId(TAXONOMY, $validated['user_id'] ?? null);
 
         // Chuyển đổi định dạng d/m/Y H:i -> Y-m-d H:i:s chuẩn MySQL
         if (!empty($validated['created_at'])) {
@@ -186,6 +198,7 @@ class PostController extends BaseController
             // Nếu để trống ô Ngày tạo -> Tự động lấy thời gian hiện tại
             $validated['created_at'] = Carbon::now()->toDateTimeString();
         }
+        $validated = Scheduler::resolve($validated);
 
         // 2. Xử lý slug unique
         $slug = $request->slug ?: $request->title;
@@ -216,12 +229,13 @@ class PostController extends BaseController
 
         // 8. Redirect chuyển hướng sang trang chỉnh sửa bài viết vừa tạo
         return redirect(admin_url(TAXONOMY, 'edit', $post->id))
-            ->with('success', __('post::post.Đã thêm Bài viết thành công!'));
+            ->with('success', Scheduler::message($post, __('post::post.Đã thêm Bài viết thành công!')));
     }
 
     public function edit($id)
     {
         $post = PostModel::with(['categories', 'tags'])->findOrFail($id);
+        PostPolicy::authorizeEdit(TAXONOMY, $post);
         $folderUpload = get_folder_upload(PAGENOW);
         $lockService = new \BmAdmin\Core\Services\MetaLockService(PAGENOW);
         $lockInfo = $lockService->getLockInfo($id);
@@ -236,7 +250,7 @@ class PostController extends BaseController
         $data = [
             'post' => $post,
             'categories' => $categories,
-            'users' => BmUser::all(),
+            'users' => PostPolicy::authors(TAXONOMY, $post->user_id),
             'folderUpload' => $folderUpload,
             'isLocked' => $lockInfo['is_locked'],
             'lockingUser' => $lockInfo['locking_user'],
@@ -249,6 +263,8 @@ class PostController extends BaseController
     public function update(Request $request, $id)
     {
         $post = PostModel::findOrFail($id);
+        PostPolicy::authorizeEdit(TAXONOMY, $post);
+        HtmlFilter::request($request, TAXONOMY);
 
         $rules = apply_filters(TAXONOMY . '_validation_rules', [
             'title'     => 'required|string|max:255',
@@ -256,13 +272,15 @@ class PostController extends BaseController
             'content'   => 'nullable|string',
             'excerpt'   => 'nullable|string',
             'thumbnail' => 'nullable|string|max:255',
-            'status'    => 'required|in:draft,publish',
+            'status'    => 'required|in:draft,pending,publish,future',
             'user_id'   => 'required|integer|exists:bm_users,id',
             'created_at' => 'nullable|date_format:d/m/Y H:i',
             'post_password' => 'nullable|string|max:255',
         ]);
 
         $validated = $request->validate($rules);
+        $validated['status'] = PostPolicy::status(TAXONOMY, $validated['status']);
+        $validated['user_id'] = PostPolicy::authorId(TAXONOMY, $validated['user_id'] ?? null, $post->user_id);
 
         // Chuyển đổi định dạng d/m/Y H:i:s -> Y-m-d H:i:s chuẩn MySQL
         if (!empty($validated['created_at'])) {
@@ -271,6 +289,7 @@ class PostController extends BaseController
             // Nếu để trống khi update -> Bỏ qua không overwrite hoặc lấy lại ngày tạo cũ
             unset($validated['created_at']);
         }
+        $validated = Scheduler::resolve($validated, $post);
         
         // ==============================
         // 🔁 Xử lý liên kết bản dịch
@@ -302,7 +321,7 @@ class PostController extends BaseController
         $validated['slug'] = generateUniqueSlug($slugInput, PostModel::class, $post->id);
 
         // Update
-        $post->update($validated);
+        Revisions::update(TAXONOMY, $post, $validated);
 
         // 🔥 Hook save_post (update)
         do_action('save_post', $post->id, $post, false);
@@ -313,13 +332,14 @@ class PostController extends BaseController
 
     public function empty_trash(Request $request)
     {
-        $trashPosts = PostModel::where('status', 'trash')->get();
+        $trashPosts = PostPolicy::scope(PostModel::where('status', 'trash'), TAXONOMY)->get();
 
         foreach ($trashPosts as $post) {
             // Xóa liên kết category
             $post->categories()->detach();
             // Xóa liên kết tag
             $post->tags()->sync([]);
+            Revisions::forget(TAXONOMY, $post->id);
             // Xóa toàn bộ bình luận
             \BmAdmin\Modules\Comment\Models\CommentModel::where('post_id', $post->id)->delete();
             // Xóa bản dịch
@@ -334,6 +354,7 @@ class PostController extends BaseController
     public function delete(Request $request, $id)
     {
         $post = PostModel::findOrFail($id);
+        PostPolicy::authorizeEdit(TAXONOMY, $post);
         $postId = $post->id;
         $wasTrash = ($post->status === 'trash');
 
@@ -345,6 +366,7 @@ class PostController extends BaseController
 
         // Xóa bản ghi chính
         $post->delete();
+        Revisions::forget(TAXONOMY, $postId);
 
         // Xóa bản dịch
         do_action('delete_' . TAXONOMY . '_language', $postId, TAXONOMY);
@@ -354,7 +376,7 @@ class PostController extends BaseController
 
         // Nếu đang xóa khi ở tab Thùng rác (status=trash)
         if ($wasTrash || $request->input('from_trash') == '1' || $request->query('status') === 'trash') {
-            $remainingTrashCount = PostModel::where('status', 'trash')->count();
+            $remainingTrashCount = PostPolicy::scope(PostModel::where('status', 'trash'), TAXONOMY)->count();
             if ($remainingTrashCount > 0) {
                 return redirect(admin_url(TAXONOMY, 'index', array_merge($queryParams, ['status' => 'trash'])))
                     ->with('success', __('post::post.Đã xóa bài viết thành công!'));
@@ -370,31 +392,32 @@ class PostController extends BaseController
     public function action(Request $request, $action = null, $id = null)
     {
         $post = PostModel::find($id);
-        $categories = PostCategoryModel::all();
-
         if(empty($post)) {
             return redirect(admin_url(TAXONOMY, 'index'))->with('error', __('post::post.Bài viết không tồn tại'));
         }
+
+        PostPolicy::authorizeEdit(TAXONOMY, $post);
 
         switch($action) {
             case 'publish':
             case 'trash': 
             case 'draft': 
-                $post->update([
-                    'status' => $action
-                ]);
-                do_action('save_post', $post->id, $post, false);
+                $post->update(Scheduler::resolve([
+                    'status' => PostPolicy::status(TAXONOMY, $action)
+                ], $post));
+                SavePost::fire(TAXONOMY, $post);
             break;
             case 'restore': 
                 $post->update([
                     'status' => 'draft' // hoặc 'publish'
                 ]);
-                do_action('save_post', $post->id, $post, false);
+                SavePost::fire(TAXONOMY, $post);
             break;
             case 'editjs':
                 if ($request->ajax()) {
                     if (! $request->submitted) {
-                        $users = BmUser::all();
+                        $users = PostPolicy::authors(TAXONOMY, $post->user_id);
+                        $categories = PostCategoryModel::all();
                         $rowHtml = view('post::_editjs', compact('post', 'users', 'categories'))->render();
                         return response()->json([
                             'template' => $rowHtml,
@@ -402,6 +425,8 @@ class PostController extends BaseController
                             'userid' => session('user_id'),
                         ]);
                     } else {
+                        HtmlFilter::request($request, TAXONOMY);
+                        $request->validate(['new_title' => 'required|string|max:255', 'new_author' => 'nullable|integer|exists:bm_users,id']);
                         // Lấy danh sách category được check
                         $categories = $request->input('categories', []);
                         $primaryCatId = $request->input('cat_id');
@@ -440,14 +465,15 @@ class PostController extends BaseController
                         $slug = generateUniqueSlug($slugInput, PostModel::class, $post->id);
 
                         // Update các field khác
-                        $post->update([
+                        $old = clone $post;
+                        Revisions::update(TAXONOMY, $post, Scheduler::resolve([
                             'title'       => $request->input('new_title'),
                             'slug' => $slug,
-                            'status' => $request->input('new_post_status'),
-                            'user_id'=> $request->input('new_author'), 
-                        ]);
+                            'status' => PostPolicy::status(TAXONOMY, $request->input('new_post_status')),
+                            'user_id' => PostPolicy::authorId(TAXONOMY, $request->input('new_author'), $post->user_id),
+                        ], $post));
 
-                        do_action('save_post', $post->id, $post, false);
+                        SavePost::fire(TAXONOMY, $post, $old);
 
                         return response()->json([
                             'success' => true,
@@ -467,7 +493,7 @@ class PostController extends BaseController
             $currentStatus = $request->query('status');
             
             // Đếm xem trong tab trạng thái hiện tại còn lại bao nhiêu bài viết
-            $remainingCount = PostModel::where('status', $currentStatus)->count();
+            $remainingCount = PostPolicy::scope(PostModel::where('status', $currentStatus), TAXONOMY)->count();
             
             // Nếu đã hết sạch bài viết trong tab đó, tự động xóa bộ lọc status để về trang mặc định (Tất cả)
             if ($remainingCount === 0) {
@@ -497,12 +523,12 @@ class PostController extends BaseController
                 foreach ($request->ids as $id) {
 
                     $post = PostModel::find($id);
-                    if (!$post) continue;
+                    if (!$post || !PostPolicy::canEdit(TAXONOMY, $post)) continue; // Bỏ qua bài của người khác
 
                     switch ($action) {
 
                         case 'publish':
-                            $post->status = 'publish';
+                            $post->fill(Scheduler::resolve(['status' => PostPolicy::status(TAXONOMY, 'publish')], $post));
                             $notification = __('post::post.Đã xuất bản bài viết thành công');
                             break;
 
@@ -521,6 +547,7 @@ class PostController extends BaseController
                             // Xóa toàn bộ bình luận của bài viết này trước khi xóa bài viết
                             \BmAdmin\Modules\Comment\Models\CommentModel::where('post_id', $post->id)->delete();
                             $post->delete();
+                            Revisions::forget(TAXONOMY, $post->id);
                             $notification = __('post::post.Đã xóa bài viết thành công');
                             continue 2;
 
@@ -530,12 +557,12 @@ class PostController extends BaseController
 
                     $post->save();
 
-                    do_action('save_post', $post->id, $post, false);
+                    SavePost::fire(TAXONOMY, $post);
                 }
 
                 // Nếu thực hiện hành động xóa vĩnh viễn/khôi phục trong Thùng rác, kiểm tra còn lại để duy trì tab
                 if ($request->query('status') === 'trash' || $request->input('status') === 'trash') {
-                    $remainingTrash = PostModel::where('status', 'trash')->count();
+                    $remainingTrash = PostPolicy::scope(PostModel::where('status', 'trash'), TAXONOMY)->count();
                     if ($remainingTrash > 0) {
                         return redirect(admin_url(TAXONOMY, 'index', ['status' => 'trash'] + $request->query()))
                             ->with('success', $notification);
@@ -547,7 +574,7 @@ class PostController extends BaseController
                 // 🟢 KIỂM TRA THÔNG MINH CHO THAO TÁC HÀNG LOẠT:
                 if (in_array($action, ['publish', 'draft', 'trash', 'restore']) && $request->filled('status')) {
                     $currentStatus = $request->query('status');
-                    $remainingCount = PostModel::where('status', $currentStatus)->count();
+                    $remainingCount = PostPolicy::scope(PostModel::where('status', $currentStatus), TAXONOMY)->count();
                     
                     // Nếu đã xử lý hết sạch bài trong tab hiện tại thì mới văng về trang tổng quan
                     if ($remainingCount === 0) {

@@ -32,30 +32,35 @@ class Admin {
      */
     public static function getUpdateInfo()
     {
-        return Cache::get('bm_core_update_data', [
-            'has_update' => false
-        ]);
+        $info = Cache::get('bm_core_update_data');
+        if (!is_array($info)) return ['has_update' => false];
+
+        // Kết quả đã lưu có thể cũ hơn bản đang dùng, ví dụ sau khi chép mã bằng tay
+        $info['has_update'] = !empty($info['has_update']) && version_compare((string) ($info['version'] ?? '0'), get_core_version(), '>');
+
+        return $info;
     }
 
     /**
      * Hàm xử lý khi Cron Job kích hoạt
      */
-    public static function handleCronCheckUpdate()
+    public static function handleCronCheckUpdate(): bool
     {
-        $currentVersion = get_core_version();
-        $serverUrl      = 'https://bamaodev.com/bm-cms/core';
-
         try {
-            $response = Http::timeout(10)->post("{$serverUrl}/check-core-update.php", [
-                'version' => $currentVersion
+            $response = Http::timeout(10)->post('https://bamaodev.com/bm-cms/core/check-core-update.php', [
+                'version' => get_core_version()
             ]);
+            $info = $response->successful() ? $response->json() : null;
 
-            if ($response->successful()) {
-                // Lưu thông tin bản cập nhật vào Cache trong 2 ngày
-                Cache::put('bm_core_update_data', $response->json(), now()->addDays(2));
+            // Trang báo lỗi hoặc trang chủ của máy chủ cũng có thể trả mã 200, nên phải đúng định dạng mới nhận
+            if (is_array($info) && array_key_exists('has_update', $info)) {
+                Cache::put('bm_core_update_data', $info + ['checked_at' => time()], now()->addDays(2));
+                return true;
             }
         } catch (\Exception $e) {
-            // Log lỗi nếu cần
+            // Máy chủ cập nhật không phản hồi. Trang cập nhật sẽ báo là chưa kiểm tra được
         }
+
+        return false;
     }
 }

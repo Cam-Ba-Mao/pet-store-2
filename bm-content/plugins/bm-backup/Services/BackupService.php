@@ -150,6 +150,7 @@ class BackupService
                 self::updateProgress($taskId, 60, 'Đang đóng gói toàn bộ mã nguồn hệ thống...');
                 self::addFolderToZip(base_path(), $zip, 'full_source', [
                     storage_path('app/backups'),
+                    storage_path('app/bm-installer'),
                     base_path('vendor'),
                     base_path('node_modules'),
                     base_path('.git')

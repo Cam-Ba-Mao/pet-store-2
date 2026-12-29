@@ -34,7 +34,7 @@
             <thead>
                 <tr>
                     <th>Module / Action</th>
-                    <th colspan="{{ count($moduleActions[$modules[0]]) }}">Action</th>
+                    <th colspan="{{ max(array_map('count', $moduleActions)) }}">Action</th>
                 </tr>
             </thead>
 
@@ -52,7 +52,7 @@
                             data-module="{{ $module }}" 
                             data-action="{{ $action }}" 
                             {{ $isChecked ? 'checked' : '' }}>
-                        {{ ucfirst($action) }}
+                        {{ ['publish' => 'Xuất bản', 'edit_others' => 'Sửa bài của người khác'][$action] ?? ucfirst($action) }}
                     </td>
                 @endforeach
             </tr>

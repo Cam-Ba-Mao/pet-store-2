@@ -64,15 +64,17 @@ class UserPermissionController extends BaseController
 
         $moduleDefaultActions = apply_filters('bm_admin_modules_default_actions', $moduleDefaultActions);
 
-        // Action đặc biệt chỉ dành riêng cho module 'options'
+        // Action đặc biệt của từng module
         $moduleSpecialActions = [
-            'options' => ['reading', 'post', 'comment', 'smtp']
+            'options' => ['reading', 'post', 'comment', 'smtp'],
+            'post' => ['publish', 'edit_others'],
+            'page' => ['publish', 'edit_others'],
         ];
 
         // Tạo danh sách action hoàn chỉnh cho từng module
         $moduleActions = [];
         foreach ($modules as $m) {
-            $moduleActions[$m] = $moduleDefaultActions[$m] ?? ['index'];
+            $moduleActions[$m] = $moduleDefaultActions[$m] ?? ['index', 'create', 'edit', 'delete'];
 
             if (isset($moduleSpecialActions[$m])) {
                 $moduleActions[$m] = array_merge($moduleActions[$m], $moduleSpecialActions[$m]);
@@ -104,6 +106,11 @@ class UserPermissionController extends BaseController
 
     public function updatePermission(Request $request)
     {
+        $request->validate([
+            'role' => 'required|string|exists:bm_roles,role_key',
+            'permissions' => 'nullable|array',
+            'permissions.*' => 'array',
+        ]);
         $role = $request->input('role');
 
         DB::table('bm_permissions')->where('role_key', $role)->delete();

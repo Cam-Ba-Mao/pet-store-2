@@ -15,7 +15,7 @@ class MaintenanceModeMiddleware
     public function handle(Request $request, Closure $next)
     {
         $isMaintenance = get_option('maintenance') == '1';
-        $pass = get_option('maintenance_pass');   
+        $pass = (string) get_option('maintenance_pass');   
         
         if (BmAuth::check()) {
             return $next($request);
@@ -53,13 +53,13 @@ class MaintenanceModeMiddleware
         }
 
         // Nếu đã có cookie hợp lệ
-        if ($request->cookie('bm_maintenance') === $pass) {
+        if ($pass !== '' && hash_equals($pass, (string) $request->cookie('bm_maintenance'))) {
             return $next($request);
         }
 
         // Nếu là truy cập POST đến /
         if ($request->isMethod('post') && $request->is('/')) {
-            if ($request->input('password_protected_pwd') === $pass) {
+            if ($pass !== '' && hash_equals($pass, (string) $request->input('password_protected_pwd'))) {
                 // Set cookie 1 ngày và redirect về /
                 return redirect('/')
                     ->withCookie(cookie('bm_maintenance', $pass, 60 * 24))

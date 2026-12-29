@@ -192,8 +192,10 @@ switch ($action) {
 
                 $dest = $targetDir . '/' . $originalName;
                 if (move_uploaded_file($file['tmp_name'], $dest)) {
-                    if ($ext === 'svg') {
-                        sanitize_svg_content($dest);
+                    if ($ext === 'svg' && !sanitize_svg_content($dest)) {
+                        @unlink($dest);
+                        $errors[] = "File \"{$fileName}\" không phải ảnh SVG hợp lệ.";
+                        continue;
                     }
                     @chmod($dest, FILE_PERMISSION);
                     $uploadedCount++;
@@ -322,7 +324,11 @@ switch ($action) {
             }
 
             if (file_put_contents($targetDir . '/' . $safeFileName, $fileContent) !== false) {
-                if ($ext === 'svg') sanitize_svg_content($targetDir . '/' . $safeFileName);
+                if ($ext === 'svg' && !sanitize_svg_content($targetDir . '/' . $safeFileName)) {
+                    @unlink($targetDir . '/' . $safeFileName);
+                    echo json_encode(['status' => 'error', 'message' => 'File từ URL không phải ảnh SVG hợp lệ.']);
+                    break;
+                }
                 @chmod($targetDir . '/' . $safeFileName, FILE_PERMISSION);
                 media_record_uploads([$targetDir . '/' . $safeFileName], current_fm_user());
                 echo json_encode(['status' => 'success', 'message' => 'Tải về từ URL thành công.']);

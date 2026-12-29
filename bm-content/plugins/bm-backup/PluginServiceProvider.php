@@ -23,7 +23,8 @@ class PluginServiceProvider extends ServiceProvider
         $pluginName = strtolower(basename(__DIR__));
 
         // Load route file
-        Route::middleware(['web', AuthMiddleware::class, SetAdminLocaleMiddleware::class])
+        // Bản sao lưu chứa cả database, và khôi phục thì thay cả website, nên chỉ quản trị viên được vào
+        Route::middleware(['web', AuthMiddleware::class, Middleware\AdministratorOnly::class, SetAdminLocaleMiddleware::class])
             ->prefix('bm-admin')
             ->group(__DIR__ . '/routes/web.php');
 

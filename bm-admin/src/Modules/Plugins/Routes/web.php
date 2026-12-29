@@ -5,9 +5,9 @@ if (!defined('LARAVEL_START')) {
 }
 
 use Illuminate\Support\Facades\Route;
+use BmAdmin\Core\Middleware\AuthMiddleware;
 use BmAdmin\Modules\Plugins\Controllers\PluginsController;
 
-Route::middleware('web')->group(function () {
+Route::middleware(['web', AuthMiddleware::class])->group(function () {
     Route::get('/admin/plugin/{plugin}/details', [PluginsController::class, 'localDetails'])->name('plugin.details.local');
-    Route::get('/plugins/action/upgrade', [PluginsController::class, 'upgrade'])->name('admin.plugins.upgrade');
 });

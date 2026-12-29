@@ -14,6 +14,9 @@ class SocialLoginController extends BaseController
 {
     public function index(Request $request)
     {
+        // Đường dẫn này không đi qua bộ kiểm tra quyền của trang quản trị, nên tự kiểm tra ở đây
+        abort_unless(session('user_role') === 'administrator' || user_can('options', 'edit'), 403);
+
         $folderUpload = get_folder_upload();
 
         if ($request->isMethod('post')) {
@@ -39,6 +42,9 @@ class SocialLoginController extends BaseController
             if ($provider === 'zalo') {
                 $settings['bm_sl_zalo_login_enabled'] = $request->has('bm_sl_zalo_login_enabled') ? 1 : 0;
             }
+
+            // Chỉ lưu cài đặt của plugin này
+            $settings = array_filter($settings, fn ($key) => str_starts_with($key, 'bm_sl_'), ARRAY_FILTER_USE_KEY);
 
             // Cập nhật các option vào DB
             foreach ($settings as $key => $value) {            

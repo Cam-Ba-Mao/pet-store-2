@@ -30,7 +30,7 @@ class BmAuth
             ->orWhere('user_email', $login)
             ->first();
 
-        if (!$user || !Hash::check($password, $user->user_pass)) {
+        if (!$user || !Hash::check($password, $user->user_pass) || $user->user_status === 'suspended') {
             return false;
         }
 
@@ -49,6 +49,8 @@ class BmAuth
             'user_role' => $user->role->role_key ?? null,
         ];
 
+        // Đổi mã phiên khi đăng nhập, để mã phiên có từ trước không dùng được nữa
+        Session::regenerate(true);
         Session::put($userData);
 
         static::setMultipleDevices($user);
@@ -106,7 +108,7 @@ class BmAuth
             if ($user) {
                 $sessions = json_decode($user->getMeta('session_ids', '[]'), true);
                 // Xóa phiên hiện tại khỏi danh sách
-                $sessions = array_filter($sessions, fn($s) => $s['id'] !== $sessionId);
+                $sessions = array_filter((array) $sessions, fn($s) => ($s['id'] ?? null) !== $sessionId);
                 $user->setMeta('session_ids', json_encode(array_values($sessions)));
             }
         }
@@ -116,7 +118,8 @@ class BmAuth
 
         // Xóa session
         Session::forget(['user_id', 'user_name', 'user_role', 'session_id']);
-        
+        Session::regenerate(true);
+
         // Xóa cookie remember và cookie Responsive FileManager
         static::forgetCookie('bm_remember');
         setcookie('bm_rfm_access_token', '', time() - 3600, "/");
@@ -144,7 +147,7 @@ class BmAuth
             $decoded = json_decode(base64_decode($cookie), true);
             if (isset($decoded['id'], $decoded['token'])) {
                 $user = BmUser::find($decoded['id']);
-                if ($user && $user->remember_token && hash_equals($user->remember_token, hash('sha256', $decoded['token']))) {
+                if ($user && $user->user_status !== 'suspended' && $user->remember_token && hash_equals($user->remember_token, hash('sha256', $decoded['token']))) {
                     static::$cachedUser = $user;
                     static::login($user, true);
                     return static::$cachedUser;
@@ -153,6 +156,21 @@ class BmAuth
         }
 
         return null;
+    }
+
+    /**
+     * Đăng xuất tài khoản khỏi các thiết bị khác, gọi sau khi đổi mật khẩu.
+     * Phiên đang dùng được giữ lại nếu $user là người đang đăng nhập.
+     */
+    public static function revokeSessions(BmUser $user): void
+    {
+        $current = (int) session('user_id') === (int) $user->id ? session('session_id') : null;
+        $sessions = json_decode($user->getMeta('session_ids', '[]'), true) ?: [];
+        $sessions = array_filter($sessions, fn($s) => $current && ($s['id'] ?? null) === $current);
+
+        $user->setMeta('session_ids', json_encode(array_values($sessions)));
+        $user->remember_token = null;
+        $user->save();
     }
 
     public static function check()
@@ -239,6 +257,7 @@ class BmAuth
         // Nhiều phiên
         // Lấy danh sách sessions hiện tại
         $allSessions = json_decode($user->getMeta('session_ids', '[]'), true) ?: [];
+        $allSessions = array_values(array_filter($allSessions, fn($s) => isset($s['id'], $s['ip'], $s['user_agent'])));
         $sessionId = Str::random(40);
         $ip = request()->ip();
         $userAgent = request()->userAgent();

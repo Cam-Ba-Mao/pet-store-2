@@ -10,7 +10,8 @@ use BmAdmin\Client\Controllers\PostPasswordController;
 use BmAdmin\Client\Middleware\FrontendOutputMiddleware;
 use BmAdmin\Client\Middleware\MaintenanceModeMiddleware;
 
-Route::get('/clear-app-cache', function () {
+Route::middleware(['web', \BmAdmin\Core\Middleware\AuthMiddleware::class])->get('/clear-app-cache', function () {
+    abort_unless(session('user_role') === 'administrator', 403);
     \Illuminate\Support\Facades\Cache::flush();
     return 'Cache cleared successfully!';
 });

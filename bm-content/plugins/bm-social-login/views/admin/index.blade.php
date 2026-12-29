@@ -16,7 +16,7 @@
                 </div>
                 <div class="bm-tab-content">
                     <div class="show fade-in" id="google-login" data-tab-content>
-                        <p class="bm-description">Vô link <a href="https://console.cloud.google.com/" target="_blank">https://console.cloud.google.com/</a> để cấu hình. <br> Redirect URI: <?= url('/'); ?>/bm-login/auth/google-login</p>
+                        <p class="bm-description">Vô link <a href="https://console.cloud.google.com/" target="_blank">https://console.cloud.google.com/</a> để cấu hình. <br> Redirect URI: <?= url('/'); ?>/bm-login/auth/google-login <br> Redirect URI của trang khách (khai báo thêm nếu không dùng Popup): <?= url('/'); ?>/bm-login/auth/google-login?from=site <br> Bật ở đây thì trang quản trị và trang đăng nhập của khách đều có nút Google.</p>
                         <form action="{{ admin_url(TAXONOMY. '/bm-social-login') }}" method="post" accept-charset="utf-8">
                             @csrf
                             <input type="hidden" name="tab_provider" value="google">
@@ -73,7 +73,7 @@
                         </form>    
                     </div>
                     <div id="zalo-login" data-tab-content>
-                        <p class="bm-description">Vô link <a href="https://developers.zalo.me/" target="_blank">https://developers.zalo.me/</a> để cấu hình. <br> Redirect URI: <?= url('/'); ?>/bm-login/zalo/callback</p>
+                        <p class="bm-description">Vô link <a href="https://developers.zalo.me/" target="_blank">https://developers.zalo.me/</a> để cấu hình. <br> Redirect URI: <?= url('/'); ?>/bm-login/zalo/callback <br> Bật ở đây thì trang quản trị và trang đăng nhập của khách đều có nút Zalo.</p>
                         <form action="{{ admin_url(TAXONOMY. '/bm-social-login') }}" method="post" accept-charset="utf-8">
                             @csrf
                             <input type="hidden" name="tab_provider" value="zalo">

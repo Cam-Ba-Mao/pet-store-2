@@ -55,26 +55,16 @@ if (!function_exists('get_active_plugins')) {
 }
 
 if (!function_exists('set_plugin_status')) {
+    /**
+     * Bật hoặc tắt plugin. Khi bật, plugin được chạy thử trước
+     *
+     * @throws \RuntimeException khi plugin lỗi, lúc đó plugin vẫn tắt
+     */
     function set_plugin_status(string $slug, bool $status)
     {
-        $plugins = get_active_plugins();
-        $oldStatus = $plugins[$slug] ?? false;
-
-        $plugins[$slug] = $status;
-        update_option('active_plugins', $plugins, 'yes');
-
-        // Bổ sung Trigger Hook khi trạng thái thay đổi
-        if ($oldStatus !== $status) {
-            if ($status === true) {
-                // Hook kích hoạt plugin
-                do_action("activate_plugin_{$slug}");
-                do_action('activate_plugin', $slug);
-            } else {
-                // Hook ngừng kích hoạt plugin
-                do_action("deactivate_plugin_{$slug}");
-                do_action('deactivate_plugin', $slug);
-            }
-        }
+        $status
+            ? \BmAdmin\Core\Services\PluginManager::activate($slug)
+            : \BmAdmin\Core\Services\PluginManager::deactivate($slug);
     }
 }
 
@@ -86,9 +76,57 @@ if (!function_exists('is_plugin_active')) {
     }
 }
 
+if (!function_exists('is_plugin_slug')) {
+    /** Tên thư mục plugin hợp lệ, không cho dấu chấm hay dấu gạch chéo để không trỏ ra ngoài thư mục plugin */
+    function is_plugin_slug($slug): bool
+    {
+        return is_string($slug) && preg_match('/^[A-Za-z0-9][A-Za-z0-9_-]*$/', $slug) === 1;
+    }
+}
+
+if (!function_exists('bm_plugin_updates')) {
+    /**
+     * Các bản cập nhật plugin đang có: [slug => ['new_version' => ..., 'package_url' => ...]]
+     * Kết quả được nhớ 12 giờ. Khi máy chủ cập nhật lỗi thì thử lại sau 10 phút, để trang plugin không phải chờ mỗi lần mở.
+     */
+    function bm_plugin_updates(bool $fresh = false): array
+    {
+        $cached = \Illuminate\Support\Facades\Cache::get('bm_plugin_updates');
+        if (!$fresh && is_array($cached)) {
+            return $cached;
+        }
+
+        $installed = [];
+        foreach (glob(plugin_path() . '/*', GLOB_ONLYDIR) as $path) {
+            $info = get_plugin_info(basename($path));
+            $installed[$info['slug'] ?? strtolower(basename($path))] = $info['version'] ?? '1.0.0';
+        }
+
+        try {
+            $response = \Illuminate\Support\Facades\Http::timeout(5)
+                ->post('https://bamaodev.com/bm-cms/plugins/check-update.php', ['plugins' => $installed]);
+            if ($response->successful()) {
+                $updates = (array) ($response->json('updates') ?? []);
+                \Illuminate\Support\Facades\Cache::put('bm_plugin_updates', $updates, now()->addHours(12));
+                return $updates;
+            }
+        } catch (\Exception $e) {
+            // Máy chủ cập nhật không phản hồi
+        }
+
+        \Illuminate\Support\Facades\Cache::put('bm_plugin_updates', $cached ?? [], now()->addMinutes(10));
+
+        return $cached ?? [];
+    }
+}
+
 if (!function_exists('get_plugin_info')) {
     function get_plugin_info(string $slug): array
     {
+        if (!is_plugin_slug($slug)) {
+            return [];
+        }
+
         $path = plugin_path("{$slug}/plugin.json");
 
         if (!File::exists($path)) {

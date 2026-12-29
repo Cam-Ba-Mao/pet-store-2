@@ -6,6 +6,7 @@ if (!defined('LARAVEL_START')) {
     exit('403 Forbidden');
 }
 
+use BmAdmin\Core\Services\PostPolicy;
 use BmAdmin\Modules\Page\Models\PageModel;
 
 class PageTableHook {
@@ -24,18 +25,22 @@ class PageTableHook {
         $key = 'status';
         $status = [
             'publish' => __('admin::global.Đã xuất bản'),
+            'future' => __('admin::global.Đã hẹn giờ'),
+            'pending' => __('admin::global.Chờ duyệt'),
             'draft' => __('admin::global.Bản nháp'),
             'trash' => __('admin::global.Thùng rác')
         ];
         $currentStatus = request($key, 'all');
-        // Đếm tất cả trừ trạng thái trash
-        $pageCount = PageModel::where('status', '!=', 'trash')->count();
-        if($pageCount) {
+        // Đếm mọi trạng thái bằng một truy vấn, chỉ tính bài người này được quản lý
+        $counts = PostPolicy::scope(PageModel::query(), TAXONOMY)->toBase()
+            ->selectRaw('status, COUNT(*) as total')->groupBy('status')->pluck('total', 'status');
+        $total = $counts->sum() - ($counts['trash'] ?? 0);
+        if($counts->sum()) {
             $linkFilter = admin_url(TAXONOMY, 'index');
             $classCurrent = ($currentStatus === 'all') ? 'current' : '';
-            $views['all'] = sprintf('<a href="%s" class="%s">%s <span class="count">(%s)</span></a>', $linkFilter, $classCurrent, __('admin::global.Tất cả'), $pageCount);
+            $views['all'] = sprintf('<a href="%s" class="%s">%s <span class="count">(%s)</span></a>', $linkFilter, $classCurrent, __('admin::global.Tất cả'), $total);
             foreach ($status as $status => $label) {
-                $count = PageModel::where($key, $status)->count();
+                $count = $counts[$status] ?? 0;
                 if($count) {
                     $linkFilter = admin_url(TAXONOMY, 'index', [$key => $status]);
                     $classCurrent = ($currentStatus === $status) ? 'current' : '';
@@ -62,13 +67,17 @@ class PageTableHook {
             $actions['delete'] = '<li><a class="row-action row-action-delete" href="' . admin_url(TAXONOMY, 'delete', $page->id) . '" onclick="event.preventDefault();if(confirm(\'Bạn sắp Xóa Trang này vĩnh viễn?\\nHành động này không thể hoàn tác\')) document.getElementById(\'delete-form-' . $page->id . '\').submit();">Xóa vĩnh viễn</a></li>';
         } else {
             // Luôn hiện nút Chỉnh sửa để user bấm vào chiếm quyền
-            $actions['edit'] = '<li><a class="row-action row-action-edit" href="' . $editUrl . '">Chỉnh sửa</a></li>';
+            if (!PostPolicy::canEdit(TAXONOMY, $page)) {
+                $isLocked = true;
+            } else {
+                $actions['edit'] = '<li><a class="row-action row-action-edit" href="' . $editUrl . '">Chỉnh sửa</a></li>';
+            }
 
             // CHỈ HIỆN CÁC THAO TÁC ĐỔI TRẠNG THÁI / XÓA KHI KHÔNG BỊ KHÓA
             if (!$isLocked) {
                 if ($page->status === 'publish') {
                     $actions['draft'] = '<li><a class="row-action do-action row-action-hidden" href="' . admin_url(TAXONOMY, 'action', array_merge($currentQuery, ['do' => 'draft', 'id' => $page->id])) . '">Bản nháp</a></li>';
-                } else {
+                } elseif (PostPolicy::canPublish(TAXONOMY)) {
                     $actions['publish'] = '<li><a class="row-action do-action row-action-display" href="' . admin_url(TAXONOMY, 'action', array_merge($currentQuery, ['do' => 'publish', 'id' => $page->id])) . '">Xuất bản</a></li>';
                 }
 
@@ -110,6 +119,8 @@ class PageTableHook {
 
     public static function bulk_actions($actions) {
         switch (request()->query('status')) {
+            case 'future':
+            case 'pending':
             case 'draft':
                 $actions['publish'] = __('admin::global.Xuất bản');
                 $actions['trash'] = __('admin::global.Thùng rác');
@@ -127,6 +138,9 @@ class PageTableHook {
                 $actions['draft'] = __('admin::global.Bản nháp');
                 $actions['trash'] = __('admin::global.Thùng rác');
                 break;
+        }
+        if (!PostPolicy::canPublish(TAXONOMY)) {
+            unset($actions['publish']);
         }
         return $actions;
     }
@@ -148,7 +162,7 @@ class PageTableHook {
                 echo '<input class="bm-btn" type="submit" name="filter" value="' . __('admin::global.Lọc') . '">';
 
                 // Nút Dọn dẹp thùng rác (Chỉ hiển thị khi ở tab Thùng rác và có dữ liệu)
-                if (request('status') === 'trash' && PageModel::where('status', 'trash')->exists()) {
+                if (request('status') === 'trash' && PostPolicy::scope(PageModel::where('status', 'trash'), TAXONOMY)->exists()) {
                     $emptyTrashUrl = admin_url(TAXONOMY, 'empty_trash');
                     $confirmMsg = __('Bạn có chắc chắn muốn xóa tất cả các trang trong Thùng rác?\nHành động này không thể hoàn tác!');
                     echo '<a href="' . $emptyTrashUrl . '" class="bm-btn" style="margin-left: 10px;" onclick="return confirm(\'' . $confirmMsg . '\');">' . __('Dọn dẹp thùng rác') . '</a>';
@@ -172,7 +186,8 @@ class PageTableHook {
                 $isPublished = isset($page->status) && $page->status === 'publish';
                 
                 // Lấy thời gian từ updated_at, nếu không có thì dùng created_at
-                $rawTime = $page->updated_at ?? $page->created_at;
+                $isScheduled = $page->status === 'future';
+                $rawTime = $isScheduled ? $page->created_at : ($page->updated_at ?? $page->created_at);
 
                 if ($rawTime) {
                     $carbonTime = \Carbon\Carbon::parse($rawTime);
@@ -181,7 +196,9 @@ class PageTableHook {
                     $timeFormatted = $carbonTime->format('d/m/Y') . ' ' . __('admin::global.lúc') . ' ' . $carbonTime->format('g:i');
                     $timeFormatted .= ($carbonTime->format('A') === 'AM') ? ' ' . __('admin::global.sáng') : ' ' . __('admin::global.chiều');
 
-                    if (!$isPublished) {
+                    if ($isScheduled) {
+                        echo __('admin::global.Đã hẹn giờ') . ':<br>' . $timeFormatted;
+                    } elseif (!$isPublished) {
                         echo __('admin::global.Lần sửa gần nhất') . ':<br>' . $timeFormatted;
                     } else {
                         echo __('admin::global.Đã xuất bản') . ':<br>' . $timeFormatted;
@@ -241,7 +258,7 @@ class PageTableHook {
             case 'author':
                 if ($page->author) {
                     echo '<a href="'.admin_url(TAXONOMY, 'index', ['author' => $page->author->id]).'">
-                            '.$page->author->display_name.'
+                            '.e($page->author->display_name).'
                         </a>';
                 } else {
                     echo '-';
@@ -269,7 +286,7 @@ class PageTableHook {
                         echo '<a class="btn-action action-publish" href="' . admin_url(TAXONOMY, 'action/draft', array_merge($currentQuery, ['id' => $page->id])) . '" tooltip="'.__('admin::global.Bản nháp').'">';
                         echo '<img src="' . bm_admin_directory_uri('html/dist/images/button-action/icon-publish.svg') . '" alt="'.__('admin::global.Bản nháp').'">';
                         echo '</a>';
-                    } elseif ($page->status === 'draft') {
+                    } elseif (in_array($page->status, ['draft', 'pending', 'future'], true) && PostPolicy::canPublish(TAXONOMY)) {
                         // Trang đang nháp → hiện nút "Xuất bản"
                         echo '<a class="btn-action action-hidden" href="' . admin_url(TAXONOMY, 'action/publish', array_merge($currentQuery, ['id' => $page->id])) . '" tooltip="'.__('admin::global.Xuất bản').'">';
                         echo '<img src="' . bm_admin_directory_uri('html/dist/images/button-action/icon-hidden.svg') . '" alt="'.__('admin::global.Xuất bản').'">';

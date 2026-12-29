@@ -64,6 +64,7 @@ class LanguageAdminController extends BaseController
     {
         $lang = $request->input('lang', 'vi');
         $file = $request->input('file', 'auth');
+        abort_unless($this->isValidTarget($lang, $file), 404);
 
         $path = $this->findLangFilePath($lang, $file);
 
@@ -106,12 +107,23 @@ class LanguageAdminController extends BaseController
         ));
     }
 
+    /** Mã ngôn ngữ và tên file được ghép vào đường dẫn, nên không được có dấu chấm hay dấu gạch chéo */
+    private function isValidTarget($lang, $file): bool
+    {
+        return is_string($lang) && preg_match('/\A[a-z]{2}\z/', $lang)
+            && is_string($file) && preg_match('/\A[A-Za-z0-9_-]+\z/', $file);
+    }
+
     public function save(Request $request)
     {
         $lang = $request->input('lang');
         $file = $request->input('file');
         $translations = $request->input('translations', []);
-        $headerComment = $request->input('header_comment', '');
+        abort_unless($this->isValidTarget($lang, $file) && is_array($translations), 422, 'Dữ liệu không hợp lệ.');
+
+        // Chỉ giữ đúng khối ghi chú /** ... */, vì nội dung này được ghi vào file PHP
+        preg_match('#\A\s*(/\*\*.*?\*/)#s', (string) $request->input('header_comment', ''), $headerMatch);
+        $headerComment = $headerMatch[1] ?? '';
 
         $path = $this->findLangFilePath($lang, $file);
 

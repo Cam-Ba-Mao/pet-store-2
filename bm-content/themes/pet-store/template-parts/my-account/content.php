@@ -104,6 +104,8 @@
                                     </div>
                                 </div>
                             </div>
+                            <?php $zaloClass = '\\BmContent\\Plugins\\BmSocialLogin\\Services\\ZaloService'; ?>
+                            <?php if(class_exists($zaloClass) && $zaloClass::enabled()): ?>
                             <div class="bm-field">
                                 <label class="bm-field-label" for="full-name">Liên kết Zalo</label>
                                 <?php if($data['user']['zalo_id']): ?>
@@ -113,6 +115,7 @@
                                 <?php endif;?>
                                 <p class="bm-description">Liên kết tài khoản Zalo để đăng nhập nhanh hơn.</p>
                             </div>
+                            <?php endif; ?>
                         </div>
                         <div class="bm-submit-container">
                             <button class="bm-submit" type="submit"><?= __('theme::my-account.submit') ?></button>

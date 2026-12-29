@@ -114,19 +114,19 @@ class LogTableHook {
                 break;
 
             case 'username':
-                echo $log->username;
+                echo e($log->username);
                 break;
             
             case 'page':
-                echo $log->page;
+                echo e($log->page);
                 break;
             
             case 'actions':
-                echo $log->action;
+                echo e($log->action);
                 break;
 
             case 'name_id':
-                echo $log->name_id;
+                echo e($log->name_id);
                 break;
 
             case 'created_at':
@@ -134,15 +134,17 @@ class LogTableHook {
                 break;
 
             case 'ip_address':
-                echo $log->ip_address;
+                echo e($log->ip_address);
                 break;
 
             case 'action':
+                if ($log->created_at >= \BmAdmin\Modules\Log\Controllers\LogController::deletableBefore()->toDateTimeString()) break;
+
                 echo '<div class="row_action">';
 
                 echo '<a class="btn-action action-delete" href="' . admin_url(TAXONOMY, 'delete', $log->id) . '" tooltip="Xóa bỏ"
                         onclick="event.preventDefault(); 
-                            if(confirm(\'Bạn sắp Xóa sản phẩm này vĩnh viễn?\\nHành động này không thể hoàn tác\')) {
+                            if(confirm(\'Bạn sắp xóa dòng nhật ký này vĩnh viễn?\\nHành động này không thể hoàn tác\')) {
                                 document.getElementById(\'delete-form-' . $log->id . '\').submit();
                             }">';
                 echo '<img src="' . bm_admin_directory_uri('html/dist/images/button-action/icon-delete.svg') . '" alt="Xóa bỏ">';

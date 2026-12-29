@@ -370,6 +370,12 @@ if (!function_exists('option_exists')) {
                 case 'draft':
                     $states[] =  __('admin::global.draft-state');
                     break;
+                case 'pending':
+                    $states[] =  __('admin::global.Chờ duyệt');
+                    break;
+                case 'future':
+                    $states[] =  __('admin::global.Đã hẹn giờ');
+                    break;
                 case 'publish':
                     if(!empty($item->post_password)) {
                         $states[] =  __('admin::global.Bảo vệ bằng mật khẩu');
@@ -470,6 +476,47 @@ if (!function_exists('option_exists')) {
             }
 
             return '';
+        }
+    }
+
+    if (!function_exists('bm_ajax_guard')) {
+        /**
+         * Chặn lệnh AJAX của trang quản trị: phải là POST, đã đăng nhập và có một trong các quyền.
+         * Trả về null nếu được phép, ngược lại trả về response lỗi để hàm xử lý return luôn.
+         *
+         * @param array $abilities Ví dụ [['post', 'create'], ['post', 'edit']]. Để trống: chỉ quản trị viên
+         */
+        function bm_ajax_guard(array $abilities = []): ?\Illuminate\Http\JsonResponse {
+            $deny = fn (int $code, string $message) => response()->json(['success' => false, 'message' => $message], $code);
+
+            if (!request()->isMethod('post')) {
+                return $deny(405, 'Phương thức không hợp lệ.');
+            }
+
+            $user = \BmAdmin\Core\Services\BmAuth::user();
+            if (!$user) {
+                return $deny(401, 'Vui lòng đăng nhập lại.');
+            }
+
+            // /bm-ajax được miễn CSRF cho trang ngoài website, nên lệnh quản trị phải tự kiểm tra
+            $token = request()->input('_token') ?: request()->header('X-CSRF-TOKEN');
+            if (!is_string($token) || !hash_equals((string) session()->token(), $token)) {
+                return $deny(419, 'Phiên làm việc đã hết hạn. Vui lòng tải lại trang.');
+            }
+
+            // Đọc vai trò từ database, vì session có thể còn giữ vai trò cũ
+            $role = $user->role->role_key ?? $user->role_key;
+            if ($role === 'administrator') {
+                return null;
+            }
+
+            foreach ($abilities as [$module, $action]) {
+                if ($role && user_can($module, $action, $role)) {
+                    return null;
+                }
+            }
+
+            return $deny(403, 'Bạn không có quyền thực hiện thao tác này.');
         }
     }
 

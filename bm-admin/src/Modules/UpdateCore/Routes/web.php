@@ -4,10 +4,4 @@ if (!defined('LARAVEL_START')) {
     exit('403 Forbidden');
 }
 
-use Illuminate\Support\Facades\Route;
-use BmAdmin\Modules\Plugins\Controllers\PluginsController;
-
-Route::middleware('web')->group(function () {
-    Route::get('/admin/plugin/{plugin}/details', [PluginsController::class, 'localDetails'])->name('plugin.details.local');
-    Route::get('/plugins/action/upgrade', [PluginsController::class, 'upgrade'])->name('admin.plugins.upgrade');
-});
+// Trang cập nhật core đi qua router động bm-admin/update-core, lệnh cập nhật đi qua bm-ajax

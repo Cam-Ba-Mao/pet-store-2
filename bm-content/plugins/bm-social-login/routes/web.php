@@ -27,7 +27,6 @@ Route::group([], function () {
 
     // Liên kết Zalo ID với user (khi đang login)
     Route::get('/zalo-connect', [ZaloController::class, 'redirectToZaloConnectLink']);
-    Route::get('/zalo-connect/callback', [ZaloController::class, 'handleZaloConnectCallback']);
 });
 
 /*

@@ -40,21 +40,22 @@
             <div class="bm-form-field">
                 <label class="bm-field-label" for="created_at">{{ __('admin::global.Ngày tạo') }}</label>
                 <input type="text" name="created_at" 
-                    value="{{ (isset($currentPage) && !empty($currentPage->created_at)) ? (is_object($currentPage->created_at) ? $currentPage->created_at->format('d/m/Y H:i') : $currentPage->created_at) : '' }}"
+                    value="{{ old('created_at') ?: ((isset($currentPage) && !empty($currentPage->created_at)) ? (is_object($currentPage->created_at) ? $currentPage->created_at->format('d/m/Y H:i') : $currentPage->created_at) : '') }}"
                     class="bm-form-control initDatepicker" data-time="true" 
                     placeholder="DD/MM/YYYY HH:MM">
+                @if (\BmAdmin\Core\Services\DatabaseUpgrade::canSchedule() && \BmAdmin\Core\Services\PostPolicy::canPublish(TAXONOMY))
+                <p class="bm-description">{{ __('admin::global.Để hẹn giờ, chọn ngày giờ sau này và trạng thái Hẹn giờ đăng. Giờ website hiện tại') }}: {{ now()->format('d/m/Y H:i') }} ({{ config('app.timezone') }}).</p>
+                @endif
             </div>
 
             {{-- Trạng thái --}}
             <div class="bm-form-field">
                 <label class="bm-field-label" for="status">{{ __('admin::global.Trạng thái') }}</label>
                 <select class="bm-form-control" id="status" name="status">
-                    <option value="draft" {{ old('status', $currentPage->status ?? '') == 'draft' ? 'selected' : '' }}>
-                        {{ __('admin::global.Bản nháp') }}
-                    </option>
-                    <option value="publish" {{ old('status', $currentPage->status ?? '') == 'publish' ? 'selected' : '' }}>
-                        {{ __('admin::global.Xuất bản') }}
-                    </option>
+                    @php $currentStatus = old('status', $currentPage->status ?? 'draft'); @endphp
+                    @foreach(\BmAdmin\Core\Services\PostPolicy::statuses(TAXONOMY) as $value => $label)
+                    <option value="{{ $value }}" {{ $currentStatus === $value ? 'selected' : '' }}>{{ $label }}</option>
+                    @endforeach
                 </select>
                 @error('status')
                 <span class="invalid-feedback">{{ $message }}</span>

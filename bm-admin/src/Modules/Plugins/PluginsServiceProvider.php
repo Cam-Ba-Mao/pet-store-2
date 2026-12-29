@@ -33,11 +33,11 @@ class PluginsServiceProvider extends ServiceProvider
         // Load migrations
         $this->loadMigrationsFrom(__DIR__ . '/Database/Migrations');
 
-        if (is_admin()) {
-            // 🔹 Only load hook when needed (performance)
-            if(PAGENOW === $pluginName) {
-                
+        // is_admin() và PAGENOW chỉ có giá trị sau khi ứng dụng khởi động xong
+        app()->booted(function () use ($pluginName) {
+            if (is_admin() && PAGENOW === $pluginName) {
+                add_action('bm_ajax_upgrade_plugin', [\BmAdmin\Modules\Plugins\Classes\PluginsTableHook::class, 'ajaxUpgrade']);
             }
-        }
+        });
     }
 }

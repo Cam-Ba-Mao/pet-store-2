@@ -37,6 +37,7 @@ class ProfileController extends BaseController
             'user_email' => 'required|email|unique:bm_users,user_email,' . $id,
             'display_name' => 'required|min:2',
             'phone' => 'nullable|string|max:20',
+            'user_pass' => 'nullable|string|min:8',
         ]);
 
         if ($request->has('user_email')) {
@@ -89,6 +90,11 @@ class ProfileController extends BaseController
         }
 
         $user->save();
+
+        if ($request->filled('user_pass')) {
+            BmAuth::revokeSessions($user); // Đăng xuất các thiết bị khác, giữ phiên đang dùng
+        }
+
         return redirect(admin_url('profile', 'index'))->with('success', 'Thông tin người dùng đã được cập nhật thành công.');
     }
 
@@ -100,7 +106,7 @@ class ProfileController extends BaseController
         $savedToken = $user->getMeta('email_token');
         $newEmail = $user->getMeta('pending_email');
 
-        if (!$savedToken || !$newEmail || $savedToken !== $token) {
+        if (!$savedToken || !$newEmail || !is_string($token) || !hash_equals($savedToken, $token)) {
             return redirect()->back()->with('error', 'Liên kết không hợp lệ hoặc đã hết hạn.');
         }
 
@@ -126,10 +132,7 @@ class ProfileController extends BaseController
     // Đa phiên
     public function destroySessions(Request $request)
     {
-        $user = BmAuth::user();
-
-        $currentSessionId = session('session_id');
-        $user->setMeta('session_ids', json_encode([$currentSessionId]));
+        BmAuth::revokeSessions(BmAuth::user());
 
         return back()->with('success', 'Đã đăng xuất khỏi các thiết bị khác.');
     }
@@ -140,7 +143,7 @@ class ProfileController extends BaseController
         $user = BmAuth::user();
 
         $sessions = json_decode($user->getMeta('session_ids', '[]'), true);
-        $sessions = array_filter($sessions, fn($s) => $s['id'] !== $sessionId);
+        $sessions = array_filter($sessions, fn($s) => ($s['id'] ?? null) !== $sessionId);
         $user->setMeta('session_ids', json_encode(array_values($sessions)));
 
         return response()->json(['status' => 'ok']);
@@ -148,12 +151,7 @@ class ProfileController extends BaseController
 
     public function destroyOtherSessions(Request $request)
     {
-        $user = BmAuth::user();
-        $currentSessionId = session('session_id');
-
-        $sessions = json_decode($user->getMeta('session_ids', '[]'), true);
-        $sessions = array_filter($sessions, fn($s) => $s['id'] === $currentSessionId);
-        $user->setMeta('session_ids', json_encode(array_values($sessions)));
+        BmAuth::revokeSessions(BmAuth::user());
 
         return response()->json(['status' => 'ok']);
     }

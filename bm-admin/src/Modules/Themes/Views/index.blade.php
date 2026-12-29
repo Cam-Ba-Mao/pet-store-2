@@ -7,6 +7,7 @@
 </div>
 <div class="bm-admin-content">
     {!! bm_admin_notice() !!}
+    @include('admin::components.package-upload', ['kind' => 'themes'])
     <div class="bm-theme-browser">
         @foreach ($themes as $i => $t)
             <div class="bm-theme-item {{ $t['is_active'] ? 'active' : '' }}" data-index="{{ $i }}">

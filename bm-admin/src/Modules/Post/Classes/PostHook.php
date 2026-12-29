@@ -41,7 +41,7 @@ class PostHook {
 
                 if (View::exists("post::metabox.$field")) {
                     // Lấy danh sách users nếu view attributes cần dùng
-                    $users = \BmAdmin\Modules\User\Models\BmUser::all();
+                    $users = \BmAdmin\Core\Services\PostPolicy::authors(TAXONOMY, $object->user_id ?? null);
 
                     echo View::make("post::metabox.$field", [
                         'object'       => $object,
@@ -55,7 +55,13 @@ class PostHook {
     }
 
     public static function ajax_add_category($request) {
-        $categoryName = $request->input('name');
+        if ($denied = bm_ajax_guard([['post_category', 'create']])) return $denied;
+
+        $categoryName = trim((string) $request->input('name'));
+        if ($categoryName === '') {
+            return response()->json(['success' => false, 'message' => 'Tên danh mục không được để trống'], 422);
+        }
+
         $parentID = $request->input('parentid');
         $slug = \Str::slug($categoryName);
 
@@ -98,6 +104,8 @@ class PostHook {
     }
 
     public static function ajax_add_tag($request) {
+        if ($denied = bm_ajax_guard([['post', 'create'], ['post', 'edit']])) return $denied;
+
         $type = $request->input('type', 'add'); // mặc định là thêm mới
         $tagIds = $request->input('tag_ids', []); // danh sách id thẻ đã chọn
 

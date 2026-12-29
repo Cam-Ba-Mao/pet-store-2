@@ -7,8 +7,9 @@ if (!defined('LARAVEL_START')) {
 }
 
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Cache;
+use BmAdmin\Core\Services\PackageInstaller;
+use BmAdmin\Core\Services\RecoveryMode;
 
 class PluginsTableHook {
     
@@ -22,60 +23,41 @@ class PluginsTableHook {
         add_filter('manage_'.SCREEN_ID.'_posts_row_actions_column', [self::class, 'manage_row_actions_column']);
         add_filter(SCREEN_ID.'_row_actions', [self::class, 'post_index_row_actions'], 10, 3);
         add_filter('manage_'.SCREEN_ID.'_row_classes', [self::class, 'manage_row_classes'] , 10, 2);
-        add_action('bm_ajax_upgrade_plugin', [self::class, 'ajaxUpgrade']);
-        // add_action('bm_ajax_upgrade_plugin', [app(\BmAdmin\Modules\Plugins\Controllers\PluginsController::class), 'ajaxUpgrade']);
     }
 
     public static function ajaxUpgrade(Request $request)
     {
-        $slug = $request->input('slug');
-        $packageUrl = urldecode($request->input('package_url'));
+        if ($denied = bm_ajax_guard()) return $denied;
 
-        if (!$slug || !$packageUrl) {
+        $slug = (string) $request->input('slug');
+        if (!is_plugin_slug($slug) || !is_dir(plugin_path($slug))) {
             return response()->json(['success' => false, 'message' => 'Thông tin không hợp lệ.'], 400);
         }
 
         try {
-            $tempZipPath = storage_path("app/temp_{$slug}.zip");
-            $response = Http::timeout(60)->get($packageUrl);
-
-            if ($response->failed()) {
-                return response()->json(['success' => false, 'message' => 'Không thể tải gói cập nhật.'], 400);
+            // Địa chỉ gói lấy từ máy chủ cập nhật, không lấy từ trình duyệt
+            $update = bm_plugin_updates(true)[get_plugin_info($slug)['slug'] ?? strtolower($slug)] ?? null;
+            if (empty($update['package_url'])) {
+                return response()->json(['success' => false, 'message' => 'Không tìm thấy bản cập nhật cho plugin này.'], 400);
             }
 
-            File::put($tempZipPath, $response->body());
+            PackageInstaller::replace(
+                $update['package_url'],
+                $slug,
+                plugin_path($slug),
+                ['plugin.json', 'PluginServiceProvider.php'],
+                $update['sha256'] ?? null
+            );
+            Cache::forget('bm_plugin_updates');
+            RecoveryMode::forget($slug);
 
-            $zip = new \ZipArchive();
-            if ($zip->open($tempZipPath) === TRUE) {
-                $zip->extractTo(plugin_path());
-                $zip->close();
-
-                File::delete($tempZipPath);
-
-                // Dọn dẹp rác macOS
-                $macOSDir = plugin_path('__MACOSX');
-                if (File::exists($macOSDir)) File::deleteDirectory($macOSDir);
-
-                $targetPluginPath = plugin_path($slug);
-                if (File::exists($targetPluginPath)) {
-                    foreach (File::glob($targetPluginPath . '/._*') as $file) {
-                        File::delete($file);
-                    }
-                }
-
-                // Lấy thông tin phiên bản mới nhất để cập nhật lại UI
-                $info = get_plugin_info($slug);
-
-                return response()->json([
-                    'success' => true,
-                    'message' => "Plugin {$slug} đã được cập nhật thành công!",
-                    'new_version' => $info['version'] ?? ''
-                ]);
-            }
-
-            return response()->json(['success' => false, 'message' => 'Không thể giải nén file cập nhật.'], 500);
-
-        } catch (\Exception $e) {
+            return response()->json([
+                'success' => true,
+                'message' => "Plugin {$slug} đã được cập nhật thành công!",
+                'new_version' => get_plugin_info($slug)['version'] ?? ''
+            ]);
+        } catch (\Throwable $e) {
+            report($e);
             return response()->json(['success' => false, 'message' => 'Lỗi: ' . $e->getMessage()], 500);
         }
     }
@@ -206,7 +188,6 @@ class PluginsTableHook {
                             <a href="javascript:void(0);" 
                             class="btn-btn-upgrade-plugin" 
                             data-slug="{$plugin->name}" 
-                            data-package="{$plugin->package_url}"
                             style="color: #d63638; font-weight: bold; margin-left: 4px;">Cập nhật ngay</a>
                         </div>
                     </div>
@@ -243,6 +224,12 @@ class PluginsTableHook {
         $deleteUrl = admin_url('plugins', 'action', ['do' => 'delete', 'slug' => $plugin->name]);
 
         $actions['toggle'] = '<li><a class="row-action row-action-edit" href="' . $toggleUrl . '">'. ($plugin->status ? 'Ngừng kích hoạt' : 'Kích hoạt') .'</a></li>';
+
+        static $backups = null;
+        $backups ??= session('user_role') === 'administrator' ? array_column(PackageInstaller::backups(), 'kind', 'slug') : [];
+        if (($backups[$plugin->name] ?? null) === 'plugin') {
+            $actions['rollback'] = '<li><a class="row-action" href="' . admin_url('update-core') . '#backups">Quay lại bản cũ</a></li>';
+        }
 
         if(!$plugin->status) {
             $actions['delete'] = '<li><a class="row-action row-action-delete"  href="' . $deleteUrl . '" 

@@ -38,7 +38,7 @@ class PageHook {
 
                 // Đảm bảo gọi đúng namespace 'page::metabox.attributes'
                 if (View::exists("page::metabox.$field")) {
-                    $users = \BmAdmin\Modules\User\Models\BmUser::all();
+                    $users = \BmAdmin\Core\Services\PostPolicy::authors(TAXONOMY, $object->user_id ?? null);
                     $templates = function_exists('bm_get_available_templates') ? bm_get_available_templates() : [];
 
                     echo View::make("page::metabox.$field", [

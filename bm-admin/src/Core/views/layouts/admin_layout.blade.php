@@ -63,6 +63,27 @@
         <!-- CLOSE SIDEBAR-->
         <!-- START CONTENT-->
         <main class="bm-admin-main">
+            @if (session('user_role') === 'administrator' && \BmAdmin\Core\Services\RecoveryMode::active())
+            <form class="bm-admin-notice notice-error" action="{{ admin_url('update-core', 'exitRecovery') }}" method="POST">
+                @csrf
+                <div class="bm-admin-notice__content">
+                    <strong>Bạn đang ở chế độ khôi phục.</strong> Các plugin lỗi sau không chạy với riêng bạn, nhưng khách vẫn gặp lỗi cho tới khi bạn tắt, cập nhật hoặc khôi phục bản cũ của chúng.
+                    @foreach (\BmAdmin\Core\Services\RecoveryMode::errors() as $slug => $error)
+                        <br>{{ $slug }}: {{ $error['message'] }}
+                    @endforeach
+                    <br><button class="bm-btn" type="submit">Thoát chế độ khôi phục</button>
+                </div>
+            </form>
+            @endif
+            @if (session('user_role') === 'administrator' && \BmAdmin\Core\Services\DatabaseUpgrade::needed())
+            <form class="bm-admin-notice" action="{{ admin_url('update-core', 'upgradeDatabase') }}" method="POST">
+                @csrf
+                <div class="bm-admin-notice__content">
+                    Cần nâng cấp database để dùng {{ \BmAdmin\Core\Services\DatabaseUpgrade::ready() ? 'chức năng hẹn giờ đăng' : 'trạng thái chờ duyệt, lịch sử bản sửa, tự động lưu và hẹn giờ đăng' }}. Hãy sao lưu database trước.
+                    <button class="bm-btn" type="submit">Nâng cấp database</button>
+                </div>
+            </form>
+            @endif
             @yield('content')
         </main>
         <!-- CLOSE CONTENT-->

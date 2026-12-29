@@ -177,7 +177,7 @@
                     <label for="protect_pass">{{ __('options::options.Mật khẩu bảo vệ') }}</label>
                 </th>
                 <td>
-                    <input class="bm-form-control regular-text" type="text" name="protect_pass" value="{{ get_option('protect_pass') }}" id="protect_pass">
+                    <input class="bm-form-control regular-text" type="text" name="protect_pass" value="{{ session('user_role') === 'administrator' ? get_option('protect_pass') : '' }}" id="protect_pass">
                 </td>
             </tr>
             <tr>
@@ -196,7 +196,7 @@
                     <label for="maintenance_pass">{{ __('options::options.Mật khẩu bảo trì') }}</label>
                 </th>
                 <td>
-                    <input class="bm-form-control regular-text" type="text" name="maintenance_pass" value="{{ get_option('maintenance_pass') }}" id="maintenance_pass">
+                    <input class="bm-form-control regular-text" type="text" name="maintenance_pass" value="{{ session('user_role') === 'administrator' ? get_option('maintenance_pass') : '' }}" id="maintenance_pass">
                 </td>
             </tr>
         </table>

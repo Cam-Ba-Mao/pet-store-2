@@ -1,22 +1,33 @@
 <?php
 namespace BmAdmin\Core\Console\Commands;
 
+use BmAdmin\Core\Services\DatabaseUpgrade;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 
 class InstallDatabaseCommand extends Command
 {
     /**
      * Tên lệnh Artisan: php artisan bm:install-db
      */
-    protected $signature = 'bm:install-db {--force : Bỏ qua cảnh báo chạy đè}';
+    protected $signature = 'bm:install-db
+        {--force : Bỏ qua cảnh báo chạy đè}
+        {--admin-user= : Tên đăng nhập quản trị}
+        {--admin-email= : Email quản trị}
+        {--admin-pass= : Mật khẩu quản trị, để trống thì tự sinh}';
+
+    protected string $adminEmail = '';
 
     protected $description = 'Khởi tạo cấu trúc Database chuẩn cho hệ thống BmAdmin';
 
     public function handle()
     {
         $this->info('Đang khởi tạo các bảng CSDL...');
+
+        $isNew = !Schema::hasTable('bm_permissions');
 
         // Tắt kiểm tra khóa ngoại tạm thời để tránh xung đột thứ tự bảng
         Schema::disableForeignKeyConstraints();
@@ -34,6 +45,12 @@ class InstallDatabaseCommand extends Command
             $this->createLogsTable();           // Bảng Logs
             $this->createDashboardTables();     // Bảng Thống kê
 
+            // Website mới cần quyền mặc định cho author và contributor. Website đang chạy thì giữ quyền đang có
+            if ($isNew) {
+                DatabaseUpgrade::seedAuthorRoles();
+            }
+            DatabaseUpgrade::run();             // Lịch sử bản sửa và quyền xuất bản
+
             $this->info('===> Cài đặt CSDL hoàn tất thành công!');
         } catch (\Throwable $e) {$this->error('Lỗi khởi tạo CSDL: ' . $e->getMessage());
         } finally {
@@ -42,6 +59,34 @@ class InstallDatabaseCommand extends Command
         }
 
         return Command::SUCCESS;
+    }
+
+    /** Tài khoản quản trị đầu tiên. Mỗi website có mật khẩu riêng, không có tài khoản cài sẵn */
+    protected function createAdministrator(): void
+    {
+        $ask = fn (string $option, string $question, string $default) => $this->option($option)
+            ?: ($this->input->isInteractive() ? $this->ask($question, $default) : $default);
+
+        $login = $ask('admin-user', 'Tên đăng nhập quản trị', 'admin');
+        $email = $ask('admin-email', 'Email quản trị', 'admin@example.com');
+        $password = $this->option('admin-pass') ?: Str::password(16);
+
+        DB::table('bm_users')->insert([
+            'user_login' => $login,
+            'user_pass' => Hash::make($password),
+            'user_email' => $email,
+            'display_name' => $login,
+            'user_status' => 'active',
+            'role_key' => 'administrator',
+            'user_registered' => now(),
+        ]);
+
+        $this->adminEmail = $email;
+        $this->warn("Tài khoản quản trị: {$login}");
+        if (!$this->option('admin-pass')) {
+            $this->warn("Mật khẩu: {$password}");
+            $this->warn('Hãy lưu lại ngay, mật khẩu này chỉ hiện một lần.');
+        }
     }
 
     protected function createUsersTable()
@@ -97,24 +142,7 @@ class InstallDatabaseCommand extends Command
             DB::statement($sql);
 
             if (DB::table('bm_users')->count() === 0) {
-                DB::table('bm_users')->insert([
-                    [
-                        'id' => 1,
-                        'user_login' => 'maocam',
-                        'user_pass' => '$2y$12$a.jGS7PhxYWT8WpkAVzAx.KMjysKB4QFMNUqs2Kvu8GvPP3xGoacO',
-                        'user_email' => 'cambamao98@gmail.com',
-                        'display_name' => 'Cầm Bá Mão',
-                        'phone' => '0961814411',
-                        'user_status' => 'active',
-                        'role_key' => 'administrator',
-                        'user_registered' => null,
-                        'last_login' => '2026-09-30 03:08:44',
-                        'google_id' => '116644040153079716587',
-                        'zalo_id' => '3407009624103006042',
-                        'avatar' => 'user/avatar_dev.png',
-                        'remember_token' => null
-                    ]
-                ]);
+                $this->createAdministrator();
             }
             $this->line(' - Đã tạo bảng: bm_users');
         }
@@ -340,20 +368,23 @@ class InstallDatabaseCommand extends Command
             
             DB::statement($sql);$this->line(' - Đã tạo bảng: bm_options');
 
+            $protectPass = Str::random(12);
+            $this->warn("Mật khẩu bảo vệ trang đăng nhập: {$protectPass} (đổi hoặc bỏ trong Cài đặt)");
+
             DB::table('bm_options')->insert([
                 ['option_id' => 1, 'option_name' => 'blogname', 'option_value' => 'NovaTech', 'autoload' => 'yes'],
                 ['option_id' => 2, 'option_name' => 'blogdescription', 'option_value' => 'Giải pháp công nghệ đột phá cho tương lai', 'autoload' => 'yes'],
                 ['option_id' => 3, 'option_name' => 'favicon', 'option_value' => 'favicon.png', 'autoload' => 'yes'],
                 ['option_id' => 4, 'option_name' => 'siteurl', 'option_value' => 'https://dev.novatech.com/', 'autoload' => 'yes'],
-                ['option_id' => 5, 'option_name' => 'admin_email', 'option_value' => 'cambamao98@gmail.com', 'autoload' => 'yes'],
+                ['option_id' => 5, 'option_name' => 'admin_email', 'option_value' => $this->adminEmail, 'autoload' => 'yes'],
                 ['option_id' => 6, 'option_name' => 'users_can_register', 'option_value' => '0', 'autoload' => 'yes'],
                 ['option_id' => 7, 'option_name' => 'default_role', 'option_value' => 'subscriber', 'autoload' => 'yes'],
                 ['option_id' => 8, 'option_name' => 'bm_lang_admin', 'option_value' => 'vi', 'autoload' => 'yes'],
                 ['option_id' => 9, 'option_name' => 'logo', 'option_value' => 'logo.png', 'autoload' => 'yes'],
                 ['option_id' => 10, 'option_name' => 'blog_public', 'option_value' => '0', 'autoload' => 'yes'],
-                ['option_id' => 11, 'option_name' => 'protect_pass', 'option_value' => 'mao', 'autoload' => 'yes'],
+                ['option_id' => 11, 'option_name' => 'protect_pass', 'option_value' => $protectPass, 'autoload' => 'yes'],
                 ['option_id' => 12, 'option_name' => 'maintenance', 'option_value' => '0', 'autoload' => 'yes'],
-                ['option_id' => 13, 'option_name' => 'maintenance_pass', 'option_value' => 'mao', 'autoload' => 'yes'],
+                ['option_id' => 13, 'option_name' => 'maintenance_pass', 'option_value' => Str::random(12), 'autoload' => 'yes'],
                 ['option_id' => 14, 'option_name' => 'show_on_front', 'option_value' => 'page', 'autoload' => 'yes'],
                 ['option_id' => 15, 'option_name' => 'page_on_front', 'option_value' => '1', 'autoload' => 'yes'],
                 ['option_id' => 16, 'option_name' => 'posts_per_page', 'option_value' => '300', 'autoload' => 'yes'],
@@ -396,21 +427,6 @@ class InstallDatabaseCommand extends Command
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
             SQL;
             DB::statement($sql);
-
-            DB::table('bm_smtp')->insert([
-                [
-                    'id' => 1,
-                    'smtp_host' => 'smtp.gmail.com',
-                    'protocol' => 'smtp',
-                    'encryption' => 'tls',
-                    'smtp_port' => 587,
-                    'smtp_user' => 'webstore.com.vn@gmail.com',
-                    'smtp_pass' => 'xrqifnsegmboxviv',
-                    'smtp_name' => 'Jonathan M. Pham',
-                    'created_at' => '2025-06-23 06:34:11',
-                    'updated_at' => '2026-07-16 09:35:02',
-                ]
-            ]);
 
             $this->line(' - Đã tạo bảng: bm_smtp');
         }
@@ -460,7 +476,7 @@ class InstallDatabaseCommand extends Command
                     `content` text DEFAULT NULL,
                     `excerpt` text DEFAULT NULL,
                     `thumbnail` varchar(255) DEFAULT NULL,
-                    `status` enum('draft','publish','trash') DEFAULT 'draft',
+                    `status` enum('draft','pending','publish','trash') DEFAULT 'draft',
                     `post_password` varchar(255) DEFAULT NULL,
                     `template` varchar(255) NOT NULL DEFAULT 'default',
                     `parent_id` bigint(20) UNSIGNED DEFAULT 0,
@@ -528,7 +544,7 @@ class InstallDatabaseCommand extends Command
                     `content` longtext DEFAULT NULL,
                     `excerpt` text DEFAULT NULL,
                     `thumbnail` varchar(255) DEFAULT NULL,
-                    `status` enum('draft','publish','trash') DEFAULT 'draft',
+                    `status` enum('draft','pending','publish','trash') DEFAULT 'draft',
                     `post_password` varchar(255) DEFAULT NULL,
                     `created_at` timestamp NULL DEFAULT NULL,
                     `updated_at` timestamp NULL DEFAULT NULL,

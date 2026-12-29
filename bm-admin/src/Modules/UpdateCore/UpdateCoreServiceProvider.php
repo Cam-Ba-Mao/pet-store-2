@@ -31,14 +31,17 @@ class UpdateCoreServiceProvider extends ServiceProvider
         // Load migrations
         $this->loadMigrationsFrom(__DIR__ . '/Database/Migrations');
 
-        if (is_admin()) {
-            // Luôn chạy Admin::init ở mọi trang để Cron Job nhận diện action
-            \BmAdmin\Modules\UpdateCore\Classes\Admin::init();
-            
+        // is_admin() và PAGENOW chỉ có giá trị sau khi ứng dụng khởi động xong
+        app()->booted(function () use ($pluginName) {
+            // Cron chạy từ dòng lệnh nên cũng cần hook này
+            if (is_admin() || app()->runningInConsole()) {
+                \BmAdmin\Modules\UpdateCore\Classes\Admin::init();
+            }
+
             // Chỉ load UpdateCoreHook khi ở đúng trang hoặc đúng AJAX của Update Core
-            if (PAGENOW === $pluginName) {
+            if (is_admin() && PAGENOW === $pluginName) {
                 \BmAdmin\Modules\UpdateCore\Classes\UpdateCoreHook::init();
             }
-        }
+        });
     }
 }

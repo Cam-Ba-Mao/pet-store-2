@@ -7,6 +7,7 @@
     </div>
     <div class="bm-admin-content">
         {!! bm_admin_notice() !!}
+        @include('admin::components.package-upload', ['kind' => 'plugins'])
         <form action="{{ admin_url(TAXONOMY) }}" method="POST">
             @csrf
             <input type="hidden" name="action" value="">
@@ -98,7 +99,6 @@ document.addEventListener('DOMContentLoaded', () => {
             
             const btn = e.target;
             const slug = btn.dataset.slug;
-            const packageUrl = btn.dataset.package;
             const noticeBox = document.getElementById(`notice-${slug}`);
             const icon = noticeBox ? noticeBox.querySelector('.update-icon') : null;
 
@@ -115,7 +115,6 @@ document.addEventListener('DOMContentLoaded', () => {
             formData.append('action', 'upgrade_plugin');
             formData.append('_token', bm_vars.csrf_token);
             formData.append('slug', slug);
-            formData.append('package_url', packageUrl);
             formData.append('taxonomy', bm_vars.taxonomy);
 
             // Tạo hàm delay (đơn vị: ms)

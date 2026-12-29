@@ -11,6 +11,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 use BmAdmin\Modules\User\Models\BmUser;
 use BmAdmin\Core\Services\BmAuth;
 use Illuminate\Support\Facades\Response;
@@ -23,35 +25,17 @@ class LoginController extends BaseController
             return redirect(admin_url());
         }
 
-        // ✅ Kiểm tra cookie remember
-        $rememberToken = Cookie::get('bm_remember');
-        if ($rememberToken) {
-            $cookieData = json_decode(base64_decode($rememberToken), true);
-
-            if (!empty($cookieData['id']) && !empty($cookieData['token'])) {
-                $user = BmUser::find($cookieData['id']);
-                if ($user && $user->remember_token) {
-                    // Hash lại token từ cookie
-                    $hashedToken = hash('sha256', $cookieData['token']);
-
-                    // So sánh an toàn
-                    if (hash_equals($user->remember_token, $hashedToken)) {
-                        // ✅ Cookie hợp lệ → đăng nhập lại
-                        BmAuth::login($user, true);
-                        return redirect(admin_url());
-                    }
-                }
-            }
-        }
-    
         return view('login::index');
     }
 
     public function login(Request $request){
+        // Mật khẩu bảo vệ là tùy chọn: để trống trong Cài đặt thì không hỏi
+        $protectPass = (string) get_option('protect_pass');
+
         $validator = Validator::make($request->all(), [
-            'log' => 'required',
-            'pwd' => 'required|min:6',
-            'inputProtect' => 'required',
+            'log' => 'required|string|max:255',
+            'pwd' => 'required|string|min:6',
+            'inputProtect' => $protectPass !== '' ? 'required|string' : 'nullable',
         ], [
             'log.required' => 'Vui lòng nhập tên người dùng hoặc email',
             'pwd.required' => 'Vui lòng nhập mật khẩu',
@@ -63,8 +47,17 @@ class LoginController extends BaseController
             return redirect()->back()->withErrors($validator)->withInput();
         }
 
+        // Sai 5 lần thì chờ 15 phút, tính riêng cho từng IP và từng tài khoản
+        $throttleKey = 'bm-login:' . Str::lower($request->ip() . '|' . $request->input('log'));
+        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
+            $minutes = (int) ceil(RateLimiter::availableIn($throttleKey) / 60);
+            return back()->with('error', "Bạn đã nhập sai quá nhiều lần. Vui lòng thử lại sau {$minutes} phút.");
+        }
+
         // Kiểm tra mật khẩu bảo vệ
-        if ($request->inputProtect !== get_option('protect_pass')) {
+        if ($protectPass !== '' && !hash_equals($protectPass, (string) $request->inputProtect)) {
+            RateLimiter::hit($throttleKey, 900);
+
             // 🪝 HOOK: Bắn sự kiện đăng nhập thất bại
             if (function_exists('do_action')) {
                 do_action('bm_login_failed', $request->ip(), $request->input('log'), $request, 'wrong_maintenance_pass');
@@ -78,12 +71,20 @@ class LoginController extends BaseController
             ->first();
 
         if (!$user || !Hash::check($request->pwd, $user->user_pass)) {
+            RateLimiter::hit($throttleKey, 900);
+
             // 🪝 HOOK: Bắn sự kiện đăng nhập thất bại
             if (function_exists('do_action')) {
                 do_action('bm_login_failed', $request->ip(), $request->input('log'), $request, 'login_failed');
             }
 
             return back()->with('error', 'Sai thông tin đăng nhập.');
+        }
+
+        RateLimiter::clear($throttleKey);
+
+        if ($user->user_status === 'suspended') {
+            return back()->with('error', 'Tài khoản của bạn đã bị khóa.');
         }
 
         return $this->completeLogin($user, 'login', false, $request->has('rememberme'));

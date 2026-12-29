@@ -25,8 +25,8 @@ class PageController extends BaseController
         // 1️⃣ Lấy page theo slug hiện tại
         $page = PageModel::where('slug', $slug)->first();
 
-        // 4️⃣ Nếu có preview và đang đăng nhập → cho phép xem mọi trạng thái
-        if (request()->has('preview') && session()->has('user_id')) {
+        // 4️⃣ Trang chưa xuất bản chỉ người sửa được trang đó mới xem thử được
+        if ($page && request()->has('preview') && \BmAdmin\Core\Services\PostPolicy::canEdit('page', $page)) {
             // Bỏ qua kiểm tra trạng thái
         } else {
             // Chỉ lấy bài publish

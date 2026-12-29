@@ -40,6 +40,7 @@
 </div>
 
 <div class="bm-admin-content">
+    {!! bm_admin_notice() !!}
     <section class="metabox">
         <div class="metabox__header">
             <h3>Phiên bản hiện tại: {{ $currentVersion }}</h3>
@@ -70,11 +71,14 @@
 
                         <button type="button" 
                                 id="btn-update-core"
-                                data-package="{{ $updateData['package_url'] }}" 
                                 class="bm-btn-submit">
                             Cập nhật Core lên {{ $updateData['version'] }} ngay
                         </button>
                     </div>
+                </div>
+            @elseif (empty($updateData['checked_at']))
+                <div style="background: #fff8e5; border-left: 4px solid #ffb900; padding: 15px;">
+                    <strong>Chưa kiểm tra được bản mới.</strong> Website chưa nhận được trả lời từ máy chủ cập nhật.
                 </div>
             @else
                 {{-- TRƯỜNG HỢP ĐÃ Ở PHIÊN BẢN MỚI NHẤT --}}
@@ -87,8 +91,53 @@
                     </div>
                 </div>
             @endif
+            @if (session('user_role') === 'administrator')
+            <form action="{{ admin_url('update-core', 'check') }}" method="POST" style="margin-top: 15px;">
+                @csrf
+                <button class="bm-btn" type="submit">Kiểm tra ngay</button>
+                @if (!empty($updateData['checked_at']))
+                    <span class="bm-description">Kiểm tra lần cuối: {{ now()->setTimestamp($updateData['checked_at'])->format('d/m/Y H:i') }}</span>
+                @endif
+            </form>
+            @endif
         </div>
     </section>
+
+    @if ($backups)
+    <section class="metabox" id="backups">
+        <div class="metabox__header">
+            <h3>Bản cũ đang giữ</h3>
+        </div>
+        <div class="metabox__inside" style="padding: 20px;">
+            <p class="bm-description">Mỗi lần cập nhật hoặc khôi phục, bản đang dùng được giữ lại, tối đa 3 bản cho mỗi mục. Khôi phục chỉ thay mã, không thay dữ liệu trong database.</p>
+            <div class="bm-table-responsive">
+                <table class="bm-table-list" style="width: 100%;">
+                    <thead>
+                        <tr><th>Tên</th><th>Loại</th><th>Bản cũ</th><th>Đang dùng</th><th>Lưu lúc</th><th></th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($backups as $backup)
+                        <tr>
+                            <td>{{ $backup['name'] }}</td>
+                            <td>{{ ['core' => 'Hệ thống', 'plugin' => 'Plugin', 'theme' => 'Giao diện'][$backup['kind']] }}</td>
+                            <td>{{ $backup['version'] }}</td>
+                            <td>{{ $backup['current'] ?? 'Đã xóa' }}</td>
+                            <td>{{ $backup['saved_at'] }}</td>
+                            <td>
+                                <form action="{{ admin_url('update-core', 'restore') }}" method="POST" onsubmit="return confirm('Thay bản đang dùng bằng bản cũ này?')">
+                                    @csrf
+                                    <input type="hidden" name="backup" value="{{ $backup['id'] }}">
+                                    <button class="bm-btn" type="submit">Khôi phục</button>
+                                </form>
+                            </td>
+                        </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+    @endif
 </div>
 
 <script>
@@ -105,7 +154,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const noticeBox = document.getElementById('core-notice-box');
         const icon = noticeBox ? noticeBox.querySelector('.update-icon') : null;
-        const packageUrl = btn.dataset.package;
 
         const originalText = btn.innerText;
         btn.innerText = 'Đang cập nhật Core...';
@@ -118,7 +166,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const formData = new FormData();
         formData.append('action', 'update_core');
         formData.append('_token', bm_vars.csrf_token);
-        formData.append('package_url', packageUrl);
         formData.append('taxonomy', bm_vars.taxonomy);
 
         const delay = ms => new Promise(resolve => setTimeout(resolve, ms));

@@ -12,7 +12,7 @@ if (preg_match('/^\/\./', $requestUri) || preg_match('/\/\./', $requestUri)) {
 }
 
 // 2. Chặn truy cập trực tiếp các folder Core của Laravel
-$forbiddenDirs = ['app', 'bootstrap', 'config', 'database', 'routes', 'storage', 'vendor', 'tests', 'src'];
+$forbiddenDirs = ['app', 'bootstrap', 'config', 'database', 'routes', 'storage', 'vendor', 'tests', 'src', 'ssl'];
 foreach ($forbiddenDirs as $dir) {
     if (preg_match('#^/' . $dir . '(/|$)#i', $requestUri) || preg_match('#/src(/|$)#i', $requestUri)) {
         http_response_code(403);
@@ -37,7 +37,9 @@ if (strpos($requestUri, '../') !== false || strpos($requestUri, '..\\') !== fals
 if (
     preg_match('/\.php$/i', $requestUri) && 
     !preg_match('/^\/index\.php$/i', $requestUri) && 
-    !preg_match('#^/bm-admin/filemanager/#i', $requestUri)
+    !preg_match('#^/bm-admin/filemanager/#i', $requestUri) &&
+    // Địa chỉ của máy chủ cập nhật, do plugin bm-release trả lời
+    !preg_match('#^/bm-cms/(core/check-core-update|plugins/check-update|plugins/info)\.php$#i', $requestUri)
 ) {
     http_response_code(403);
     exit('403 Forbidden');

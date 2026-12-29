@@ -69,9 +69,10 @@
 							<div class="inside inside-status">
 								<label for="new_post_status">Trạng thái</label>								
                                 <select name="new_post_status" id="new_post_status" class="bm-form-control">
-									<option value="publish" {{ (isset($post) && $post->status == 'publish') ? 'selected' : '' }}>Đã xuất bản</option>
-                                    <option value="pending">Chờ xét duyệt</option>
-									<option value="draft" {{ (isset($post) && $post->status == 'draft') ? 'selected' : '' }}>Bản nháp</option>
+									@foreach(\BmAdmin\Core\Services\PostPolicy::statuses(TAXONOMY) as $value => $label)
+                                    @continue($value === 'future' && $post->status !== 'future') {{-- Sửa nhanh không có ô ngày để hẹn giờ --}}
+                                    <option value="{{ $value }}" {{ $post->status === $value ? 'selected' : '' }}>{{ $label }}</option>
+                                    @endforeach
                                 </select>
 							</div>
 							<div class="inside inside-focus">

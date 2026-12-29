@@ -13,6 +13,15 @@ use Illuminate\Http\Request;
 
 class LogController extends BaseController
 {
+    const SORTABLE = ['username', 'page', 'action', 'name_id', 'ip_address', 'created_at'];
+    const KEEP_DAYS = 30;
+
+    /** Dòng mới hơn mốc này không ai xóa được, để người vừa thao tác không xóa được dấu vết của mình */
+    public static function deletableBefore(): Carbon
+    {
+        return now()->subDays(max(0, (int) apply_filters('bm_log_keep_days', self::KEEP_DAYS)));
+    }
+
     function index(Request $request) {
         if ($redirect = $this->redirectPostToGet($request, ['ids', 'action', 'date_from', 'date_to', 'keyword', 'search', 'orderby', 'order'])) {
             return $redirect;
@@ -22,17 +31,17 @@ class LogController extends BaseController
 
         // Lọc theo ngày
         if ($request->filled('date_from')) {
-            $from = Carbon::createFromFormat('d/m/Y', $request->date_from)->startOfDay();
-            $query->where('created_at', '>=', $from);
+            $from = rescue(fn () => Carbon::createFromFormat('d/m/Y', $request->date_from)->startOfDay(), null, false);
+            if ($from) $query->where('created_at', '>=', $from);
         }
 
         if ($request->filled('date_to')) {
-            $to = Carbon::createFromFormat('d/m/Y', $request->date_to)->endOfDay();
-            $query->where('created_at', '<=', $to);
+            $to = rescue(fn () => Carbon::createFromFormat('d/m/Y', $request->date_to)->endOfDay(), null, false);
+            if ($to) $query->where('created_at', '<=', $to);
         }
 
-        if ($request->filled('orderby') && $request->filled('order')) {
-            $query->orderBy($request->input('orderby'), $request->input('order'));
+        if (in_array($request->input('orderby'), self::SORTABLE, true)) {
+            $query->orderBy($request->input('orderby'), $request->input('order') === 'asc' ? 'asc' : 'desc');
         }
 
         // Lọc theo từ khóa
@@ -56,24 +65,17 @@ class LogController extends BaseController
 
         if ($request->filled('action')) {
             $action = $request->input('action');
-            $notification = '';
 
             if($action == 'search') {
                 return redirect(admin_url(TAXONOMY, 'index', ['keyword' => $request->keyword]));
             }
 
             if (is_array($request->ids)) {
-                foreach ($request->ids as $id) {
-                    switch ($action) {
-                        case 'delete':
-                            $this->performDelete($id);
-                            $notification = 'Đã xóa log thành công';
-                            break;
-                        default:
-                            return redirect(admin_url(TAXONOMY))->with('error', 'Hành động không hợp lệ');
-                    }
+                if ($action !== 'delete') {
+                    return redirect(admin_url(TAXONOMY))->with('error', 'Hành động không hợp lệ');
                 }
-                return redirect(admin_url(TAXONOMY))->with('success', $notification);
+
+                return $this->deleteAndRedirect($request->ids);
             } else {
                 return redirect(admin_url(TAXONOMY))->with('error', 'Vui lòng chọn ít nhất một mục để thực hiện thao tác');
             }
@@ -86,17 +88,20 @@ class LogController extends BaseController
         return view('log::index', compact('data'));
     }
 
-    protected function performDelete($id)
+    protected function deleteAndRedirect(array $ids)
     {
-        $exists = DB::table('bm_admin_logs')->where('id', $id)->exists();
-        if ($exists) {
-            DB::table('bm_admin_logs')->where('id', $id)->delete();
-        }
+        $ids = array_filter($ids, 'is_numeric');
+        $deleted = DB::table('bm_admin_logs')->whereIn('id', $ids)->where('created_at', '<', self::deletableBefore())->delete();
+
+        if ($deleted) log_admin_action("delete ({$deleted})", null, 'log');
+
+        return redirect(admin_url(TAXONOMY))->with(...($deleted
+            ? ['success', "Đã xóa {$deleted} dòng nhật ký."]
+            : ['error', 'Chỉ xóa được nhật ký cũ hơn ' . (int) apply_filters('bm_log_keep_days', self::KEEP_DAYS) . ' ngày.']));
     }
 
     public function delete($id)
     {
-        $this->performDelete($id);
-        return redirect(admin_url(TAXONOMY))->with('success', 'Đã xóa log');
+        return $this->deleteAndRedirect([$id]);
     }
 }

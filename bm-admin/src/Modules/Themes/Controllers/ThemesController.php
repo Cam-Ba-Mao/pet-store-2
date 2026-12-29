@@ -7,11 +7,15 @@ if (!defined('LARAVEL_START')) {
 }
 
 use BmAdmin\Core\Controllers\BaseController;
+use BmAdmin\Core\Controllers\Concerns\InstallsPackages;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
 
 class ThemesController extends BaseController
 {
+    use InstallsPackages;
+
+    protected string $packageKind = 'theme';
     public function index()
     {
         $themePath = theme_path();
@@ -22,7 +26,7 @@ class ThemesController extends BaseController
         foreach ($directories as $dir) {
             $themeName = basename($dir);
             $styleFile = $dir . '/style.css';
-            $screenshot = $dir . '/screenshot.jpg';
+            $screenshots = glob($dir . '/screenshot.{jpg,jpeg,png,webp}', GLOB_BRACE);
 
             // Default meta
             $meta = [
@@ -51,8 +55,8 @@ class ThemesController extends BaseController
             }
 
             // Ảnh hiển thị
-            if (file_exists($screenshot)) {
-                $meta['screenshot'] = rtrim(url('/'), '/') . "/bm-content/themes/{$themeName}/screenshot.jpg";
+            if ($screenshots) {
+                $meta['screenshot'] = rtrim(url('/'), '/') . "/bm-content/themes/{$themeName}/" . basename($screenshots[0]);
             } else {
                 $meta['screenshot'] = (string) admin_url("images/no-image-avaliable.jpg");
             }
@@ -79,6 +83,11 @@ class ThemesController extends BaseController
         $request->validate([
             'theme' => 'required|string'
         ]);
+        // Chỉ nhận tên thư mục giao diện có thật
+        if (!preg_match('/^[A-Za-z0-9][A-Za-z0-9._-]*$/', $request->theme) || !is_dir(base_path('bm-content/themes/' . $request->theme))) {
+            return redirect(admin_url('themes'))->with('error', 'Giao diện không tồn tại.');
+        }
+
         update_option('active_theme', $request->theme);
         return redirect(admin_url('themes'))->with('success', __('themes::themes.Giao diện mới đã được kích hoạt'));
     }

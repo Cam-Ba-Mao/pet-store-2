@@ -7,7 +7,33 @@ if (!defined('LARAVEL_START')) {
 use BmAdmin\Core\Services\BmAuth;
 
 add_action('bm_ajax_comment_send', function($request) {
-    $data = $request->all();
+    if (!$request->isMethod('post')) {
+        return response()->json(['success' => false, 'message' => 'Phương thức không hợp lệ.'], 405);
+    }
+
+    // Giới hạn 5 bình luận trong 5 phút cho mỗi IP
+    $throttleKey = 'bm-comment:' . $request->ip();
+    if (\Illuminate\Support\Facades\RateLimiter::tooManyAttempts($throttleKey, 5)) {
+        return response()->json(['success' => false, 'message' => 'Bạn gửi quá nhanh. Vui lòng thử lại sau ít phút.'], 429);
+    }
+
+    $validator = \Illuminate\Support\Facades\Validator::make($request->all(), [
+        'post_id'   => 'required|integer|min:1',
+        'post_type' => 'required|string|max:50|regex:/^[A-Za-z0-9_-]+$/',
+        'name'      => 'nullable|string|max:100',
+        'gender'    => 'nullable|in:male,female',
+        'phone'     => 'nullable|string|max:20',
+        'email'     => 'nullable|email|max:191',
+        'content'   => 'required|string|max:5000',
+        'hvote'     => 'nullable|integer|between:0,5',
+        'parent_id' => 'nullable|integer|min:0',
+    ]);
+    if ($validator->fails()) {
+        return response()->json(['success' => false, 'message' => $validator->errors()->first()], 422);
+    }
+
+    \Illuminate\Support\Facades\RateLimiter::hit($throttleKey, 300);
+    $data = $validator->validated();
 
     $commentData = [
         'post_id'       => $data['post_id'],
@@ -37,7 +63,7 @@ add_action('bm_ajax_comment_send', function($request) {
         \Log::error('Insert comment failed: '.$e->getMessage());
         return response()->json([
             'success' => false,
-            'message' => 'Lỗi không thêm được Comment: '.$e->getMessage(),
+            'message' => 'Không gửi được bình luận. Vui lòng thử lại sau.',
         ]);
     }
 });

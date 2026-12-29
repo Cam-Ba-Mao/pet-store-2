@@ -21,16 +21,12 @@ class PostController extends BaseController
         // 1. Lấy bài viết kèm categories
         $query = PostModel::with('categories', 'author')->where('slug', $slug);
 
-        if (request()->has('preview') && session()->has('user_id')) {
-            // Cho phép xem mọi trạng thái nếu có preview và đăng nhập
-        } else {
-            // Chỉ lấy bài viết đã publish
-            $query->where('status', 'publish');
-        }
-
         $post = $query->first();
 
-        if (!$post) {
+        // Bài chưa xuất bản chỉ người sửa được bài đó mới xem thử được
+        $canPreview = $post && request()->has('preview') && \BmAdmin\Core\Services\PostPolicy::canEdit('post', $post);
+
+        if (!$post || ($post->status !== 'publish' && !$canPreview)) {
             abort(404);
         }
 

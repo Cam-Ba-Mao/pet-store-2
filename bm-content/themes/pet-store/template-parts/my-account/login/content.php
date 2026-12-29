@@ -61,27 +61,30 @@
                             <button class="bm-submit" type="submit">Đăng nhập</button>
                         </div>
                     </form>
-                    <?php if(get_option('google_login_enabled') || get_option('zalo_login_enabled')): ?>
+                    <?php
+                        // Plugin bm-social-login lo đăng nhập Google và Zalo, tắt plugin thì không hiện nút
+                        $zaloClass = '\\BmContent\\Plugins\\BmSocialLogin\\Services\\ZaloService';
+                        $googleEnabled = is_plugin_active('bm-social-login') && (int) get_option('bm_sl_google_login_enabled') === 1 && get_option('bm_sl_google_client_id');
+                        $googleUrl = url('bm-login/auth/google-login') . '?from=site';
+                        $zaloEnabled = class_exists($zaloClass) && $zaloClass::enabled();
+                    ?>
+                    <?php if($googleEnabled || $zaloEnabled): ?>
                     <div class="bm-guest-login__text-or"><span></span><span>Hoặc</span><span></span></div>
                     <?php endif; ?>
                     <div class="bm-social-login">
-                        <?php if(get_option('google_login_enabled')): ?>
+                        <?php if($googleEnabled): ?>
                         <script>
-                            <?php
-                                $pageID = get_page_id_by_template('page-templates/login');
-                                $linkLogin = $pageID ? get_page_link($pageID) : '';
-                            ?>
-                            window.GOOGLE_CLIENT_ID = "<?= get_option('googleClientId') ?>";
-                            window.REDIRECT_URI =  "<?=  $linkLogin.'?provider=google' ?>";
-                            window.BM_USE_POPUP = <?= get_option('changePopup') ?>;
+                            window.GOOGLE_CLIENT_ID = "<?= e(get_option('bm_sl_google_client_id')) ?>";
+                            window.REDIRECT_URI =  "<?= $googleUrl ?>";
+                            window.BM_USE_POPUP = <?= (int) get_option('bm_sl_change_popup') ?>;
                         </script>
-                        <button class="bm-btn-social-login bm-btn-google-login" id="bm-ggLogin" data-url="<?= home_url() . 'bm-ajax'; ?>">
+                        <button class="bm-btn-social-login bm-btn-google-login" id="bm-ggLogin" data-url="<?= $googleUrl ?>">
                             <img src="<?= get_template_directory_uri().'/html/dist/images/login/icon-login-google.svg'; ?>" alt="icon-login-google">
                             <span>Đăng nhập với Google</span>
                         </button>
                         <?php endif; ?>
-                        <?php if(get_option('zalo_login_enabled')): ?>
-                        <a class="bm-btn-social-login bm-btn-zalo-login" href="<?=  $linkLogin.'?provider=zalo' ?>"> 
+                        <?php if($zaloEnabled): ?>
+                        <a class="bm-btn-social-login bm-btn-zalo-login" href="<?= url('bm-login/zalo') . '?from=site' ?>"> 
                             <img src="<?= get_template_directory_uri().'/html/dist/images/login/icon-login-zalo.svg'; ?>" alt="icon-login-zalo">
                             <span>Đăng nhập với Zalo</span>
                         </a>

@@ -7,8 +7,9 @@ if (!defined('LARAVEL_START')) {
 }
 
 use Illuminate\Support\ServiceProvider;
-use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Cache;
+use BmAdmin\Core\Services\PluginManager;
+use BmAdmin\Core\Services\RecoveryMode;
 use BmAdmin\Modules\Options\Models\SmtpModel;
 use Illuminate\Support\Str;
 
@@ -39,21 +40,11 @@ class AdminServiceProvider extends ServiceProvider
                 });
 
                 if ($smtp) {
-                    Config::set('mail.mailers.smtp', [
-                        'transport'  => $smtp->protocol,
-                        'host'       => $smtp->smtp_host,
-                        'port'       => $smtp->smtp_port,
-                        'encryption' => $smtp->encryption,
-                        'username'   => $smtp->smtp_user,
-                        'password'   => $smtp->smtp_pass,
-                    ]);
-
-                    Config::set('mail.default', 'smtp');
-                    Config::set('mail.from.address', $smtp->smtp_user);
-                    Config::set('mail.from.name', $smtp->smtp_name);
+                    $smtp->applyToMailer();
                 }
             } catch (\Exception $e) {
-                // Bỏ qua lỗi kết nối chớp nhoáng khi request quá nhanh để không bị crash trang
+                // Không để lỗi kết nối chớp nhoáng làm hỏng trang, nhưng vẫn ghi log để biết
+                report($e);
             }
 
             $adminRoutes = base_path('bm-admin/src/Core/routes/routes_admin.php');
@@ -67,10 +58,19 @@ class AdminServiceProvider extends ServiceProvider
             }
 
             \BmAdmin\Core\Classes\AdminHook::init();
+            add_action('save_post', [\BmAdmin\Core\Services\Scheduler::class, 'sync'], 99);
 
             if (defined('TAXONOMY') && in_array(TAXONOMY, ['post', 'page'], true)) {
                 \BmAdmin\Core\Classes\PostHook::init();
             }
+        });
+
+        // Hẹn giờ đăng: chạy trước mọi trang, và mỗi phút nếu máy chủ có cron
+        if (!$this->app->runningInConsole()) {
+            $this->app->make(\Illuminate\Contracts\Http\Kernel::class)->prependMiddleware(\BmAdmin\Core\Middleware\PublishScheduledMiddleware::class);
+        }
+        $this->callAfterResolving(\Illuminate\Console\Scheduling\Schedule::class, function ($schedule) {
+            $schedule->call([\BmAdmin\Core\Services\Scheduler::class, 'publishDue'])->everyMinute()->name('bm_publish_scheduled');
         });
 
         // Console commands
@@ -87,7 +87,8 @@ class AdminServiceProvider extends ServiceProvider
             $this->loadModuleProviders(base_path('bm-admin/src/Modules'), 'Modules');
             $this->loadPluginProviders();
         } catch (\Exception $e) {
-            // Đảm bảo không bị văng lỗi chết request khi gọi dồn dập
+            // Không để một module hoặc plugin lỗi làm hỏng cả trang, nhưng vẫn ghi log để biết
+            report($e);
         }
 
         $providerClient = "BmAdmin\\Client\\ClientServiceProvider";
@@ -113,29 +114,18 @@ class AdminServiceProvider extends ServiceProvider
 
         $statuses = get_active_plugins();
 
-        foreach (scandir($pluginPath) as $dir) {
-            if ($dir[0] === '.') continue;
+        // Lệnh cứu hộ bm:plugin phải chạy được cả khi plugin đang lỗi
+        if ($this->app->runningInConsole() && in_array('bm:plugin', $_SERVER['argv'] ?? [], true)) return;
 
-            $pluginDir = $pluginPath . '/' . $dir;
-            if (!is_dir($pluginDir)) continue;
+        RecoveryMode::init();
 
-            // slug: bm-optimize
-            $slug = $dir;
+        foreach (scandir($pluginPath) as $slug) {
+            if ($slug[0] === '.' || !($statuses[$slug] ?? false) || RecoveryMode::skips($slug)) continue;
 
-            // namespace: BmOptimize
-            $pluginName = Str::studly($slug);
-
-            if (!($statuses[$slug] ?? false)) continue;
-
-            $providerFile = "$pluginDir/PluginServiceProvider.php";
-            if (!file_exists($providerFile)) continue;
-
-            require_once $providerFile;
-
-            $class = "BmContent\\Plugins\\{$pluginName}\\PluginServiceProvider";
-
-            if (class_exists($class)) {
-                $this->app->register($class);
+            try {
+                PluginManager::load($slug);
+            } catch (\Exception $e) {
+                report($e); // Các plugin còn lại vẫn được nạp
             }
         }
     }

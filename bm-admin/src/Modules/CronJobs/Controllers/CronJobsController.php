@@ -80,7 +80,9 @@ class CronJobsController extends BaseController
                 return redirect(admin_url(TAXONOMY))->with('error', 'Cập nhật thời gian chạy thất bại hoặc định dạng không hợp lệ!');
 
             case 'run_now':
-                $cron->execute();
+                if (!$cron->execute()) {
+                    return redirect(admin_url(TAXONOMY))->with('error', "Tác vụ [{$cron->title}] bị lỗi hoặc đang chạy. Xem chi tiết trong log.");
+                }
                 return redirect(admin_url(TAXONOMY))->with('success', "Đã thực thi tác vụ [{$cron->title}] thành công!");
 
             case 'delete':
@@ -122,8 +124,12 @@ class CronJobsController extends BaseController
 
                 case 'run_now':
                     $crons = CronJobsModel::whereIn('id', $ids)->get();
+                    $failed = 0;
                     foreach ($crons as $cron) {
-                        $cron->execute();
+                        $failed += $cron->execute() ? 0 : 1;
+                    }
+                    if ($failed) {
+                        return redirect(admin_url(TAXONOMY))->with('error', "Có {$failed} tác vụ bị lỗi hoặc đang chạy. Xem chi tiết trong log.");
                     }
                     return redirect(admin_url(TAXONOMY))->with('success', 'Đã thực thi các tác vụ được chọn.');
 

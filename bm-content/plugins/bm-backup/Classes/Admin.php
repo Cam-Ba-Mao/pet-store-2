@@ -15,6 +15,8 @@ class Admin {
     }
 
     public static function register_admin_menu($menus) {
+        if (session('user_role') !== 'administrator') return $menus;
+
         $optionMenu = array_pop($menus);
         $formMenu = array(
             'title' => 'BM Backup',
@@ -25,6 +27,10 @@ class Admin {
                 array(
                     'title' => 'Sao lưu',
                     'route' => 'bm-backup',
+                ),
+                array(
+                    'title' => 'Bộ cài website',
+                    'route' => 'bm-backup/installer',
                 ),
                 array(
                     'title' => 'Cài đặt',

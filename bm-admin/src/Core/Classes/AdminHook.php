@@ -34,6 +34,7 @@ class AdminHook {
         add_action('bm_ajax_keep-locking', [self::class, 'handle_keep_locking']);
         add_action('bm_ajax_check-lock', [self::class, 'handle_check_lock']);
         add_action('bm_ajax_unlock', [self::class, 'handle_unlock']);
+        \BmAdmin\Core\Services\Revisions::init();
     }
 
     public static function handle_keep_locking($request) {
@@ -53,6 +54,18 @@ class AdminHook {
 
         if (!isset($metaFunctions[$module])) {
             return response()->json(['success' => false, 'message' => 'Invalid module'], 400);
+        }
+
+        // Chỉ người sửa được nội dung này mới được giữ khóa
+        $user = BmAuth::user();
+        $model = \BmAdmin\Core\Services\Revisions::MODELS[$module] ?? null;
+        $allowed = user_can($module, 'edit', $user->role->role_key ?? $user->role_key);
+        if ($allowed && $model) {
+            $item = $model::find($moduleId);
+            $allowed = $item && \BmAdmin\Core\Services\PostPolicy::canEdit($module, $item);
+        }
+        if (!$allowed) {
+            return response()->json(['success' => false, 'message' => 'Bạn không có quyền sửa nội dung này.'], 403);
         }
 
         $updateMeta = $metaFunctions[$module]['update'];

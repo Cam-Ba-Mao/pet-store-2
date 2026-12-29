@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\RateLimiter;
+use BmAdmin\Core\Services\BmAuth;
 use BmAdmin\Modules\User\Models\BmUser;
 
 class LostPasswordController extends BaseController
@@ -47,13 +48,7 @@ class LostPasswordController extends BaseController
             return back()->with('success', 'Nếu thông tin hợp lệ, bạn sẽ nhận được email reset.');
         }
 
-        // $token = sha1(Str::random(40));
-        $token = bin2hex(random_bytes(32)); // Tạo chuỗi 64 ký tự hex an toàn
-        $user->setMeta('reset_token', $token);
-        $user->setMeta('reset_token_expire', Carbon::now()->addMinutes(30));
-        $user->save();
-
-        $confirmUrl = url('bm-login/reset-password?token=' . $token);
+        $confirmUrl = static::createResetUrl($user);
         $blogName = get_option('blogname');
 
         $emailBody = "Một ai đó vừa yêu cầu đặt lại mật khẩu cho tài khoản sau:<br>
@@ -64,12 +59,33 @@ class LostPasswordController extends BaseController
 
         $result = send_email($user->user_email, "[$blogName] Thiết lập lại mật khẩu", $emailBody);
 
-        if ($result === true) {
-            // return back()->with('success', 'Email khôi phục mật khẩu đã được gửi. Vui lòng kiểm tra hộp thư.', ['status' => 'sent']);
-            return redirect(url('bm-login/lostpassword'))->with('status', 'sent');
-        } else {
-            return back()->with('error', 'Không thể gửi email xác nhận: ' . $result);
+        if ($result !== true) {
+            // Không báo lỗi gửi mail ra ngoài, vì lỗi chỉ xảy ra khi tài khoản có thật
+            \Log::error('Không gửi được email đặt lại mật khẩu: ' . $result);
         }
+
+        return back()->with('success', 'Nếu thông tin hợp lệ, bạn sẽ nhận được email reset.');
+    }
+
+    /** Tạo liên kết đặt mật khẩu. Database chỉ giữ bản băm của token */
+    public static function createResetUrl(BmUser $user, int $minutes = 30): string
+    {
+        $token = bin2hex(random_bytes(32));
+        $user->setMeta('reset_token', hash('sha256', $token));
+        $user->setMeta('reset_token_expire', Carbon::now()->addMinutes($minutes));
+
+        return url('bm-login/reset-password?token=' . $token);
+    }
+
+    protected function findByToken($token): ?BmUser
+    {
+        if (!is_string($token) || $token === '') {
+            return null;
+        }
+
+        return BmUser::whereHas('metas', function ($query) use ($token) {
+            $query->where('meta_key', 'reset_token')->where('meta_value', hash('sha256', $token));
+        })->where('user_status', '!=', 'suspended')->first();
     }
 
     public function showResetForm(Request $request)
@@ -81,9 +97,7 @@ class LostPasswordController extends BaseController
         }
         
         $token = $request->get('token');
-        $user = BmUser::whereHas('metas', function ($query) use ($token) {
-            $query->where('meta_key', 'reset_token')->where('meta_value', $token);
-        })->first();
+        $user = $this->findByToken($token);
 
         if (!$user) {
             return redirect('bm-login/lostpassword')->with('error', 'Liên kết không hợp lệ.');
@@ -102,14 +116,11 @@ class LostPasswordController extends BaseController
     {
         $request->validate([
             'reset_token' => 'required',
-            'reset_pwd' => 'required|min:6', // bạn nên thêm điều kiện độ dài
+            'reset_pwd' => 'required|string|min:8',
         ]);
 
         // Tìm user có token
-        $user = BmUser::whereHas('metas', function ($query) use ($request) {
-            $query->where('meta_key', 'reset_token')
-                ->where('meta_value', $request->reset_token);
-        })->first();
+        $user = $this->findByToken($request->reset_token);
 
         // Nếu không tìm thấy user
         if (!$user) {
@@ -133,6 +144,9 @@ class LostPasswordController extends BaseController
         // Xóa token sau khi đặt lại
         $user->deleteMeta('reset_token');
         $user->deleteMeta('reset_token_expire');
+
+        // Đổi mật khẩu xong thì các thiết bị đang đăng nhập phải đăng nhập lại
+        BmAuth::revokeSessions($user);
 
         return redirect(url('bm-login/reset-password'))->with('status', 'sent');
     }

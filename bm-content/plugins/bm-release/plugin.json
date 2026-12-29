@@ -1,0 +1,9 @@
+{
+    "name": "BM Phát hành",
+    "slug": "bm-release",
+    "version": "1.0.0",
+    "description": "Đóng gói và phát hành bản cập nhật cho core bm-admin và các plugin, rồi xuất bộ file đưa lên máy chủ cập nhật.",
+    "author": "Cầm Bá Mão",
+    "author_uri": "https://bamaodev.com",
+    "requires_php": "8.2"
+}

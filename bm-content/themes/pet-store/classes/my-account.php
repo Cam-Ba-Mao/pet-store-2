@@ -1,20 +1,12 @@
 <?php
     use BmAdmin\Modules\User\Models\BmUser;
     use BmContent\Plugins\Woocommerce\Models\OrderModel;
-    use BmAdmin\Core\Services\ZaloService;
     use BmAdmin\Core\Services\BmAuth;
     class PageAccount
     {
-        protected $zalo;
-
         function __construct()
         {
             $this->index();
-            $enabled = (int) get_option('zalo_login_enabled') === 1;
-
-            if ($enabled) {
-                $this->zalo = new ZaloService();
-            }
         }
         
         function index()

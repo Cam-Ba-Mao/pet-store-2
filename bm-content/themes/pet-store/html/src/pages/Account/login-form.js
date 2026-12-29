@@ -204,20 +204,13 @@
             document.querySelector(".is-loading").classList.remove("is-loading");
         },
         handleGoogleCallback: function(response) {
-            const profile = this.decodeJwtResponse(response.credential);
-            if (!profile) {
+            if (!response.credential) {
                 alert("Lỗi đăng nhập Google!");
                 return;
             }
 
-            this.sendLoginRequest({
-                id: profile.sub,
-                login: profile.email,
-                email: profile.email,
-                last_name: profile.family_name,
-                first_name: profile.given_name,
-                avatar: profile.picture,
-            });
+            // Gửi nguyên token để máy chủ kiểm tra chữ ký của Google
+            this.sendLoginRequest({ credential: response.credential });
         },
         createFakeGoogleWrapper: function() {
             const wrapper = document.createElement("div");

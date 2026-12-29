@@ -25,7 +25,7 @@
     RewriteEngine On
 
     Options -Indexes -MultiViews
-    DirectoryIndex index.php
+    DirectoryIndex index.php index.html index.htm
 
     # ===============================
     # REMOVE /index.php/ FROM URL
@@ -38,7 +38,10 @@
     # ===============================
 
     # Chặn core folders
-    RewriteRule ^(app|bootstrap|config|database|routes|storage|vendor)/ - [F,L]
+    RewriteRule ^(app|bootstrap|config|database|routes|storage|vendor|ssl|tests)/ - [F,L]
+
+    # Chặn log, khóa SSL và bản sao dữ liệu ở mọi thư mục
+    RewriteRule \.(log|pem|key|crt|sql|sqlite|bak)$ - [F,L,NC]
 
     # ===============================
     # CHẶN FILE NHẠY CẢM (.env, .git, ...)
@@ -57,13 +60,20 @@
     RewriteCond %{REQUEST_URI} \.\./ [NC]
     RewriteRule .* - [F,L]
 
-    
+    # ===============================
+    # THƯ MỤC RIÊNG TRÊN HOSTING, không thuộc bm-admin: để chạy như bình thường.
+    # Thêm hoặc bớt thư mục thì sửa cả dòng SetEnvIf ở phần Browser Cache
+    # ===============================
+    RewriteRule ^(ai|documentation|grid-tool|ip|text-converter|thiep-cuoi|thiep-cuoi-nha-gai)(/|$) - [L]
+
     # ===============================
     # Chặn PHP – Trừ index.php & Responsive filemanager
     # ===============================
     RewriteCond %{THE_REQUEST} \s/+(.+)\.php[\s?] [NC]
     RewriteCond %1 !^index$ [NC]
     RewriteCond %{REQUEST_URI} !^/bm-admin/filemanager/ [NC]
+    # Địa chỉ của máy chủ cập nhật (plugin bm-release), do index.php trả lời
+    RewriteCond %{THE_REQUEST} !\s/+bm-cms/(core/check-core-update|plugins/check-update|plugins/info)\.php[\s?] [NC]
     RewriteRule ^ - [F,L]
 
     # ===============================
@@ -110,6 +120,13 @@
     Header always unset Content-Security-Policy env=NO_CSP
 </IfModule>
 
+# Mở thẳng một ảnh SVG thì mã bên trong không được chạy
+<IfModule mod_headers.c>
+    <FilesMatch "\.svg$">
+        Header always set Content-Security-Policy "default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:"
+    </FilesMatch>
+</IfModule>
+
 # Cho phép các file công khai không bị dính CSP chặt chẽ
 <FilesMatch "^(robots\.txt|sitemap\.xml|llms\.txt)$">
     Header set Access-Control-Allow-Origin "*"
@@ -150,6 +167,10 @@
 
 <IfModule mod_headers.c>
     <FilesMatch "\.(css|js|png|jpg|jpeg|webp|svg|woff2)$">
-        Header set Cache-Control "public, max-age=31536000, immutable"
+        Header set Cache-Control "public, max-age=31536000, immutable" env=!BM_OTHER_SITE
     </FilesMatch>
+    # Thư mục riêng: sửa CSS, JS ở đó thì khách thấy ngay, không phải chờ một năm
+    SetEnvIf Request_URI "^/(ai|documentation|grid-tool|ip|text-converter|thiep-cuoi|thiep-cuoi-nha-gai)/" BM_OTHER_SITE=1
+    Header set Cache-Control "no-cache" env=BM_OTHER_SITE
+    Header unset Expires env=BM_OTHER_SITE
 </IfModule>

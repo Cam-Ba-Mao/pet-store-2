@@ -52,7 +52,7 @@
                         <label for="smtp_user">{{ __('options::options.Tên người dùng') }}</label>
                     </th>
                     <td>
-                        <input class="bm-form-control regular-text" type="text" name="smtp_user" value="{{ $smtp->smtp_user ?? 'cambamao98@gmail.com' }}" id="smtp_user">
+                        <input class="bm-form-control regular-text" type="text" name="smtp_user" value="{{ $smtp->smtp_user ?? '' }}" id="smtp_user">
                     </td>
                 </tr>
                 <tr>
@@ -60,7 +60,7 @@
                         <label for="smtp_pass">{{ __('options::options.Mật khẩu ứng dụng') }}</label>
                     </th>
                     <td>
-                        <input class="bm-form-control regular-text" type="password" name="smtp_pass" value="{{ $smtp->smtp_pass ?? '' }}" id="smtp_pass">
+                        <input class="bm-form-control regular-text" type="password" name="smtp_pass" value="" id="smtp_pass" autocomplete="new-password" placeholder="{{ !empty($smtp->smtp_pass) ? 'Đã lưu. Để trống nếu không đổi' : '' }}">
                     </td>
                 </tr>
                 <tr>

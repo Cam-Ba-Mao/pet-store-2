@@ -98,7 +98,7 @@ class DynamicAdminRouter extends LaravelController
         }
 
         // Kiểm tra method tồn tại trong controller
-        if (!method_exists($controllerClass, $action)) {
+        if (!$this->isCallableAction($controllerClass, $action)) {
             return abort(404, "Action [$action] không tồn tại trong [$controllerClass]");
         }
 
@@ -124,6 +124,22 @@ class DynamicAdminRouter extends LaravelController
             'id'      => $id,
             'request' => $request,
         ]));
+    }
+
+    /**
+     * Chỉ nhận hàm public do chính controller khai báo, không nhận hàm nội bộ hay hàm kế thừa từ Laravel
+     */
+    protected function isCallableAction(string $controllerClass, string $action): bool
+    {
+        if (str_starts_with($action, '__') || !method_exists($controllerClass, $action)) {
+            return false;
+        }
+
+        $method = new \ReflectionMethod($controllerClass, $action);
+
+        return $method->isPublic()
+            && !$method->isStatic()
+            && !in_array($method->getDeclaringClass()->getName(), [BaseController::class, \Illuminate\Routing\Controller::class], true);
     }
 
     /**

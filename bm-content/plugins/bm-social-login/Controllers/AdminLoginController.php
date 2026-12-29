@@ -8,163 +8,141 @@ if (!defined('LARAVEL_START')) {
 
 use BmAdmin\Core\Controllers\BaseController;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Response;
-use Illuminate\Support\Facades\Validator;
-use Illuminate\Validation\ValidationException;
 use BmAdmin\Modules\User\Models\BmUser;
 use BmContent\Plugins\BmSocialLogin\Services\ZaloService;
 use BmAdmin\Core\Services\BmAuth;
+use BmAdmin\Core\Services\GoogleLogin;
+use DomainException;
 
 class AdminLoginController extends BaseController
 {
-    protected $zalo;
-
-    public function __construct()
-    {
-        $enabled = (int) get_option('bm_sl_zalo_login_enabled') === 1;
-        if ($enabled) {
-            try {
-                $this->zalo = new ZaloService();
-            } catch (\Exception $e) {
-                $this->zalo = null; 
-            }
-        }
-    }
-
     /**
-     * Xử lý Đăng nhập Google
+     * Xử lý Đăng nhập Google. Trang đăng nhập của khách gọi với ?from=site
      */
     public function onLoginGoogle(Request $request)
     {        
+        $isAjax = $request->expectsJson() || $request->ajax();
+        $fromSite = $request->query('from') === 'site';
+
         try {
-            if ($request->filled('credential')) {
-                $parts = explode('.', $request->credential);
-                if (count($parts) === 3) {
-                    $payload = json_decode(base64_decode(strtr($parts[1], '-_', '+/')), true);
-                    if ($payload) {
-                        $request->merge([
-                            'id'         => $payload['sub'] ?? null,
-                            'email'      => $payload['email'] ?? null,
-                            'login'      => $payload['email'] ?? null,
-                            'first_name' => $payload['given_name'] ?? '',
-                            'last_name'  => $payload['family_name'] ?? '',
-                            'avatar'     => $payload['picture'] ?? '',
-                        ]);
-                    }
-                }
+            if ((int) get_option('bm_sl_google_login_enabled') !== 1) {
+                throw new DomainException('Đăng nhập bằng Google đang tắt.');
             }
 
-            $validator = Validator::make($request->all(), [
-                'id'    => 'required|string',
-                'email' => 'required|email',
-            ]);
+            $user = GoogleLogin::user($request, get_option('bm_sl_google_client_id'));
 
-            if ($validator->fails()) {
-                return Response::json([
-                    'success' => false,
-                    'message' => 'Dữ liệu không hợp lệ.'
-                ]);
-            }
-
-            $user = BmUser::where('google_id', $request->id)->first();
-            if (!$user) {
-                $existingUser = BmUser::where('user_email', $request->email)->first();
-                if ($existingUser) {
-                    $existingUser->google_id = $request->id;
-                    $existingUser->save();
-                    $user = $existingUser;
-                } else {
-                    $errorMessage = 'Tài khoản không tồn tại trong hệ thống. Vui lòng liên hệ quản trị viên để được hỗ trợ.';
-
-                    // Nếu là gọi qua AJAX từ Frontend thì mới trả về JSON
-                    if ($request->expectsJson() || $request->ajax()) {
-                        return Response::json([
-                            'success' => false,
-                            'message' => $errorMessage
-                        ]);
-                    }
-
-                    // Nếu trình duyệt Redirect thẳng thì quay về trang Login kèm thông báo lỗi cho bm_admin_notice()
-                    return redirect(url('bm-login'))->with('error', $errorMessage);
-                }
-            }
-
-            $maintenancePass = get_option('protect_pass');
-            if (!$maintenancePass) {
-                $maintenancePass = str_random(8);
-                update_option('protect_pass', $maintenancePass);
-            }
-
-            return $this->completeLogin($user, 'loginGoogle', $request->expectsJson() || $request->ajax(), true);
-
-        } catch (ValidationException $e) {
-            return Response::json([
-                'success' => false,
-                'message' => $e->getMessage()
-            ]);
-        } catch (\Exception $e) {
-            return Response::json([
-                'success' => false,
-                'message' => 'Đã xảy ra lỗi trong quá trình đăng nhập: ' . $e->getMessage()
-            ]);
+            return $this->completeLogin($user, 'loginGoogle', $isAjax, true, $fromSite ? $this->sitePage('my-account') : null);
+        } catch (DomainException $e) {
+            $message = $e->getMessage();
+        } catch (\Throwable $e) {
+            report($e);
+            $message = 'Đã xảy ra lỗi khi đăng nhập bằng Google.';
         }
+
+        return $isAjax
+            ? Response::json(['success' => false, 'message' => $message])
+            : redirect($fromSite ? $this->sitePage('login') : url('bm-login'))->with('error', $message);
     }
 
     /**
-     * Redirect sang hệ thống Zalo
+     * Redirect sang hệ thống Zalo. Trang đăng nhập của khách gọi với ?from=site
      */
-    public function redirectToZalo()
+    public function redirectToZalo(Request $request)
     {
-        if (!$this->zalo) {
-            return redirect(url('bm-login'))->with('error', 'Chức năng đăng nhập Zalo chưa được cấu hình.');
+        $flow = $request->query('from') === 'site' ? 'site' : 'admin';
+        if (!ZaloService::enabled()) {
+            return $this->zaloError($flow, 'Chức năng đăng nhập Zalo chưa được cấu hình.');
         }
 
-        $url = $this->zalo->getAuthUrl(url('bm-login/zalo/callback'));
-        return redirect()->away($url);
+        return redirect()->away((new ZaloService())->getAuthUrl($flow));
     }
 
     /**
-     * Nhận callback từ Zalo
+     * Nhận callback từ Zalo, dùng chung cho đăng nhập và liên kết tài khoản
      */
     public function handleZaloCallback(Request $request)
     {
-        if (!$this->zalo) {
-            return redirect(url('bm-login'))->with('error', 'Chức năng đăng nhập Zalo chưa được cấu hình.');
-        }
-        
-        $code = $request->query('code');
+        $flow = session('zalo_flow', 'admin');
         $state = $request->query('state');
+        $code = $request->query('code');
 
-        if (!$code || $state !== session('zalo_state')) {
-            return redirect(url('bm-login'))->with('error', 'Xác thực không hợp lệ.');
+        if (!$state || $state !== session()->pull('zalo_state') || !$code || !is_string($code)) {
+            return $this->zaloError($flow, 'Bạn chưa cho phép đăng nhập Zalo hoặc phiên đã hết hạn. Vui lòng thử lại.');
+        }
+        if (!ZaloService::enabled()) {
+            return $this->zaloError($flow, 'Chức năng đăng nhập Zalo chưa được cấu hình.');
         }
 
-        $tokenData = $this->zalo->getAccessToken($code);
-        $accessToken = $tokenData['access_token'] ?? null;
-
-        if (!$accessToken) {
-            return redirect(url('bm-login'))->with('error', 'Không lấy được access token từ Zalo.');
+        try {
+            $zalo = new ZaloService();
+            $token = $zalo->getAccessToken($code);
+            $info = empty($token['access_token']) ? $token : $zalo->getUserInfo($token['access_token']);
+        } catch (\Throwable $e) {
+            report($e);
+            return $this->zaloError($flow, 'Không kết nối được với Zalo. Vui lòng thử lại.');
         }
 
-        $userInfo = $this->zalo->getUserInfo($accessToken);
-
-        if (!isset($userInfo['id'])) {
-            return redirect(url('bm-login'))->with('error', 'Không lấy được thông tin người dùng từ Zalo.');
+        if (empty($info['id'])) {
+            // Zalo báo lỗi bằng nội dung trả về, mã HTTP vẫn là 200
+            Log::error('Zalo login error', array_intersect_key((array) $info, array_flip(['error', 'error_name', 'error_description', 'error_reason', 'message'])));
+            return $this->zaloError($flow, 'Không lấy được thông tin người dùng từ Zalo.');
         }
 
-        $user = BmUser::where('zalo_id', $userInfo['id'])->first();
+        $owner = BmUser::where('zalo_id', (string) $info['id'])->first();
 
-        if (!$user) {
-            return redirect(url('bm-login'))->with('error', 'Tài khoản Zalo chưa liên kết.');
+        if ($flow === 'connect') {
+            $user = BmAuth::user();
+            if (!$user) {
+                return $this->zaloError($flow, 'Vui lòng đăng nhập trước khi liên kết Zalo.');
+            }
+            if ($owner && $owner->id !== $user->id) {
+                return $this->zaloError($flow, 'Tài khoản Zalo này đã liên kết với một tài khoản khác.');
+            }
+
+            $user->zalo_id = (string) $info['id'];
+            $user->save();
+
+            return redirect($this->zaloBack($flow))->with('success', 'Liên kết Zalo thành công.');
         }
 
-        return $this->completeLogin($user, 'loginZalo', false, true);
+        if (!$owner) {
+            return $this->zaloError($flow, 'Tài khoản Zalo này chưa liên kết. Vui lòng đăng nhập bằng mật khẩu, rồi bấm Liên kết Zalo trong trang tài khoản.');
+        }
+        if ($owner->user_status === 'suspended') {
+            return $this->zaloError($flow, 'Tài khoản của bạn đã bị khóa.');
+        }
+
+        return $this->completeLogin($owner, 'loginZalo', false, true, $flow === 'site' ? $this->sitePage('my-account') : null);
+    }
+
+    protected function zaloError(string $flow, string $message)
+    {
+        return redirect($this->zaloBack($flow))->with('error', $message);
+    }
+
+    /** Trang hiện kết quả của từng luồng */
+    protected function zaloBack(string $flow): string
+    {
+        return match ($flow) {
+            'site' => $this->sitePage('login'),
+            'connect' => session()->pull('zalo_back') ?: $this->sitePage('my-account'),
+            default => url('bm-login'),
+        };
+    }
+
+    protected function sitePage(string $template): string
+    {
+        $id = get_page_id_by_template('page-templates/' . $template);
+
+        return ($id ? get_page_link($id) : '') ?: url('/');
     }
 
     /**
      * Hàm helper hoàn tất đăng nhập (Tương tự như Core kế thừa)
      */
-    protected function completeLogin($user, $action = 'login', $isAjax = false, $remember = false)
+    protected function completeLogin($user, $action = 'login', $isAjax = false, $remember = false, $siteUrl = null)
     {
         BmAuth::login($user, $remember);
 
@@ -174,7 +152,17 @@ class AdminLoginController extends BaseController
 
         // Gọi hàm log hành động nếu core có hỗ trợ toàn cục, 
         // hoặc thay thế bằng phương thức log riêng của hệ thống bạn.
-        log_admin_action($action, $user->id);
+        if (!$siteUrl) {
+            log_admin_action($action, $user->id);
+        }
+
+        // Khách đăng nhập từ giao diện thì không qua bước OTP của trang quản trị.
+        // Người có quyền quản trị vẫn bị plugin OTP chặn khi mở bm-admin
+        if ($siteUrl) {
+            return $isAjax
+                ? Response::json(['success' => true, 'redirect' => $siteUrl, 'message' => 'Đăng nhập thành công.'])
+                : redirect($siteUrl)->with('success', 'Đăng nhập thành công');
+        }
 
         if ($isAjax) {
             $defaultResponse = Response::json([

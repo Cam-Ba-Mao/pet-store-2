@@ -7,16 +7,23 @@ if (!defined('LARAVEL_START')) {
 }
 
 use BmAdmin\Core\Controllers\BaseController;
+use BmAdmin\Core\Controllers\Concerns\HasRevisions;
+use BmAdmin\Core\Services\HtmlFilter;
+use BmAdmin\Core\Services\PostPolicy;
+use BmAdmin\Core\Services\Revisions;
+use BmAdmin\Core\Services\SavePost;
+use BmAdmin\Core\Services\Scheduler;
 use Illuminate\Http\Request;
 use BmAdmin\Modules\Page\Models\PageModel;
-use BmAdmin\Modules\User\Models\BmUser;
 use Carbon\Carbon;
 use Illuminate\Pagination\LengthAwarePaginator;
 use RecursiveIteratorIterator;
 use RecursiveDirectoryIterator;
 
 class PageController extends BaseController
-{    
+{
+    use HasRevisions;
+
     // HTTP GET Hiển thị danh sách toàn bộ
     public function index(Request $request)
     {
@@ -27,6 +34,13 @@ class PageController extends BaseController
         $query = PageModel::with('author'); 
         // 🟢 BẮN HOOK FILTER QUERY TẠI ĐÂY
         $query = apply_filters('admin_' . TAXONOMY . '_query', $query, $request); 
+
+        PostPolicy::scope($query, TAXONOMY);
+
+        // Thao tác hàng loạt chạy trước, để tab Thùng rác và các tab trạng thái khác cũng dùng được
+        if ($redirect = $this->bulkAction($request)) {
+            return $redirect;
+        }
 
         // Tìm kiếm theo từ khóa và Slug
         if ($request->filled('keyword')) {
@@ -95,45 +109,12 @@ class PageController extends BaseController
             }
         }
 
-        if ($request->filled('status')) {
-            $statusFilter = $request->status;
-            $pageOnFront = get_option('page_on_front');
-            // lấy hết để giữ cha-con
-            $allPages = PageModel::all()->map(function ($page) use ($pageOnFront) {
-                $page->display_slug = ($page->id == $pageOnFront) ? '/' : $page->slug;
-                return $page;
-            });
-            // $allPages = PageModel::all(); // lấy hết để giữ cha-con
+        // Danh sách đã lọc hoặc sắp xếp thì hiện phẳng. Dựng cây cha con lúc này sẽ làm mất trang có cha không khớp bộ lọc
+        $isFlat = !PostPolicy::canEditOthers(TAXONOMY)
+            || collect(['status', 'orderby', 'keyword', 'author', 'filter_date'])->contains(fn ($key) => $request->filled($key));
 
-            $tree = $this->buildTree($allPages, 0, true); // cho phép show cả trash
-            $flatPages = [];
-            $this->flattenTree($tree, $flatPages);
-
-            // Lọc những page đúng status
-            $filtered = array_filter($flatPages, function ($page) use ($statusFilter) {
-                return $page->status === $statusFilter;
-            });
-
-            // Phân trang lại
-            $currentPage = LengthAwarePaginator::resolveCurrentPage();
-            $perPage = 20;
-            $currentItems = array_slice($filtered, ($currentPage - 1) * $perPage, $perPage);
-            $paginatedItems = new LengthAwarePaginator($currentItems, count($filtered), $perPage);
-            $paginatedItems->withPath(url()->current());
-
-            \BmAdmin\Modules\Page\Classes\PageTableHook::init();
-
-            return view('page::index', [
-                'data' => $paginatedItems
-            ]);
-        }
-
-        if ($redirect = $this->bulkAction($request)) {
-            return $redirect;
-        }
-
-        // Nếu người dùng chủ động sắp xếp (orderby) -> Hiển thị danh sách phẳng theo thứ tự sort, không nhóm cha-con
-        if ($request->filled('orderby')) {
+        if ($isFlat) {
+            $request->filled('status') ? $query->where('status', $request->status) : $query->where('status', '!=', 'trash');
             $paginatedItems = $query->paginate(20)->appends($request->query());
             
             // Cập nhật display_slug
@@ -147,7 +128,8 @@ class PageController extends BaseController
             // Mặc định không sort -> Dựng cây cha-con
             $pageOnFront = get_option('page_on_front');
 
-            $allPages = $query->get()->map(function ($page) use ($pageOnFront) {
+            // Dựng cây không cần nội dung trang
+            $allPages = $query->get(array_merge(['id', 'created_at', 'updated_at'], array_diff((new PageModel)->getFillable(), ['content', 'excerpt', 'created_at', 'updated_at'])))->map(function ($page) use ($pageOnFront) {
                 $page->display_slug = ($page->id == $pageOnFront) ? '/' : $page->slug;
                 return $page;
             });
@@ -160,7 +142,7 @@ class PageController extends BaseController
             $perPage = 20;
             $currentItems = array_slice($flatPages, ($currentPage - 1) * $perPage, $perPage);
             $paginatedItems = new LengthAwarePaginator($currentItems, count($flatPages), $perPage);
-            $paginatedItems->withPath(url()->current());
+            $paginatedItems->withPath(url()->current())->appends($request->query());
         }
 
         \BmAdmin\Modules\Page\Classes\PageTableHook::init();
@@ -175,14 +157,16 @@ class PageController extends BaseController
     {
         $templates = bm_get_available_templates();
         $folderUpload = get_folder_upload(TAXONOMY);
-        $users = BmUser::all();
-        $allPages = PageModel::orderBy('title')->get();
+        $users = PostPolicy::authors(TAXONOMY);
+        $allPages = PageModel::orderBy('title')->get(['id', 'title', 'parent_id']);
         return view('page::create', compact('templates', 'folderUpload', 'allPages', 'users'));
     }
 
     // HTTP POST Xử lý lưu dữ liệu tạo mới vào database
     public function store(Request $request)
     {
+        HtmlFilter::request($request, TAXONOMY);
+
         // 1. Validate dữ liệu
         $rules = apply_filters(TAXONOMY . '_validation_rules', [
             'title'     => 'required|max:255',
@@ -191,7 +175,7 @@ class PageController extends BaseController
             'excerpt'   => 'nullable|string',
             'template'  => 'required',
             'thumbnail' => 'nullable',
-            'status'    => 'required|in:draft,publish,trash',
+            'status'    => 'required|in:draft,pending,publish,future,trash',
             'parent_id' => 'nullable|exists:bm_pages,id',
             'user_id'   => 'nullable|exists:bm_users,id',
             'created_at' => 'nullable|date_format:d/m/Y H:i',
@@ -200,6 +184,8 @@ class PageController extends BaseController
 
         // Validation
         $validated = $request->validate($rules);
+        $validated['status'] = PostPolicy::status(TAXONOMY, $validated['status']);
+        $validated['user_id'] = PostPolicy::authorId(TAXONOMY, $validated['user_id'] ?? null);
 
         // Chuyển đổi định dạng d/m/Y H:i -> Y-m-d H:i:s chuẩn MySQL
         if (!empty($validated['created_at'])) {
@@ -208,6 +194,7 @@ class PageController extends BaseController
             // Nếu để trống ô Ngày tạo -> Tự động lấy thời gian hiện tại
             $validated['created_at'] = Carbon::now()->toDateTimeString();
         }
+        $validated = Scheduler::resolve($validated);
 
         // 2. Xử lý slug unique và GÁN VÀO MẢNG $validated 👈
         $slugSource = $request->filled('slug') ? $request->slug : $request->title;
@@ -229,17 +216,18 @@ class PageController extends BaseController
         do_action('save_post', $page->id, $page, true);
 
         return redirect(admin_url(TAXONOMY, 'edit', $page->id))
-            ->with('success', __('page::page.Đã thêm Trang thành công !'));
+            ->with('success', Scheduler::message($page, __('page::page.Đã thêm Trang thành công !')));
     }
 
     // HTTP GET Hiển thị chi tiết một bản ghi cụ thể
     public function edit($id)
     {
         $page = PageModel::findOrFail($id);
+        PostPolicy::authorizeEdit(TAXONOMY, $page);
         $templates = bm_get_available_templates();
         $folderUpload = get_folder_upload(TAXONOMY);
-        $users = BmUser::all();
-        $allPages = PageModel::orderBy('title')->get();  
+        $users = PostPolicy::authors(TAXONOMY, $page->user_id);
+        $allPages = PageModel::orderBy('title')->get(['id', 'title', 'parent_id']);  
         $lockService = new \BmAdmin\Core\Services\MetaLockService(TAXONOMY);
         $lockInfo = $lockService->getLockInfo($id);
 
@@ -262,6 +250,8 @@ class PageController extends BaseController
     public function update(Request $request, $id)
     {
         $page = PageModel::findOrFail($id);
+        PostPolicy::authorizeEdit(TAXONOMY, $page);
+        HtmlFilter::request($request, TAXONOMY);
         
         $rules = apply_filters(TAXONOMY . '_validation_rules', [
             'title' => 'required|max:255',
@@ -270,7 +260,7 @@ class PageController extends BaseController
             'excerpt'   => 'nullable|string',
             'template' => 'required',
             'thumbnail' => 'nullable',
-            'status' => 'required|in:draft,publish,trash',
+            'status' => 'required|in:draft,pending,publish,future,trash',
             'parent_id' => 'nullable|exists:bm_pages,id|not_in:' . $id, // không được chọn chính nó làm cha
             'user_id' => 'nullable|exists:bm_users,id',
             'created_at' => 'nullable|date_format:d/m/Y H:i',
@@ -279,6 +269,8 @@ class PageController extends BaseController
 
         // Validation
         $validated = $request->validate($rules);
+        $validated['status'] = PostPolicy::status(TAXONOMY, $validated['status']);
+        $validated['user_id'] = PostPolicy::authorId(TAXONOMY, $validated['user_id'] ?? null, $page->user_id);
         // Chuyển đổi định dạng d/m/Y H:i:s -> Y-m-d H:i:s chuẩn MySQL
         if (!empty($validated['created_at'])) {
             $validated['created_at'] = Carbon::createFromFormat('d/m/Y H:i', $validated['created_at'])->format('Y-m-d H:i:s');
@@ -286,6 +278,7 @@ class PageController extends BaseController
             // Nếu để trống khi update -> Bỏ qua không overwrite hoặc lấy lại ngày tạo cũ
             unset($validated['created_at']);
         }
+        $validated = Scheduler::resolve($validated, $page);
 
         // 2. Xử lý slug unique (Truyền thêm $id để loại trừ chính trang hiện tại)
         $slugInput = $request->slug ?: $request->title;
@@ -299,18 +292,18 @@ class PageController extends BaseController
         // ==============================
         do_action('update_' . TAXONOMY . '_language', $page, $validated);
 
-        $page->update($validated);
+        Revisions::update(TAXONOMY, $page, $validated);
 
         // 🔥 Kích hoạt Hook save_post (Plugin SEO hứng hành động cập nhật để đồng bộ bảng phẳng)
         do_action('save_post', $page->id, $page, false);
 
-        return redirect()->back()->with('success', __('page::page.Cập nhật Trang thành công!'));
+        return redirect()->back()->with('success', Scheduler::message($page, __('page::page.Cập nhật Trang thành công!')));
     }
 
     // 1. Phương thức Dọn dẹp sạch thùng rác
     public function empty_trash(Request $request)
     {
-        $trashPages = PageModel::where('status', 'trash')->get();
+        $trashPages = PostPolicy::scope(PageModel::where('status', 'trash'), TAXONOMY)->get();
 
         foreach ($trashPages as $page) {
             // Gán lại parent_id cho các trang con
@@ -319,6 +312,7 @@ class PageController extends BaseController
             do_action('delete_' . TAXONOMY . '_language', $page->id, TAXONOMY);
             // Xóa trang khỏi database
             $page->delete();
+            Revisions::forget(TAXONOMY, $page->id);
         }
 
         return redirect(admin_url(TAXONOMY, 'index'))->with('success', __('page::page.Đã dọn dẹp sạch thùng rác!'));
@@ -328,12 +322,14 @@ class PageController extends BaseController
     public function delete(Request $request, $id)
     {
         $page = PageModel::findOrFail($id);
+        PostPolicy::authorizeEdit(TAXONOMY, $page);
         $pageId = $page->id;
         $wasTrash = ($page->status === 'trash');
         
         // Gán lại parent_id cho các con
         PageModel::where('parent_id', $id)->update(['parent_id' => null]);
         $page->delete();
+        Revisions::forget(TAXONOMY, $pageId);
 
         // Xóa bản dịch
         do_action('delete_' . TAXONOMY . '_language', $pageId, TAXONOMY);
@@ -342,7 +338,7 @@ class PageController extends BaseController
 
         // Nếu xóa ở trang thùng rác
         if ($wasTrash || $request->query('status') === 'trash' || $request->input('from_trash') == '1') {
-            $remainingTrashCount = PageModel::where('status', 'trash')->count();
+            $remainingTrashCount = PostPolicy::scope(PageModel::where('status', 'trash'), TAXONOMY)->count();
             if ($remainingTrashCount > 0) {
                 return redirect(admin_url(TAXONOMY, 'index', array_merge($queryParams, ['status' => 'trash'])))
                     ->with('success', __('page::page.Đã xóa vĩnh viễn trang!'));
@@ -360,39 +356,42 @@ class PageController extends BaseController
             $notification = '';
 
             if (is_array($request->ids)) {
-                foreach ($request->ids as $id) {
+                foreach (PageModel::whereIn('id', $request->ids)->get() as $page) {
+                    if (!PostPolicy::canEdit(TAXONOMY, $page)) continue; // Bỏ qua trang của người khác
+
                     switch ($action) {
                         case 'publish':
-                            PageModel::whereIn('id', $request->ids)->update(['status' => 'publish']);
+                            $page->update(Scheduler::resolve(['status' => PostPolicy::status(TAXONOMY, 'publish')], $page));
                             $notification = __('page::page.Đã xuất bản Trang thành công');
                             break;
                         case 'restore':
                         case 'draft':
-                            PageModel::whereIn('id', $request->ids)->update(['status' => 'draft']);
+                            $page->update(['status' => 'draft']);
                             $notification = __('page::page.Đã chuyển nháp Trang thành công');
                             break;
                         case 'trash':
-                            PageModel::whereIn('id', $request->ids)->update(['status' => 'trash']);
+                            $page->update(['status' => 'trash']);
                             $notification = __('page::page.Đã chuyển Trang vô thùng rác thành công');
                             break;
                         case 'delete':
-                            foreach ($request->ids as $pageId) {
-                                PageModel::where('parent_id', $pageId)->update(['parent_id' => null]);
-                                do_action('delete_' . TAXONOMY . '_language', $pageId, TAXONOMY);
-                            }
-                            PageModel::whereIn('id', $request->ids)->delete();
+                            PageModel::where('parent_id', $page->id)->update(['parent_id' => null]);
+                            do_action('delete_' . TAXONOMY . '_language', $page->id, TAXONOMY);
+                            $page->delete();
+                            Revisions::forget(TAXONOMY, $page->id);
                             $notification = __('page::page.Đã xóa Trang thành công');
-                            break;
+                            continue 2;
                         default:
                             return redirect(admin_url(TAXONOMY, 'index', $request->query()))->with('error', __('admin::global.Hành động không hợp lệ'));
                     }
+
+                    SavePost::fire(TAXONOMY, $page);
                 }
 
                 $queryParams = \Illuminate\Support\Arr::except($request->query(), ['action', 'ids', 'do']);
 
                 // Nếu thực hiện hành động xóa vĩnh viễn / khôi phục ở tab thùng rác
                 if ($request->query('status') === 'trash' || $request->input('status') === 'trash') {
-                    $remainingTrash = PageModel::where('status', 'trash')->count();
+                    $remainingTrash = PostPolicy::scope(PageModel::where('status', 'trash'), TAXONOMY)->count();
                     if ($remainingTrash > 0) {
                         return redirect(admin_url(TAXONOMY, 'index', array_merge($queryParams, ['status' => 'trash'])))->with('success', $notification);
                     }
@@ -401,7 +400,7 @@ class PageController extends BaseController
                 // Kiểm tra thông minh: Nếu đang ở tab trạng thái cụ thể và tab đó đã hết sạch bản ghi thì mới về trang mặc định
                 if (in_array($action, ['publish', 'draft', 'trash', 'restore']) && $request->filled('status')) {
                     $currentStatus = $request->query('status');
-                    $remainingCount = PageModel::where('status', $currentStatus)->count();
+                    $remainingCount = PostPolicy::scope(PageModel::where('status', $currentStatus), TAXONOMY)->count();
                     if ($remainingCount === 0) {
                         unset($queryParams['status']);
                     }
@@ -419,23 +418,27 @@ class PageController extends BaseController
         if(empty($page)) {
             return redirect(admin_url(TAXONOMY, 'index', $request->query()))->with('error', __('page::page.Page không tồn tại'));
         }
+        PostPolicy::authorizeEdit(TAXONOMY, $page);
+
         switch($action) {
             case 'publish':
             case 'trash': 
             case 'draft': 
-                $page->update([
-                    'status' => $action
-                ]);
+                $page->update(Scheduler::resolve([
+                    'status' => PostPolicy::status(TAXONOMY, $action)
+                ], $page));
+                SavePost::fire(TAXONOMY, $page);
             break;
             case 'restore': 
                 $page->update([
                     'status' => 'draft'
                 ]);
+                SavePost::fire(TAXONOMY, $page);
             break;
              case 'editjs':
                 if ($request->ajax()) {
                     if (! $request->submitted) {
-                        $users = BmUser::all();
+                        $users = PostPolicy::authors(TAXONOMY, $page->user_id);
                         $rowHtml = view('page::_editjs', compact('page', 'users'))->render();
                         return response()->json([
                             'template' => $rowHtml,
@@ -443,18 +446,22 @@ class PageController extends BaseController
                             'userid' => session('user_id'),
                         ]);
                     } else {                        
+                        HtmlFilter::request($request, TAXONOMY);
+                        $request->validate(['new_title' => 'required|string|max:255', 'new_author' => 'nullable|integer|exists:bm_users,id']);
                         // Tự động tạo slug từ title
                         $slugInput = $request->input('new_slug') ?: $request->input('new_title');
                         // Kiểm tra slug đã tồn tại chưa
                         $slug = generateUniqueSlug($slugInput, PageModel::class, $page->id);
 
                         // Update các field khác
-                        $page->update([
+                        $old = clone $page;
+                        Revisions::update(TAXONOMY, $page, Scheduler::resolve([
                             'title'       => $request->input('new_title'),
                             'slug' => $slug,
-                            'status' => $request->input('new_post_status'),
-                            'user_id'=> $request->input('new_author'), 
-                        ]);
+                            'status' => PostPolicy::status(TAXONOMY, $request->input('new_post_status')),
+                            'user_id' => PostPolicy::authorId(TAXONOMY, $request->input('new_author'), $page->user_id),
+                        ], $page));
+                        SavePost::fire(TAXONOMY, $page, $old);
 
                         return response()->json([
                             'success' => true,
@@ -470,7 +477,7 @@ class PageController extends BaseController
         // Kiểm tra thông minh: Nếu thao tác đơn làm tab hiện tại hết sạch bản ghi thì mới thoát khỏi tab đó
         if (in_array($action, ['publish', 'draft', 'trash', 'restore']) && $request->filled('status')) {
             $currentStatus = $request->query('status');
-            $remainingCount = PageModel::where('status', $currentStatus)->count();
+            $remainingCount = PostPolicy::scope(PageModel::where('status', $currentStatus), TAXONOMY)->count();
             if ($remainingCount === 0) {
                 unset($queryParams['status']);
             }

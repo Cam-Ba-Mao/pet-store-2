@@ -26,6 +26,7 @@
                         </button>
                     </div>
                 </div>
+                @if ((string) get_option('protect_pass') !== '')
                 <div class="bm-form-field field-pwd">
                     <label class="bm-field-label" for="inputProtect">Mật khẩu bảo vệ</label>
                     <div class="bm-form-field__wrap">
@@ -35,6 +36,7 @@
                         </button>
                     </div>
                 </div>
+                @endif
                 <div class="bm-form-field field-btn">
                     <label class="bm-field-label">
                         <input type="checkbox" name="rememberme" value="1" tabindex="4">

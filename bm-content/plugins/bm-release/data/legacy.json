@@ -1,0 +1,147 @@
+{
+    "core": {
+        "version": "1.0.1"
+    },
+    "plugins": {
+        "bm-2fa": {
+            "name": "BM 2FA",
+            "version": "1.0.0",
+            "author": "Cầm Bá Mão",
+            "author_uri": "http://bamaodev.com",
+            "description": "Plugin xác thực 2 bước",
+            "php_required": "7.4 hoặc hơn",
+            "setting": "",
+            "change_log": "<h4>1.0.0</h4>\n<p>Ngày phát hành: 2 tháng 6 năm 2026</p>\n<ul>\n<li>Cập nhập lại giao diện và fix bug</li>\n</ul>"
+        },
+        "bm-backup": {
+            "name": "BM Backup",
+            "version": "1.0.0",
+            "author": "Cầm Bá Mão",
+            "author_uri": "https://bamaodev.com",
+            "description": "Giải pháp sao lưu và khôi phục dữ liệu toàn diện cho BM CMS. Hỗ trợ tự động sao lưu Database SQL, mã nguồn, thư mục Media/Uploads và đồng bộ đám mây an toàn.",
+            "php_required": "7.4 hoặc hơn",
+            "setting": "<h4>Hướng dẫn cài đặt & Thiết lập</h4><ol><li>Tải plugin <code>bm-backup</code> lên thư mục <code>/plugins/</code> hoặc cài đặt trực tiếp qua trang quản trị BM CMS.</li><li>Kích hoạt plugin trong mục <strong>Plugins</strong>.</li><li>Truy cập menu <strong>BM Backup > Cài đặt</strong> để thiết lập lịch sao lưu tự động (Cron Job), giới hạn số lượng bản sao lưu và kết nối lưu trữ đám mây (Google Drive, S3, Dropbox).</li></ol>",
+            "change_log": "<h4>1.0.0</h4><p>Ngày phát hành: 2 tháng 6 năm 2026</p><ul><li>Tối ưu hóa giao diện quản lý sao lưu (Backup Logs).</li><li>Bổ sung tính năng sao lưu tự động theo lịch (Daily Cron Job).</li><li>Hỗ trợ đồng bộ bản sao lưu lên Cloud Storage.</li><li>Khắc phục các lỗi nhỏ và tối ưu hiệu năng tiến trình nén file.</li></ul>"
+        },
+        "bm-crawl": {
+            "name": "BM Crawl",
+            "version": "1.0.0",
+            "author": "Cầm Bá Mão",
+            "author_uri": "http://bamaodev.com",
+            "description": "Plugin Thu thập & Import Dữ liệu Tự động",
+            "php_required": "7.4 hoặc hơn",
+            "setting": "",
+            "change_log": "<h4>1.0.0</h4>\n<p>Ngày phát hành: 2 tháng 6 năm 2026</p>\n<ul>\n<li>Cập nhập lại giao diện và fix bug</li>\n</ul>"
+        },
+        "bm-custom-fields": {
+            "name": "BM Custom Fields",
+            "version": "1.0.0",
+            "author": "Cầm Bá Mão",
+            "author_uri": "http://bamaodev.com",
+            "description": "Tạo Field tùy chỉnh",
+            "php_required": "7.4 hoặc hơn",
+            "setting": "<p>Từ trang quản trị của bạn</p>\n<ul>\n<li>Cài đặt và kích hoạt BM Custom Fields từ trang Plugins của bạn.</li>\n<li>Nhấp vào mục menu mới 'BM Custom Fields' và tạo nhóm trường tùy chỉnh đầu tiên của bạn, hoặc đăng ký loại bài đăng hoặc phân loại tùy chỉnh.</li>\n</ul>",
+            "change_log": "<h4>1.0.0</h4>\n<p>Ngày phát hành: 2 tháng 6 năm 2026</p>\n<ul>\n<li>Cập nhập lại giao diện và fix bug</li>\n</ul>"
+        },
+        "bm-forms": {
+            "name": "BM Forms",
+            "version": "1.0.0",
+            "author": "Cầm Bá Mão",
+            "author_uri": "http://bamaodev.com",
+            "description": "Plugin tạo Form",
+            "php_required": "7.4 hoặc hơn",
+            "setting": "",
+            "change_log": "<h4>1.0.0</h4>\n<p>Ngày phát hành: 2 tháng 6 năm 2026</p>\n<ul>\n<li>Cập nhập lại giao diện và fix bug</li>\n</ul>"
+        },
+        "bm-hfcm": {
+            "name": "BM Header Footer Code Manager",
+            "version": "1.0.0",
+            "author": "Cầm Bá Mão",
+            "author_uri": "http://bamaodev.com",
+            "description": "Dễ dàng thêm các đoạn mã vào Website. Chèn mã script vào phần đầu và chân trang, thêm các đoạn mã PHP với logic điều kiện, chèn pixel quảng cáo, nội dung tùy chỉnh và nhiều hơn nữa.",
+            "php_required": "7.4 hoặc hơn",
+            "setting": "<p>Từ trang quản trị của bạn</p>\n<ul>\n<li>Cài đặt và kích hoạt Header Footer Code Manager từ trang Plugins của bạn.</li>\n<li>Nhấp vào mục menu mới 'HFCM' và tạo nhóm trường tùy chỉnh đầu tiên của bạn, hoặc đăng ký loại bài đăng hoặc phân loại tùy chỉnh.</li>\n</ul>",
+            "change_log": "<h4>1.0.0</h4>\n<p>Ngày phát hành: 2 tháng 6 năm 2026</p>\n<ul>\n<li>Cập nhập lại giao diện và fix bug</li>\n</ul>"
+        },
+        "bm-lang": {
+            "name": "BM Lang",
+            "version": "1.0.0",
+            "author": "Cầm Bá Mão",
+            "author_uri": "http://bamaodev.com",
+            "description": "Thêm ngôn ngữ",
+            "php_required": "7.4 hoặc hơn",
+            "setting": "<p>Từ trang quản trị của bạn</p>\n<ul>\n<li>Cài đặt và kích hoạt BM Lang từ trang Plugins của bạn.</li>\n<li>Nhấp vào mục menu mới 'BM Lang' và tạo ngôn ngữ.</li>\n</ul>",
+            "change_log": "<h4>1.0.0</h4>\n<p>Ngày phát hành: 2 tháng 6 năm 2026</p>\n<ul>\n<li>Cập nhập lại giao diện và fix bug</li>\n</ul>"
+        },
+        "bm-optimize": {
+            "name": "BM Optimize",
+            "version": "1.0.0",
+            "author": "Cầm Bá Mão",
+            "author_uri": "http://bamaodev.com",
+            "description": "BM-Optimize giúp trang web của bạn nhanh và hiệu quả hơn. Nó dọn dẹp cơ sở dữ liệu, nén hình ảnh và lưu vào bộ nhớ cache các trang. Các trang web nhanh thu hút nhiều lượt truy cập và người dùng hơn.",
+            "php_required": "7.4 hoặc hơn",
+            "setting": "",
+            "change_log": "<h4>1.0.0</h4>\n<p>Ngày phát hành: 2 tháng 6 năm 2026</p>\n<ul>\n<li>Cập nhập lại giao diện và fix bug</li>\n</ul>"
+        },
+        "bm-security": {
+            "name": "BM Security",
+            "version": "1.0.0",
+            "author": "Cầm Bá Mão",
+            "author_uri": "https://bamaodev.com",
+            "description": "Giải pháp bảo vệ website toàn diện, giúp ghi nhật ký truy cập, chống tấn công Brute Force đăng nhập, phát hiện và tự động cấm IP dò quét file nhạy cảm (.env, config, xmlrpc).",
+            "php_required": "7.4 hoặc hơn",
+            "setting": "<p>Từ trang quản trị của bạn</p>\n<ul>\n<li>Cài đặt và kích hoạt BM Security từ trang Plugins của bạn.</li>\n</ul>",
+            "change_log": "<h4>1.0.0</h4>\n<p>Ngày phát hành: 2 tháng 6 năm 2026</p>\n<ul>\n<li>Cập nhập lại giao diện và fix bug</li>\n</ul>"
+        },
+        "bm-seo": {
+            "name": "BM SEO",
+            "version": "1.0.0",
+            "author": "Cầm Bá Mão",
+            "author_uri": "http://bamaodev.com",
+            "description": "BM SEO là công cụ hỗ trợ tối ưu hóa SEO mạnh mẽ và gọn nhẹ, được thiết kế đặc biệt để giúp website của bạn thân thiện hơn với các bộ máy tìm kiếm hàng đầu như Google, Bing, và Yahoo.",
+            "php_required": "7.4 hoặc hơn",
+            "setting": "",
+            "change_log": "<h4>1.0.0</h4>\n<p>Ngày phát hành: 2 tháng 6 năm 2026</p>\n<ul>\n<li>Cập nhập lại giao diện và fix bug</li>\n</ul>"
+        },
+        "bm-social-login": {
+            "name": "BM Social Login: Zalo & Google",
+            "version": "1.0.0",
+            "author": "Cầm Bá Mão",
+            "author_uri": "http://bamaodev.com",
+            "description": "Plugin hỗ trợ đăng nhập nhanh chóng và bảo mật vào website thông qua tài khoản Google và Zalo.",
+            "php_required": "7.4",
+            "setting": "<p>Từ trang quản trị của bạn:</p>\n<ul>\n<li>Truy cập vào mục <strong>Plugins</strong> &gt; <strong>Installed Plugins</strong>.</li>\n<li>Tìm plugin <strong>BM Social Login: Zalo & Google</strong> và nhấn <strong>Kích hoạt (Activate)</strong>.</li>\n<li>Đi đến menu cài đặt của plugin để cấu hình API App ID và Secret Key của Google và Zalo.</li>\n</ul>",
+            "change_log": "<h4>1.0.0</h4>\n<p>Ngày phát hành: 2 tháng 6 năm 2026</p>\n<ul>\n<li>Phát hành phiên bản đầu tiên: Hỗ trợ đăng nhập qua Google và Zalo.</li>\n<li>Tối ưu hóa giao diện và sửa các lỗi kiểm tra dữ liệu đầu vào.</li>\n</ul>"
+        },
+        "bm-toc": {
+            "name": "BM Toc",
+            "version": "1.0.0",
+            "author": "Cầm Bá Mão",
+            "author_uri": "http://bamaodev.com",
+            "description": "<p>Tạo bảng mục lục tự động (Table of Contents) cho bài viết/trang trên website.</p>",
+            "php_required": "7.4 hoặc hơn",
+            "setting": "<p>Hướng dẫn cài đặt:</p><ul><li>Kích hoạt plugin và cấu hình tại trang Settings.</li></ul>",
+            "change_log": "<h4>1.0.0</h4><p>Phát hành: 26/08/2026</p><ul><li>Thêm tính năng auto update qua server bamaodev.com</li></ul>"
+        },
+        "hello": {
+            "name": "Hello",
+            "version": "1.0.1",
+            "author": "Cầm Bá Mão",
+            "author_uri": "https://bamaodev.com",
+            "description": "Plugin mẫu",
+            "php_required": "7.4 hoặc hơn",
+            "setting": "<p>Hướng dẫn cài đặt:</p><ul><li>Kích hoạt plugin và cấu hình tại trang Settings.</li></ul>",
+            "change_log": "<h4>1.0.1</h4><p>Phát hành: 26/08/2026</p><ul><li>Thêm tính năng auto update qua server bamaodev.com</li></ul>"
+        },
+        "woocommerce": {
+            "name": "WooCommerce",
+            "version": "1.0.0",
+            "author": "Cầm Bá Mão",
+            "author_uri": "http://bamaodev.com",
+            "description": "Bộ công cụ thương mại điện tử giúp bạn bán mọi thứ. Đẹp mắt.",
+            "php_required": "7.4 hoặc hơn",
+            "setting": "",
+            "change_log": "<h4>1.0.0</h4>\n<p>Ngày phát hành: 2 tháng 6 năm 2026</p>\n<ul>\n<li>Cập nhập lại giao diện và fix bug</li>\n</ul>"
+        }
+    }
+}

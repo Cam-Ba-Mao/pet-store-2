@@ -4,24 +4,109 @@ if (!defined('BM_MEDIA_ACCESS')) {
     exit('403 Forbidden - Direct access not allowed');
 }
 
+// Thẻ SVG được giữ. Không có script, foreignObject, iframe... và thẻ của không gian tên khác
+const SVG_ELEMENTS = [
+    'svg', 'g', 'defs', 'symbol', 'use', 'title', 'desc', 'style', 'switch', 'view', 'a', 'image',
+    'path', 'rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon', 'text', 'tspan', 'textPath',
+    'linearGradient', 'radialGradient', 'stop', 'pattern', 'clipPath', 'mask', 'marker', 'filter',
+    'feBlend', 'feColorMatrix', 'feComponentTransfer', 'feComposite', 'feConvolveMatrix', 'feDiffuseLighting',
+    'feDisplacementMap', 'feDistantLight', 'feDropShadow', 'feFlood', 'feFuncA', 'feFuncB', 'feFuncG', 'feFuncR',
+    'feGaussianBlur', 'feImage', 'feMerge', 'feMergeNode', 'feMorphology', 'feOffset', 'fePointLight',
+    'feSpecularLighting', 'feSpotLight', 'feTile', 'feTurbulence',
+    'animate', 'animateTransform', 'animateMotion', 'mpath', 'set',
+];
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const XLINK_NS = 'http://www.w3.org/1999/xlink';
+
 /**
- * Làm sạch nội dung tệp SVG để chống tấn công XSS
+ * Làm sạch nội dung tệp SVG để chống tấn công XSS. Trả về false nếu tệp không phải SVG hợp lệ
  */
 function sanitize_svg_content($filePath) {
-    $content = file_get_contents($filePath);
-    if ($content === false) return false;
+    $content = @file_get_contents($filePath);
+    $clean = $content === false ? null : sanitize_svg_string($content);
 
-    // Loại bỏ thẻ <script>...</script>
-    $content = preg_replace('/<script\b[^>]*>(.*?)<\/script>/is', '', $content);
-    
-    // Loại bỏ các sự kiện inline Javascript (onload=, onclick=, onerror=...)
-    $content = preg_replace('/on[a-z]+\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', $content);
-    
-    // Loại bỏ javascript: pseudo-protocol trong href hoặc xlink:href
-    $content = preg_replace('/href\s*=\s*("|\')\s*javascript:[^"\']*("|\')/i', '', $content);
+    return $clean !== null && file_put_contents($filePath, $clean) !== false;
+}
 
-    file_put_contents($filePath, $content);
-    return true;
+function sanitize_svg_string($content) {
+    $doc = new DOMDocument();
+    $errors = libxml_use_internal_errors(true);
+    // File của Illustrator khai báo ENTITY nên phải thay thế, nhưng không được đọc file hay địa chỉ bên ngoài
+    libxml_set_external_entity_loader(static function () { return null; });
+    $loaded = $content !== '' && $doc->loadXML($content, LIBXML_NONET | LIBXML_NOENT);
+    libxml_set_external_entity_loader(null);
+    libxml_clear_errors();
+    libxml_use_internal_errors($errors);
+
+    $root = $loaded ? $doc->documentElement : null;
+    if (!$root || $root->localName !== 'svg') return null;
+
+    // SVG viết thiếu xmlns: trình duyệt cũng không hiển thị được, nên thêm vào rồi đọc lại
+    if ($root->namespaceURI === null) {
+        $root->setAttribute('xmlns', SVG_NS);
+        return sanitize_svg_string($doc->saveXML($root));
+    }
+    if ($root->namespaceURI !== SVG_NS) return null;
+
+    sanitize_svg_element($root);
+
+    // Chỉ xuất thẻ gốc: bỏ DOCTYPE, xml-stylesheet và chú thích nằm ngoài
+    $doc->encoding = 'UTF-8';
+    return '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . $doc->saveXML($root) . "\n";
+}
+
+function sanitize_svg_element(DOMElement $element) {
+    foreach (iterator_to_array($element->attributes) as $attribute) {
+        $name = strtolower($attribute->localName);
+        $value = $attribute->value;
+
+        if (strpos($name, 'on') === 0) {
+            $keep = false;
+        } elseif ($name === 'href') {
+            $keep = in_array($attribute->namespaceURI, [null, '', XLINK_NS], true) && is_safe_svg_link($element->localName, $value);
+        } else {
+            $keep = in_array($attribute->namespaceURI, [null, '', XLINK_NS, 'http://www.w3.org/XML/1998/namespace'], true)
+                && $name !== 'base' && is_safe_svg_css($value);
+        }
+
+        if (!$keep) $element->removeAttributeNode($attribute);
+    }
+
+    foreach (iterator_to_array($element->childNodes) as $child) {
+        if ($child instanceof DOMElement) {
+            $allowed = $child->namespaceURI === SVG_NS && in_array($child->localName, SVG_ELEMENTS, true);
+
+            // Hiệu ứng đổi href hoặc on... có thể đưa mã độc vào sau khi đã lọc
+            $target = strtolower(preg_replace('/^.*:|\s+/', '', $child->getAttribute('attributeName')));
+            if ($target === 'href' || strpos($target, 'on') === 0) $allowed = false;
+            if ($child->localName === 'style' && !is_safe_svg_css($child->textContent)) $allowed = false;
+
+            if ($allowed) {
+                sanitize_svg_element($child);
+            } else {
+                $element->removeChild($child);
+            }
+        } elseif (!$child instanceof DOMText) { // DOMText gồm cả CDATA
+            $element->removeChild($child);
+        }
+    }
+}
+
+function is_safe_svg_link($tag, $url) {
+    $url = preg_replace('/[\x00-\x20\x7F]+/', '', $url);
+    if ($url === '' || $url[0] === '#') return true;
+    if ($tag === 'a') return (bool) preg_match('#^https?://#i', $url);
+
+    return in_array($tag, ['image', 'feImage'], true)
+        && preg_match('#^data:image/(png|jpe?g|gif|webp);base64,[a-z0-9+/=]+$#i', $url);
+}
+
+// Giá trị thuộc tính và CSS: chỉ cho url(#id), không tải gì từ bên ngoài
+function is_safe_svg_css($css) {
+    if (preg_match('/@import|expression\s*\(|javascript\s*:|-moz-binding|behaviou?r\s*:/i', $css)) return false;
+    if (strpos($css, '\\') !== false) return false;
+
+    return !preg_match('/url\s*\(\s*["\']?\s*(?!["\'\s#]|data:(image\/(png|jpe?g|gif|webp)|(application|font)\/[\w.+-]+);base64,)/i', $css);
 }
 
 // Bảo mật đường dẫn truyền vào tránh LFI / Path Traversal

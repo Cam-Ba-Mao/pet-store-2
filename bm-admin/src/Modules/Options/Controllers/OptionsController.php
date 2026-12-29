@@ -31,6 +31,19 @@ class OptionsController extends BaseController
         ]);
     }
 
+    /**
+     * Người không phải quản trị viên chỉ lưu được đúng các ô của trang đó, không ghi được option khác.
+     * Plugin thêm ô vào trang cài đặt thì khai báo qua filter bm_allowed_options.
+     */
+    protected function onlyAllowed(array $settings, string $page, array $allowed): array
+    {
+        if (session('user_role') === 'administrator') {
+            return $settings;
+        }
+
+        return array_intersect_key($settings, array_flip(apply_filters('bm_allowed_options', $allowed, $page)));
+    }
+
     // Trong OptionsController
     public function general(Request $request)
     {
@@ -49,14 +62,25 @@ class OptionsController extends BaseController
             'admin_editor' => 'sometimes|in:' . implode(',', array_keys(admin_editors())),
         ]);
 
+        // Lưu các ô khác trước, vì phần đổi email bên dưới kết thúc sớm để chờ xác nhận
+        foreach ($request->except(['_token', 'submitted', 'admin_email']) as $key => $value) {
+            update_option($key, $value ?? ''); // Chuyển null thành chuỗi rỗng
+        }
+
+        if ($request->has('bm_lang_admin')) {
+            session()->forget('admin_locale');
+        }
+
         if ($request->has('admin_email')) {
             $newEmail = $request->input('admin_email');
             $currentEmail = get_option('admin_email');
 
             if ($newEmail !== $currentEmail) {
+                $token = bin2hex(random_bytes(32));
                 update_option('new_admin_email', $newEmail);
+                update_option('new_admin_email_token', hash('sha256', $token), 'no');
 
-                $confirmUrl = admin_url(TAXONOMY, 'confirmEmail', ['token' => sha1($newEmail)]); // ví dụ dùng SHA1 làm token đơn giản
+                $confirmUrl = admin_url(TAXONOMY, 'confirmEmail', ['token' => $token]);
 
                 $emailBody = "Bạn đã yêu cầu thay đổi địa chỉ email quản trị thành <strong>$newEmail</strong>.<br>
                             Nếu đây đúng là yêu cầu của bạn, vui lòng <a href='$confirmUrl'>nhấn vào đây để xác nhận</a>.";
@@ -75,24 +99,11 @@ class OptionsController extends BaseController
             }
         }
 
-        foreach ($request->except('_token') as $key => $value) {
-            // Xử lý giá trị null hoặc rỗng
-            if ($value === null) {
-                $value = ''; // Chuyển null thành chuỗi rỗng
-            }
-            
-            update_option($key, $value);
-        }
-
-        if ($request->has('bm_lang_admin')) {
-            session()->forget('admin_locale');
-        }
-
         $response = redirect()->back()->with('success', 'Cập nhật thành công!');
 
         // Nếu tắt bảo trì thì xóa cookie
         if ($request->maintenance == '0') {
-            $response->withCookie(cookie()->forget('maintenance_pass'));
+            $response->withCookie(cookie()->forget('bm_maintenance'));
         }
 
         return $response;
@@ -103,12 +114,15 @@ class OptionsController extends BaseController
         $newEmail = get_option('new_admin_email');
         $token = $request->query('token');
 
-        if (!$newEmail || sha1($newEmail) !== $token) {
+        $savedToken = (string) get_option('new_admin_email_token');
+
+        if (!$newEmail || !$savedToken || !is_string($token) || !hash_equals($savedToken, hash('sha256', $token))) {
             return redirect()->back()->with('error', 'Liên kết không hợp lệ hoặc đã hết hạn.');
         }
 
         update_option('admin_email', $newEmail);
         delete_option('new_admin_email');
+        delete_option('new_admin_email_token');
 
         return redirect()->back()->with('success', 'Đã xác nhận và cập nhật email quản trị thành công!');
     }
@@ -117,6 +131,7 @@ class OptionsController extends BaseController
     {
         if (get_option('new_admin_email')) {
             delete_option('new_admin_email');
+            delete_option('new_admin_email_token');
         }
 
         return redirect()->back()->with('success', 'Đã hủy yêu cầu thay đổi email quản trị.');
@@ -161,9 +176,18 @@ class OptionsController extends BaseController
         $user = BmAuth::user();
 
         if ($request->isMethod('post')) {
-            $data = $request->input();
+            $data = $request->only(['smtp_host', 'protocol', 'encryption', 'smtp_port', 'smtp_user', 'smtp_name']);
 
-            SmtpModel::updateOrCreate(['id' => 1], $data);
+            // Trang không hiện mật khẩu đã lưu, nên ô để trống nghĩa là giữ mật khẩu cũ
+            if ($request->filled('smtp_pass')) {
+                $data['smtp_pass'] = $request->input('smtp_pass');
+            }
+
+            $smtp = SmtpModel::updateOrCreate(['id' => 1], $data);
+
+            // Dùng cấu hình vừa lưu ngay, kể cả cho email thử bên dưới
+            Cache::forget('bm_smtp_config');
+            $smtp->applyToMailer();
 
             if ($request->has('testmail')) {          
                 $result = send_email(
@@ -178,8 +202,6 @@ class OptionsController extends BaseController
                     return back()->with('error', 'Lỗi khi gửi email: ' . $result);
                 }
             }
-
-            Cache::forget('bm_smtp_config');
 
             return back()->with('success', 'Lưu cấu hình SMTP thành công!');
         }
@@ -207,6 +229,11 @@ class OptionsController extends BaseController
                 $settings['strip_category_base_active'] = 0;
             }
             
+            $settings = $this->onlyAllowed($settings, 'post', [
+                'posts_per_page', 'n_related', 'folder_upload', 'category_default', 'category_base', 'post_slug',
+                'strip_category_base_active', 'permalink_structure', 'pic_nophoto',
+            ]);
+
             // Cập nhật các option
             foreach ($settings as $key => $value) {            
                 update_option($key, $value);
@@ -223,6 +250,14 @@ class OptionsController extends BaseController
         if ($request->isMethod('post')) {
             $settings = $request->input();
             $settings = array_diff_key($settings, array('_token' => true, 'submitted' => true));
+
+            // Ô không được tích thì trình duyệt không gửi lên, nên phải tự ghi 0
+            $settings['comment_enabled'] = $settings['comment_enabled'] ?? 0;
+
+            $settings = $this->onlyAllowed($settings, 'comment', [
+                'comment_enabled', 'comment_per_page', 'avatar_width', 'avatar_height', 'avatar_type',
+                'comment_send_email', 'avatar_qtv', 'comment_limit', 'blacklist_ips',
+            ]);
 
             // Cập nhật các option
             foreach ($settings as $key => $value) {            
